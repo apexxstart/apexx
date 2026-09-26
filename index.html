@@ -837,6 +837,13 @@
   .cl-item .act button.no { color: #F0906B; }
   .cl-note { font-size: 12px; color: var(--grafite-dim); margin-top: 14px; }
 
+  .sb-sep { height: 1px; background: var(--line); margin: 8px 6px; }
+  .sidebar.collapsed .sb-sep { margin: 8px 2px; }
+  .cl-main { padding: 26px; flex: 1; overflow-y: auto; max-width: none; margin: 0; }
+  .cl-empty { background: var(--zenite-2); border: 1px dashed var(--line); border-radius: 12px; padding: 34px 20px; text-align: center; color: var(--grafite); font-size: 13px; }
+  .cl-open { border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--zenite-3); color: var(--pico); text-decoration: none; }
+  #clientShell.active { flex-direction: row; }
+  #clientShell .admin-main { position: relative; }
   /* ---------- scroll reveal ---------- */
   .reveal-io {
     opacity: 0;
@@ -1192,22 +1199,46 @@
   </div>
 
   <div id="clientShell">
-    <div class="cl-top">
-      <div style="display:flex;align-items:flex-end;flex-wrap:wrap;">
-        <div class="cl-brand">
-          <img id="clLogo" alt="Apexx">
-          <span class="word">PE<b>XX</b></span>
-        </div>
-        <span class="cl-co">Empresa: <b id="clCompany"></b></span>
+    <aside class="sidebar" id="clSidebar">
+      <button class="sb-handle" id="clToggle" title="Recolher menu" aria-label="Recolher menu"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+      <div class="sb-head">
+        <img id="clLogo" alt="Apexx">
+        <span class="word">PE<b>XX</b></span>
       </div>
-      <div style="display:flex;align-items:center;gap:16px;">
-        <button class="admin-back" id="clBack" style="display:none;">← Voltar ao admin</button>
-        <span class="who" style="font-size:12.5px;color:var(--grafite);" id="clUser"></span>
-        <button class="btn-ghost" id="clLogout">Sair</button>
+      <nav class="sb-nav" id="clNav"></nav>
+      <div class="sb-foot">
+        <button class="sb-logout" id="clLogout">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>
+          <span class="label">Sair</span>
+        </button>
+      </div>
+    </aside>
+    <div class="admin-main">
+      <div class="topbar">
+        <h1 id="clTitle"></h1>
+        <div class="topbar-right">
+          <button class="admin-back" id="clBack" style="display:none;">← Voltar ao admin</button>
+          <div class="who"><div class="dot-av" id="clAv"></div><span id="clCompany"></span></div>
+        </div>
+      </div>
+      <div class="cl-main" id="clMain"></div>
+
+      <div class="sys-modal" id="clModal">
+        <div class="sys-box" style="max-width:520px;">
+          <div class="sys-head">
+            <div><h3 id="clmTitle"></h3><p id="clmSub"></p></div>
+            <button class="sys-x" id="clmClose" type="button" aria-label="Fechar">&times;</button>
+          </div>
+          <form id="clmForm" class="cf" novalidate>
+            <div class="sys-body"><div class="cf-grid" id="clmFields"></div><div class="cf-err" id="clmErr"></div></div>
+            <div class="sys-foot">
+              <button type="button" class="btn-ghost" id="clmCancel">Cancelar</button>
+              <button type="submit" class="login-btn" id="clmOk">Salvar</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
-    <div class="cl-tabs" id="clTabs"></div>
-    <div class="cl-main" id="clMain"></div>
   </div>
 
   <div id="adminShell">
@@ -1264,7 +1295,7 @@
           <div class="sys-head">
             <div>
               <h3 id="cmTitle">Nova empresa</h3>
-              <p>Cadastro completo: dados, plano, módulos, integrações e acesso do usuário.</p>
+              <p>Dados, plano, módulos e acesso do titular. Links, colaboradores e clientes são gerenciados pela própria empresa.</p>
             </div>
             <button class="sys-x" id="clientModalClose" type="button" aria-label="Fechar">&times;</button>
           </div>
@@ -1313,15 +1344,6 @@
               </div>
 
               <div class="cf-sec">
-                <div class="cf-t">Integrações</div>
-                <div class="cf-grid">
-                  <div><label>Meta Ads · ID da conta<input type="text" name="meta" placeholder="act_0000000000"></label></div>
-                  <div><label>Asana · ID do projeto<input type="text" name="asana" placeholder="1200000000000"></label></div>
-                  <div class="full"><label>Google Drive · link da pasta<input type="url" name="drive" placeholder="https://drive.google.com/drive/folders/…"></label></div>
-                </div>
-              </div>
-
-              <div class="cf-sec">
                 <div class="cf-t">Acesso do usuário</div>
                 <div class="cf-grid">
                   <div><label>E-mail de login *<input type="email" name="login" placeholder="usuario@empresa.com"></label></div>
@@ -1330,7 +1352,7 @@
                     <button type="button" class="cf-mini" id="cfGen">Gerar</button>
                   </div>
                 </div>
-                <div class="cl-note">Com esse e-mail e senha o usuário entra na tela de acesso e vê só os módulos liberados.</div>
+                <div class="cl-note">Com esse e-mail e senha o titular entra, vê os módulos liberados e cadastra colaboradores, clientes e links.</div>
               </div>
               <div class="cf-err" id="cfErr"></div>
             </div>
@@ -1714,7 +1736,7 @@
         nome: v('nome'), cnpj: v('cnpj'), segmento: v('segmento'), dominio: v('dominio'), cidade: v('cidade'),
         resp: v('resp'), tel: v('tel'), email: v('email'),
         plano: f['plano'].value, ciclo: f['ciclo'].value, venc: v('venc'), status: f['status'].value,
-        mods: mods, meta: v('meta'), asana: v('asana'), drive: v('drive'),
+        mods: mods, clientes: [], colabs: [], links: [],
         login: lg, senha: v('senha')
       };
       empresas.push(emp); saveEmpresas(empresas); renderEmpresas();
@@ -1732,74 +1754,211 @@
     };
 
     // ------------------------------------------------------------------
-    // Portal do cliente (o que o usuário da empresa enxerga)
+    // Portal do cliente: menu lateral, módulos, clientes da empresa,
+    // colaboradores e links de acesso (o próprio cliente gerencia).
     // ------------------------------------------------------------------
     var clShell = document.getElementById('clientShell');
-    var clFromAdmin = false, clCur = null;
-    var logoSrc = document.querySelector('#sidebar .sb-head img').src;
-    document.getElementById('clLogo').src = logoSrc;
+    var clSb = document.getElementById('clSidebar');
+    var cl = { emp: null, user: null, fromAdmin: false, view: null };
+    document.getElementById('clLogo').src = document.querySelector('#sidebar .sb-head img').src;
+    var IC = {
+      visao: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+      campanhas: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+      arquivos: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+      tarefas: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+      aprovacoes: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+      relatorios: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+      clientes: '<rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
+      colaboradores: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M22 20v-1a5 5 0 0 0-3-4.6"/>',
+      links: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+    };
+    var TITLES = { visao: 'Visão geral', campanhas: 'Campanhas', arquivos: 'Arquivos', tarefas: 'Tarefas', aprovacoes: 'Aprovações', relatorios: 'Relatórios', clientes: 'Clientes', colaboradores: 'Colaboradores', links: 'Links da empresa' };
     function pill(c, t) { return '<span class="pill ' + c + '"><i></i>' + t + '</span>'; }
     function kpis(arr) { return '<div class="kpi-grid">' + arr.map(function(k) { return '<div class="kpi-card"><div class="lbl">' + k[0] + '</div><div class="val">' + k[1] + '</div><div class="delta">' + k[2] + '</div></div>'; }).join('') + '</div>'; }
-    function table(head, rows) { return '<div class="table-wrap"><table><thead><tr>' + head.map(function(h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(r) { return '<tr>' + r.map(function(c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
-    function conn(v, name) { return v ? '' : '<div class="cl-note">' + name + ' ainda não conectado para esta empresa — os dados abaixo são de demonstração.</div>'; }
-    var VIEWS = {
+    function table(head, rows, empty) {
+      if (!rows.length) return '<div class="cl-empty">' + empty + '</div>';
+      return '<div class="table-wrap"><table><thead><tr>' + head.map(function(h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(r) { return '<tr>' + r.map(function(c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+    }
+    function head(t, p, btn) { return '<div class="view-head view-head-row"><div><h2>' + t + '</h2><p>' + p + '</p></div>' + (btn || '') + '</div>'; }
+    function addBtn(act, label) { return '<button class="btn btn-primary" data-add="' + act + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>' + label + '</button>'; }
+    function isAdm() { return cl.user.perfil === 'Administrador'; }
+    function persist() { saveEmpresas(empresas); }
+
+    var CV = {
       visao: function(e) {
-        return '<div class="view-head"><h2>Visão geral</h2><p>Campanha, arquivo, tarefa e aprovação no mesmo painel.</p></div>' +
-          kpis([['Investimento (30d)', 'R$ 18.420', '▲ 6%'], ['Leads gerados', '312', '▲ 14%'], ['Tarefas abertas', '9', '3 vencem esta semana'], ['Aprovações pendentes', '3', 'aguardando você']]);
+        return head('Visão geral', 'Campanha, arquivo, tarefa e aprovação no mesmo painel.') +
+          kpis([['Investimento (30d)', 'R$ 18.420', '▲ 6%'], ['Leads gerados', '312', '▲ 14%'], ['Clientes ativos', String((e.clientes || []).filter(function(c) { return c.status === 'Ativo'; }).length), 'cadastrados na empresa'], ['Aprovações pendentes', '3', 'aguardando você']]);
       },
-      campanhas: function(e) {
-        return '<div class="view-head"><h2>Campanhas</h2><p>Desempenho direto do Meta Ads' + (e.meta ? ' · conta ' + esc(e.meta) : '') + '.</p></div>' +
+      campanhas: function() {
+        return head('Campanhas', 'Desempenho direto do Meta Ads.') +
           table(['Campanha', 'Investimento', 'Alcance', 'Cliques', 'CPL', 'Status'], [
             ['<span class="cell-main">Captação — Lead Form</span>', 'R$ 6.200', '128,4k', '3.910', 'R$ 19,87', pill('ok', 'Ativa')],
             ['<span class="cell-main">Remarketing 30d</span>', 'R$ 3.150', '41,9k', '1.204', 'R$ 14,20', pill('ok', 'Ativa')],
-            ['<span class="cell-main">Lançamento Outono</span>', 'R$ 9.070', '212,0k', '5.688', 'R$ 22,51', pill('warn', 'Em revisão')]
-          ]) + conn(e.meta, 'Meta Ads');
+            ['<span class="cell-main">Lançamento Outono</span>', 'R$ 9.070', '212,0k', '5.688', 'R$ 22,51', pill('warn', 'Em revisão')]]);
       },
-      arquivos: function(e) {
-        return '<div class="view-head"><h2>Arquivos</h2><p>Organizados por projeto' + (e.drive ? ' · <a href="' + esc(e.drive) + '" target="_blank" rel="noopener" style="color:var(--pico)">abrir pasta no Drive</a>' : '') + '.</p></div>' +
-          '<div class="cl-list">' + [['Identidade visual 2026.zip', '48 MB · atualizado há 2 dias'], ['Briefing Campanha Outono.pdf', '1,2 MB · atualizado há 5 dias'], ['Criativos — Remarketing', '32 arquivos · atualizado ontem'], ['Contrato de serviço.pdf', '640 KB · atualizado em 03 mar']].map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div></div>'; }).join('') + '</div>' + conn(e.drive, 'Google Drive');
+      arquivos: function() {
+        return head('Arquivos', 'Organizados por cliente e por projeto.') + '<div class="cl-list">' +
+          [['Identidade visual 2026.zip', '48 MB · atualizado há 2 dias'], ['Briefing Campanha Outono.pdf', '1,2 MB · atualizado há 5 dias'], ['Criativos — Remarketing', '32 arquivos · atualizado ontem'], ['Contrato de serviço.pdf', '640 KB · atualizado em 03 mar']]
+            .map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div></div>'; }).join('') + '</div>';
       },
       tarefas: function(e) {
-        return '<div class="view-head"><h2>Tarefas</h2><p>Tarefas da equipe junto do cliente' + (e.asana ? ' · projeto ' + esc(e.asana) : '') + '.</p></div>' +
+        return head('Tarefas', 'Tarefas da equipe junto do cliente a que pertencem.') +
           table(['Tarefa', 'Responsável', 'Prazo', 'Status'], [
             ['<span class="cell-main">Subir criativos da campanha</span>', 'Equipe Apexx', '28 set', pill('warn', 'Em andamento')],
             ['<span class="cell-main">Revisar copy do e-mail</span>', esc(e.resp), '30 set', pill('pico', 'A fazer')],
             ['<span class="cell-main">Relatório mensal</span>', 'Equipe Apexx', '02 out', pill('pico', 'A fazer')],
-            ['<span class="cell-main">Configurar pixel</span>', 'Equipe Apexx', '20 set', pill('ok', 'Concluída')]
-          ]) + conn(e.asana, 'Asana');
+            ['<span class="cell-main">Configurar pixel</span>', 'Equipe Apexx', '20 set', pill('ok', 'Concluída')]]);
       },
-      aprovacoes: function(e) {
+      aprovacoes: function() {
         var items = [['Arte — Post Lançamento Outono', 'Enviado há 3h por Equipe Apexx'], ['Copy — E-mail de remarketing', 'Enviado ontem por Equipe Apexx'], ['Vídeo — Depoimento 30s', 'Enviado há 2 dias por Equipe Apexx']];
-        return '<div class="view-head"><h2>Aprovações</h2><p>Aprove ou peça ajustes aqui — sem e-mail indo e voltando.</p></div><div class="cl-list" id="clAprov">' +
-          items.map(function(a, i) { return '<div class="cl-item" data-i="' + i + '"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act"><span class="st">' + pill('warn', 'Pendente') + '</span><button class="ok" data-r="ok">Aprovar</button><button class="no" data-r="no">Pedir ajuste</button></div></div>'; }).join('') + '</div>';
+        return head('Aprovações', 'Aprove ou peça ajustes aqui, sem e-mail indo e voltando.') + '<div class="cl-list">' +
+          items.map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act"><span class="st">' + pill('warn', 'Pendente') + '</span><button class="ok" data-r="ok">Aprovar</button><button class="no" data-r="no">Pedir ajuste</button></div></div>'; }).join('') + '</div>';
       },
-      relatorios: function(e) {
-        return '<div class="view-head"><h2>Relatórios</h2><p>Gerados automaticamente a partir das integrações.</p></div>' +
-          '<div class="cl-list">' + [['Relatório de setembro 2026', 'Campanhas + tarefas · pronto'], ['Relatório de agosto 2026', 'Campanhas + tarefas · pronto'], ['Relatório de julho 2026', 'Campanhas + tarefas · pronto']].map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act"><button data-dl="1">Baixar</button></div></div>'; }).join('') + '</div>';
+      relatorios: function() {
+        return head('Relatórios', 'Gerados automaticamente a partir das integrações.') + '<div class="cl-list">' +
+          ['setembro 2026', 'agosto 2026', 'julho 2026'].map(function(m) { return '<div class="cl-item"><div><div class="m">Relatório de ' + m + '</div><div class="s">Campanhas + tarefas · pronto</div></div><div class="act"><button data-dl="1">Baixar</button></div></div>'; }).join('') + '</div>';
+      },
+      clientes: function(e) {
+        var rows = (e.clientes || []).map(function(c) {
+          return ['<div class="name-cell"><div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div><div><div class="cell-main">' + esc(c.nome) + '</div><div class="cell-sub">' + esc(c.segmento || '') + '</div></div></div>',
+            esc(c.contato || ''), '<span class="dim">' + esc(c.email || '') + '</span>', esc(c.tel || ''),
+            pill(pillOf[c.status] || 'gray', esc(c.status)),
+            '<div class="row-act"><button class="del" data-del="clientes:' + c.id + '">Excluir</button></div>'];
+        });
+        return head('Clientes', 'Os clientes que a sua empresa atende. Cada um vira uma pasta de campanhas, arquivos e aprovações.', addBtn('cliente', 'Novo cliente')) +
+          table(['Cliente', 'Contato', 'E-mail', 'Telefone', 'Status', ''], rows, 'Nenhum cliente ainda. Clique em “Novo cliente” para adicionar o primeiro.');
+      },
+      colaboradores: function(e) {
+        var owner = ['<div class="name-cell"><div class="avatar-sm" style="background:var(--pico);">' + esc(initials(e.resp)) + '</div><div><div class="cell-main">' + esc(e.resp) + '</div><div class="cell-sub">Responsável da conta</div></div></div>', 'Titular', '<span class="dim">' + esc(e.login) + '</span>', pill('pico', 'Administrador'), pill('ok', 'Ativo'), ''];
+        var rows = [owner].concat((e.colabs || []).map(function(c) {
+          return ['<div class="name-cell"><div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div><div class="cell-main">' + esc(c.nome) + '</div></div>',
+            esc(c.cargo || ''), '<span class="dim">' + esc(c.email) + '</span>', pill(c.perfil === 'Administrador' ? 'pico' : 'gray', esc(c.perfil)), pill(c.ativo === false ? 'bad' : 'ok', c.ativo === false ? 'Inativo' : 'Ativo'),
+            isAdm() ? '<div class="row-act"><button data-tog="' + c.id + '">' + (c.ativo === false ? 'Ativar' : 'Desativar') + '</button><button class="del" data-del="colabs:' + c.id + '">Excluir</button></div>' : ''];
+        }));
+        return head('Colaboradores', 'Pessoas da sua equipe com acesso ao Apexx. Administradores gerenciam tudo; membros só usam os módulos.', isAdm() ? addBtn('colab', 'Novo colaborador') : '') +
+          table(['Nome', 'Cargo', 'E-mail de acesso', 'Perfil', 'Status', ''], rows, '');
+      },
+      links: function(e) {
+        var ls = e.links || [];
+        var list = ls.length ? '<div class="cl-list">' + ls.map(function(l) {
+          return '<div class="cl-item"><div><div class="m">' + esc(l.titulo) + ' ' + pill('gray', esc(l.cat)) + '</div><div class="s">' + esc(l.url) + '</div></div><div class="act"><a class="cl-open" href="' + esc(l.url) + '" target="_blank" rel="noopener">Abrir</a>' + (isAdm() ? '<button class="no" data-del="links:' + l.id + '">Remover</button>' : '') + '</div></div>';
+        }).join('') + '</div>' : '<div class="cl-empty">Nenhum link ainda. Adicione o Drive, o Asana, a conta de anúncios ou qualquer página que a equipe precisa acessar.</div>';
+        return head('Links da empresa', 'Links e acessos da empresa, disponíveis para todos os colaboradores.', isAdm() ? addBtn('link', 'Novo link') : '') + list;
       }
     };
-    function showClientView(key) {
-      document.querySelectorAll('#clTabs .cl-tab').forEach(function(t) { t.classList.toggle('active', t.getAttribute('data-k') === key); });
-      document.getElementById('clMain').innerHTML = VIEWS[key](clCur);
+    var FORMS = {
+      cliente: { title: 'Novo cliente', sub: 'Adicione um cliente da sua empresa.', list: 'clientes', fields: [
+        { n: 'nome', l: 'Nome do cliente *', req: 1, full: 1 }, { n: 'contato', l: 'Contato' }, { n: 'tel', l: 'Telefone', t: 'tel' },
+        { n: 'email', l: 'E-mail', t: 'email' }, { n: 'segmento', l: 'Segmento' },
+        { n: 'status', l: 'Status', opts: ['Ativo', 'Pendente', 'Suspenso'] }] },
+      colab: { title: 'Novo colaborador', sub: 'Ele entra no Apexx com o e-mail e a senha abaixo.', list: 'colabs', fields: [
+        { n: 'nome', l: 'Nome *', req: 1 }, { n: 'cargo', l: 'Cargo' },
+        { n: 'email', l: 'E-mail de acesso *', t: 'email', req: 1, full: 1 },
+        { n: 'perfil', l: 'Perfil', opts: ['Membro', 'Administrador'] },
+        { n: 'senha', l: 'Senha * (mín. 6)', req: 1, gen: 1 }] },
+      link: { title: 'Novo link', sub: 'Aparece para todos os colaboradores.', list: 'links', fields: [
+        { n: 'titulo', l: 'Título *', req: 1, full: 1 }, { n: 'url', l: 'Endereço (URL) *', t: 'url', req: 1, full: 1 },
+        { n: 'cat', l: 'Categoria', opts: ['Drive', 'Asana', 'Anúncios', 'Site', 'Outro'] }] }
+    };
+    var clModal = document.getElementById('clModal'), clmForm = document.getElementById('clmForm'), clmErr = document.getElementById('clmErr'), curForm = null;
+    function openForm(key) {
+      curForm = FORMS[key];
+      document.getElementById('clmTitle').textContent = curForm.title;
+      document.getElementById('clmSub').textContent = curForm.sub;
+      document.getElementById('clmFields').innerHTML = curForm.fields.map(function(f) {
+        var inp = f.opts ? '<select name="' + f.n + '">' + f.opts.map(function(o) { return '<option>' + o + '</option>'; }).join('') + '</select>'
+          : '<input type="' + (f.t || 'text') + '" name="' + f.n + '">';
+        var cell = '<label>' + f.l + inp + '</label>';
+        if (f.gen) return '<div class="full cf-row"><div>' + cell + '</div><button type="button" class="cf-mini" data-gen="1">Gerar</button></div>';
+        return '<div' + (f.full ? ' class="full"' : '') + '>' + cell + '</div>';
+      }).join('');
+      clmErr.style.display = 'none'; clModal.classList.add('open'); clModal.scrollTop = 0;
+    }
+    function closeForm() { clModal.classList.remove('open'); curForm = null; }
+    document.getElementById('clmClose').addEventListener('click', closeForm);
+    document.getElementById('clmCancel').addEventListener('click', closeForm);
+    clModal.addEventListener('click', function(e) { if (e.target === clModal) closeForm(); });
+    document.getElementById('clmFields').addEventListener('click', function(ev) {
+      if (!ev.target.closest('[data-gen]')) return;
+      var c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '';
+      for (var i = 0; i < 10; i++) s += c[Math.floor(Math.random() * c.length)];
+      clmForm.elements['senha'].value = s;
+    });
+    clmForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!curForm) return;
+      var data = { id: 'i' + Date.now() }, emp = cl.emp;
+      for (var i = 0; i < curForm.fields.length; i++) {
+        var f = curForm.fields[i], v = clmForm.elements[f.n].value.trim();
+        if (f.req && !v) { clmErr.textContent = 'Preencha: ' + f.l.replace(/ \*.*/, '') + '.'; clmErr.style.display = 'block'; return; }
+        if (f.t === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) { clmErr.textContent = 'E-mail inválido.'; clmErr.style.display = 'block'; return; }
+        if (f.t === 'url' && v) { if (!/^https?:\/\//i.test(v)) v = 'https://' + v; }
+        data[f.n] = v;
+      }
+      if (curForm.list === 'colabs') {
+        var lg = data.email.toLowerCase();
+        if (data.senha.length < 6) { clmErr.textContent = 'A senha precisa ter ao menos 6 caracteres.'; clmErr.style.display = 'block'; return; }
+        if (lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg || (x.colabs || []).some(function(c) { return c.email.toLowerCase() === lg; }); })) { clmErr.textContent = 'Esse e-mail já tem acesso.'; clmErr.style.display = 'block'; return; }
+        data.ativo = true;
+      }
+      (emp[curForm.list] = emp[curForm.list] || []).push(data);
+      persist(); var lbl = curForm.title; closeForm(); renderClient(); showToast('Salvo', lbl.replace('Novo ', '').replace('nova ', '') + ' adicionado.');
+    });
+
+    function renderClient() {
+      var e = cl.emp;
+      var keys = e.mods.concat(['clientes', 'colaboradores', 'links']);
+      if (keys.indexOf(cl.view) < 0) cl.view = keys[0];
+      var mods = e.mods.length;
+      document.getElementById('clNav').innerHTML = keys.map(function(k, i) {
+        return (i === mods ? '<div class="sb-sep"></div>' : '') +
+          '<button class="sb-item' + (k === cl.view ? ' active' : '') + '" data-k="' + k + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg></span><span class="label">' + TITLES[k] + '</span></button>';
+      }).join('');
+      document.getElementById('clTitle').textContent = TITLES[cl.view];
+      document.getElementById('clMain').innerHTML = CV[cl.view](e);
     }
     window.openClientPortal = function(emp, fromAdmin) {
-      clCur = emp; clFromAdmin = !!fromAdmin;
+      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null;
+      cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login } : (cl.user || { perfil: 'Administrador', email: emp.login });
       loginScreen.style.display = 'none';
       adminShell.classList.remove('active');
       clShell.classList.add('active');
       overlay.classList.add('open');
       document.body.style.overflow = 'hidden';
       document.getElementById('clCompany').textContent = emp.nome;
-      document.getElementById('clUser').textContent = emp.login;
+      document.getElementById('clAv').textContent = initials(emp.nome);
       document.getElementById('clBack').style.display = fromAdmin ? '' : 'none';
-      var tabs = document.getElementById('clTabs');
-      tabs.innerHTML = emp.mods.map(function(k) { return '<button class="cl-tab" data-k="' + k + '">' + MODS[k] + '</button>'; }).join('');
-      tabs.onclick = function(ev) { var b = ev.target.closest('.cl-tab'); if (b) showClientView(b.getAttribute('data-k')); };
-      showClientView(emp.mods[0]);
+      renderClient();
     };
+    // login: titular da empresa ou colaborador cadastrado
+    window.apexxClientLogin = function(email, pass) {
+      var lg = email.toLowerCase(), i, emp, c;
+      for (i = 0; i < empresas.length; i++) {
+        emp = empresas[i];
+        if (emp.login === lg && emp.senha === pass) { cl.user = { perfil: 'Administrador', email: emp.login }; openClientPortal(emp, false); return true; }
+        c = (emp.colabs || []).filter(function(x) { return x.email.toLowerCase() === lg && x.senha === pass && x.ativo !== false; })[0];
+        if (c) { cl.user = { perfil: c.perfil, email: c.email, nome: c.nome }; openClientPortal(emp, false); return true; }
+      }
+      return false;
+    };
+    document.getElementById('clNav').addEventListener('click', function(ev) {
+      var b = ev.target.closest('.sb-item'); if (!b) return;
+      cl.view = b.getAttribute('data-k'); renderClient();
+    });
+    document.getElementById('clToggle').addEventListener('click', function() { clSb.classList.toggle('collapsed'); });
     document.getElementById('clMain').addEventListener('click', function(ev) {
       var b = ev.target.closest('button'); if (!b) return;
-      if (b.getAttribute('data-r')) {
+      var emp = cl.emp;
+      if (b.getAttribute('data-add')) { openForm(b.getAttribute('data-add')); }
+      else if (b.getAttribute('data-del')) {
+        var p = b.getAttribute('data-del').split(':');
+        if (!confirm('Confirmar exclusão?')) return;
+        emp[p[0]] = (emp[p[0]] || []).filter(function(x) { return x.id !== p[1]; });
+        persist(); renderClient();
+      } else if (b.getAttribute('data-tog')) {
+        (emp.colabs || []).forEach(function(c) { if (c.id === b.getAttribute('data-tog')) c.ativo = c.ativo === false; });
+        persist(); renderClient();
+      } else if (b.getAttribute('data-r')) {
         var it = b.closest('.cl-item'), ok = b.getAttribute('data-r') === 'ok';
         it.querySelector('.st').innerHTML = ok ? pill('ok', 'Aprovado') : pill('bad', 'Ajuste solicitado');
         it.querySelectorAll('button').forEach(function(x) { x.style.display = 'none'; });
@@ -1808,13 +1967,13 @@
         showToast('Relatório', 'Download disponível quando a geração real for conectada.');
       }
     });
-    function leaveClient() { clShell.classList.remove('active'); clCur = null; }
+    function leaveClient() { clShell.classList.remove('active'); clModal.classList.remove('open'); cl.emp = null; }
     document.getElementById('clBack').addEventListener('click', function() {
       leaveClient(); adminShell.classList.add('active');
       document.querySelector('.sb-item[data-view="clientes"]').click();
     });
     document.getElementById('clLogout').addEventListener('click', function() {
-      var back = clFromAdmin; leaveClient();
+      var back = cl.fromAdmin; leaveClient(); cl.user = null;
       if (back) { adminShell.classList.add('active'); }
       else { loginForm.reset(); loginScreen.style.display = 'flex'; }
     });
