@@ -1262,6 +1262,10 @@
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span>
           <span class="label">Clientes</span>
         </button>
+        <button class="sb-item" data-view="dominios">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+          <span class="label">Domínios</span>
+        </button>
         <button class="sb-item" data-view="suporte">
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
           <span class="label">Suporte</span>
@@ -1286,6 +1290,31 @@
             <div class="dot-av">AD</div>
             <span>admin@apexx.com</span>
           </div>
+        </div>
+      </div>
+
+      <!-- MODAL: novo domínio -->
+      <div class="sys-modal" id="domModal">
+        <div class="sys-box" style="max-width:520px;">
+          <div class="sys-head">
+            <div><h3>Novo domínio</h3><p>Vincule um domínio a uma empresa e informe para onde ele deve apontar.</p></div>
+            <button class="sys-x" id="domClose" type="button" aria-label="Fechar">&times;</button>
+          </div>
+          <form id="domForm" class="cf" novalidate>
+            <div class="sys-body">
+              <div class="cf-grid">
+                <div class="full"><label>Domínio *<input type="text" name="dominio" placeholder="app.empresa.com.br"></label></div>
+                <div class="full"><label>Empresa *<select name="empresa"></select></label></div>
+                <div><label>Tipo de registro<select name="tipo"><option>CNAME</option><option>A</option></select></label></div>
+                <div><label>Destino *<input type="text" name="destino" placeholder="cname.apexx.app ou IP"></label></div>
+              </div>
+              <div class="cf-err" id="domErr"></div>
+            </div>
+            <div class="sys-foot">
+              <button type="button" class="btn-ghost" id="domCancel">Cancelar</button>
+              <button type="submit" class="login-btn">Adicionar domínio</button>
+            </div>
+          </form>
         </div>
       </div>
 
@@ -1325,8 +1354,8 @@
                 <div class="cf-t">Plano e cobrança</div>
                 <div class="cf-grid">
                   <div><label>Plano<select name="plano"><option>Essencial</option><option selected>Operação</option></select></label></div>
-                  <div><label>Ciclo<select name="ciclo"><option>Mensal</option><option>Anual</option></select></label></div>
-                  <div><label>Dia de vencimento<input type="number" name="venc" min="1" max="28" value="10"></label></div>
+                  <div><label>Forma de cobrança<select name="ciclo"><option>Mensal</option><option>Semestral</option><option>Anual</option><option>Vitalício</option></select></label></div>
+                  <div id="cfVencWrap"><label>Dia de vencimento<input type="number" name="venc" min="1" max="28" value="10"></label></div>
                   <div><label>Status<select name="status"><option>Ativo</option><option>Pendente</option><option>Suspenso</option></select></label></div>
                 </div>
               </div>
@@ -1531,6 +1560,27 @@
         </div>
       </section>
 
+      <!-- ================= DOMÍNIOS ================= -->
+      <section class="admin-view" data-view="dominios">
+        <div class="view-head view-head-row">
+          <div>
+            <h2>Domínios</h2>
+            <p>Apontamentos de domínio de cada empresa. Cadastre, informe o destino do DNS e verifique se já está apontando.</p>
+          </div>
+          <button class="btn btn-primary" id="newDomBtn">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+            Novo domínio
+          </button>
+        </div>
+        <div class="toolbar-row"><span class="pill pico" id="domCount"><i></i>0 domínios</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Domínio</th><th>Empresa</th><th>Tipo</th><th>Destino</th><th>Status</th><th>Última verificação</th><th>Ações</th></tr></thead>
+            <tbody id="dominiosBody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- ================= SUPORTE ================= -->
       <section class="admin-view" data-view="suporte">
         <div class="view-head">
@@ -1642,7 +1692,7 @@
     var navItems = document.querySelectorAll('.sb-item[data-view]');
     var views = document.querySelectorAll('.admin-view[data-view]');
     var topbarTitle = document.getElementById('topbarTitle');
-    var titles = { dashboard: 'Dashboard', leads: 'Interessados', clientes: 'Clientes', suporte: 'Suporte & feedback' };
+    var titles = { dashboard: 'Dashboard', leads: 'Interessados', clientes: 'Clientes', dominios: 'Domínios', suporte: 'Suporte & feedback' };
     navItems.forEach(function(item) {
       item.addEventListener('click', function() {
         var target = item.getAttribute('data-view');
@@ -1677,7 +1727,7 @@
         tr.setAttribute('data-id', e.id);
         tr.innerHTML =
           '<td><div class="name-cell"><div class="avatar-sm" style="background:' + e.cor + ';">' + esc(initials(e.nome)) + '</div><div><div class="cell-main">' + esc(e.nome) + '</div><div class="cell-sub">' + esc(e.dominio || e.segmento || '') + '</div></div></div></td>' +
-          '<td>' + esc(e.resp) + '</td><td class="dim">' + esc(e.email) + '</td><td>' + esc(e.plano) + '</td>' +
+          '<td>' + esc(e.resp) + '</td><td class="dim">' + esc(e.email) + '</td><td>' + esc(e.plano) + '<div class="cell-sub">' + esc(e.ciclo || '') + '</div></td>' +
           '<td class="dim">' + fmtDate(e.criado) + '</td>' +
           '<td><span class="pill ' + (pillOf[e.status] || 'gray') + '"><i></i>' + esc(e.status) + '</span></td>' +
           '<td><div class="row-act"><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div></td>';
@@ -1706,12 +1756,14 @@
     var clientForm = document.getElementById('clientForm');
     var cfErr = document.getElementById('cfErr');
     function openClientModal() { clientModal.classList.add('open'); clientModal.scrollTop = 0; }
-    function closeClientModal() { clientModal.classList.remove('open'); clientForm.reset(); cfErr.style.display = 'none'; }
+    function closeClientModal() { clientModal.classList.remove('open'); clientForm.reset(); syncCiclo(); cfErr.style.display = 'none'; }
     document.getElementById('newClientBtn').addEventListener('click', openClientModal);
     document.getElementById('clientModalClose').addEventListener('click', closeClientModal);
     document.getElementById('clientModalCancel').addEventListener('click', closeClientModal);
     clientModal.addEventListener('click', function(e) { if (e.target === clientModal) closeClientModal(); });
     document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && clientModal.classList.contains('open')) closeClientModal(); });
+    function syncCiclo() { var vit = clientForm.elements['ciclo'].value === 'Vitalício'; document.getElementById('cfVencWrap').style.display = vit ? 'none' : ''; }
+    clientForm.elements['ciclo'].addEventListener('change', syncCiclo);
     document.getElementById('cfGen').addEventListener('click', function() {
       var c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '';
       for (var i = 0; i < 10; i++) s += c[Math.floor(Math.random() * c.length)];
@@ -1735,7 +1787,7 @@
         id: 'e' + Date.now(), criado: Date.now(), cor: COLORS[empresas.length % COLORS.length],
         nome: v('nome'), cnpj: v('cnpj'), segmento: v('segmento'), dominio: v('dominio'), cidade: v('cidade'),
         resp: v('resp'), tel: v('tel'), email: v('email'),
-        plano: f['plano'].value, ciclo: f['ciclo'].value, venc: v('venc'), status: f['status'].value,
+        plano: f['plano'].value, ciclo: f['ciclo'].value, venc: f['ciclo'].value === 'Vitalício' ? '' : v('venc'), status: f['status'].value,
         mods: mods, clientes: [], colabs: [], links: [],
         login: lg, senha: v('senha')
       };
@@ -1752,6 +1804,80 @@
       openClientPortal(emp, false);
       return true;
     };
+
+    // ------------------------------------------------------------------
+    // Domínios: apontamentos por empresa, com verificação de DNS real.
+    // ------------------------------------------------------------------
+    var DOM_KEY = 'apexx_dominios_v1';
+    var dominios = (function() { try { return JSON.parse(localStorage.getItem(DOM_KEY)) || []; } catch (e) { return []; } })();
+    function saveDominios() { try { localStorage.setItem(DOM_KEY, JSON.stringify(dominios)); } catch (e) {} }
+    var domBody = document.getElementById('dominiosBody');
+    var domModal = document.getElementById('domModal');
+    var domForm = document.getElementById('domForm');
+    var domErr = document.getElementById('domErr');
+    var domPill = { 'Ativo': 'ok', 'Pendente': 'warn', 'Erro': 'bad' };
+    function empNome(id) { var x = empresas.filter(function(e) { return e.id === id; })[0]; return x ? x.nome : null; }
+    function renderDominios() {
+      var n = dominios.length;
+      document.getElementById('domCount').textContent = n + (n === 1 ? ' domínio' : ' domínios');
+      if (!n) { domBody.innerHTML = '<tr><td colspan="7" class="dim" style="text-align:center;padding:30px;">Nenhum domínio cadastrado. Clique em “Novo domínio” para apontar o primeiro.</td></tr>'; return; }
+      domBody.innerHTML = dominios.map(function(d) {
+        var en = empNome(d.empresa);
+        return '<tr data-id="' + d.id + '">' +
+          '<td><div class="cell-main">' + esc(d.dominio) + '</div></td>' +
+          '<td>' + (en ? esc(en) : '<span class="dim">— (empresa removida)</span>') + '</td>' +
+          '<td><span class="mono" style="font-size:12px;">' + esc(d.tipo) + '</span></td>' +
+          '<td class="dim"><span class="mono" style="font-size:12px;">' + esc(d.destino) + '</span></td>' +
+          '<td><span class="pill ' + (domPill[d.status] || 'gray') + '"><i></i>' + esc(d.status) + '</span></td>' +
+          '<td class="dim">' + (d.verificado ? new Date(d.verificado).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'nunca') + '</td>' +
+          '<td><div class="row-act"><button type="button" data-a="check">Verificar DNS</button><button type="button" class="del" data-a="del">Remover</button></div></td></tr>';
+      }).join('');
+    }
+    function fillEmpSelect() {
+      var sel = domForm.elements['empresa'];
+      sel.innerHTML = empresas.length ? empresas.map(function(e) { return '<option value="' + e.id + '">' + esc(e.nome) + '</option>'; }).join('') : '<option value="">Cadastre uma empresa primeiro</option>';
+    }
+    function openDomModal() { fillEmpSelect(); domErr.style.display = 'none'; domModal.classList.add('open'); domModal.scrollTop = 0; }
+    function closeDomModal() { domModal.classList.remove('open'); domForm.reset(); domErr.style.display = 'none'; }
+    document.getElementById('newDomBtn').addEventListener('click', openDomModal);
+    document.getElementById('domClose').addEventListener('click', closeDomModal);
+    document.getElementById('domCancel').addEventListener('click', closeDomModal);
+    domModal.addEventListener('click', function(e) { if (e.target === domModal) closeDomModal(); });
+    domForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var f = domForm.elements, d = f['dominio'].value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      var dest = f['destino'].value.trim().toLowerCase().replace(/\.$/, '');
+      var bad = function(m) { domErr.textContent = m; domErr.style.display = 'block'; };
+      if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d)) return bad('Informe um domínio válido, ex.: app.empresa.com.br.');
+      if (!f['empresa'].value) return bad('Escolha a empresa que vai usar este domínio.');
+      if (!dest) return bad('Informe o destino do apontamento.');
+      if (dominios.some(function(x) { return x.dominio === d; })) return bad('Esse domínio já está cadastrado.');
+      dominios.push({ id: 'd' + Date.now(), dominio: d, empresa: f['empresa'].value, tipo: f['tipo'].value, destino: dest, status: 'Pendente', verificado: null });
+      saveDominios(); renderDominios(); closeDomModal();
+      showToast('Domínio adicionado', d + ' · aponte o DNS e clique em Verificar.');
+    });
+    domBody.addEventListener('click', function(ev) {
+      var b = ev.target.closest('button[data-a]'); if (!b) return;
+      var id = b.closest('tr').getAttribute('data-id');
+      var d = dominios.filter(function(x) { return x.id === id; })[0]; if (!d) return;
+      if (b.getAttribute('data-a') === 'del') {
+        if (!confirm('Remover o domínio "' + d.dominio + '"?')) return;
+        dominios = dominios.filter(function(x) { return x.id !== id; }); saveDominios(); renderDominios(); return;
+      }
+      b.disabled = true; b.textContent = 'Verificando…';
+      var type = d.tipo === 'A' ? 'A' : 'CNAME';
+      fetch('https://dns.google/resolve?name=' + encodeURIComponent(d.dominio) + '&type=' + type)
+        .then(function(r) { return r.json(); })
+        .then(function(j) {
+          var ans = (j.Answer || []).map(function(a) { return String(a.data).toLowerCase().replace(/\.$/, ''); });
+          var ok = ans.indexOf(d.destino) >= 0;
+          d.status = ok ? 'Ativo' : (ans.length ? 'Erro' : 'Pendente');
+          d.verificado = Date.now(); saveDominios(); renderDominios();
+          showToast(ok ? 'Domínio ativo' : 'DNS não confere', ok ? d.dominio + ' aponta para ' + d.destino : (ans.length ? 'Encontrado: ' + ans.join(', ') : 'Nenhum registro ' + type + ' encontrado ainda.'));
+        })
+        .catch(function() { renderDominios(); showToast('Sem consulta DNS', 'Não foi possível consultar agora. Tente de novo.'); });
+    });
+    renderDominios();
 
     // ------------------------------------------------------------------
     // Portal do cliente: menu lateral, módulos, clientes da empresa,
