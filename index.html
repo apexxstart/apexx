@@ -844,6 +844,29 @@
   .cl-open { border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--zenite-3); color: var(--pico); text-decoration: none; }
   #clientShell.active { flex-direction: row; }
   #clientShell .admin-main { position: relative; }
+  .cf textarea { width: 100%; margin-top: 5px; background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--papel); font-size: 13.5px; font-family: 'IBM Plex Sans', sans-serif; resize: vertical; }
+  .cf textarea:focus { outline: none; border-color: var(--pico); }
+  .tk-row { cursor: pointer; }
+  .tk-thread { display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; padding: 4px 2px; }
+  .tk-msg { border: 1px solid var(--line); border-radius: 11px; padding: 11px 14px; background: var(--zenite); max-width: 88%; }
+  .tk-msg.eq { align-self: flex-end; background: rgba(227,168,59,0.08); border-color: rgba(227,168,59,0.25); }
+  .tk-who { display: flex; justify-content: space-between; gap: 14px; font-size: 11.5px; color: var(--grafite-dim); margin-bottom: 5px; }
+  .tk-who b { color: var(--papel); font-size: 12px; }
+  .tk-txt { font-size: 13.5px; line-height: 1.5; }
+  .tk-actions { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 12px; }
+  .tk-st select { margin-top: 5px; min-width: 150px; }
+  #dnsModal .table-wrap { overflow-x: auto; }
+  .cp { background: none; border: 1px solid var(--line); color: var(--grafite); border-radius: 6px; font-size: 10.5px; padding: 2px 7px; margin-left: 6px; cursor: pointer; font-family: inherit; }
+  .cp:hover { color: var(--pico); border-color: var(--pico); }
+  .logo-up { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo-prev { width: 120px; height: 56px; border: 1px dashed var(--line); border-radius: 9px; background: var(--zenite); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--grafite-dim); font-size: 11px; }
+  .logo-prev img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .sidebar.wl .sb-head .word { display: none; }
+  .sidebar.wl .sb-head img { height: 28px; max-width: 150px; object-fit: contain; }
+  .sidebar.wl.collapsed .sb-head img { width: 28px; max-width: 28px; }
+  .login-brand.wl .word { display: none; }
+  .login-brand.wl img { height: 40px; max-width: 220px; object-fit: contain; }
+
   /* ---------- scroll reveal ---------- */
   .reveal-io {
     opacity: 0;
@@ -1295,9 +1318,9 @@
 
       <!-- MODAL: novo domínio -->
       <div class="sys-modal" id="domModal">
-        <div class="sys-box" style="max-width:520px;">
+        <div class="sys-box" style="max-width:480px;">
           <div class="sys-head">
-            <div><h3>Novo domínio</h3><p>Vincule um domínio a uma empresa e informe para onde ele deve apontar.</p></div>
+            <div><h3>Novo domínio</h3><p>Escolha a empresa e o domínio. Os dados de apontamento aparecem em seguida.</p></div>
             <button class="sys-x" id="domClose" type="button" aria-label="Fechar">&times;</button>
           </div>
           <form id="domForm" class="cf" novalidate>
@@ -1305,16 +1328,59 @@
               <div class="cf-grid">
                 <div class="full"><label>Domínio *<input type="text" name="dominio" placeholder="app.empresa.com.br"></label></div>
                 <div class="full"><label>Empresa *<select name="empresa"></select></label></div>
-                <div><label>Tipo de registro<select name="tipo"><option>CNAME</option><option>A</option></select></label></div>
-                <div><label>Destino *<input type="text" name="destino" placeholder="cname.apexx.app ou IP"></label></div>
               </div>
               <div class="cf-err" id="domErr"></div>
             </div>
             <div class="sys-foot">
               <button type="button" class="btn-ghost" id="domCancel">Cancelar</button>
-              <button type="submit" class="login-btn">Adicionar domínio</button>
+              <button type="submit" class="login-btn">Continuar</button>
             </div>
           </form>
+        </div>
+      </div>
+
+      <!-- MODAL: dados de DNS -->
+      <div class="sys-modal" id="dnsModal">
+        <div class="sys-box" style="max-width:760px;">
+          <div class="sys-head">
+            <div><h3 id="dnsTitle"></h3><p id="dnsHelp"></p></div>
+            <div style="display:flex;align-items:center;gap:10px;"><span id="dnsStatus"></span><button class="sys-x" id="dnsClose" type="button" aria-label="Fechar">&times;</button></div>
+          </div>
+          <div class="sys-body">
+            <div class="table-wrap" style="margin-top:8px;">
+              <table>
+                <thead><tr><th>Tipo</th><th>Nome</th><th>Valor</th><th>Situação</th></tr></thead>
+                <tbody id="dnsRows"></tbody>
+              </table>
+            </div>
+            <div class="cl-note">O DNS pode levar de alguns minutos a algumas horas para propagar. Depois de criar os registros, clique em “Verificar agora”.</div>
+          </div>
+          <div class="sys-foot">
+            <button type="button" class="btn-ghost" id="dnsDone">Fechar</button>
+            <button type="button" class="login-btn" id="dnsCheck">Verificar agora</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL: chamado -->
+      <div class="sys-modal" id="tkModal">
+        <div class="sys-box" style="max-width:680px;">
+          <div class="sys-head">
+            <div><h3 id="tkTitle"></h3><p id="tkMeta"></p></div>
+            <button class="sys-x" id="tkClose" type="button" aria-label="Fechar">&times;</button>
+          </div>
+          <div class="sys-body cf">
+            <div class="tk-thread" id="tkThread"></div>
+            <form id="tkForm" style="margin-top:14px;">
+              <label>Responder<textarea id="tkReply" rows="4" placeholder="Escreva a resposta para o cliente…"></textarea></label>
+              <div class="tk-actions">
+                <label class="tk-st">Status
+                  <select id="tkStatus"><option>Aberto</option><option>Em andamento</option><option>Resolvido</option></select>
+                </label>
+                <button type="submit" class="login-btn" style="width:auto;padding:10px 20px;margin:0;">Enviar resposta</button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
 
@@ -1330,6 +1396,18 @@
           </div>
           <form id="clientForm" class="cf" novalidate>
             <div class="sys-body">
+              <div class="cf-sec">
+                <div class="cf-t">Identidade (white label)</div>
+                <div class="logo-up">
+                  <div class="logo-prev" id="cfLogoPrev">Sem logo</div>
+                  <div>
+                    <label class="cf-mini" style="display:inline-block;">Enviar logo<input type="file" id="cfLogoFile" accept="image/*" hidden></label>
+                    <button type="button" class="cf-mini" id="cfLogoRm" style="display:none;">Remover</button>
+                    <div class="cl-note" style="margin-top:8px;">Substitui a logo da Apexx no portal e no login quando a empresa acessa pelo domínio dela.</div>
+                  </div>
+                </div>
+              </div>
+
               <div class="cf-sec">
                 <div class="cf-t">Dados da empresa</div>
                 <div class="cf-grid">
@@ -1387,7 +1465,7 @@
             </div>
             <div class="sys-foot">
               <button type="button" class="btn-ghost" id="clientModalCancel">Cancelar</button>
-              <button type="submit" class="login-btn">Cadastrar empresa</button>
+              <button type="submit" class="login-btn" id="cmOk">Cadastrar empresa</button>
             </div>
           </form>
         </div>
@@ -1397,7 +1475,6 @@
       <section class="admin-view active" data-view="dashboard">
         <div class="view-head">
           <h2>Como seus clientes usam o Apexx</h2>
-          <p>Uso de dados e atividade por cliente, já processado — sem precisar abrir a Vercel ou o banco de dados pra entender o que está acontecendo.</p>
         </div>
 
         <div class="kpi-grid">
@@ -1487,7 +1564,6 @@
       <section class="admin-view" data-view="leads">
         <div class="view-head">
           <h2>Lista de interessados</h2>
-          <p>Todo mundo que deixou contato no site esperando acesso ao Apexx aparece aqui, pronto pra equipe entrar em contato.</p>
         </div>
 
         <div class="toolbar-row">
@@ -1522,7 +1598,6 @@
         <div class="view-head view-head-row">
           <div>
             <h2>Clientes</h2>
-            <p>Empresas com acesso ativo ao Apexx.</p>
           </div>
           <button class="btn btn-primary" id="newClientBtn">
             <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -1565,7 +1640,6 @@
         <div class="view-head view-head-row">
           <div>
             <h2>Domínios</h2>
-            <p>Apontamentos de domínio de cada empresa. Cadastre, informe o destino do DNS e verifique se já está apontando.</p>
           </div>
           <button class="btn btn-primary" id="newDomBtn">
             <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -1585,7 +1659,6 @@
       <section class="admin-view" data-view="suporte">
         <div class="view-head">
           <h2>Suporte &amp; feedback</h2>
-          <p>Chamados, dúvidas e sugestões enviados pelos clientes.</p>
         </div>
 
         <div class="table-wrap">
@@ -1593,15 +1666,7 @@
             <thead>
               <tr><th>#</th><th>Cliente</th><th>Assunto</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th>Data</th></tr>
             </thead>
-            <tbody>
-              <tr><td class="dim">#128</td><td class="cell-main">Grupo Nortelab</td><td>Exportação de relatório trava em campanhas grandes</td><td><span class="pill bad"><i></i>Bug</span></td><td><span class="pill bad"><i></i>Alta</span></td><td><span class="pill warn"><i></i>Em andamento</span></td><td class="dim">22 set</td></tr>
-              <tr><td class="dim">#127</td><td class="cell-main">Clienteagência 1</td><td>Como convidar um novo membro da equipe?</td><td><span class="pill gray"><i></i>Dúvida</span></td><td><span class="pill gray"><i></i>Baixa</span></td><td><span class="pill ok"><i></i>Resolvido</span></td><td class="dim">21 set</td></tr>
-              <tr><td class="dim">#126</td><td class="cell-main">Agência Bússola</td><td>Sugestão: filtro por período no painel de aprovação</td><td><span class="pill pico"><i></i>Sugestão</span></td><td><span class="pill gray"><i></i>Baixa</span></td><td><span class="pill warn"><i></i>Em andamento</span></td><td class="dim">20 set</td></tr>
-              <tr><td class="dim">#125</td><td class="cell-main">Studio Marca Viva</td><td>Arquivo do Drive não sincroniza automaticamente</td><td><span class="pill bad"><i></i>Bug</span></td><td><span class="pill warn"><i></i>Média</span></td><td><span class="pill ok"><i></i>Resolvido</span></td><td class="dim">18 set</td></tr>
-              <tr><td class="dim">#124</td><td class="cell-main">Vetor Digital</td><td>Cobrança duplicada no último ciclo</td><td><span class="pill bad"><i></i>Bug</span></td><td><span class="pill bad"><i></i>Alta</span></td><td><span class="pill ok"><i></i>Resolvido</span></td><td class="dim">15 set</td></tr>
-              <tr><td class="dim">#123</td><td class="cell-main">Grupo Nortelab</td><td>Gostaria de um app mobile</td><td><span class="pill pico"><i></i>Sugestão</span></td><td><span class="pill gray"><i></i>Baixa</span></td><td><span class="pill gray"><i></i>Aberto</span></td><td class="dim">12 set</td></tr>
-              <tr><td class="dim">#122</td><td class="cell-main">Agência Bússola</td><td>Erro ao aprovar tarefa com anexo grande</td><td><span class="pill bad"><i></i>Bug</span></td><td><span class="pill warn"><i></i>Média</span></td><td><span class="pill gray"><i></i>Aberto</span></td><td class="dim">10 set</td></tr>
-            </tbody>
+            <tbody id="ticketsBody"></tbody>
           </table>
         </div>
       </section>
@@ -1730,7 +1795,7 @@
           '<td>' + esc(e.resp) + '</td><td class="dim">' + esc(e.email) + '</td><td>' + esc(e.plano) + '<div class="cell-sub">' + esc(e.ciclo || '') + '</div></td>' +
           '<td class="dim">' + fmtDate(e.criado) + '</td>' +
           '<td><span class="pill ' + (pillOf[e.status] || 'gray') + '"><i></i>' + esc(e.status) + '</span></td>' +
-          '<td><div class="row-act"><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div></td>';
+          '<td><div class="row-act"><button type="button" data-act="edit">Editar</button><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div></td>';
         tbody.insertBefore(tr, tbody.firstChild);
       });
       // cabeçalho com coluna de ações
@@ -1746,6 +1811,8 @@
         if (!confirm('Excluir a empresa "' + emp.nome + '"?')) return;
         empresas = empresas.filter(function(x) { return x.id !== id; });
         saveEmpresas(empresas); renderEmpresas(); showToast('Empresa excluída', emp.nome);
+      } else if (b.getAttribute('data-act') === 'edit') {
+        openClientModal(emp);
       } else {
         openClientPortal(emp, true);
       }
@@ -1755,9 +1822,44 @@
     var clientModal = document.getElementById('clientModal');
     var clientForm = document.getElementById('clientForm');
     var cfErr = document.getElementById('cfErr');
-    function openClientModal() { clientModal.classList.add('open'); clientModal.scrollTop = 0; }
-    function closeClientModal() { clientModal.classList.remove('open'); clientForm.reset(); syncCiclo(); cfErr.style.display = 'none'; }
-    document.getElementById('newClientBtn').addEventListener('click', openClientModal);
+    var editId = null, logoData = '';
+    var logoPrev = document.getElementById('cfLogoPrev');
+    function setLogo(d) {
+      logoData = d || '';
+      logoPrev.innerHTML = logoData ? '<img src="' + logoData + '" alt="">' : 'Sem logo';
+      document.getElementById('cfLogoRm').style.display = logoData ? '' : 'none';
+    }
+    function openClientModal(emp) {
+      editId = emp ? emp.id : null; clientForm.reset();
+      var f = clientForm.elements;
+      if (emp) {
+        ['nome', 'cnpj', 'segmento', 'dominio', 'cidade', 'resp', 'tel', 'email', 'plano', 'ciclo', 'venc', 'status', 'login', 'senha'].forEach(function(n) { f[n].value = emp[n] == null ? '' : emp[n]; });
+        clientForm.querySelectorAll('input[name=mod]').forEach(function(i) { i.checked = emp.mods.indexOf(i.value) >= 0; });
+      }
+      setLogo(emp && emp.logo); syncCiclo();
+      document.getElementById('cmTitle').textContent = emp ? 'Editar empresa' : 'Nova empresa';
+      document.getElementById('cmOk').textContent = emp ? 'Salvar alterações' : 'Cadastrar empresa';
+      cfErr.style.display = 'none'; clientModal.classList.add('open'); clientModal.scrollTop = 0;
+    }
+    function closeClientModal() { clientModal.classList.remove('open'); clientForm.reset(); editId = null; setLogo(''); syncCiclo(); cfErr.style.display = 'none'; }
+    document.getElementById('cfLogoFile').addEventListener('change', function() {
+      var file = this.files[0]; this.value = ''; if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { fail('Imagem muito grande (máx. 4 MB).'); return; }
+      var reader = new FileReader();
+      reader.onload = function() {
+        var im = new Image();
+        im.onload = function() {
+          var s = Math.min(1, 400 / im.width, 160 / im.height), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); setLogo(c.toDataURL('image/png')); cfErr.style.display = 'none';
+        };
+        im.onerror = function() { fail('Arquivo de imagem inválido.'); };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('cfLogoRm').addEventListener('click', function() { setLogo(''); });
+    document.getElementById('newClientBtn').addEventListener('click', function() { openClientModal(); });
     document.getElementById('clientModalClose').addEventListener('click', closeClientModal);
     document.getElementById('clientModalCancel').addEventListener('click', closeClientModal);
     clientModal.addEventListener('click', function(e) { if (e.target === clientModal) closeClientModal(); });
@@ -1780,19 +1882,21 @@
       if (!/^\S+@\S+\.\S+$/.test(v('login'))) return fail('Informe um e-mail de login válido.', f['login']);
       if (v('senha').length < 6) return fail('A senha precisa ter ao menos 6 caracteres.', f['senha']);
       var lg = v('login').toLowerCase();
-      if (lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg; })) return fail('Esse e-mail de login já está em uso.', f['login']);
+      if (lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg && x.id !== editId; })) return fail('Esse e-mail de login já está em uso.', f['login']);
       var mods = Array.prototype.map.call(clientForm.querySelectorAll('input[name=mod]:checked'), function(i) { return i.value; });
       if (!mods.length) return fail('Libere ao menos um módulo.');
+      var base = editId ? empresas.filter(function(x) { return x.id === editId; })[0] : null;
       var emp = {
-        id: 'e' + Date.now(), criado: Date.now(), cor: COLORS[empresas.length % COLORS.length],
+        id: base ? base.id : 'e' + Date.now(), criado: base ? base.criado : Date.now(), cor: base ? base.cor : COLORS[empresas.length % COLORS.length], logo: logoData,
         nome: v('nome'), cnpj: v('cnpj'), segmento: v('segmento'), dominio: v('dominio'), cidade: v('cidade'),
         resp: v('resp'), tel: v('tel'), email: v('email'),
         plano: f['plano'].value, ciclo: f['ciclo'].value, venc: f['ciclo'].value === 'Vitalício' ? '' : v('venc'), status: f['status'].value,
-        mods: mods, clientes: [], colabs: [], links: [],
+        mods: mods, clientes: base ? base.clientes : [], colabs: base ? base.colabs : [], links: base ? base.links : [],
         login: lg, senha: v('senha')
       };
-      empresas.push(emp); saveEmpresas(empresas); renderEmpresas();
-      showToast('Empresa cadastrada', emp.nome + ' · acesso: ' + emp.login);
+      if (base) empresas[empresas.indexOf(base)] = emp; else empresas.push(emp);
+      saveEmpresas(empresas); renderEmpresas(); renderDominios();
+      showToast(base ? 'Empresa atualizada' : 'Empresa cadastrada', emp.nome + ' · acesso: ' + emp.login);
       closeClientModal();
     });
     renderEmpresas();
@@ -1806,8 +1910,11 @@
     };
 
     // ------------------------------------------------------------------
-    // Domínios: apontamentos por empresa, com verificação de DNS real.
+    // Domínios: apontamentos por empresa, com dados de DNS (A/CNAME + TXT)
+    // e verificação real via DNS público.
     // ------------------------------------------------------------------
+    var DNS_CNAME = 'cname.apexx.app';   // destino para subdomínios
+    var DNS_A = '76.76.21.21';           // destino para domínio raiz
     var DOM_KEY = 'apexx_dominios_v1';
     var dominios = (function() { try { return JSON.parse(localStorage.getItem(DOM_KEY)) || []; } catch (e) { return []; } })();
     function saveDominios() { try { localStorage.setItem(DOM_KEY, JSON.stringify(dominios)); } catch (e) {} }
@@ -1815,22 +1922,37 @@
     var domModal = document.getElementById('domModal');
     var domForm = document.getElementById('domForm');
     var domErr = document.getElementById('domErr');
+    var dnsModal = document.getElementById('dnsModal');
     var domPill = { 'Ativo': 'ok', 'Pendente': 'warn', 'Erro': 'bad' };
+    var dnsCur = null;
     function empNome(id) { var x = empresas.filter(function(e) { return e.id === id; })[0]; return x ? x.nome : null; }
+    function baseLen(dom) {
+      var p = dom.split('.');
+      return (p.length >= 3 && ['com', 'net', 'org', 'gov', 'edu'].indexOf(p[p.length - 2]) >= 0 && p[p.length - 1].length === 2) ? 3 : 2;
+    }
+    function isApex(dom) { return dom.split('.').length <= baseLen(dom); }
+    function relName(full, dom) { var l = full.split('.'); return l.slice(0, l.length - baseLen(dom)).join('.'); }
+    function recordsFor(d) {
+      var apex = isApex(d.dominio), txtFull = '_apexx.' + d.dominio;
+      return [
+        { k: 'main', tipo: apex ? 'A' : 'CNAME', nome: apex ? '@' : relName(d.dominio, d.dominio), valor: apex ? DNS_A : DNS_CNAME, full: d.dominio },
+        { k: 'txt', tipo: 'TXT', nome: relName(txtFull, d.dominio), valor: 'apexx-verify=' + d.token, full: txtFull }
+      ];
+    }
     function renderDominios() {
       var n = dominios.length;
       document.getElementById('domCount').textContent = n + (n === 1 ? ' domínio' : ' domínios');
       if (!n) { domBody.innerHTML = '<tr><td colspan="7" class="dim" style="text-align:center;padding:30px;">Nenhum domínio cadastrado. Clique em “Novo domínio” para apontar o primeiro.</td></tr>'; return; }
       domBody.innerHTML = dominios.map(function(d) {
-        var en = empNome(d.empresa);
+        var en = empNome(d.empresa), r = recordsFor(d)[0];
         return '<tr data-id="' + d.id + '">' +
           '<td><div class="cell-main">' + esc(d.dominio) + '</div></td>' +
           '<td>' + (en ? esc(en) : '<span class="dim">— (empresa removida)</span>') + '</td>' +
-          '<td><span class="mono" style="font-size:12px;">' + esc(d.tipo) + '</span></td>' +
-          '<td class="dim"><span class="mono" style="font-size:12px;">' + esc(d.destino) + '</span></td>' +
+          '<td><span class="mono" style="font-size:12px;">' + r.tipo + '</span></td>' +
+          '<td class="dim"><span class="mono" style="font-size:12px;">' + esc(r.valor) + '</span></td>' +
           '<td><span class="pill ' + (domPill[d.status] || 'gray') + '"><i></i>' + esc(d.status) + '</span></td>' +
           '<td class="dim">' + (d.verificado ? new Date(d.verificado).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'nunca') + '</td>' +
-          '<td><div class="row-act"><button type="button" data-a="check">Verificar DNS</button><button type="button" class="del" data-a="del">Remover</button></div></td></tr>';
+          '<td><div class="row-act"><button type="button" data-a="dns">Ver DNS</button><button type="button" class="del" data-a="del">Remover</button></div></td></tr>';
       }).join('');
     }
     function fillEmpSelect() {
@@ -1843,18 +1965,60 @@
     document.getElementById('domClose').addEventListener('click', closeDomModal);
     document.getElementById('domCancel').addEventListener('click', closeDomModal);
     domModal.addEventListener('click', function(e) { if (e.target === domModal) closeDomModal(); });
+
+    // painel com os dados de apontamento (estilo Vercel)
+    function renderDns() {
+      var d = dnsCur; if (!d) return;
+      document.getElementById('dnsTitle').textContent = d.dominio;
+      document.getElementById('dnsStatus').innerHTML = '<span class="pill ' + (domPill[d.status] || 'gray') + '"><i></i>' + esc(d.status) + '</span>';
+      var apex = isApex(d.dominio);
+      document.getElementById('dnsHelp').textContent = apex
+        ? 'Domínio raiz: crie o registro A e o TXT no provedor onde o domínio foi registrado.'
+        : 'Subdomínio: crie o registro CNAME e o TXT no provedor onde o domínio foi registrado.';
+      document.getElementById('dnsRows').innerHTML = recordsFor(d).map(function(r) {
+        var st = d.chk && d.chk[r.k] != null ? (d.chk[r.k] ? '<span class="pill ok"><i></i>Confere</span>' : '<span class="pill warn"><i></i>Não encontrado</span>') : '<span class="pill gray"><i></i>—</span>';
+        return '<tr><td><span class="mono">' + r.tipo + '</span></td><td><span class="mono">' + esc(r.nome) + '</span> <button class="cp" data-cp="' + esc(r.nome) + '">Copiar</button></td>' +
+          '<td><span class="mono">' + esc(r.valor) + '</span> <button class="cp" data-cp="' + esc(r.valor) + '">Copiar</button></td><td>' + st + '</td></tr>';
+      }).join('');
+    }
+    function openDns(d) { dnsCur = d; renderDns(); dnsModal.classList.add('open'); dnsModal.scrollTop = 0; }
+    function closeDns() { dnsModal.classList.remove('open'); dnsCur = null; }
+    document.getElementById('dnsClose').addEventListener('click', closeDns);
+    document.getElementById('dnsDone').addEventListener('click', closeDns);
+    dnsModal.addEventListener('click', function(e) {
+      if (e.target === dnsModal) closeDns();
+      var c = e.target.closest('[data-cp]');
+      if (c) { try { navigator.clipboard.writeText(c.getAttribute('data-cp')); } catch (x) {} c.textContent = 'Copiado'; setTimeout(function() { c.textContent = 'Copiar'; }, 1200); }
+    });
+    function dnsQuery(name, type) {
+      return fetch('https://dns.google/resolve?name=' + encodeURIComponent(name) + '&type=' + type)
+        .then(function(r) { return r.json(); })
+        .then(function(j) { return (j.Answer || []).map(function(a) { return String(a.data).replace(/^"|"$/g, '').replace(/\.$/, '').toLowerCase(); }); });
+    }
+    document.getElementById('dnsCheck').addEventListener('click', function() {
+      var d = dnsCur; if (!d) return;
+      var btn = this; btn.disabled = true; btn.textContent = 'Verificando…';
+      var rs = recordsFor(d);
+      Promise.all(rs.map(function(r) { return dnsQuery(r.full, r.tipo).then(function(ans) { return { r: r, ans: ans, ok: ans.indexOf(r.valor.toLowerCase()) >= 0 }; }); }))
+        .then(function(res) {
+          d.chk = { main: res[0].ok, txt: res[1].ok };
+          d.status = res[0].ok ? 'Ativo' : (res[0].ans.length ? 'Erro' : 'Pendente');
+          d.verificado = Date.now(); saveDominios(); renderDominios(); renderDns();
+          showToast(res[0].ok ? 'Domínio ativo' : 'DNS não confere', res[0].ok ? d.dominio + ' está apontando corretamente.' : (res[0].ans.length ? 'Encontrado: ' + res[0].ans.join(', ') : 'Registro ainda não propagou.'));
+        })
+        .catch(function() { showToast('Sem consulta DNS', 'Não foi possível consultar agora. Tente de novo.'); })
+        .then(function() { btn.disabled = false; btn.textContent = 'Verificar agora'; });
+    });
+
     domForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      var f = domForm.elements, d = f['dominio'].value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-      var dest = f['destino'].value.trim().toLowerCase().replace(/\.$/, '');
+      var f = domForm.elements, dm = f['dominio'].value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
       var bad = function(m) { domErr.textContent = m; domErr.style.display = 'block'; };
-      if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(d)) return bad('Informe um domínio válido, ex.: app.empresa.com.br.');
+      if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(dm)) return bad('Informe um domínio válido, ex.: app.empresa.com.br.');
       if (!f['empresa'].value) return bad('Escolha a empresa que vai usar este domínio.');
-      if (!dest) return bad('Informe o destino do apontamento.');
-      if (dominios.some(function(x) { return x.dominio === d; })) return bad('Esse domínio já está cadastrado.');
-      dominios.push({ id: 'd' + Date.now(), dominio: d, empresa: f['empresa'].value, tipo: f['tipo'].value, destino: dest, status: 'Pendente', verificado: null });
-      saveDominios(); renderDominios(); closeDomModal();
-      showToast('Domínio adicionado', d + ' · aponte o DNS e clique em Verificar.');
+      if (dominios.some(function(x) { return x.dominio === dm; })) return bad('Esse domínio já está cadastrado.');
+      var d = { id: 'd' + Date.now(), dominio: dm, empresa: f['empresa'].value, token: Math.random().toString(36).slice(2, 12), status: 'Pendente', verificado: null, chk: null };
+      dominios.push(d); saveDominios(); renderDominios(); closeDomModal(); openDns(d);
     });
     domBody.addEventListener('click', function(ev) {
       var b = ev.target.closest('button[data-a]'); if (!b) return;
@@ -1862,22 +2026,76 @@
       var d = dominios.filter(function(x) { return x.id === id; })[0]; if (!d) return;
       if (b.getAttribute('data-a') === 'del') {
         if (!confirm('Remover o domínio "' + d.dominio + '"?')) return;
-        dominios = dominios.filter(function(x) { return x.id !== id; }); saveDominios(); renderDominios(); return;
-      }
-      b.disabled = true; b.textContent = 'Verificando…';
-      var type = d.tipo === 'A' ? 'A' : 'CNAME';
-      fetch('https://dns.google/resolve?name=' + encodeURIComponent(d.dominio) + '&type=' + type)
-        .then(function(r) { return r.json(); })
-        .then(function(j) {
-          var ans = (j.Answer || []).map(function(a) { return String(a.data).toLowerCase().replace(/\.$/, ''); });
-          var ok = ans.indexOf(d.destino) >= 0;
-          d.status = ok ? 'Ativo' : (ans.length ? 'Erro' : 'Pendente');
-          d.verificado = Date.now(); saveDominios(); renderDominios();
-          showToast(ok ? 'Domínio ativo' : 'DNS não confere', ok ? d.dominio + ' aponta para ' + d.destino : (ans.length ? 'Encontrado: ' + ans.join(', ') : 'Nenhum registro ' + type + ' encontrado ainda.'));
-        })
-        .catch(function() { renderDominios(); showToast('Sem consulta DNS', 'Não foi possível consultar agora. Tente de novo.'); });
+        dominios = dominios.filter(function(x) { return x.id !== id; }); saveDominios(); renderDominios();
+      } else { openDns(d); }
     });
     renderDominios();
+
+    // ------------------------------------------------------------------
+    // Suporte: chamados com conversa; clicar abre o que o usuário disse.
+    // ------------------------------------------------------------------
+    var TK_KEY = 'apexx_chamados_v1';
+    function seedTickets() {
+      var U = function(n, t, q) { return { de: 'cliente', nome: n, txt: t, quando: q }; };
+      return [
+        { id: 128, cliente: 'Grupo Nortelab', assunto: 'Exportação de relatório trava em campanhas grandes', cat: 'Bug', prio: 'Alta', status: 'Em andamento', data: '22 set', msgs: [U('Diego Martins', 'Quando tento exportar o relatório de uma campanha com mais de 20 mil linhas a página congela e nada é baixado. Já tentei no Chrome e no Edge. Preciso disso para a reunião de sexta.', '22 set, 09:14'), { de: 'equipe', nome: 'Equipe Apexx', txt: 'Oi Diego, conseguimos reproduzir. Estamos ajustando a exportação para rodar em segundo plano.', quando: '22 set, 11:02' }] },
+        { id: 127, cliente: 'Clienteagência 1', assunto: 'Como convidar um novo membro da equipe?', cat: 'Dúvida', prio: 'Baixa', status: 'Resolvido', data: '21 set', msgs: [U('Ana Pires', 'Contratamos uma pessoa nova. Onde eu adiciono o acesso dela?', '21 set, 15:40'), { de: 'equipe', nome: 'Equipe Apexx', txt: 'Ana, é em Colaboradores > Novo colaborador. Lá você define e-mail, perfil e senha.', quando: '21 set, 16:05' }] },
+        { id: 126, cliente: 'Agência Bússola', assunto: 'Sugestão: filtro por período no painel de aprovação', cat: 'Sugestão', prio: 'Baixa', status: 'Em andamento', data: '20 set', msgs: [U('Felipe Andrade', 'Seria ótimo filtrar as aprovações por período (semana/mês). Hoje a lista fica longa.', '20 set, 10:20')] },
+        { id: 125, cliente: 'Studio Marca Viva', assunto: 'Arquivo do Drive não sincroniza automaticamente', cat: 'Bug', prio: 'Média', status: 'Resolvido', data: '18 set', msgs: [U('Marina Cordeiro', 'Subi arquivos novos na pasta do Drive e eles não aparecem no Apexx, só depois de muito tempo.', '18 set, 08:55'), { de: 'equipe', nome: 'Equipe Apexx', txt: 'Corrigido: a sincronização agora roda a cada 5 minutos.', quando: '18 set, 17:30' }] },
+        { id: 124, cliente: 'Vetor Digital', assunto: 'Cobrança duplicada no último ciclo', cat: 'Bug', prio: 'Alta', status: 'Resolvido', data: '15 set', msgs: [U('Camila Reis', 'Fui cobrada duas vezes neste ciclo. Podem verificar?', '15 set, 13:12'), { de: 'equipe', nome: 'Equipe Apexx', txt: 'Confirmamos a duplicidade e já estornamos o valor. Desculpe o transtorno.', quando: '15 set, 15:48' }] },
+        { id: 123, cliente: 'Grupo Nortelab', assunto: 'Gostaria de um app mobile', cat: 'Sugestão', prio: 'Baixa', status: 'Aberto', data: '12 set', msgs: [U('Diego Martins', 'Nossa equipe está muito em campo. Vocês pretendem lançar um app mobile?', '12 set, 18:03')] },
+        { id: 122, cliente: 'Agência Bússola', assunto: 'Erro ao aprovar tarefa com anexo grande', cat: 'Bug', prio: 'Média', status: 'Aberto', data: '10 set', msgs: [U('Felipe Andrade', 'Ao aprovar uma tarefa que tem anexo acima de 50 MB aparece “Erro inesperado” e a aprovação não conclui.', '10 set, 16:27')] }
+      ];
+    }
+    var tickets = (function() { try { var s = JSON.parse(localStorage.getItem(TK_KEY)); if (s && s.length) return s; } catch (e) {} return seedTickets(); })();
+    function saveTickets() { try { localStorage.setItem(TK_KEY, JSON.stringify(tickets)); } catch (e) {} }
+    var tkBody = document.getElementById('ticketsBody');
+    var tkModal = document.getElementById('tkModal');
+    var tkCur = null;
+    var catPill = { 'Bug': 'bad', 'Dúvida': 'gray', 'Sugestão': 'pico' };
+    var prioPill = { 'Alta': 'bad', 'Média': 'warn', 'Baixa': 'gray' };
+    var stPill = { 'Aberto': 'gray', 'Em andamento': 'warn', 'Resolvido': 'ok' };
+    function renderTickets() {
+      tkBody.innerHTML = tickets.slice().sort(function(a, b) { return b.id - a.id; }).map(function(t) {
+        return '<tr class="tk-row" data-id="' + t.id + '"><td class="dim">#' + t.id + '</td><td class="cell-main">' + esc(t.cliente) + '</td><td>' + esc(t.assunto) + '</td>' +
+          '<td>' + pill2(catPill[t.cat], t.cat) + '</td><td>' + pill2(prioPill[t.prio], t.prio) + '</td><td>' + pill2(stPill[t.status], t.status) + '</td><td class="dim">' + esc(t.data) + '</td></tr>';
+      }).join('');
+      var open = tickets.filter(function(t) { return t.status !== 'Resolvido'; }).length;
+      var bd = document.querySelector('.sb-item[data-view="suporte"] .sb-badge');
+      if (bd) { bd.textContent = open; bd.style.display = open ? '' : 'none'; }
+    }
+    function pill2(c, t) { return '<span class="pill ' + (c || 'gray') + '"><i></i>' + esc(t) + '</span>'; }
+    function renderTicketModal() {
+      var t = tkCur; if (!t) return;
+      document.getElementById('tkTitle').textContent = '#' + t.id + ' · ' + t.assunto;
+      document.getElementById('tkMeta').innerHTML = esc(t.cliente) + ' &nbsp;' + pill2(catPill[t.cat], t.cat) + ' ' + pill2(prioPill[t.prio], t.prio);
+      document.getElementById('tkThread').innerHTML = t.msgs.map(function(m) {
+        return '<div class="tk-msg ' + (m.de === 'equipe' ? 'eq' : 'cli') + '"><div class="tk-who"><b>' + esc(m.nome) + '</b><span>' + esc(m.quando) + '</span></div><div class="tk-txt">' + esc(m.txt).replace(/\n/g, '<br>') + '</div></div>';
+      }).join('');
+      document.getElementById('tkStatus').value = t.status;
+      var th = document.getElementById('tkThread'); th.scrollTop = th.scrollHeight;
+    }
+    function closeTk() { tkModal.classList.remove('open'); tkCur = null; }
+    tkBody.addEventListener('click', function(ev) {
+      var tr = ev.target.closest('tr[data-id]'); if (!tr) return;
+      tkCur = tickets.filter(function(x) { return String(x.id) === tr.getAttribute('data-id'); })[0];
+      renderTicketModal(); document.getElementById('tkReply').value = ''; tkModal.classList.add('open'); tkModal.scrollTop = 0;
+    });
+    document.getElementById('tkClose').addEventListener('click', closeTk);
+    tkModal.addEventListener('click', function(e) { if (e.target === tkModal) closeTk(); });
+    document.getElementById('tkStatus').addEventListener('change', function() {
+      if (!tkCur) return; tkCur.status = this.value; saveTickets(); renderTickets();
+    });
+    document.getElementById('tkForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var ta = document.getElementById('tkReply'), txt = ta.value.trim();
+      if (!tkCur || !txt) return;
+      tkCur.msgs.push({ de: 'equipe', nome: 'Equipe Apexx', txt: txt, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '') });
+      if (tkCur.status === 'Aberto') tkCur.status = 'Em andamento';
+      saveTickets(); renderTickets(); renderTicketModal(); ta.value = '';
+      showToast('Resposta enviada', '#' + tkCur.id + ' · ' + tkCur.cliente);
+    });
+    renderTickets();
 
     // ------------------------------------------------------------------
     // Portal do cliente: menu lateral, módulos, clientes da empresa,
@@ -1886,7 +2104,12 @@
     var clShell = document.getElementById('clientShell');
     var clSb = document.getElementById('clSidebar');
     var cl = { emp: null, user: null, fromAdmin: false, view: null };
-    document.getElementById('clLogo').src = document.querySelector('#sidebar .sb-head img').src;
+    var APEXX_LOGO = document.querySelector('#sidebar .sb-head img').src;
+    document.getElementById('clLogo').src = APEXX_LOGO;
+    function applyBrand(emp) {
+      document.getElementById('clLogo').src = emp && emp.logo ? emp.logo : APEXX_LOGO;
+      clSb.classList.toggle('wl', !!(emp && emp.logo));
+    }
     var IC = {
       visao: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
       campanhas: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
@@ -1905,7 +2128,7 @@
       if (!rows.length) return '<div class="cl-empty">' + empty + '</div>';
       return '<div class="table-wrap"><table><thead><tr>' + head.map(function(h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(r) { return '<tr>' + r.map(function(c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
     }
-    function head(t, p, btn) { return '<div class="view-head view-head-row"><div><h2>' + t + '</h2><p>' + p + '</p></div>' + (btn || '') + '</div>'; }
+    function head(t, p, btn) { return '<div class="view-head view-head-row"><div><h2>' + t + '</h2></div>' + (btn || '') + '</div>'; }
     function addBtn(act, label) { return '<button class="btn btn-primary" data-add="' + act + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>' + label + '</button>'; }
     function isAdm() { return cl.user.perfil === 'Administrador'; }
     function persist() { saveEmpresas(empresas); }
@@ -2044,7 +2267,7 @@
       document.getElementById('clMain').innerHTML = CV[cl.view](e);
     }
     window.openClientPortal = function(emp, fromAdmin) {
-      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null;
+      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; applyBrand(emp);
       cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login } : (cl.user || { perfil: 'Administrador', email: emp.login });
       loginScreen.style.display = 'none';
       adminShell.classList.remove('active');
@@ -2104,6 +2327,17 @@
       else { loginForm.reset(); loginScreen.style.display = 'flex'; }
     });
 
+    // white label: login com a logo da empresa quando acessado pelo domínio dela (ou ?wl=dominio para testar)
+    (function() {
+      var host = (new URLSearchParams(location.search).get('wl') || location.hostname).toLowerCase();
+      var dm = dominios.filter(function(x) { return x.dominio === host; })[0];
+      var emp = dm && empresas.filter(function(e) { return e.id === dm.empresa; })[0];
+      if (!emp) return;
+      var lb = document.querySelector('#loginScreen .login-brand');
+      if (emp.logo) { lb.querySelector('img').src = emp.logo; lb.classList.add('wl'); }
+      document.querySelector('#loginScreen .login-back').style.display = 'none';
+      openAdminAccess();
+    })();
     // toast
     var toast = document.getElementById('toast');
     var toastTimer;
