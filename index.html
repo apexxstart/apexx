@@ -884,6 +884,37 @@
   .cal-add:hover { color: var(--pico); background: var(--zenite-3); }
   .cal-add-input { width: 100%; background: var(--zenite-3); border: 1px solid var(--pico); border-radius: 5px; color: var(--papel); font-size: 10.5px; padding: 2px 5px; font-family: inherit; }
 
+  /* ---------- calendário semanal (estilo Asana) ---------- */
+  .wk-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 14px 0 16px; }
+  .wk-nav { display: flex; align-items: center; gap: 8px; }
+  .wk-today { background: var(--zenite-2); border: 1px solid var(--line); color: var(--papel); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+  .wk-arrow { background: var(--zenite-2); border: 1px solid var(--line); color: var(--grafite); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 15px; font-family: inherit; }
+  .wk-today:hover, .wk-arrow:hover { color: var(--pico); border-color: var(--pico); }
+  .wk-label { font-size: 13.5px; font-weight: 600; margin-left: 4px; text-transform: capitalize; }
+  .wk-modes { display: flex; gap: 4px; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+  .wk-mode { background: none; border: none; color: var(--grafite); font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 7px; cursor: pointer; font-family: inherit; }
+  .wk-mode.active { background: rgba(227,168,59,0.14); color: var(--pico); }
+  .wk-grid { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; overflow-x: auto; }
+  .wk-col { background: var(--zenite-2); min-height: 320px; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .wk-col.today { background: rgba(227,168,59,0.06); }
+  .wk-day-h { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .wk-dow { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--grafite-dim); }
+  .wk-num { font-size: 20px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+  .wk-col.today .wk-num { color: var(--pico); }
+  .wk-add { font-size: 12px; color: var(--grafite-dim); cursor: pointer; padding: 4px 2px; }
+  .wk-add:hover { color: var(--pico); }
+  .wk-tasks { display: flex; flex-direction: column; gap: 6px; }
+  .wk-task { display: flex; align-items: center; gap: 8px; background: var(--zenite-3); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .wk-task.done { background: rgba(95,201,127,0.12); border-color: rgba(95,201,127,0.3); }
+  .wk-task.done .wk-task-t { text-decoration: line-through; color: var(--grafite-dim); }
+  .wk-chk { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--grafite-dim); background: none; color: #5FC97F; font-size: 11px; line-height: 1; flex-shrink: 0; cursor: pointer; padding: 0; }
+  .wk-task.done .wk-chk { border-color: #5FC97F; background: rgba(95,201,127,0.2); }
+  .wk-task-t { font-size: 12.5px; font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wk-task-c { font-size: 10.5px; color: var(--grafite-dim); flex-shrink: 0; }
+  .wk-nodate { margin-top: 14px; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .wk-nodate-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--grafite); margin-bottom: 8px; }
+  @media (max-width: 900px) { .wk-grid { grid-template-columns: repeat(7, 150px); } }
+
   /* ---------- painel de tarefa (estilo Asana) ---------- */
   .task-drawer-overlay { position: fixed; inset: 0; z-index: 250; background: rgba(6,6,7,0.55); display: none; }
   .task-drawer-overlay.open { display: block; }
@@ -2540,15 +2571,53 @@
       }
       return '<div class="cal-wrap"><div class="cal-dow"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="cal-grid">' + cells + '</div></div>';
     }
-    function renderTaskCalendar(e, tasks) {
-      var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    var DOW3 = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'];
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+    function sameDay(a, b) { return isoOf(a) === isoOf(b); }
+    function weekStart(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); var dow = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dow); return x; }
+    function taskRow(e, t) {
+      return '<div class="wk-task' + (t.status === 'done' ? ' done' : '') + '" data-opentask="' + t.id + '">' +
+        '<button type="button" class="wk-chk" data-taskcheck="' + t.id + '" title="Concluir">' + (t.status === 'done' ? '✓' : '') + '</button>' +
+        '<span class="wk-task-t">' + esc(t.titulo) + '</span>' +
+        (t.cliente ? '<span class="wk-task-c">' + esc(cliName(e, t.cliente)) + '</span>' : '') +
+        '</div>';
+    }
+    function calToolbar(label) {
+      return '<div class="wk-toolbar">' +
+        '<div class="wk-nav"><button type="button" class="wk-today" data-calnav="today">Hoje</button><button type="button" class="wk-arrow" data-calnav="prev">‹</button><button type="button" class="wk-arrow" data-calnav="next">›</button><span class="wk-label">' + label + '</span></div>' +
+        '<div class="wk-modes"><button type="button" class="wk-mode' + (cl.calMode !== 'month' ? ' active' : '') + '" data-calmode="week">Semana</button><button type="button" class="wk-mode' + (cl.calMode === 'month' ? ' active' : '') + '" data-calmode="month">Mês</button></div>' +
+        '</div>';
+    }
+    function weekView(e, tasks, ref) {
+      var start = weekStart(ref), today = new Date();
+      var byDay = {};
+      tasks.forEach(function(t) { if (t.prazo) (byDay[t.prazo] = byDay[t.prazo] || []).push(t); });
+      var noDate = tasks.filter(function(t) { return !t.prazo; });
+      var cols = '';
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(start); d.setDate(start.getDate() + i);
+        var iso = isoOf(d), evs = byDay[iso] || [];
+        cols += '<div class="wk-col' + (sameDay(d, today) ? ' today' : '') + '">' +
+          '<div class="wk-day-h"><span class="wk-dow">' + DOW3[i] + '</span><span class="wk-num">' + d.getDate() + '</span></div>' +
+          '<div class="wk-add" data-quickadd="' + iso + '">+ Adicionar uma tarefa</div>' +
+          '<div class="wk-tasks">' + evs.map(function(t) { return taskRow(e, t); }).join('') + '</div>' +
+          '</div>';
+      }
+      var end = new Date(start); end.setDate(start.getDate() + 6);
+      var label = start.toLocaleDateString('pt-BR', { day: '2-digit' }) + ' – ' + end.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+      var noDateBox = '<div class="wk-nodate"><div class="wk-nodate-h">Sem data (' + noDate.length + ')</div>' + noDate.map(function(t) { return taskRow(e, t); }).join('') + '</div>';
+      return calToolbar(label) + '<div class="wk-grid">' + cols + '</div>' + (noDate.length ? noDateBox : '');
+    }
+    function monthView(e, tasks, ref) {
+      var y = ref.getFullYear(), m = ref.getMonth();
       var first = new Date(y, m, 1), startDow = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
       var byDay = {};
       tasks.forEach(function(t) { if (t.prazo) (byDay[t.prazo] = byDay[t.prazo] || []).push(t); });
       var cells = '';
       for (var i = 0; i < startDow; i++) cells += '<div class="cal-cell off"></div>';
       for (var d = 1; d <= days; d++) {
-        var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        var iso = y + '-' + pad2(m + 1) + '-' + pad2(d);
         var evs = byDay[iso] || [];
         cells += '<div class="cal-cell">' +
           '<div class="cal-n">' + d + '</div>' +
@@ -2556,7 +2625,14 @@
           '<div class="cal-add" data-quickadd="' + iso + '">+ Adicionar tarefa</div>' +
           '</div>';
       }
-      return '<div class="cal-wrap"><div class="cal-dow"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="cal-grid">' + cells + '</div></div>';
+      var label = first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      return calToolbar(label.charAt(0).toUpperCase() + label.slice(1)) +
+        '<div class="cal-wrap"><div class="cal-dow"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="cal-grid">' + cells + '</div></div>';
+    }
+    function renderTaskCalendar(e, tasks) {
+      if (!cl.calMode) cl.calMode = 'week';
+      if (!cl.calRef) cl.calRef = new Date();
+      return cl.calMode === 'month' ? monthView(e, tasks, cl.calRef) : weekView(e, tasks, cl.calRef);
     }
     function timeline(items) {
       var sorted = items.filter(function(it) { return it.prazo; }).sort(function(a, b) { return a.prazo < b.prazo ? -1 : 1; });
@@ -3095,6 +3171,23 @@
     });
     // clique num card/evento/linha abre o painel; "+ Adicionar tarefa" no calendário cria rápido
     document.getElementById('clMain').addEventListener('click', function(ev) {
+      var tc = ev.target.closest('[data-taskcheck]');
+      if (tc) {
+        ev.stopPropagation();
+        var tid = tc.getAttribute('data-taskcheck'), t = (cl.emp.tasks || []).filter(function(x) { return x.id === tid; })[0];
+        if (t) { t.status = t.status === 'done' ? 'todo' : 'done'; persist(); renderClient(); }
+        return;
+      }
+      var cn = ev.target.closest('[data-calnav]');
+      if (cn) {
+        var a = cn.getAttribute('data-calnav'), ref = new Date(cl.calRef || new Date());
+        if (a === 'today') { cl.calRef = new Date(); }
+        else if (cl.calMode === 'month') { ref.setMonth(ref.getMonth() + (a === 'next' ? 1 : -1)); cl.calRef = ref; }
+        else { ref.setDate(ref.getDate() + (a === 'next' ? 7 : -7)); cl.calRef = ref; }
+        renderClient(); return;
+      }
+      var cm = ev.target.closest('[data-calmode]');
+      if (cm) { cl.calMode = cm.getAttribute('data-calmode'); renderClient(); return; }
       var ot = ev.target.closest('[data-opentask]'); if (ot) { openTaskDrawer(ot.getAttribute('data-opentask')); return; }
       var qa = ev.target.closest('[data-quickadd]');
       if (qa) {
