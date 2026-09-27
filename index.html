@@ -774,7 +774,7 @@
   }
   .sidebar.collapsed ~ .admin-main .sys-modal { left: 64px; }
   .sys-modal.open { display: flex; }
-  #domModal, #dnsModal { left: 0; }
+  #domModal, #dnsModal, #forgotModal { left: 0; }
   .sys-box { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 780px; margin: auto 0; }
   .sys-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 26px 8px; }
   .sys-head h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; margin: 0 0 4px; }
@@ -898,9 +898,11 @@
       <span class="word">PE<span>XX</span></span>
     </a>
     <nav class="nav-links">
-      <a href="#problema">O problema</a>
-      <a href="#beneficios">Benefícios</a>
+      <a href="#problema">O que é</a>
+      <a href="#beneficios">Como funciona</a>
+      <a href="#recursos">Recursos</a>
       <a href="#integracoes">Integrações</a>
+      <a href="#para-empresas">Para empresas</a>
     </nav>
     <div class="nav-actions">
       <button class="btn btn-ghost" onclick="openAdminAccess()">Entrar</button>
@@ -1074,6 +1076,45 @@
     </div>
   </section>
 
+  <section id="recursos">
+    <div class="wrap">
+      <div class="section-head reveal-io">
+        <div class="eyebrow"><span class="dot"></span>Recursos</div>
+        <h2>Tudo que a sua operação promete, num só sistema</h2>
+        <p>Cada módulo abaixo já existe dentro do Apexx e pode ser ligado ou desligado por empresa.</p>
+      </div>
+      <div class="int-grid">
+        <div class="int-card reveal-io" style="--d:0"><div class="mark" style="background:#5B9BF515;color:#5B9BF5;">C</div><h3>Gestão de clientes</h3><p>Cada cliente vira uma pasta com campanha, arquivo, tarefa e aprovação.</p></div>
+        <div class="int-card reveal-io" style="--d:1"><div class="mark" style="background:#E3A83B15;color:var(--pico);">P</div><h3>Gestão de projetos</h3><p>Projetos, tarefas e prazos da equipe, sem planilha solta.</p></div>
+        <div class="int-card reveal-io" style="--d:2"><div class="mark" style="background:#5FC97F15;color:#5FC97F;">E</div><h3>Gestão de equipe</h3><p>Colaboradores com perfil de administrador ou membro.</p></div>
+        <div class="int-card reveal-io" style="--d:0"><div class="mark" style="background:#B48AF015;color:#B48AF0;">Fl</div><h3>Processos</h3><p>Modelos de fluxo que se repetem em toda entrega.</p></div>
+        <div class="int-card reveal-io" style="--d:1"><div class="mark" style="background:#F0906B15;color:#F0906B;">Co</div><h3>Conteúdo</h3><p>Calendário, produção, aprovação e publicação num só lugar.</p></div>
+        <div class="int-card reveal-io" style="--d:2"><div class="mark" style="background:#4FC3C915;color:#4FC3C9;">Pe</div><h3>Portal externo</h3><p>O cliente do seu cliente acompanha entrega, aprova e acessa arquivos.</p></div>
+        <div class="int-card reveal-io" style="--d:0"><div class="mark" style="background:#5B9BF515;color:#5B9BF5;">S</div><h3>Sites</h3><p>Sites publicados e gerados com apoio de IA.</p></div>
+        <div class="int-card reveal-io" style="--d:1"><div class="mark" style="background:#E3A83B15;color:var(--pico);">D</div><h3>Domínios</h3><p>Apontamento de DNS com verificação automática, do jeito que grandes provedores já fazem.</p></div>
+        <div class="int-card reveal-io" style="--d:2"><div class="mark" style="background:#5FC97F15;color:#5FC97F;">R</div><h3>Relatórios</h3><p>Relatório automático, sem montar planilha à mão.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ia">
+    <div class="wrap">
+      <div class="section-head reveal-io">
+        <div class="eyebrow"><span class="dot"></span>IA</div>
+        <h2>IA trabalhando sobre a sua operação</h2>
+        <p>A IA lê os dados que já estão no Apexx e devolve direção, não só números.</p>
+      </div>
+      <div class="int-grid">
+        <div class="int-card reveal-io" style="--d:0"><h3>Análise da empresa</h3><p>Lê o site e as redes do cliente para entender o negócio.</p></div>
+        <div class="int-card reveal-io" style="--d:1"><h3>Análise dos dados</h3><p>Cruza campanha, tarefa e aprovação da operação.</p></div>
+        <div class="int-card reveal-io" style="--d:2"><h3>Análise das redes sociais</h3><p>Padrão de conteúdo e engajamento.</p></div>
+        <div class="int-card reveal-io" style="--d:0"><h3>Identificação de padrões</h3><p>O que se repete entre os clientes da sua carteira.</p></div>
+        <div class="int-card reveal-io" style="--d:1"><h3>Insights</h3><p>Pontos de atenção e oportunidade da semana.</p></div>
+        <div class="int-card reveal-io" style="--d:2"><h3>Geração de estratégia</h3><p>Sugestão de plano de ação a partir dos dados.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section id="integracoes">
     <div class="wrap">
       <div class="section-head reveal-io">
@@ -1103,6 +1144,24 @@
         <span class="int-pill">⌂ Domínios</span>
         <span class="int-pill">$ Cobrança</span>
         <span class="int-extra-note">e mais integrações a caminho.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="para-empresas">
+    <div class="wrap">
+      <div class="section-head reveal-io">
+        <div class="eyebrow"><span class="dot"></span>Para empresas</div>
+        <h2>Um ambiente Apexx com a sua marca</h2>
+        <p>Sua empresa entra com a própria identidade, o próprio domínio e o próprio time — e ainda dá acesso ao cliente final.</p>
+      </div>
+      <div class="int-grid">
+        <div class="int-card reveal-io" style="--d:0"><h3>Ambiente personalizado</h3><p>Um painel só seu, com os módulos que a sua operação usa.</p></div>
+        <div class="int-card reveal-io" style="--d:1"><h3>Domínio personalizado</h3><p>Conecte o seu domínio com verificação de DNS automática.</p></div>
+        <div class="int-card reveal-io" style="--d:2"><h3>Logo e identidade</h3><p>Sua logo substitui a da Apexx para quem acessa pelo seu domínio.</p></div>
+        <div class="int-card reveal-io" style="--d:0"><h3>Usuários e permissões</h3><p>Administrador ou membro — cada colaborador com o acesso certo.</p></div>
+        <div class="int-card reveal-io" style="--d:1"><h3>Portal externo</h3><p>Seus clientes acompanham entrega e aprovam sem sair do Apexx.</p></div>
+        <div class="int-card reveal-io" style="--d:2"><h3>Módulos personalizados</h3><p>Ligue só o que a sua empresa precisa usar.</p></div>
       </div>
     </div>
   </section>
@@ -1220,7 +1279,27 @@
         <button type="submit" class="login-btn">Entrar</button>
         <div class="login-error" id="adminLoginError">E-mail ou senha incorretos. Tente novamente.</div>
       </form>
+      <button type="button" class="admin-back" id="forgotPassBtn" style="margin-top:2px;">Esqueci minha senha</button>
       <div class="login-hint">Acesso de demonstração: <code>admin@apexx.com</code> / <code>apexx2026</code></div>
+    </div>
+
+    <div class="sys-modal" id="forgotModal">
+      <div class="sys-box" style="max-width:420px;">
+        <div class="sys-head">
+          <div><h3>Recuperar senha</h3><p>Digite o e-mail de acesso e a equipe Apexx envia um novo link.</p></div>
+          <button class="sys-x" id="forgotClose" type="button" aria-label="Fechar">&times;</button>
+        </div>
+        <form id="forgotForm" class="cf" novalidate>
+          <div class="sys-body">
+            <div class="cf-grid"><div class="full"><label>E-mail<input type="email" id="forgotEmail" placeholder="voce@empresa.com" required></label></div></div>
+            <div class="modal-success" id="forgotOk">Se esse e-mail tiver acesso ao Apexx, você recebe um link em instantes. (Envio real entra numa próxima etapa.)</div>
+          </div>
+          <div class="sys-foot">
+            <button type="button" class="btn-ghost" id="forgotCancel">Fechar</button>
+            <button type="submit" class="login-btn">Enviar link</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -1831,6 +1910,22 @@
     };
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape' && overlay.classList.contains('open')) closeAdminOverlay();
+    });
+
+    // recuperar senha (visual — envio real de e-mail entra numa próxima etapa)
+    var forgotModal = document.getElementById('forgotModal');
+    document.getElementById('forgotPassBtn').addEventListener('click', function() {
+      document.getElementById('forgotOk').style.display = 'none';
+      document.getElementById('forgotForm').reset();
+      forgotModal.classList.add('open');
+    });
+    function closeForgot() { forgotModal.classList.remove('open'); }
+    document.getElementById('forgotClose').addEventListener('click', closeForgot);
+    document.getElementById('forgotCancel').addEventListener('click', closeForgot);
+    forgotModal.addEventListener('click', function(e) { if (e.target === forgotModal) closeForgot(); });
+    document.getElementById('forgotForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('forgotOk').style.display = 'block';
     });
 
     loginForm.addEventListener('submit', function(e) {
