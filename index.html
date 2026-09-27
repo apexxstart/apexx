@@ -872,9 +872,9 @@
   .kcard-del { margin-left: auto; background: none; border: none; color: var(--grafite-dim); font-size: 15px; cursor: pointer; line-height: 1; padding: 2px 4px; }
   .kcard-del:hover { color: #F0906B; }
   .cal-wrap { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .cal-dow { display: grid; grid-template-columns: repeat(7, minmax(110px,1fr)); border-bottom: 1px solid var(--line); }
+  .cal-dow { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); border-bottom: 1px solid var(--line); }
   .cal-dow span { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--grafite-dim); text-align: left; padding: 10px 12px; }
-  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(110px,1fr)); overflow-x: auto; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); }
   .cal-cell { min-height: 108px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px; background: var(--zenite-2); display: flex; flex-direction: column; gap: 4px; position: relative; }
   .cal-cell.off { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--zenite); }
   .cal-n { font-size: 13px; color: var(--grafite); margin-bottom: 2px; }
@@ -898,7 +898,7 @@
   .wk-modes { display: flex; gap: 4px; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
   .wk-mode { background: none; border: none; color: var(--grafite); font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 7px; cursor: pointer; font-family: inherit; }
   .wk-mode.active { background: rgba(227,168,59,0.14); color: var(--pico); }
-  .wk-grid { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; overflow-x: auto; }
+  .wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   .wk-col { background: var(--zenite-2); min-height: 320px; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
   .wk-col.today { background: rgba(227,168,59,0.06); }
   .wk-day-h { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
