@@ -774,6 +774,7 @@
   }
   .sidebar.collapsed ~ .admin-main .sys-modal { left: 64px; }
   .sys-modal.open { display: flex; }
+  #domModal, #dnsModal { left: 0; }
   .sys-box { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 780px; margin: auto 0; }
   .sys-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 26px 8px; }
   .sys-head h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; margin: 0 0 4px; }
@@ -1221,6 +1222,52 @@
     </div>
   </div>
 
+  <!-- MODAL: novo domínio -->
+  <div class="sys-modal" id="domModal">
+    <div class="sys-box" style="max-width:480px;">
+      <div class="sys-head">
+        <div><h3>Novo domínio</h3><p>Escolha a empresa e o domínio. Os dados de apontamento aparecem em seguida.</p></div>
+        <button class="sys-x" id="domClose" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="domForm" class="cf" novalidate>
+        <div class="sys-body">
+          <div class="cf-grid">
+            <div class="full"><label>Domínio *<input type="text" name="dominio" placeholder="app.empresa.com.br"></label></div>
+            <div class="full"><label>Empresa *<select name="empresa"></select></label></div>
+          </div>
+          <div class="cf-err" id="domErr"></div>
+        </div>
+        <div class="sys-foot">
+          <button type="button" class="btn-ghost" id="domCancel">Cancelar</button>
+          <button type="submit" class="login-btn">Continuar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: dados de DNS -->
+  <div class="sys-modal" id="dnsModal">
+    <div class="sys-box" style="max-width:760px;">
+      <div class="sys-head">
+        <div><h3 id="dnsTitle"></h3><p id="dnsHelp"></p></div>
+        <div style="display:flex;align-items:center;gap:10px;"><span id="dnsStatus"></span><button class="sys-x" id="dnsClose" type="button" aria-label="Fechar">&times;</button></div>
+      </div>
+      <div class="sys-body">
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead><tr><th>Tipo</th><th>Nome</th><th>Valor</th><th>Situação</th></tr></thead>
+            <tbody id="dnsRows"></tbody>
+          </table>
+        </div>
+        <div class="cl-note">O DNS pode levar de alguns minutos a algumas horas para propagar. Depois de criar os registros, clique em “Verificar agora”.</div>
+      </div>
+      <div class="sys-foot">
+        <button type="button" class="btn-ghost" id="dnsDone">Fechar</button>
+        <button type="button" class="login-btn" id="dnsCheck">Verificar agora</button>
+      </div>
+    </div>
+  </div>
+
   <div id="clientShell">
     <aside class="sidebar" id="clSidebar">
       <button class="sb-handle" id="clToggle" title="Recolher menu" aria-label="Recolher menu"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span></button>
@@ -1283,16 +1330,32 @@
         </button>
         <button class="sb-item" data-view="clientes">
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span>
-          <span class="label">Clientes</span>
+          <span class="label">Empresas</span>
+        </button>
+        <button class="sb-item" data-view="integracoes">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+          <span class="label">Integrações</span>
         </button>
         <button class="sb-item" data-view="dominios">
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
           <span class="label">Domínios</span>
         </button>
+        <button class="sb-item" data-view="planos">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h8l6 6v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v6h6"/></svg></span>
+          <span class="label">Planos</span>
+        </button>
+        <button class="sb-item" data-view="cobranca">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+          <span class="label">Cobrança</span>
+        </button>
         <button class="sb-item" data-view="suporte">
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
           <span class="label">Suporte</span>
           <span class="sb-badge">3</span>
+        </button>
+        <button class="sb-item" data-view="config">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          <span class="label">Configurações</span>
         </button>
       </nav>
       <div class="sb-foot">
@@ -1312,52 +1375,6 @@
           <div class="who">
             <div class="dot-av">AD</div>
             <span>admin@apexx.com</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODAL: novo domínio -->
-      <div class="sys-modal" id="domModal">
-        <div class="sys-box" style="max-width:480px;">
-          <div class="sys-head">
-            <div><h3>Novo domínio</h3><p>Escolha a empresa e o domínio. Os dados de apontamento aparecem em seguida.</p></div>
-            <button class="sys-x" id="domClose" type="button" aria-label="Fechar">&times;</button>
-          </div>
-          <form id="domForm" class="cf" novalidate>
-            <div class="sys-body">
-              <div class="cf-grid">
-                <div class="full"><label>Domínio *<input type="text" name="dominio" placeholder="app.empresa.com.br"></label></div>
-                <div class="full"><label>Empresa *<select name="empresa"></select></label></div>
-              </div>
-              <div class="cf-err" id="domErr"></div>
-            </div>
-            <div class="sys-foot">
-              <button type="button" class="btn-ghost" id="domCancel">Cancelar</button>
-              <button type="submit" class="login-btn">Continuar</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- MODAL: dados de DNS -->
-      <div class="sys-modal" id="dnsModal">
-        <div class="sys-box" style="max-width:760px;">
-          <div class="sys-head">
-            <div><h3 id="dnsTitle"></h3><p id="dnsHelp"></p></div>
-            <div style="display:flex;align-items:center;gap:10px;"><span id="dnsStatus"></span><button class="sys-x" id="dnsClose" type="button" aria-label="Fechar">&times;</button></div>
-          </div>
-          <div class="sys-body">
-            <div class="table-wrap" style="margin-top:8px;">
-              <table>
-                <thead><tr><th>Tipo</th><th>Nome</th><th>Valor</th><th>Situação</th></tr></thead>
-                <tbody id="dnsRows"></tbody>
-              </table>
-            </div>
-            <div class="cl-note">O DNS pode levar de alguns minutos a algumas horas para propagar. Depois de criar os registros, clique em “Verificar agora”.</div>
-          </div>
-          <div class="sys-foot">
-            <button type="button" class="btn-ghost" id="dnsDone">Fechar</button>
-            <button type="button" class="login-btn" id="dnsCheck">Verificar agora</button>
           </div>
         </div>
       </div>
@@ -1440,13 +1457,17 @@
 
               <div class="cf-sec">
                 <div class="cf-t">Módulos liberados</div>
+                <div class="cl-note" style="margin:0 0 8px;">Dashboard, Clientes, Equipe, Suporte e Configurações vêm sempre ativos.</div>
                 <div class="cf-mods">
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="visao" checked><span>Visão geral<small>Painel único com tudo da operação</small></span></label>
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="campanhas" checked><span>Campanhas<small>Desempenho vindo do Meta Ads</small></span></label>
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="arquivos" checked><span>Arquivos<small>Google Drive por cliente e projeto</small></span></label>
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="tarefas" checked><span>Tarefas<small>Equipe e projetos via Asana</small></span></label>
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="aprovacoes" checked><span>Aprovações<small>Fluxo de aprovação sem e-mail</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="projetos" checked><span>Projetos<small>Kanban, tarefas e prazos da equipe</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="processos" checked><span>Processos<small>Modelos e automação de fluxo</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="conteudo" checked><span>Conteúdo<small>Calendário, produção e aprovação</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="sites" checked><span>Sites<small>Sites gerados e publicados</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="dominios" checked><span>Domínios<small>Apontamento e verificação de DNS</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="integracoes" checked><span>Integrações<small>Links e acessos externos</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="ia"><span>IA<small>Assistente, análises e insights</small></span></label>
                   <label class="cf-mod"><input type="checkbox" name="mod" value="relatorios" checked><span>Relatórios<small>Relatório automático, sem montar à mão</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="financeiro"><span>Financeiro<small>Receitas, despesas e cobranças</small></span></label>
                 </div>
               </div>
 
@@ -1655,6 +1676,64 @@
         </div>
       </section>
 
+      <!-- ================= INTEGRAÇÕES (plataforma) ================= -->
+      <section class="admin-view" data-view="integracoes">
+        <div class="view-head"><h2>Integrações da plataforma</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Provedor</th><th>Uso</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-main">Meta (Instagram/Facebook)</td><td class="dim">Campanhas e redes sociais dos clientes</td><td><span class="pill gray"><i></i>Não conectado</span></td><td><div class="row-act"><button type="button" disabled>Conectar</button></div></td></tr>
+              <tr><td class="cell-main">Google (Analytics/Search Console)</td><td class="dim">Tráfego e métricas de site</td><td><span class="pill gray"><i></i>Não conectado</span></td><td><div class="row-act"><button type="button" disabled>Conectar</button></div></td></tr>
+              <tr><td class="cell-main">LinkedIn</td><td class="dim">Redes sociais</td><td><span class="pill gray"><i></i>Não conectado</span></td><td><div class="row-act"><button type="button" disabled>Conectar</button></div></td></tr>
+              <tr><td class="cell-main">Google Drive</td><td class="dim">Arquivos por cliente</td><td><span class="pill gray"><i></i>Não conectado</span></td><td><div class="row-act"><button type="button" disabled>Conectar</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cl-note">APIs, tokens e webhooks entram numa próxima etapa — hoje é só o mapa do que vai ser conectado.</div>
+      </section>
+
+      <!-- ================= PLANOS ================= -->
+      <section class="admin-view" data-view="planos">
+        <div class="view-head"><h2>Planos</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plano</th><th>Preço</th><th>Empresas</th><th>Módulos</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-main">Essencial</td><td>R$ 397/mês</td><td>2</td><td class="dim">Módulos básicos</td><td><span class="pill ok"><i></i>Ativo</span></td></tr>
+              <tr><td class="cell-main">Operação</td><td>R$ 897/mês</td><td>3</td><td class="dim">Todos os módulos</td><td><span class="pill ok"><i></i>Ativo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cl-note">Valores de exemplo — a edição de planos e limites entra numa próxima etapa.</div>
+      </section>
+
+      <!-- ================= COBRANÇA ================= -->
+      <section class="admin-view" data-view="cobranca">
+        <div class="view-head"><h2>Cobrança</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Empresa</th><th>Plano</th><th>Forma de cobrança</th><th>Vencimento</th><th>Status</th></tr></thead>
+            <tbody id="cobrancaBody"></tbody>
+          </table>
+        </div>
+        <div class="cl-note">Emissão de fatura e histórico de pagamento entram numa próxima etapa.</div>
+      </section>
+
+      <!-- ================= CONFIGURAÇÕES (plataforma) ================= -->
+      <section class="admin-view" data-view="config">
+        <div class="view-head"><h2>Configurações</h2></div>
+        <div class="cf" style="max-width:520px;">
+          <div class="cf-grid">
+            <div class="full"><label>Nome da plataforma<input type="text" value="Apexx" disabled></label></div>
+            <div class="full"><label>E-mail de suporte<input type="email" value="admin@apexx.com" disabled></label></div>
+            <div><label>Idioma padrão<input type="text" value="Português (Brasil)" disabled></label></div>
+            <div><label>Fuso horário<input type="text" value="America/Sao_Paulo" disabled></label></div>
+          </div>
+        </div>
+        <div class="cl-note">Painel ainda de leitura — edição entra numa próxima etapa.</div>
+      </section>
+
       <!-- ================= SUPORTE ================= -->
       <section class="admin-view" data-view="suporte">
         <div class="view-head">
@@ -1757,7 +1836,7 @@
     var navItems = document.querySelectorAll('.sb-item[data-view]');
     var views = document.querySelectorAll('.admin-view[data-view]');
     var topbarTitle = document.getElementById('topbarTitle');
-    var titles = { dashboard: 'Dashboard', leads: 'Interessados', clientes: 'Clientes', dominios: 'Domínios', suporte: 'Suporte & feedback' };
+    var titles = { dashboard: 'Dashboard', leads: 'Interessados', clientes: 'Empresas', integracoes: 'Integrações', dominios: 'Domínios', planos: 'Planos', cobranca: 'Cobrança', suporte: 'Suporte & feedback', config: 'Configurações' };
     navItems.forEach(function(item) {
       item.addEventListener('click', function() {
         var target = item.getAttribute('data-view');
@@ -1802,6 +1881,12 @@
       var thr = tbody.parentNode.querySelector('thead tr');
       if (thr.children.length < 7) { var th = document.createElement('th'); th.textContent = 'Ações'; thr.appendChild(th); }
       tbody.querySelectorAll('tr:not([data-id])').forEach(function(r) { if (r.children.length < 7) r.appendChild(document.createElement('td')); });
+      var cb = document.getElementById('cobrancaBody');
+      cb.innerHTML = empresas.length ? empresas.map(function(e) {
+        return '<tr><td class="cell-main">' + esc(e.nome) + '</td><td>' + esc(e.plano) + '</td><td>' + esc(e.ciclo || '') + '</td>' +
+          '<td class="dim">' + (e.ciclo === 'Vitalício' ? '—' : 'dia ' + esc(e.venc || '')) + '</td>' +
+          '<td><span class="pill ' + (pillOf[e.status] || 'gray') + '"><i></i>' + esc(e.status) + '</span></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="dim" style="text-align:center;padding:30px;">Nenhuma empresa cadastrada ainda.</td></tr>';
     }
     tbody.addEventListener('click', function(ev) {
       var b = ev.target.closest('button[data-act]'); if (!b) return;
@@ -2111,17 +2196,34 @@
       clSb.classList.toggle('wl', !!(emp && emp.logo));
     }
     var IC = {
-      visao: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-      campanhas: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
-      arquivos: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-      tarefas: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
-      aprovacoes: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
-      relatorios: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+      dashboard: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
       clientes: '<rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
-      colaboradores: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M22 20v-1a5 5 0 0 0-3-4.6"/>',
-      links: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+      projetos: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+      processos: '<path d="M17 3l4 4-4 4M3 7h18M7 21l-4-4 4-4M21 17H3"/>',
+      conteudo: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v-1M16 4v-1"/>',
+      sites: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 4 9 14 14 0 0 1-4 9 14 14 0 0 1-4-9 14 14 0 0 1 4-9z"/>',
+      dominios: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+      integracoes: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+      ia: '<path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/>',
+      relatorios: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+      financeiro: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5a2.5 2 0 0 1 2.5-1.5h.3a2.2 2.2 0 0 1 0 4.4h-.6a2.2 2.2 0 0 0 0 4.4h.3a2.5 2 0 0 0 2.5-1.5"/>',
+      equipe: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M22 20v-1a5 5 0 0 0-3-4.6"/>',
+      suporte: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+      configuracoes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
     };
-    var TITLES = { visao: 'Visão geral', campanhas: 'Campanhas', arquivos: 'Arquivos', tarefas: 'Tarefas', aprovacoes: 'Aprovações', relatorios: 'Relatórios', clientes: 'Clientes', colaboradores: 'Colaboradores', links: 'Links da empresa' };
+    var TITLES = { dashboard: 'Dashboard', clientes: 'Clientes', projetos: 'Projetos', processos: 'Processos', conteudo: 'Conteúdo', sites: 'Sites', dominios: 'Domínios', integracoes: 'Integrações', ia: 'IA', relatorios: 'Relatórios', financeiro: 'Financeiro', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Configurações' };
+    // migração: empresas cadastradas antes desta versão usavam outras chaves de módulo
+    var MOD_MIGRATE = { visao: null, campanhas: 'relatorios', arquivos: 'sites', tarefas: 'projetos', aprovacoes: 'projetos', colaboradores: null, links: 'integracoes' };
+    var MOD_KEYS = ['projetos', 'processos', 'conteudo', 'sites', 'dominios', 'integracoes', 'ia', 'relatorios', 'financeiro'];
+    function migrateMods(list) {
+      var out = [];
+      (list || []).forEach(function(k) {
+        var m = MOD_KEYS.indexOf(k) >= 0 ? k : (k in MOD_MIGRATE ? MOD_MIGRATE[k] : null);
+        if (m && out.indexOf(m) < 0) out.push(m);
+      });
+      return out;
+    }
+    empresas.forEach(function(e) { e.mods = migrateMods(e.mods); });
     function pill(c, t) { return '<span class="pill ' + c + '"><i></i>' + t + '</span>'; }
     function kpis(arr) { return '<div class="kpi-grid">' + arr.map(function(k) { return '<div class="kpi-card"><div class="lbl">' + k[0] + '</div><div class="val">' + k[1] + '</div><div class="delta">' + k[2] + '</div></div>'; }).join('') + '</div>'; }
     function table(head, rows, empty) {
@@ -2134,38 +2236,75 @@
     function persist() { saveEmpresas(empresas); }
 
     var CV = {
-      visao: function(e) {
-        return head('Visão geral', 'Campanha, arquivo, tarefa e aprovação no mesmo painel.') +
-          kpis([['Investimento (30d)', 'R$ 18.420', '▲ 6%'], ['Leads gerados', '312', '▲ 14%'], ['Clientes ativos', String((e.clientes || []).filter(function(c) { return c.status === 'Ativo'; }).length), 'cadastrados na empresa'], ['Aprovações pendentes', '3', 'aguardando você']]);
+      dashboard: function(e) {
+        return head('Dashboard') +
+          kpis([['Investimento (30d)', 'R$ 18.420', '▲ 6%'], ['Clientes ativos', String((e.clientes || []).filter(function(c) { return c.status === 'Ativo'; }).length), 'cadastrados na empresa'], ['Tarefas em aberto', '9', '3 vencem esta semana'], ['Aprovações pendentes', '3', 'aguardando você']]);
       },
-      campanhas: function() {
-        return head('Campanhas', 'Desempenho direto do Meta Ads.') +
-          table(['Campanha', 'Investimento', 'Alcance', 'Cliques', 'CPL', 'Status'], [
-            ['<span class="cell-main">Captação — Lead Form</span>', 'R$ 6.200', '128,4k', '3.910', 'R$ 19,87', pill('ok', 'Ativa')],
-            ['<span class="cell-main">Remarketing 30d</span>', 'R$ 3.150', '41,9k', '1.204', 'R$ 14,20', pill('ok', 'Ativa')],
-            ['<span class="cell-main">Lançamento Outono</span>', 'R$ 9.070', '212,0k', '5.688', 'R$ 22,51', pill('warn', 'Em revisão')]]);
+      projetos: function(e) {
+        return head('Projetos') +
+          table(['Projeto', 'Cliente', 'Responsável', 'Prazo', 'Status'], (e.clientes || []).slice(0, 4).map(function(c, i) {
+            return ['<span class="cell-main">' + ['Campanha de lançamento', 'Site institucional', 'Conteúdo mensal', 'Rebranding'][i % 4] + '</span>', esc(c.nome), esc(e.resp), ['28 set', '30 set', '02 out', '10 out'][i % 4], pill(['warn', 'pico', 'pico', 'ok'][i % 4], ['Em andamento', 'A fazer', 'A fazer', 'Concluído'][i % 4])];
+          }), 'Cadastre um cliente para ver os projetos dele aqui.') +
+          '<div class="cl-note">Kanban, calendário e timeline chegam numa próxima etapa — por enquanto os projetos aparecem em lista.</div>';
       },
-      arquivos: function() {
-        return head('Arquivos', 'Organizados por cliente e por projeto.') + '<div class="cl-list">' +
-          [['Identidade visual 2026.zip', '48 MB · atualizado há 2 dias'], ['Briefing Campanha Outono.pdf', '1,2 MB · atualizado há 5 dias'], ['Criativos — Remarketing', '32 arquivos · atualizado ontem'], ['Contrato de serviço.pdf', '640 KB · atualizado em 03 mar']]
-            .map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div></div>'; }).join('') + '</div>';
+      processos: function() {
+        return head('Processos') +
+          table(['Processo', 'Tipo', 'Responsável', 'Status'], [
+            ['<span class="cell-main">Onboarding de cliente novo</span>', 'Modelo', 'Equipe Apexx', pill('ok', 'Ativo')],
+            ['<span class="cell-main">Aprovação de criativo</span>', 'Modelo', 'Equipe Apexx', pill('ok', 'Ativo')],
+            ['<span class="cell-main">Renovação de contrato</span>', 'Modelo', 'Equipe Apexx', pill('gray', 'Rascunho')]
+          ]) + '<div class="cl-note">Automação e histórico de execução chegam numa próxima etapa.</div>';
       },
-      tarefas: function(e) {
-        return head('Tarefas', 'Tarefas da equipe junto do cliente a que pertencem.') +
-          table(['Tarefa', 'Responsável', 'Prazo', 'Status'], [
-            ['<span class="cell-main">Subir criativos da campanha</span>', 'Equipe Apexx', '28 set', pill('warn', 'Em andamento')],
-            ['<span class="cell-main">Revisar copy do e-mail</span>', esc(e.resp), '30 set', pill('pico', 'A fazer')],
-            ['<span class="cell-main">Relatório mensal</span>', 'Equipe Apexx', '02 out', pill('pico', 'A fazer')],
-            ['<span class="cell-main">Configurar pixel</span>', 'Equipe Apexx', '20 set', pill('ok', 'Concluída')]]);
+      conteudo: function() {
+        var items = [['Post — Lançamento de outono', 'Instagram', 'Aprovação'], ['Reels — Bastidores', 'Instagram', 'Produção'], ['Artigo do blog — Tendências', 'Site', 'Ideia'], ['E-mail — Newsletter mensal', 'E-mail', 'Publicado']];
+        var stp = { Ideia: 'gray', Produção: 'warn', Aprovação: 'pico', Publicado: 'ok' };
+        return head('Conteúdo') + '<div class="cl-list">' +
+          items.map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act">' + pill(stp[a[2]], a[2]) + '</div></div>'; }).join('') + '</div>';
       },
-      aprovacoes: function() {
-        var items = [['Arte — Post Lançamento Outono', 'Enviado há 3h por Equipe Apexx'], ['Copy — E-mail de remarketing', 'Enviado ontem por Equipe Apexx'], ['Vídeo — Depoimento 30s', 'Enviado há 2 dias por Equipe Apexx']];
-        return head('Aprovações', 'Aprove ou peça ajustes aqui, sem e-mail indo e voltando.') + '<div class="cl-list">' +
-          items.map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act"><span class="st">' + pill('warn', 'Pendente') + '</span><button class="ok" data-r="ok">Aprovar</button><button class="no" data-r="no">Pedir ajuste</button></div></div>'; }).join('') + '</div>';
+      sites: function() {
+        return head('Sites', '', '<button class="btn btn-primary" id="btnCriarSite">Criar com IA</button>') + '<div class="cl-list">' +
+          [['site-institucional.apexx.app', 'Publicado'], ['landing-campanha.apexx.app', 'Em produção']].map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div></div><div class="act">' + pill(a[1] === 'Publicado' ? 'ok' : 'warn', a[1]) + '</div></div>'; }).join('') + '</div>';
+      },
+      dominios: function(e) {
+        var rows = dominios.filter(function(d) { return d.empresa === e.id; });
+        var list = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Domínio</th><th>Status</th><th></th></tr></thead><tbody>' +
+          rows.map(function(d) { return '<tr><td class="cell-main">' + esc(d.dominio) + '</td><td>' + pill(domPill[d.status] || 'gray', d.status) + '</td><td><div class="row-act"><button type="button" data-domview="' + d.id + '">Ver DNS</button></div></td></tr>'; }).join('') + '</tbody></table></div>'
+          : '<div class="cl-empty">Nenhum domínio ainda. Clique em “Conectar domínio” para apontar o primeiro.</div>';
+        return head('Domínios', '', addBtn('dominio', 'Conectar domínio')) + list;
+      },
+      integracoes: function(e) {
+        var ls = e.links || [];
+        var list = ls.length ? '<div class="cl-list">' + ls.map(function(l) {
+          return '<div class="cl-item"><div><div class="m">' + esc(l.titulo) + ' ' + pill('gray', esc(l.cat)) + '</div><div class="s">' + esc(l.url) + '</div></div><div class="act"><a class="cl-open" href="' + esc(l.url) + '" target="_blank" rel="noopener">Abrir</a>' + (isAdm() ? '<button class="no" data-del="links:' + l.id + '">Remover</button>' : '') + '</div></div>';
+        }).join('') + '</div>' : '<div class="cl-empty">Nenhum link ainda. Adicione o Drive, o Asana, a conta de anúncios ou qualquer página que a equipe precisa acessar.</div>';
+        return head('Integrações', '', isAdm() ? addBtn('link', 'Novo link') : '') + list;
+      },
+      ia: function() {
+        var items = [['Análise da empresa', 'Lê o site e as redes da empresa para entender o negócio.'], ['Análise dos dados', 'Cruza campanhas, tarefas e aprovações da operação.'], ['Análise das redes sociais', 'Padrões de conteúdo e engajamento.'], ['Insights', 'Pontos de atenção e oportunidades da semana.'], ['Geração de estratégia', 'Sugestão de plano de ação.'], ['Criação de site', 'Gera um site a partir do briefing.']];
+        return head('IA') + '<div class="cl-list">' + items.map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act">' + pill('gray', 'Em breve') + '</div></div>'; }).join('') + '</div>';
       },
       relatorios: function() {
-        return head('Relatórios', 'Gerados automaticamente a partir das integrações.') + '<div class="cl-list">' +
+        return head('Relatórios') + '<div class="cl-list">' +
           ['setembro 2026', 'agosto 2026', 'julho 2026'].map(function(m) { return '<div class="cl-item"><div><div class="m">Relatório de ' + m + '</div><div class="s">Campanhas + tarefas · pronto</div></div><div class="act"><button data-dl="1">Baixar</button></div></div>'; }).join('') + '</div>';
+      },
+      financeiro: function() {
+        return head('Financeiro') +
+          kpis([['Receita do mês', 'R$ 42.300', '▲ 8%'], ['Despesas do mês', 'R$ 11.750', '▼ 2%'], ['A receber', 'R$ 6.400', '3 cobranças'], ['Margem', '72%', '▲ 3 p.p.']]) +
+          '<div class="cl-note">Dados de exemplo — integração com cobrança real entra numa próxima etapa.</div>';
+      },
+      suporte: function(e) {
+        var meus = tickets.filter(function(t) { return t.cliente === e.nome; }).sort(function(a, b) { return b.id - a.id; });
+        var list = meus.length ? '<div class="table-wrap"><table><thead><tr><th>#</th><th>Assunto</th><th>Status</th></tr></thead><tbody>' +
+          meus.map(function(t) { return '<tr><td class="dim">#' + t.id + '</td><td>' + esc(t.assunto) + '</td><td>' + pill2(stPill[t.status], t.status) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+          : '<div class="cl-empty">Nenhum chamado aberto ainda.</div>';
+        return head('Suporte', '', addBtn('chamado', 'Novo chamado')) + list;
+      },
+      configuracoes: function(e) {
+        return head('Configurações') + '<div class="cf" style="max-width:520px;"><div class="cf-grid">' +
+          '<div class="full"><label>Nome da empresa<input type="text" value="' + esc(e.nome) + '" disabled></label></div>' +
+          '<div><label>Plano<input type="text" value="' + esc(e.plano) + '" disabled></label></div>' +
+          '<div><label>Forma de cobrança<input type="text" value="' + esc(e.ciclo || '') + '" disabled></label></div>' +
+          '</div></div><div class="cl-note">Edição de identidade visual, domínio e notificações entra numa próxima etapa.</div>';
       },
       clientes: function(e) {
         var rows = (e.clientes || []).map(function(c) {
@@ -2177,22 +2316,15 @@
         return head('Clientes', 'Os clientes que a sua empresa atende. Cada um vira uma pasta de campanhas, arquivos e aprovações.', addBtn('cliente', 'Novo cliente')) +
           table(['Cliente', 'Contato', 'E-mail', 'Telefone', 'Status', ''], rows, 'Nenhum cliente ainda. Clique em “Novo cliente” para adicionar o primeiro.');
       },
-      colaboradores: function(e) {
+      equipe: function(e) {
         var owner = ['<div class="name-cell"><div class="avatar-sm" style="background:var(--pico);">' + esc(initials(e.resp)) + '</div><div><div class="cell-main">' + esc(e.resp) + '</div><div class="cell-sub">Responsável da conta</div></div></div>', 'Titular', '<span class="dim">' + esc(e.login) + '</span>', pill('pico', 'Administrador'), pill('ok', 'Ativo'), ''];
         var rows = [owner].concat((e.colabs || []).map(function(c) {
           return ['<div class="name-cell"><div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div><div class="cell-main">' + esc(c.nome) + '</div></div>',
             esc(c.cargo || ''), '<span class="dim">' + esc(c.email) + '</span>', pill(c.perfil === 'Administrador' ? 'pico' : 'gray', esc(c.perfil)), pill(c.ativo === false ? 'bad' : 'ok', c.ativo === false ? 'Inativo' : 'Ativo'),
             isAdm() ? '<div class="row-act"><button data-tog="' + c.id + '">' + (c.ativo === false ? 'Ativar' : 'Desativar') + '</button><button class="del" data-del="colabs:' + c.id + '">Excluir</button></div>' : ''];
         }));
-        return head('Colaboradores', 'Pessoas da sua equipe com acesso ao Apexx. Administradores gerenciam tudo; membros só usam os módulos.', isAdm() ? addBtn('colab', 'Novo colaborador') : '') +
+        return head('Equipe', '', isAdm() ? addBtn('colab', 'Novo colaborador') : '') +
           table(['Nome', 'Cargo', 'E-mail de acesso', 'Perfil', 'Status', ''], rows, '');
-      },
-      links: function(e) {
-        var ls = e.links || [];
-        var list = ls.length ? '<div class="cl-list">' + ls.map(function(l) {
-          return '<div class="cl-item"><div><div class="m">' + esc(l.titulo) + ' ' + pill('gray', esc(l.cat)) + '</div><div class="s">' + esc(l.url) + '</div></div><div class="act"><a class="cl-open" href="' + esc(l.url) + '" target="_blank" rel="noopener">Abrir</a>' + (isAdm() ? '<button class="no" data-del="links:' + l.id + '">Remover</button>' : '') + '</div></div>';
-        }).join('') + '</div>' : '<div class="cl-empty">Nenhum link ainda. Adicione o Drive, o Asana, a conta de anúncios ou qualquer página que a equipe precisa acessar.</div>';
-        return head('Links da empresa', 'Links e acessos da empresa, disponíveis para todos os colaboradores.', isAdm() ? addBtn('link', 'Novo link') : '') + list;
       }
     };
     var FORMS = {
@@ -2207,7 +2339,14 @@
         { n: 'senha', l: 'Senha * (mín. 6)', req: 1, gen: 1 }] },
       link: { title: 'Novo link', sub: 'Aparece para todos os colaboradores.', list: 'links', fields: [
         { n: 'titulo', l: 'Título *', req: 1, full: 1 }, { n: 'url', l: 'Endereço (URL) *', t: 'url', req: 1, full: 1 },
-        { n: 'cat', l: 'Categoria', opts: ['Drive', 'Asana', 'Anúncios', 'Site', 'Outro'] }] }
+        { n: 'cat', l: 'Categoria', opts: ['Drive', 'Asana', 'Anúncios', 'Site', 'Outro'] }] },
+      dominio: { title: 'Conectar domínio', sub: 'Cadastre o domínio; os dados de DNS aparecem em seguida.', list: '__dominio', fields: [
+        { n: 'dominio', l: 'Domínio *', req: 1, full: 1 }] },
+      chamado: { title: 'Novo chamado', sub: 'Conte o que está acontecendo — a equipe Apexx responde por aqui.', list: '__chamado', fields: [
+        { n: 'assunto', l: 'Assunto *', req: 1, full: 1 },
+        { n: 'cat', l: 'Categoria', opts: ['Dúvida', 'Bug', 'Sugestão'] },
+        { n: 'prio', l: 'Prioridade', opts: ['Baixa', 'Média', 'Alta'] },
+        { n: 'msg', l: 'Mensagem *', t: 'textarea', req: 1, full: 1 }] }
     };
     var clModal = document.getElementById('clModal'), clmForm = document.getElementById('clmForm'), clmErr = document.getElementById('clmErr'), curForm = null;
     function openForm(key) {
@@ -2216,6 +2355,7 @@
       document.getElementById('clmSub').textContent = curForm.sub;
       document.getElementById('clmFields').innerHTML = curForm.fields.map(function(f) {
         var inp = f.opts ? '<select name="' + f.n + '">' + f.opts.map(function(o) { return '<option>' + o + '</option>'; }).join('') + '</select>'
+          : f.t === 'textarea' ? '<textarea name="' + f.n + '" rows="4"></textarea>'
           : '<input type="' + (f.t || 'text') + '" name="' + f.n + '">';
         var cell = '<label>' + f.l + inp + '</label>';
         if (f.gen) return '<div class="full cf-row"><div>' + cell + '</div><button type="button" class="cf-mini" data-gen="1">Gerar</button></div>';
@@ -2250,17 +2390,29 @@
         if (lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg || (x.colabs || []).some(function(c) { return c.email.toLowerCase() === lg; }); })) { clmErr.textContent = 'Esse e-mail já tem acesso.'; clmErr.style.display = 'block'; return; }
         data.ativo = true;
       }
+      if (curForm.list === '__dominio') {
+        var dm = data.dominio.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(dm)) { clmErr.textContent = 'Informe um domínio válido, ex.: app.empresa.com.br.'; clmErr.style.display = 'block'; return; }
+        if (dominios.some(function(x) { return x.dominio === dm; })) { clmErr.textContent = 'Esse domínio já está cadastrado.'; clmErr.style.display = 'block'; return; }
+        var nd = { id: 'd' + Date.now(), dominio: dm, empresa: emp.id, token: Math.random().toString(36).slice(2, 12), status: 'Pendente', verificado: null, chk: null };
+        dominios.push(nd); saveDominios(); renderDominios(); closeForm(); renderClient(); openDns(nd); return;
+      }
+      if (curForm.list === '__chamado') {
+        var nt = { id: (tickets.reduce(function(m, x) { return Math.max(m, x.id); }, 100) + 1), cliente: emp.nome, assunto: data.assunto, cat: data.cat, prio: data.prio, status: 'Aberto', data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }), msgs: [{ de: 'cliente', nome: cl.user.nome || emp.resp, txt: data.msg, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) }] };
+        tickets.push(nt); saveTickets(); renderTickets(); closeForm(); renderClient(); showToast('Chamado aberto', '#' + nt.id + ' · a equipe Apexx vai responder por aqui.'); return;
+      }
       (emp[curForm.list] = emp[curForm.list] || []).push(data);
       persist(); var lbl = curForm.title; closeForm(); renderClient(); showToast('Salvo', lbl.replace('Novo ', '').replace('nova ', '') + ' adicionado.');
     });
 
     function renderClient() {
       var e = cl.emp;
-      var keys = e.mods.concat(['clientes', 'colaboradores', 'links']);
+      var head1 = ['dashboard', 'clientes'], tail = ['equipe', 'suporte', 'configuracoes'];
+      var keys = head1.concat(e.mods).concat(tail);
       if (keys.indexOf(cl.view) < 0) cl.view = keys[0];
-      var mods = e.mods.length;
+      var sepAt = head1.length + e.mods.length;
       document.getElementById('clNav').innerHTML = keys.map(function(k, i) {
-        return (i === mods ? '<div class="sb-sep"></div>' : '') +
+        return (i === head1.length || i === sepAt ? '<div class="sb-sep"></div>' : '') +
           '<button class="sb-item' + (k === cl.view ? ' active' : '') + '" data-k="' + k + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg></span><span class="label">' + TITLES[k] + '</span></button>';
       }).join('');
       document.getElementById('clTitle').textContent = TITLES[cl.view];
@@ -2314,6 +2466,11 @@
         showToast(ok ? 'Aprovado' : 'Ajuste solicitado', it.querySelector('.m').textContent);
       } else if (b.getAttribute('data-dl')) {
         showToast('Relatório', 'Download disponível quando a geração real for conectada.');
+      } else if (b.getAttribute('data-domview')) {
+        var d = dominios.filter(function(x) { return x.id === b.getAttribute('data-domview'); })[0];
+        if (d) openDns(d);
+      } else if (b.id === 'btnCriarSite') {
+        showToast('Criar com IA', 'Geração de site por IA chega numa próxima etapa.');
       }
     });
     function leaveClient() { clShell.classList.remove('active'); clModal.classList.remove('open'); cl.emp = null; }
