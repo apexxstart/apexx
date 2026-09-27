@@ -667,6 +667,8 @@
   .sidebar.collapsed .sb-item .label { display: none; }
   .sidebar.collapsed .sb-item { justify-content: center; }
   .sb-badge { margin-left: auto; background: var(--pico); color: #241804; font-size: 10.5px; font-weight: 700; border-radius: 20px; padding: 1px 7px; line-height: 1.5; }
+  .sb-dot { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: #F0906B; flex-shrink: 0; box-shadow: 0 0 0 2px rgba(240,144,107,0.25); }
+  .sidebar.collapsed .sb-dot { position: absolute; top: 8px; right: 8px; margin-left: 0; }
   .sidebar.collapsed .sb-badge { position: absolute; top: 4px; right: 4px; margin-left: 0; padding: 0; width: 8px; height: 8px; font-size: 0; }
   .sb-foot { border-top: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; }
   .sb-toggle, .sb-logout {
@@ -847,6 +849,40 @@
   #clientShell .admin-main { position: relative; }
   #externalShell { display: none; min-height: 100vh; }
   #externalShell.active { display: flex; }
+
+  /* ---------- quadro (kanban), calendário e timeline ---------- */
+  .subnav { display: flex; gap: 4px; margin: 14px 0 16px; flex-wrap: wrap; }
+  .subnav-i { background: var(--zenite-2); border: 1px solid var(--line); color: var(--grafite); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+  .subnav-i:hover { color: var(--papel); }
+  .subnav-i.active { background: rgba(227,168,59,0.12); border-color: rgba(227,168,59,0.35); color: var(--pico); }
+  .kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 900px) { .kanban { grid-template-columns: repeat(2, 1fr); } }
+  .kanban-col { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; min-height: 80px; }
+  .kanban-col.drag-over { border-color: var(--pico); background: rgba(227,168,59,0.06); }
+  .kanban-col-h { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--grafite); padding: 4px 4px 10px; text-transform: uppercase; letter-spacing: .04em; }
+  .kanban-count { background: var(--zenite-3); border-radius: 20px; padding: 1px 7px; font-size: 11px; }
+  .kanban-drop { display: flex; flex-direction: column; gap: 8px; min-height: 40px; }
+  .kcard { background: var(--zenite-3); border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px; cursor: grab; }
+  .kcard:active { cursor: grabbing; }
+  .kcard.dragging { opacity: 0.4; }
+  .kcard-t { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .kcard-s { font-size: 11.5px; color: var(--grafite-dim); margin-bottom: 8px; }
+  .kcard-f { display: flex; align-items: center; gap: 6px; }
+  .kcard-d { font-size: 11px; color: var(--grafite); }
+  .kcard-del { margin-left: auto; background: none; border: none; color: var(--grafite-dim); font-size: 15px; cursor: pointer; line-height: 1; padding: 2px 4px; }
+  .kcard-del:hover { color: #F0906B; }
+  .cal-wrap { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow-x: auto; }
+  .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(90px,1fr)); gap: 6px; }
+  .cal-dow span { font-size: 11px; color: var(--grafite-dim); text-align: center; padding-bottom: 4px; }
+  .cal-cell { min-height: 74px; border: 1px solid var(--line); border-radius: 8px; padding: 5px; background: var(--zenite); }
+  .cal-cell.off { border: none; background: none; }
+  .cal-n { font-size: 11px; color: var(--grafite-dim); margin-bottom: 4px; }
+  .cal-ev { font-size: 10.5px; background: rgba(227,168,59,0.14); color: var(--pico); border-radius: 5px; padding: 2px 5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-more { font-size: 10px; color: var(--grafite-dim); }
+  .tl-row { display: flex; align-items: center; gap: 12px; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .tl-lbl { width: 220px; flex-shrink: 0; }
+  .tl-bar { flex: 1; height: 8px; border-radius: 5px; background: var(--zenite-3); overflow: hidden; }
+  .tl-fill { height: 100%; border-radius: 5px; }
   .cf textarea { width: 100%; margin-top: 5px; background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--papel); font-size: 13.5px; font-family: 'IBM Plex Sans', sans-serif; resize: vertical; }
   .cf textarea:focus { outline: none; border-color: var(--pico); }
   .tk-row { cursor: pointer; }
@@ -1573,7 +1609,7 @@
                 <div class="cf-t">Módulos liberados</div>
                 <div class="cl-note" style="margin:0 0 8px;">Dashboard, Clientes, Equipe, Suporte e Configurações vêm sempre ativos.</div>
                 <div class="cf-mods">
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="projetos" checked><span>Projetos<small>Kanban, tarefas e prazos da equipe</small></span></label>
+                  <label class="cf-mod"><input type="checkbox" name="mod" value="projetos" checked><span>Execuções<small>Quadro, calendário e prazos da equipe</small></span></label>
                   <label class="cf-mod"><input type="checkbox" name="mod" value="processos" checked><span>Processos<small>Modelos e automação de fluxo</small></span></label>
                   <label class="cf-mod"><input type="checkbox" name="mod" value="conteudo" checked><span>Conteúdo<small>Calendário, produção e aprovação</small></span></label>
                   <label class="cf-mod"><input type="checkbox" name="mod" value="sites" checked><span>Sites<small>Sites gerados e publicados</small></span></label>
@@ -2001,7 +2037,19 @@
         clientes: [{ id: 'cli-demo', nome: 'Cliente Demo', contato: 'Fernanda Souza', tel: '', email: '', segmento: 'E-commerce', status: 'Ativo', login: 'cliente@apexx.com', senha: 'cliente123' }],
         colabs: [{ id: 'col-demo', nome: 'Colaborador Demo', cargo: 'Analista', email: 'colaborador@apexx.com', perfil: 'Membro', senha: 'colab123', ativo: true }],
         links: [], logo: '',
-        login: 'empresa@apexx.com', senha: 'empresa123'
+        login: 'empresa@apexx.com', senha: 'empresa123',
+        tasks: [
+          { id: 't1', titulo: 'Subir criativos da campanha', cliente: 'cli-demo', responsavel: 'col-demo', prazo: '', status: 'doing' },
+          { id: 't2', titulo: 'Revisar copy do e-mail', cliente: 'cli-demo', responsavel: 'titular', prazo: '', status: 'todo' },
+          { id: 't3', titulo: 'Configurar pixel', cliente: 'cli-demo', responsavel: 'col-demo', prazo: '', status: 'done' },
+          { id: 't4', titulo: 'Relatório mensal', cliente: 'cli-demo', responsavel: 'titular', prazo: '', status: 'review' }
+        ],
+        conteudos: [
+          { id: 'c1', titulo: 'Post — Lançamento de outono', canal: 'Instagram', cliente: 'cli-demo', data: '', etapa: 'aprovacao' },
+          { id: 'c2', titulo: 'Reels — Bastidores', canal: 'Instagram', cliente: 'cli-demo', data: '', etapa: 'producao' },
+          { id: 'c3', titulo: 'Artigo do blog — Tendências', canal: 'Site', cliente: 'cli-demo', data: '', etapa: 'ideia' },
+          { id: 'c4', titulo: 'Newsletter mensal', canal: 'E-mail', cliente: 'cli-demo', data: '', etapa: 'publicado' }
+        ]
       });
       saveEmpresas(empresas);
       try { localStorage.setItem('apexx_seed_v1', '1'); } catch (e) {}
@@ -2125,6 +2173,7 @@
         resp: v('resp'), tel: v('tel'), email: v('email'),
         plano: f['plano'].value, ciclo: f['ciclo'].value, venc: f['ciclo'].value === 'Vitalício' ? '' : v('venc'), status: f['status'].value,
         mods: mods, clientes: base ? base.clientes : [], colabs: base ? base.colabs : [], links: base ? base.links : [],
+        tasks: base ? base.tasks : [], conteudos: base ? base.conteudos : [],
         login: lg, senha: v('senha')
       };
       if (base) empresas[empresas.indexOf(base)] = emp; else empresas.push(emp);
@@ -2351,7 +2400,8 @@
       suporte: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
       configuracoes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
     };
-    var TITLES = { dashboard: 'Dashboard', clientes: 'Clientes', projetos: 'Projetos', processos: 'Processos', conteudo: 'Conteúdo', sites: 'Sites', dominios: 'Domínios', integracoes: 'Integrações', ia: 'IA', relatorios: 'Relatórios', financeiro: 'Financeiro', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Configurações' };
+    var TITLES = { dashboard: 'Dashboard', clientes: 'Clientes', projetos: 'Execuções', processos: 'Processos', conteudo: 'Conteúdo', sites: 'Sites', dominios: 'Domínios', integracoes: 'Integrações', ia: 'IA', relatorios: 'Relatórios', financeiro: 'Financeiro', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Configurações' };
+    var NAV_DOT = { sites: 1, integracoes: 1, ia: 1 };
     // migração: empresas cadastradas antes desta versão usavam outras chaves de módulo
     var MOD_MIGRATE = { visao: null, campanhas: 'relatorios', arquivos: 'sites', tarefas: 'projetos', aprovacoes: 'projetos', colaboradores: null, links: 'integracoes' };
     var MOD_KEYS = ['projetos', 'processos', 'conteudo', 'sites', 'dominios', 'integracoes', 'ia', 'relatorios', 'financeiro'];
@@ -2380,18 +2430,131 @@
       });
     }
 
+    // ------------------------------------------------------------------
+    // Execuções (tarefas) e Conteúdo: quadro estilo Asana/aprova.ai,
+    // com arraste real entre colunas.
+    // ------------------------------------------------------------------
+    var TASK_COLS = [['todo', 'A fazer'], ['doing', 'Em andamento'], ['review', 'Em revisão'], ['done', 'Concluído']];
+    var CONT_COLS = [['ideia', 'Ideia'], ['producao', 'Produção'], ['aprovacao', 'Aprovação'], ['publicado', 'Publicado']];
+    function respList(e) { return [{ id: 'titular', nome: e.resp }].concat(e.colabs || []); }
+    function respName(e, id) { var r = respList(e).filter(function(x) { return x.id === id; })[0]; return r ? r.nome : '—'; }
+    function cliName(e, id) { var c = (e.clientes || []).filter(function(x) { return x.id === id; })[0]; return c ? c.nome : ''; }
+    function fmtDia(d) { if (!d) return ''; var p = d.split('-'); return p.length === 3 ? p[2] + '/' + p[1] : d; }
+    function daysLeft(d) { if (!d) return null; var t = new Date(d + 'T00:00:00'), now = new Date(); now.setHours(0, 0, 0, 0); return Math.round((t - now) / 86400000); }
+    function pills(opts, sel) { return '<select class="pv-sel" data-pv-target="1">' + opts.map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === sel ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
+    function subnav(items, sel, attr) {
+      return '<div class="subnav">' + items.map(function(it) { return '<button type="button" class="subnav-i' + (it[0] === sel ? ' active' : '') + '" data-' + attr + '="' + it[0] + '">' + it[1] + '</button>'; }).join('') + '</div>';
+    }
+    function taskCard(e, t) {
+      var dl = daysLeft(t.prazo), dlBadge = dl == null ? '' : (dl < 0 ? pill('bad', 'atrasado') : dl === 0 ? pill('warn', 'hoje') : dl <= 3 ? pill('warn', dl + 'd') : pill('gray', dl + 'd'));
+      return '<div class="kcard" draggable="true" data-id="' + t.id + '" data-store="tasks">' +
+        '<div class="kcard-t">' + esc(t.titulo) + '</div>' +
+        (t.cliente ? '<div class="kcard-s">' + esc(cliName(e, t.cliente)) + '</div>' : '') +
+        '<div class="kcard-f"><span class="avatar-sm" style="width:20px;height:20px;font-size:9px;background:' + COLORS[(t.responsavel || '').length % COLORS.length] + ';">' + esc(initials(respName(e, t.responsavel))) + '</span>' + (t.prazo ? '<span class="kcard-d">' + fmtDia(t.prazo) + '</span>' : '') + dlBadge + '<button type="button" class="kcard-del" data-del="tasks:' + t.id + '" title="Excluir">&times;</button></div>' +
+        '</div>';
+    }
+    function contCard(e, c) {
+      return '<div class="kcard" draggable="true" data-id="' + c.id + '" data-store="conteudos">' +
+        '<div class="kcard-t">' + esc(c.titulo) + '</div>' +
+        '<div class="kcard-s">' + esc(c.canal || '') + (c.cliente ? ' · ' + esc(cliName(e, c.cliente)) : '') + '</div>' +
+        '<div class="kcard-f">' + (c.data ? '<span class="kcard-d">' + fmtDia(c.data) + '</span>' : '') + '<button type="button" class="kcard-del" data-del="conteudos:' + c.id + '" title="Excluir">&times;</button></div>' +
+        '</div>';
+    }
+    function board(items, cols, cardFn, e) {
+      return '<div class="kanban">' + cols.map(function(c) {
+        var list = items.filter(function(it) { return (it.status || it.etapa) === c[0]; });
+        return '<div class="kanban-col" data-col="' + c[0] + '"><div class="kanban-col-h"><span>' + c[1] + '</span><span class="kanban-count">' + list.length + '</span></div>' +
+          '<div class="kanban-drop">' + list.map(function(it) { return cardFn(e, it); }).join('') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    function miniCal(items, dateField) {
+      var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+      var first = new Date(y, m, 1), startDow = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      var byDay = {};
+      items.forEach(function(it) { var d = it[dateField]; if (d) (byDay[d] = byDay[d] || []).push(it); });
+      var cells = '';
+      for (var i = 0; i < startDow; i++) cells += '<div class="cal-cell off"></div>';
+      for (var d = 1; d <= days; d++) {
+        var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        var evs = byDay[iso] || [];
+        cells += '<div class="cal-cell"><div class="cal-n">' + d + '</div>' + evs.slice(0, 3).map(function(ev) { return '<div class="cal-ev">' + esc(ev.titulo) + '</div>'; }).join('') + (evs.length > 3 ? '<div class="cal-more">+' + (evs.length - 3) + '</div>' : '') + '</div>';
+      }
+      return '<div class="cal-wrap"><div class="cal-dow"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="cal-grid">' + cells + '</div></div>';
+    }
+    function timeline(items) {
+      var sorted = items.filter(function(it) { return it.prazo; }).sort(function(a, b) { return a.prazo < b.prazo ? -1 : 1; });
+      if (!sorted.length) return '<div class="cl-empty">Nenhuma tarefa com prazo ainda.</div>';
+      return '<div class="cl-list">' + sorted.map(function(t) {
+        var dl = daysLeft(t.prazo), pct = Math.max(4, Math.min(100, 100 - dl * 4));
+        return '<div class="tl-row"><div class="tl-lbl"><div class="m">' + esc(t.titulo) + '</div><div class="s">' + fmtDia(t.prazo) + '</div></div><div class="tl-bar"><div class="tl-fill" style="width:' + pct + '%;background:' + (dl < 0 ? '#F0906B' : dl <= 3 ? '#E3A83B' : '#5FC97F') + ';"></div></div></div>';
+      }).join('') + '</div>';
+    }
+    function renderProjetos(e) {
+      if (!cl.pv) cl.pv = 'quadro';
+      var tasks = e.tasks || [];
+      var sub = subnav([['lista', 'Lista'], ['quadro', 'Quadro'], ['calendario', 'Calendário'], ['timeline', 'Timeline'], ['minhas', 'Minhas tarefas']], cl.pv, 'pv');
+      var body;
+      if (cl.pv === 'lista') {
+        body = table(['Tarefa', 'Cliente', 'Responsável', 'Prazo', 'Status'], tasks.map(function(t) {
+          return [esc(t.titulo), esc(cliName(e, t.cliente)), esc(respName(e, t.responsavel)), fmtDia(t.prazo), pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(c) { return c[0] === t.status; })[0][1])];
+        }), 'Nenhuma execução ainda.');
+      } else if (cl.pv === 'calendario') { body = miniCal(tasks, 'prazo'); }
+      else if (cl.pv === 'timeline') { body = timeline(tasks); }
+      else if (cl.pv === 'minhas') { body = board(tasks.filter(function(t) { return t.responsavel === cl.user.id; }), TASK_COLS, taskCard, e); }
+      else { body = board(tasks, TASK_COLS, taskCard, e); }
+      return head('Execuções', '', addBtn('tarefa', 'Nova tarefa')) + sub + body;
+    }
+    function renderConteudo(e) {
+      if (!cl.cv) cl.cv = 'quadro';
+      var itens = e.conteudos || [];
+      var sub = subnav([['calendario', 'Calendário'], ['quadro', 'Produção'], ['aprovacao', 'Aprovação'], ['publicado', 'Publicado']], cl.cv, 'cv');
+      var body;
+      if (cl.cv === 'calendario') { body = miniCal(itens, 'data'); }
+      else if (cl.cv === 'aprovacao') {
+        var pend = itens.filter(function(c) { return c.etapa === 'aprovacao'; });
+        body = pend.length ? '<div class="cl-list">' + pend.map(function(c) {
+          return '<div class="cl-item"><div><div class="m">' + esc(c.titulo) + '</div><div class="s">' + esc(c.canal || '') + (c.cliente ? ' · ' + esc(cliName(e, c.cliente)) : '') + '</div></div><div class="act"><button type="button" data-contmove="' + c.id + ':publicado">Aprovar</button><button type="button" class="no" data-contmove="' + c.id + ':producao">Pedir ajuste</button></div></div>';
+        }).join('') + '</div>' : '<div class="cl-empty">Nada aguardando aprovação.</div>';
+      } else if (cl.cv === 'publicado') {
+        var pub = itens.filter(function(c) { return c.etapa === 'publicado'; });
+        body = pub.length ? '<div class="cl-list">' + pub.map(function(c) { return '<div class="cl-item"><div><div class="m">' + esc(c.titulo) + '</div><div class="s">' + esc(c.canal || '') + '</div></div></div>'; }).join('') + '</div>' : '<div class="cl-empty">Nada publicado ainda.</div>';
+      } else { body = board(itens.map(function(c) { return { id: c.id, titulo: c.titulo, canal: c.canal, cliente: c.cliente, data: c.data, status: c.etapa }; }), CONT_COLS, contCard, e); }
+      return head('Conteúdo', '', addBtn('conteudo', 'Novo conteúdo')) + sub + body;
+    }
+
     var CV = {
       dashboard: function(e) {
+        var tasks = e.tasks || [], conts = e.conteudos || [];
+        var abertas = tasks.filter(function(t) { return t.status !== 'done'; });
+        var entregues = tasks.filter(function(t) { return t.status === 'done'; });
+        var pendAprov = conts.filter(function(c) { return c.etapa === 'aprovacao'; });
+        var atrasadas = tasks.filter(function(t) { var d = daysLeft(t.prazo); return d != null && d < 0 && t.status !== 'done'; });
+        var clientesAtivos = (e.clientes || []).filter(function(c) { return c.status === 'Ativo'; });
+        var equipe = respList(e);
         return head('Dashboard') +
-          kpis([['Investimento (30d)', 'R$ 18.420', '▲ 6%'], ['Clientes ativos', String((e.clientes || []).filter(function(c) { return c.status === 'Ativo'; }).length), 'cadastrados na empresa'], ['Tarefas em aberto', '9', '3 vencem esta semana'], ['Aprovações pendentes', '3', 'aguardando você']]);
+          kpis([['Clientes ativos', String(clientesAtivos.length), 'cadastrados na empresa'], ['Execuções em aberto', String(abertas.length), abertas.length ? abertas.length + ' na fila da equipe' : 'tudo em dia'], ['Aprovações pendentes', String(pendAprov.length), 'aguardando revisão'], ['Entregas concluídas', String(entregues.length), 'no total']]) +
+          '<div class="panel-row">' +
+          '<div class="panel"><div class="panel-head"><span class="t">Clientes ativos</span></div>' +
+          (clientesAtivos.length ? '<div class="cl-list">' + clientesAtivos.slice(0, 5).map(function(c) {
+            return '<div class="cl-item"><div><div class="m">' + esc(c.nome) + '</div><div class="s">' + esc(c.segmento || '') + '</div></div><div class="act">' + pill('ok', 'Ativo') + '</div></div>';
+          }).join('') + '</div>' : '<div class="cl-empty">Cadastre um cliente para ver a visão dele aqui.</div>') +
+          '</div>' +
+          '<div class="panel"><div class="panel-head"><span class="t">Alertas</span></div>' +
+          (atrasadas.length || pendAprov.length ? '<div class="cl-list">' +
+            atrasadas.map(function(t) { return '<div class="cl-item"><div><div class="m">' + esc(t.titulo) + '</div><div class="s">Prazo estourado</div></div><div class="act">' + pill('bad', 'Atrasada') + '</div></div>'; }).join('') +
+            pendAprov.map(function(c) { return '<div class="cl-item"><div><div class="m">' + esc(c.titulo) + '</div><div class="s">Aguardando aprovação</div></div><div class="act">' + pill('warn', 'Pendente') + '</div></div>'; }).join('') +
+            '</div>' : '<div class="cl-empty">Nenhum alerta agora.</div>') +
+          '</div></div>' +
+          '<div class="panel-row"><div class="panel" style="grid-column:1/-1;"><div class="panel-head"><span class="t">Indicadores da equipe</span></div>' +
+          table(['Colaborador', 'Execuções em aberto', 'Concluídas', 'Status'], equipe.map(function(r) {
+            var meus = tasks.filter(function(t) { return t.responsavel === r.id; });
+            var minhasAbertas = meus.filter(function(t) { return t.status !== 'done'; }).length;
+            var minhasFeitas = meus.filter(function(t) { return t.status === 'done'; }).length;
+            return [esc(r.nome), String(minhasAbertas), String(minhasFeitas), pill(minhasAbertas ? 'warn' : 'ok', minhasAbertas ? 'Em execução' : 'Em dia')];
+          }), 'Ninguém na equipe ainda.') +
+          '</div></div>';
       },
-      projetos: function(e) {
-        return head('Projetos') +
-          table(['Projeto', 'Cliente', 'Responsável', 'Prazo', 'Status'], (e.clientes || []).slice(0, 4).map(function(c, i) {
-            return ['<span class="cell-main">' + ['Campanha de lançamento', 'Site institucional', 'Conteúdo mensal', 'Rebranding'][i % 4] + '</span>', esc(c.nome), esc(e.resp), ['28 set', '30 set', '02 out', '10 out'][i % 4], pill(['warn', 'pico', 'pico', 'ok'][i % 4], ['Em andamento', 'A fazer', 'A fazer', 'Concluído'][i % 4])];
-          }), 'Cadastre um cliente para ver os projetos dele aqui.') +
-          '<div class="cl-note">Kanban, calendário e timeline chegam numa próxima etapa — por enquanto os projetos aparecem em lista.</div>';
-      },
+      projetos: function(e) { return renderProjetos(e); },
       processos: function() {
         return head('Processos') +
           table(['Processo', 'Tipo', 'Responsável', 'Status'], [
@@ -2400,12 +2563,7 @@
             ['<span class="cell-main">Renovação de contrato</span>', 'Modelo', 'Equipe Apexx', pill('gray', 'Rascunho')]
           ]) + '<div class="cl-note">Automação e histórico de execução chegam numa próxima etapa.</div>';
       },
-      conteudo: function() {
-        var items = [['Post — Lançamento de outono', 'Instagram', 'Aprovação'], ['Reels — Bastidores', 'Instagram', 'Produção'], ['Artigo do blog — Tendências', 'Site', 'Ideia'], ['E-mail — Newsletter mensal', 'E-mail', 'Publicado']];
-        var stp = { Ideia: 'gray', Produção: 'warn', Aprovação: 'pico', Publicado: 'ok' };
-        return head('Conteúdo') + '<div class="cl-list">' +
-          items.map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act">' + pill(stp[a[2]], a[2]) + '</div></div>'; }).join('') + '</div>';
-      },
+      conteudo: function(e) { return renderConteudo(e); },
       sites: function() {
         return head('Sites', '', '<button class="btn btn-primary" id="btnCriarSite">Criar com IA</button>') + '<div class="cl-list">' +
           [['site-institucional.apexx.app', 'Publicado'], ['landing-campanha.apexx.app', 'Em produção']].map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div></div><div class="act">' + pill(a[1] === 'Publicado' ? 'ok' : 'warn', a[1]) + '</div></div>'; }).join('') + '</div>';
@@ -2445,11 +2603,33 @@
         return head('Suporte', '', addBtn('chamado', 'Novo chamado')) + list;
       },
       configuracoes: function(e) {
-        return head('Configurações') + '<div class="cf" style="max-width:520px;"><div class="cf-grid">' +
-          '<div class="full"><label>Nome da empresa<input type="text" value="' + esc(e.nome) + '" disabled></label></div>' +
+        if (!isAdm()) {
+          return head('Configurações') + '<div class="cf" style="max-width:520px;"><div class="cf-grid">' +
+            '<div class="full"><label>Nome da empresa<input type="text" value="' + esc(e.nome) + '" disabled></label></div>' +
+            '<div><label>Plano<input type="text" value="' + esc(e.plano) + '" disabled></label></div>' +
+            '<div><label>Forma de cobrança<input type="text" value="' + esc(e.ciclo || '') + '" disabled></label></div>' +
+            '</div></div><div class="cl-note">Identidade visual, domínio e senha são gerenciados pelo administrador da empresa.</div>';
+        }
+        return head('Configurações') + '<form id="cfgForm" class="cf" style="max-width:520px;" novalidate>' +
+          '<div class="cf-sec"><div class="cf-t">Identidade visual</div><div class="logo-up">' +
+          '<div class="logo-prev" id="cfgLogoPrev">' + (e.logo ? '<img src="' + e.logo + '" alt="">' : 'Sem logo') + '</div>' +
+          '<div><label class="cf-mini" style="display:inline-block;">Enviar logo<input type="file" id="cfgLogoFile" accept="image/*" hidden></label> ' +
+          '<button type="button" class="cf-mini" id="cfgLogoRm" style="display:' + (e.logo ? '' : 'none') + ';">Remover</button>' +
+          '<div class="cl-note" style="margin-top:8px;">Substitui a logo da Apexx no seu ambiente e no portal externo.</div></div></div></div>' +
+          '<div class="cf-sec"><div class="cf-t">Empresa</div><div class="cf-grid">' +
+          '<div class="full"><label>Nome da empresa<input type="text" id="cfgNome" value="' + esc(e.nome) + '"></label></div>' +
           '<div><label>Plano<input type="text" value="' + esc(e.plano) + '" disabled></label></div>' +
           '<div><label>Forma de cobrança<input type="text" value="' + esc(e.ciclo || '') + '" disabled></label></div>' +
-          '</div></div><div class="cl-note">Edição de identidade visual, domínio e notificações entra numa próxima etapa.</div>';
+          '</div></div>' +
+          '<div class="cf-sec"><div class="cf-t">Acesso</div><div class="cf-grid">' +
+          '<div class="full"><label>E-mail de login<input type="text" value="' + esc(e.login) + '" disabled></label></div>' +
+          '<div><label>Nova senha<input type="password" id="cfgPass1" placeholder="deixe em branco para manter"></label></div>' +
+          '<div><label>Confirmar nova senha<input type="password" id="cfgPass2"></label></div>' +
+          '</div></div>' +
+          '<div class="cf-err" id="cfgErr"></div>' +
+          '<button type="submit" class="login-btn" style="width:auto;padding:10px 20px;">Salvar alterações</button>' +
+          '<span id="cfgOk" style="display:none;color:#5FC97F;font-size:12.5px;margin-left:10px;">Salvo.</span>' +
+          '</form>';
       },
       clientes: function(e) {
         var rows = (e.clientes || []).map(function(c) {
@@ -2493,7 +2673,19 @@
         { n: 'assunto', l: 'Assunto *', req: 1, full: 1 },
         { n: 'cat', l: 'Categoria', opts: ['Dúvida', 'Bug', 'Sugestão'] },
         { n: 'prio', l: 'Prioridade', opts: ['Baixa', 'Média', 'Alta'] },
-        { n: 'msg', l: 'Mensagem *', t: 'textarea', req: 1, full: 1 }] }
+        { n: 'msg', l: 'Mensagem *', t: 'textarea', req: 1, full: 1 }] },
+      tarefa: { title: 'Nova tarefa', sub: 'Crie e atribua a alguém da equipe.', list: 'tasks', fields: [
+        { n: 'titulo', l: 'Título *', req: 1, full: 1 },
+        { n: 'cliente', l: 'Cliente', optsFn: function(e) { return [['', '—']].concat((e.clientes || []).map(function(c) { return [c.id, c.nome]; })); } },
+        { n: 'responsavel', l: 'Responsável', optsFn: function(e) { return respList(e).map(function(r) { return [r.id, r.nome]; }); } },
+        { n: 'prazo', l: 'Prazo', t: 'date' },
+        { n: 'status', l: 'Status', optsFn: function() { return TASK_COLS; } }] },
+      conteudo: { title: 'Novo conteúdo', sub: 'Entra direto no quadro de produção.', list: 'conteudos', fields: [
+        { n: 'titulo', l: 'Título *', req: 1, full: 1 },
+        { n: 'canal', l: 'Canal', opts: ['Instagram', 'Facebook', 'LinkedIn', 'Site', 'E-mail', 'Outro'] },
+        { n: 'cliente', l: 'Cliente', optsFn: function(e) { return [['', '—']].concat((e.clientes || []).map(function(c) { return [c.id, c.nome]; })); } },
+        { n: 'data', l: 'Data', t: 'date' },
+        { n: 'etapa', l: 'Etapa', optsFn: function() { return CONT_COLS; } }] }
     };
     var clModal = document.getElementById('clModal'), clmForm = document.getElementById('clmForm'), clmErr = document.getElementById('clmErr'), curForm = null;
     function openForm(key) {
@@ -2501,7 +2693,8 @@
       document.getElementById('clmTitle').textContent = curForm.title;
       document.getElementById('clmSub').textContent = curForm.sub;
       document.getElementById('clmFields').innerHTML = curForm.fields.map(function(f) {
-        var inp = f.opts ? '<select name="' + f.n + '">' + f.opts.map(function(o) { return '<option>' + o + '</option>'; }).join('') + '</select>'
+        var inp = f.optsFn ? '<select name="' + f.n + '">' + f.optsFn(cl.emp).map(function(o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>'
+          : f.opts ? '<select name="' + f.n + '">' + f.opts.map(function(o) { return '<option>' + o + '</option>'; }).join('') + '</select>'
           : f.t === 'textarea' ? '<textarea name="' + f.n + '" rows="4"></textarea>'
           : '<input type="' + (f.t || 'text') + '" name="' + f.n + '">';
         var cell = '<label>' + f.l + inp + '</label>';
@@ -2566,14 +2759,14 @@
       var sepAt = head1.length + e.mods.length;
       document.getElementById('clNav').innerHTML = keys.map(function(k, i) {
         return (i === head1.length || i === sepAt ? '<div class="sb-sep"></div>' : '') +
-          '<button class="sb-item' + (k === cl.view ? ' active' : '') + '" data-k="' + k + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg></span><span class="label">' + TITLES[k] + '</span></button>';
+          '<button class="sb-item' + (k === cl.view ? ' active' : '') + '" data-k="' + k + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg></span><span class="label">' + TITLES[k] + '</span>' + (NAV_DOT[k] ? '<span class="sb-dot" title="Em breve"></span>' : '') + '</button>';
       }).join('');
       document.getElementById('clTitle').textContent = TITLES[cl.view];
       document.getElementById('clMain').innerHTML = CV[cl.view](e);
     }
     window.openClientPortal = function(emp, fromAdmin) {
       cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; applyBrand(emp);
-      cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login } : (cl.user || { perfil: 'Administrador', email: emp.login });
+      cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp } : (cl.user || { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp });
       loginScreen.style.display = 'none';
       adminShell.classList.remove('active');
       clShell.classList.add('active');
@@ -2589,9 +2782,9 @@
       var lg = email.toLowerCase(), i, emp, c;
       for (i = 0; i < empresas.length; i++) {
         emp = empresas[i];
-        if (emp.login === lg && emp.senha === pass) { cl.user = { perfil: 'Administrador', email: emp.login }; openClientPortal(emp, false); return true; }
+        if (emp.login === lg && emp.senha === pass) { cl.user = { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp }; openClientPortal(emp, false); return true; }
         c = (emp.colabs || []).filter(function(x) { return x.email.toLowerCase() === lg && x.senha === pass && x.ativo !== false; })[0];
-        if (c) { cl.user = { perfil: c.perfil, email: c.email, nome: c.nome }; openClientPortal(emp, false); return true; }
+        if (c) { cl.user = { perfil: c.perfil, email: c.email, nome: c.nome, id: c.id }; openClientPortal(emp, false); return true; }
         var cc = (emp.clientes || []).filter(function(x) { return x.login && x.login.toLowerCase() === lg && x.senha === pass; })[0];
         if (cc) { openExternalPortal(emp, cc, false); return true; }
       }
@@ -2629,7 +2822,79 @@
       } else if (b.getAttribute('data-verportal')) {
         var cli = (emp.clientes || []).filter(function(x) { return x.id === b.getAttribute('data-verportal'); })[0];
         if (cli) openExternalPortal(emp, cli, true);
+      } else if (b.getAttribute('data-pv')) {
+        cl.pv = b.getAttribute('data-pv'); renderClient();
+      } else if (b.getAttribute('data-cv')) {
+        cl.cv = b.getAttribute('data-cv'); renderClient();
+      } else if (b.id === 'cfgLogoRm') {
+        emp.logo = ''; persist(); applyBrand(emp); renderClient();
+      } else if (b.getAttribute('data-contmove')) {
+        var pm = b.getAttribute('data-contmove').split(':');
+        (emp.conteudos || []).forEach(function(c) { if (c.id === pm[0]) c.etapa = pm[1]; });
+        persist(); renderClient(); showToast(pm[1] === 'publicado' ? 'Aprovado' : 'Ajuste solicitado', 'Movido para ' + (CONT_COLS.filter(function(x) { return x[0] === pm[1]; })[0] || ['', pm[1]])[1] + '.');
       }
+    });
+    // configurações da empresa: logo, nome e senha do titular
+    document.getElementById('clMain').addEventListener('change', function(ev) {
+      if (ev.target.id !== 'cfgLogoFile') return;
+      var file = ev.target.files[0]; ev.target.value = ''; if (!file) return;
+      var emp = cl.emp;
+      if (file.size > 4 * 1024 * 1024) { var er = document.getElementById('cfgErr'); er.textContent = 'Imagem muito grande (máx. 4 MB).'; er.style.display = 'block'; return; }
+      var reader = new FileReader();
+      reader.onload = function() {
+        var im = new Image();
+        im.onload = function() {
+          var s = Math.min(1, 400 / im.width, 160 / im.height), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          emp.logo = c.toDataURL('image/png'); persist(); applyBrand(emp); renderClient();
+        };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('clMain').addEventListener('submit', function(ev) {
+      if (ev.target.id !== 'cfgForm') return;
+      ev.preventDefault();
+      var emp = cl.emp, err = document.getElementById('cfgErr');
+      var nome = document.getElementById('cfgNome').value.trim();
+      var p1 = document.getElementById('cfgPass1').value, p2 = document.getElementById('cfgPass2').value;
+      if (!nome) { err.textContent = 'Informe o nome da empresa.'; err.style.display = 'block'; return; }
+      if (p1 || p2) {
+        if (p1.length < 6) { err.textContent = 'A nova senha precisa ter ao menos 6 caracteres.'; err.style.display = 'block'; return; }
+        if (p1 !== p2) { err.textContent = 'As senhas não conferem.'; err.style.display = 'block'; return; }
+        emp.senha = p1;
+      }
+      emp.nome = nome; err.style.display = 'none';
+      persist(); document.getElementById('clCompany').textContent = emp.nome;
+      showToast('Configurações salvas', emp.nome);
+      document.getElementById('cfgPass1').value = ''; document.getElementById('cfgPass2').value = '';
+    });
+    // arrastar card entre colunas do quadro (execuções e conteúdo)
+    var dragCard = null;
+    document.getElementById('clMain').addEventListener('dragstart', function(ev) {
+      var c = ev.target.closest('.kcard'); if (!c) return;
+      dragCard = c; c.classList.add('dragging');
+      ev.dataTransfer.effectAllowed = 'move';
+      try { ev.dataTransfer.setData('text/plain', c.getAttribute('data-id')); } catch (e2) {}
+    });
+    document.getElementById('clMain').addEventListener('dragend', function(ev) {
+      var c = ev.target.closest('.kcard'); if (c) c.classList.remove('dragging');
+      document.querySelectorAll('#clMain .kanban-col.drag-over').forEach(function(x) { x.classList.remove('drag-over'); });
+    });
+    document.getElementById('clMain').addEventListener('dragover', function(ev) {
+      var col = ev.target.closest('.kanban-col'); if (!col || !dragCard) return;
+      ev.preventDefault(); ev.dataTransfer.dropEffect = 'move';
+      document.querySelectorAll('#clMain .kanban-col.drag-over').forEach(function(x) { if (x !== col) x.classList.remove('drag-over'); });
+      col.classList.add('drag-over');
+    });
+    document.getElementById('clMain').addEventListener('drop', function(ev) {
+      var col = ev.target.closest('.kanban-col'); if (!col || !dragCard) return;
+      ev.preventDefault(); col.classList.remove('drag-over');
+      var id = dragCard.getAttribute('data-id'), store = dragCard.getAttribute('data-store'), newCol = col.getAttribute('data-col');
+      var emp = cl.emp, field = store === 'tasks' ? 'status' : 'etapa';
+      (emp[store] || []).forEach(function(it) { if (it.id === id) it[field] = newCol; });
+      dragCard = null; persist(); renderClient();
     });
     function leaveClient() { clShell.classList.remove('active'); clModal.classList.remove('open'); cl.emp = null; }
     document.getElementById('clBack').addEventListener('click', function() {
