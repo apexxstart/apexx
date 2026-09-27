@@ -871,18 +871,22 @@
   .kcard-d { font-size: 11px; color: var(--grafite); }
   .kcard-del { margin-left: auto; background: none; border: none; color: var(--grafite-dim); font-size: 15px; cursor: pointer; line-height: 1; padding: 2px 4px; }
   .kcard-del:hover { color: #F0906B; }
-  .cal-wrap { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow-x: auto; }
-  .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(90px,1fr)); gap: 6px; }
-  .cal-dow span { font-size: 11px; color: var(--grafite-dim); text-align: center; padding-bottom: 4px; }
-  .cal-cell { min-height: 74px; border: 1px solid var(--line); border-radius: 8px; padding: 5px; background: var(--zenite); }
-  .cal-cell.off { border: none; background: none; }
-  .cal-n { font-size: 11px; color: var(--grafite-dim); margin-bottom: 4px; }
-  .cal-ev { font-size: 10.5px; background: rgba(227,168,59,0.14); color: var(--pico); border-radius: 5px; padding: 2px 5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-  .cal-ev.done { background: rgba(95,201,127,0.14); color: #5FC97F; text-decoration: line-through; }
+  .cal-wrap { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .cal-dow { display: grid; grid-template-columns: repeat(7, minmax(110px,1fr)); border-bottom: 1px solid var(--line); }
+  .cal-dow span { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--grafite-dim); text-align: left; padding: 10px 12px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(110px,1fr)); overflow-x: auto; }
+  .cal-cell { min-height: 108px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px; background: var(--zenite-2); display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .cal-cell.off { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--zenite); }
+  .cal-n { font-size: 13px; color: var(--grafite); margin-bottom: 2px; }
+  .cal-cell.today .cal-n { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; background: var(--pico); color: #241804; font-weight: 700; }
+  .cal-ev { font-size: 11.5px; font-weight: 600; background: rgba(227,168,59,0.16); color: var(--pico); border-radius: 6px; padding: 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .cal-ev.done { background: rgba(95,201,127,0.16); color: #5FC97F; }
+  .cal-ev.done::before { content: '✓ '; }
   .cal-more { font-size: 10px; color: var(--grafite-dim); }
-  .cal-add { font-size: 10.5px; color: var(--grafite-dim); cursor: pointer; padding: 2px 5px; border-radius: 5px; }
-  .cal-add:hover { color: var(--pico); background: var(--zenite-3); }
-  .cal-add-input { width: 100%; background: var(--zenite-3); border: 1px solid var(--pico); border-radius: 5px; color: var(--papel); font-size: 10.5px; padding: 2px 5px; font-family: inherit; }
+  .cal-add { font-size: 11px; color: var(--grafite-dim); cursor: pointer; padding: 3px 4px; opacity: 0; transition: opacity .12s ease; margin-top: auto; }
+  .cal-cell:hover .cal-add, .cal-cell.today .cal-add { opacity: 1; }
+  .cal-add:hover { color: var(--pico); }
+  .cal-add-input { width: 100%; background: var(--zenite-3); border: 1px solid var(--pico); border-radius: 5px; color: var(--papel); font-size: 11px; padding: 3px 6px; font-family: inherit; }
 
   /* ---------- calendário semanal (estilo Asana) ---------- */
   .wk-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 14px 0 16px; }
@@ -922,11 +926,26 @@
   .td-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .td-check { display: flex; align-items: center; gap: 7px; background: var(--zenite-3); border: 1px solid var(--line); color: var(--papel); font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 20px; cursor: pointer; font-family: inherit; }
   .td-check.done { background: rgba(95,201,127,0.16); border-color: rgba(95,201,127,0.4); color: #5FC97F; }
-  .td-title { width: 100%; background: none; border: none; color: var(--papel); font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; margin-bottom: 16px; padding: 4px 0; }
+  .td-head-r { display: flex; align-items: center; gap: 10px; }
+  .td-av { width: 26px; height: 26px; border-radius: 50%; background: rgba(227,168,59,0.14); color: var(--pico); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+  .td-priv { display: none; align-items: center; justify-content: space-between; gap: 10px; background: var(--zenite-3); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; color: var(--grafite); margin-bottom: 14px; flex-wrap: wrap; }
+  .td-priv.show { display: flex; }
+  .td-priv button { background: none; border: none; color: var(--pico); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .td-title { width: 100%; background: none; border: none; color: var(--papel); font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; margin-bottom: 18px; padding: 4px 0; }
   .td-title:focus { outline: none; border-bottom: 1px solid var(--pico); }
-  .td-field { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .td-field label { font-size: 12px; color: var(--grafite); }
-  .td-field select, .td-field input { background: var(--zenite); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; color: var(--papel); font-size: 12.5px; font-family: inherit; }
+  .td-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .td-row-l { width: 130px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--grafite); }
+  .td-ic { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
+  .td-row-r { flex: 1; display: flex; align-items: center; gap: 8px; }
+  .td-row-r select, .td-row-r input { background: var(--zenite); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; color: var(--papel); font-size: 12.5px; font-family: inherit; width: 100%; }
+  .chip-av { width: 22px; height: 22px; border-radius: 50%; background: rgba(227,168,59,0.14); color: var(--pico); display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; flex-shrink: 0; }
+  .td-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .td-tab { background: none; border: none; color: var(--grafite); font-size: 12.5px; font-weight: 600; padding: 6px 4px; cursor: pointer; font-family: inherit; border-bottom: 2px solid transparent; }
+  .td-tab.active { color: var(--pico); border-bottom-color: var(--pico); }
+  .td-att-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .td-att-item { position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+  .td-att-item img { width: 100%; height: 100%; object-fit: cover; }
+  .td-att-item button { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgba(6,6,7,0.75); border: none; color: #fff; font-size: 10px; line-height: 1; cursor: pointer; }
   .td-sec { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
   .td-sec > label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--grafite); display: block; margin-bottom: 10px; }
   .td-sec textarea { width: 100%; background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--papel); font-size: 13px; font-family: inherit; resize: vertical; }
@@ -1457,26 +1476,47 @@
     <aside class="task-drawer" id="taskDrawer">
       <div class="td-head">
         <button type="button" class="td-check" id="tdDone">✓ Marcar como concluída</button>
-        <button type="button" class="sys-x" id="tdClose" aria-label="Fechar">&times;</button>
+        <div class="td-head-r">
+          <span class="td-av" id="tdHeadAv"></span>
+          <button type="button" class="sys-x" id="tdClose" aria-label="Fechar">&times;</button>
+        </div>
+      </div>
+      <div class="td-priv" id="tdPrivBar">
+        <span>🔒 Esta tarefa é privada — só <span id="tdPrivWho"></span> vê ela.</span>
+        <button type="button" id="tdPrivToggle">Tornar visível para a equipe</button>
       </div>
       <input type="text" class="td-title" id="tdTitulo" placeholder="Nome da tarefa">
-      <div class="td-field"><label>Responsável</label><select id="tdResp"></select></div>
-      <div class="td-field"><label>Prazo</label><input type="date" id="tdPrazo"></div>
-      <div class="td-field"><label>Cliente</label><select id="tdCliente"></select></div>
+
+      <div class="td-row"><div class="td-row-l"><span class="td-ic">👤</span>Responsável</div><div class="td-row-r"><span class="chip-av" id="tdRespAv"></span><select id="tdResp"></select></div></div>
+      <div class="td-row"><div class="td-row-l"><span class="td-ic">📅</span>Prazo</div><div class="td-row-r"><input type="date" id="tdPrazo"></div></div>
+      <div class="td-row"><div class="td-row-l"><span class="td-ic">🏢</span>Cliente</div><div class="td-row-r"><select id="tdCliente"></select></div></div>
+      <div class="td-row"><div class="td-row-l"><span class="td-ic">🚦</span>Status</div><div class="td-row-r"><select id="tdStatusSel"></select></div></div>
+      <div class="td-row"><div class="td-row-l"><span class="td-ic">🔒</span>Visibilidade</div><div class="td-row-r"><select id="tdPriv"><option value="0">Equipe da empresa</option><option value="1">Só eu</option></select></div></div>
+
       <div class="td-sec">
         <label>Descrição</label>
         <textarea id="tdDesc" rows="4" placeholder="Do que se trata esta tarefa?"></textarea>
       </div>
+
       <div class="td-sec">
         <label>Subtarefas</label>
         <div id="tdSubs"></div>
         <div class="td-addrow"><input type="text" id="tdSubNew" placeholder="Adicionar subtarefa"><button type="button" id="tdSubAdd">+</button></div>
       </div>
+
       <div class="td-sec">
-        <label>Comentários</label>
+        <label>Anexos</label>
+        <div id="tdAtt" class="td-att-grid"></div>
+        <label class="cf-mini" style="display:inline-block;">+ Anexar imagem<input type="file" id="tdAttFile" accept="image/*" hidden></label>
+      </div>
+
+      <div class="td-sec">
+        <div class="td-tabs"><button type="button" class="td-tab active" data-tdtab="comentarios">Comentários</button><button type="button" class="td-tab" data-tdtab="atividades">Todas as atividades</button></div>
         <div id="tdComments"></div>
+        <div id="tdActivities" style="display:none;"></div>
         <div class="td-addrow"><textarea id="tdCommentNew" rows="2" placeholder="Adicione um comentário"></textarea><button type="button" id="tdCommentAdd">Enviar</button></div>
       </div>
+
       <div class="td-foot"><button type="button" class="btn-ghost" id="tdDelete">Excluir tarefa</button></div>
     </aside>
   </div>
@@ -2614,15 +2654,16 @@
       var first = new Date(y, m, 1), startDow = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
       var byDay = {};
       tasks.forEach(function(t) { if (t.prazo) (byDay[t.prazo] = byDay[t.prazo] || []).push(t); });
-      var cells = '';
+      var today = new Date(), cells = '';
       for (var i = 0; i < startDow; i++) cells += '<div class="cal-cell off"></div>';
       for (var d = 1; d <= days; d++) {
         var iso = y + '-' + pad2(m + 1) + '-' + pad2(d);
         var evs = byDay[iso] || [];
-        cells += '<div class="cal-cell">' +
+        var isToday = sameDay(new Date(y, m, d), today);
+        cells += '<div class="cal-cell' + (isToday ? ' today' : '') + '">' +
           '<div class="cal-n">' + d + '</div>' +
           evs.map(function(t) { return '<div class="cal-ev' + (t.status === 'done' ? ' done' : '') + '" data-opentask="' + t.id + '">' + esc(t.titulo) + '</div>'; }).join('') +
-          '<div class="cal-add" data-quickadd="' + iso + '">+ Adicionar tarefa</div>' +
+          '<div class="cal-add" data-quickadd="' + iso + '">+ Adicionar uma tarefa</div>' +
           '</div>';
       }
       var label = first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
@@ -2643,9 +2684,10 @@
       }).join('') + '</div>';
     }
     function statusPill(t) { return pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(c) { return c[0] === t.status; })[0][1]); }
+    function visibleTasks(list) { return list.filter(function(t) { return !t.privada || t.responsavel === cl.user.id; }); }
     function renderProjetos(e) {
       if (!cl.pv || cl.pv === 'lista' || cl.pv === 'quadro') cl.pv = 'calendario';
-      var tasks = e.tasks || [];
+      var tasks = visibleTasks(e.tasks || []);
       var sub = subnav([['calendario', 'Calendário'], ['timeline', 'Timeline'], ['minhas', 'Minhas tarefas']], cl.pv, 'pv');
       var body;
       if (cl.pv === 'timeline') { body = timeline(tasks); }
@@ -3120,19 +3162,34 @@
         return '<div class="td-comment"><b>' + esc(c.autor) + '</b><span class="s">' + esc(c.quando) + '</span><div>' + esc(c.texto) + '</div></div>';
       }).join('') : '<div class="cl-note" style="margin:0;">Nenhum comentário ainda.</div>';
     }
+    function renderTdAtt() {
+      var t = curTask(); if (!t) return;
+      var att = t.anexos || [];
+      document.getElementById('tdAtt').innerHTML = att.map(function(a) {
+        return '<div class="td-att-item"><img src="' + a.data + '" alt=""><button type="button" data-attdel="' + a.id + '">&times;</button></div>';
+      }).join('');
+    }
     function renderTaskDrawer() {
       var e = cl.emp, t = curTask(); if (!t) return closeTaskDrawer();
       document.getElementById('tdTitulo').value = t.titulo || '';
       var respSel = document.getElementById('tdResp');
       respSel.innerHTML = respList(e).map(function(r) { return '<option value="' + r.id + '"' + (r.id === t.responsavel ? ' selected' : '') + '>' + esc(r.nome) + '</option>'; }).join('');
+      document.getElementById('tdRespAv').textContent = initials(respName(e, t.responsavel));
+      document.getElementById('tdHeadAv').textContent = initials(respName(e, t.responsavel));
       document.getElementById('tdPrazo').value = t.prazo || '';
       var cliSel = document.getElementById('tdCliente');
       cliSel.innerHTML = '<option value="">—</option>' + (e.clientes || []).map(function(c) { return '<option value="' + c.id + '"' + (c.id === t.cliente ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('');
       document.getElementById('tdDesc').value = t.descricao || '';
+      var stSel = document.getElementById('tdStatusSel');
+      stSel.innerHTML = TASK_COLS.map(function(c) { return '<option value="' + c[0] + '"' + (c[0] === t.status ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
       var doneBtn = document.getElementById('tdDone');
       doneBtn.classList.toggle('done', t.status === 'done');
       doneBtn.innerHTML = t.status === 'done' ? '✓ Concluída' : '✓ Marcar como concluída';
-      renderTdSubs(); renderTdComments();
+      var privBar = document.getElementById('tdPrivBar');
+      privBar.classList.toggle('show', !!t.privada);
+      document.getElementById('tdPrivWho').textContent = respName(e, t.responsavel);
+      document.getElementById('tdPriv').value = t.privada ? '1' : '0';
+      renderTdSubs(); renderTdComments(); renderTdAtt();
     }
     window.openTaskDrawer = function(id) { td.id = id; renderTaskDrawer(); tdOverlay.classList.add('open'); };
     function closeTaskDrawer() { tdOverlay.classList.remove('open'); td.id = null; }
@@ -3142,7 +3199,34 @@
     document.getElementById('tdResp').addEventListener('change', function() { var t = curTask(); if (t) { t.responsavel = this.value; persist(); renderClient(); } });
     document.getElementById('tdPrazo').addEventListener('change', function() { var t = curTask(); if (t) { t.prazo = this.value; persist(); renderClient(); } });
     document.getElementById('tdCliente').addEventListener('change', function() { var t = curTask(); if (t) { t.cliente = this.value; persist(); renderClient(); } });
+    document.getElementById('tdStatusSel').addEventListener('change', function() { var t = curTask(); if (t) { t.status = this.value; persist(); renderTaskDrawer(); renderClient(); } });
     document.getElementById('tdDesc').addEventListener('change', function() { var t = curTask(); if (t) { t.descricao = this.value; persist(); } });
+    document.getElementById('tdPrivToggle').addEventListener('click', function() { var t = curTask(); if (t) { t.privada = false; persist(); renderTaskDrawer(); renderClient(); } });
+    document.getElementById('tdPriv').addEventListener('change', function() { var t = curTask(); if (t) { t.privada = this.value === '1'; persist(); renderTaskDrawer(); renderClient(); } });
+    document.getElementById('tdAttFile').addEventListener('change', function() {
+      var file = this.files[0]; this.value = ''; var t = curTask(); if (!file || !t) return;
+      if (file.size > 3 * 1024 * 1024) { alert('Imagem muito grande (máx. 3 MB).'); return; }
+      var reader = new FileReader();
+      reader.onload = function() {
+        (t.anexos = t.anexos || []).push({ id: 'a' + Date.now(), data: reader.result });
+        persist(); renderTdAtt();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('tdAtt').addEventListener('click', function(ev) {
+      var b = ev.target.closest('[data-attdel]'); var t = curTask(); if (!b || !t) return;
+      t.anexos = (t.anexos || []).filter(function(a) { return a.id !== b.getAttribute('data-attdel'); });
+      persist(); renderTdAtt();
+    });
+    document.querySelectorAll('.td-tab').forEach(function(tb) {
+      tb.addEventListener('click', function() {
+        document.querySelectorAll('.td-tab').forEach(function(x) { x.classList.toggle('active', x === tb); });
+        var k = tb.getAttribute('data-tdtab');
+        document.getElementById('tdComments').style.display = k === 'comentarios' ? '' : 'none';
+        document.getElementById('tdActivities').style.display = k === 'atividades' ? '' : 'none';
+        if (k === 'atividades') document.getElementById('tdActivities').innerHTML = '<div class="cl-note" style="margin:0;">Sem atividades registradas ainda.</div>';
+      });
+    });
     document.getElementById('tdDone').addEventListener('click', function() {
       var t = curTask(); if (!t) return;
       t.status = t.status === 'done' ? 'todo' : 'done';
