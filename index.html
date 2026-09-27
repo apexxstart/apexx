@@ -845,6 +845,8 @@
   .cl-open { border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--zenite-3); color: var(--pico); text-decoration: none; }
   #clientShell.active { flex-direction: row; }
   #clientShell .admin-main { position: relative; }
+  #externalShell { display: none; min-height: 100vh; }
+  #externalShell.active { display: flex; }
   .cf textarea { width: 100%; margin-top: 5px; background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--papel); font-size: 13.5px; font-family: 'IBM Plex Sans', sans-serif; resize: vertical; }
   .cf textarea:focus { outline: none; border-color: var(--pico); }
   .tk-row { cursor: pointer; }
@@ -1308,6 +1310,33 @@
           </form>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="externalShell">
+    <aside class="sidebar" id="exSidebar">
+      <button class="sb-handle" id="exToggle" title="Recolher menu" aria-label="Recolher menu"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+      <div class="sb-head">
+        <img id="exLogo" alt="Apexx">
+        <span class="word">PE<b>XX</b></span>
+      </div>
+      <nav class="sb-nav" id="exNav"></nav>
+      <div class="sb-foot">
+        <button class="sb-logout" id="exLogout">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span>
+          <span class="label">Sair</span>
+        </button>
+      </div>
+    </aside>
+    <div class="admin-main">
+      <div class="topbar">
+        <h1 id="exTitle"></h1>
+        <div class="topbar-right">
+          <button class="admin-back" id="exBack" style="display:none;">← Voltar à empresa</button>
+          <div class="who"><div class="dot-av" id="exAv"></div><span id="exWho"></span></div>
+        </div>
+      </div>
+      <div class="cl-main" id="exMain"></div>
     </div>
   </div>
 
@@ -1986,14 +2015,6 @@
     });
     renderEmpresas();
 
-    // login de usuário de empresa
-    window.apexxClientLogin = function(email, pass) {
-      var emp = empresas.filter(function(x) { return x.login === email.toLowerCase() && x.senha === pass; })[0];
-      if (!emp) return false;
-      openClientPortal(emp, false);
-      return true;
-    };
-
     // ------------------------------------------------------------------
     // Domínios: apontamentos por empresa, com dados de DNS (A/CNAME + TXT)
     // e verificação real via DNS público.
@@ -2234,6 +2255,11 @@
     function addBtn(act, label) { return '<button class="btn btn-primary" data-add="' + act + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>' + label + '</button>'; }
     function isAdm() { return cl.user.perfil === 'Administrador'; }
     function persist() { saveEmpresas(empresas); }
+    function allLoginsTaken(lg) {
+      return empresas.some(function(x) {
+        return x.login === lg || (x.colabs || []).some(function(c) { return c.email.toLowerCase() === lg; }) || (x.clientes || []).some(function(c) { return c.login && c.login.toLowerCase() === lg; });
+      });
+    }
 
     var CV = {
       dashboard: function(e) {
@@ -2311,7 +2337,7 @@
           return ['<div class="name-cell"><div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div><div><div class="cell-main">' + esc(c.nome) + '</div><div class="cell-sub">' + esc(c.segmento || '') + '</div></div></div>',
             esc(c.contato || ''), '<span class="dim">' + esc(c.email || '') + '</span>', esc(c.tel || ''),
             pill(pillOf[c.status] || 'gray', esc(c.status)),
-            '<div class="row-act"><button class="del" data-del="clientes:' + c.id + '">Excluir</button></div>'];
+            '<div class="row-act">' + (c.login ? '<button type="button" data-verportal="' + c.id + '">Ver portal</button>' : '') + '<button class="del" data-del="clientes:' + c.id + '">Excluir</button></div>'];
         });
         return head('Clientes', 'Os clientes que a sua empresa atende. Cada um vira uma pasta de campanhas, arquivos e aprovações.', addBtn('cliente', 'Novo cliente')) +
           table(['Cliente', 'Contato', 'E-mail', 'Telefone', 'Status', ''], rows, 'Nenhum cliente ainda. Clique em “Novo cliente” para adicionar o primeiro.');
@@ -2331,7 +2357,9 @@
       cliente: { title: 'Novo cliente', sub: 'Adicione um cliente da sua empresa.', list: 'clientes', fields: [
         { n: 'nome', l: 'Nome do cliente *', req: 1, full: 1 }, { n: 'contato', l: 'Contato' }, { n: 'tel', l: 'Telefone', t: 'tel' },
         { n: 'email', l: 'E-mail', t: 'email' }, { n: 'segmento', l: 'Segmento' },
-        { n: 'status', l: 'Status', opts: ['Ativo', 'Pendente', 'Suspenso'] }] },
+        { n: 'status', l: 'Status', opts: ['Ativo', 'Pendente', 'Suspenso'] },
+        { n: 'login', l: 'E-mail de acesso ao portal *', t: 'email', req: 1, full: 1 },
+        { n: 'senha', l: 'Senha * (mín. 6)', req: 1, gen: 1 }] },
       colab: { title: 'Novo colaborador', sub: 'Ele entra no Apexx com o e-mail e a senha abaixo.', list: 'colabs', fields: [
         { n: 'nome', l: 'Nome *', req: 1 }, { n: 'cargo', l: 'Cargo' },
         { n: 'email', l: 'E-mail de acesso *', t: 'email', req: 1, full: 1 },
@@ -2390,6 +2418,12 @@
         if (lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg || (x.colabs || []).some(function(c) { return c.email.toLowerCase() === lg; }); })) { clmErr.textContent = 'Esse e-mail já tem acesso.'; clmErr.style.display = 'block'; return; }
         data.ativo = true;
       }
+      if (curForm.list === 'clientes') {
+        var lgc = data.login.toLowerCase();
+        if (data.senha.length < 6) { clmErr.textContent = 'A senha precisa ter ao menos 6 caracteres.'; clmErr.style.display = 'block'; return; }
+        if (lgc === ADMIN_EMAIL || allLoginsTaken(lgc)) { clmErr.textContent = 'Esse e-mail já tem acesso a algum ambiente do Apexx.'; clmErr.style.display = 'block'; return; }
+        data.login = lgc;
+      }
       if (curForm.list === '__dominio') {
         var dm = data.dominio.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
         if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(dm)) { clmErr.textContent = 'Informe um domínio válido, ex.: app.empresa.com.br.'; clmErr.style.display = 'block'; return; }
@@ -2439,6 +2473,8 @@
         if (emp.login === lg && emp.senha === pass) { cl.user = { perfil: 'Administrador', email: emp.login }; openClientPortal(emp, false); return true; }
         c = (emp.colabs || []).filter(function(x) { return x.email.toLowerCase() === lg && x.senha === pass && x.ativo !== false; })[0];
         if (c) { cl.user = { perfil: c.perfil, email: c.email, nome: c.nome }; openClientPortal(emp, false); return true; }
+        var cc = (emp.clientes || []).filter(function(x) { return x.login && x.login.toLowerCase() === lg && x.senha === pass; })[0];
+        if (cc) { openExternalPortal(emp, cc, false); return true; }
       }
       return false;
     };
@@ -2471,6 +2507,9 @@
         if (d) openDns(d);
       } else if (b.id === 'btnCriarSite') {
         showToast('Criar com IA', 'Geração de site por IA chega numa próxima etapa.');
+      } else if (b.getAttribute('data-verportal')) {
+        var cli = (emp.clientes || []).filter(function(x) { return x.id === b.getAttribute('data-verportal'); })[0];
+        if (cli) openExternalPortal(emp, cli, true);
       }
     });
     function leaveClient() { clShell.classList.remove('active'); clModal.classList.remove('open'); cl.emp = null; }
@@ -2481,6 +2520,112 @@
     document.getElementById('clLogout').addEventListener('click', function() {
       var back = cl.fromAdmin; leaveClient(); cl.user = null;
       if (back) { adminShell.classList.add('active'); }
+      else { loginForm.reset(); loginScreen.style.display = 'flex'; }
+    });
+
+    // ------------------------------------------------------------------
+    // Portal externo: o cliente da empresa (o cliente do cliente) entra
+    // aqui e vê o andamento do que a empresa executa para ele.
+    // ------------------------------------------------------------------
+    var exShell = document.getElementById('externalShell');
+    var exSb = document.getElementById('exSidebar');
+    var ex = { emp: null, cli: null, fromCompany: false, view: null };
+    document.getElementById('exLogo').src = APEXX_LOGO;
+    var EX_IC = {
+      dashboard: IC.dashboard, projetos: IC.projetos,
+      aprovacoes: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+      site: IC.sites, relatorios: IC.relatorios,
+      arquivos: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+      mensagens: '<path d="M21 11.5a8.4 8.4 0 0 1-3.6 6.9L21 21l-3.8-1.1a8.4 8.4 0 1 1 3.8-8.4z"/>',
+      solicitacoes: '<path d="M12 5v14M5 12h14"/>',
+      configuracoes: IC.configuracoes
+    };
+    var EX_TITLES = { dashboard: 'Dashboard', projetos: 'Projetos', aprovacoes: 'Aprovações', site: 'Site', relatorios: 'Relatórios', arquivos: 'Arquivos', mensagens: 'Mensagens', solicitacoes: 'Solicitações', configuracoes: 'Configurações' };
+    var EX_KEYS = ['dashboard', 'projetos', 'aprovacoes', 'site', 'relatorios', 'arquivos', 'mensagens', 'solicitacoes', 'configuracoes'];
+    var EX_CV = {
+      dashboard: function(e, c) {
+        return head('Dashboard') + kpis([['Projetos em execução', '2', 'com ' + esc(e.nome)], ['Aprovações pendentes', '2', 'aguardando você'], ['Última atualização', 'há 3h', 'pela equipe'], ['Status geral', 'Em dia', '']]);
+      },
+      projetos: function(e) {
+        return head('Projetos') + table(['Projeto', 'Responsável', 'Prazo', 'Status'], [
+          ['<span class="cell-main">Campanha de lançamento</span>', esc(e.resp), '28 set', pill('warn', 'Em andamento')],
+          ['<span class="cell-main">Site institucional</span>', esc(e.resp), '10 out', pill('pico', 'A fazer')]
+        ]);
+      },
+      aprovacoes: function() {
+        var items = [['Arte — Post Lançamento Outono', 'Enviado há 3h'], ['Copy — E-mail de remarketing', 'Enviado ontem']];
+        return head('Aprovações') + '<div class="cl-list">' + items.map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div><div class="act"><span class="st">' + pill('warn', 'Pendente') + '</span><button class="ok" data-r="ok">Aprovar</button><button class="no" data-r="no">Pedir ajuste</button></div></div>'; }).join('') + '</div>';
+      },
+      site: function() {
+        return head('Site') + '<div class="cl-item"><div><div class="m">site-institucional.apexx.app</div><div class="s">Publicado · atualizado há 5 dias</div></div><div class="act"><a class="cl-open" href="#" target="_blank" rel="noopener">Visualizar</a><button type="button" data-solic="1">Solicitar alterações</button></div></div>';
+      },
+      relatorios: function() {
+        return head('Relatórios') + '<div class="cl-list">' + ['Redes sociais', 'Site', 'Tráfego'].map(function(m) { return '<div class="cl-item"><div><div class="m">Relatório · ' + m + '</div><div class="s">setembro 2026</div></div><div class="act"><button data-dl="1">Baixar</button></div></div>'; }).join('') + '</div>';
+      },
+      arquivos: function() {
+        return head('Arquivos') + '<div class="cl-list">' + [['Briefing.pdf', '1,2 MB'], ['Identidade visual.zip', '48 MB']].map(function(a) { return '<div class="cl-item"><div><div class="m">' + a[0] + '</div><div class="s">' + a[1] + '</div></div></div>'; }).join('') + '</div>';
+      },
+      mensagens: function() {
+        return head('Mensagens') + '<div class="cl-empty">Nenhuma mensagem ainda. A conversa direta com a equipe chega numa próxima etapa.</div>';
+      },
+      solicitacoes: function() {
+        return head('Solicitações', '', addBtn('solicitacao', 'Nova solicitação')) + '<div class="cl-empty">Nenhuma solicitação ainda.</div>';
+      },
+      configuracoes: function(e, c) {
+        return head('Configurações') + '<div class="cf" style="max-width:520px;"><div class="cf-grid">' +
+          '<div class="full"><label>Nome<input type="text" value="' + esc(c.nome) + '" disabled></label></div>' +
+          '<div class="full"><label>E-mail de acesso<input type="text" value="' + esc(c.login) + '" disabled></label></div>' +
+          '</div></div><div class="cl-note">Troca de senha entra numa próxima etapa.</div>';
+      }
+    };
+    function renderExternal() {
+      if (EX_KEYS.indexOf(ex.view) < 0) ex.view = EX_KEYS[0];
+      document.getElementById('exNav').innerHTML = EX_KEYS.map(function(k) {
+        return '<button class="sb-item' + (k === ex.view ? ' active' : '') + '" data-k="' + k + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + EX_IC[k] + '</svg></span><span class="label">' + EX_TITLES[k] + '</span></button>';
+      }).join('');
+      document.getElementById('exTitle').textContent = EX_TITLES[ex.view];
+      document.getElementById('exMain').innerHTML = EX_CV[ex.view](ex.emp, ex.cli);
+    }
+    window.openExternalPortal = function(emp, cli, fromCompany) {
+      ex.emp = emp; ex.cli = cli; ex.fromCompany = !!fromCompany; ex.view = null;
+      document.getElementById('exLogo').src = emp.logo || APEXX_LOGO;
+      exSb.classList.toggle('wl', !!emp.logo);
+      loginScreen.style.display = 'none';
+      adminShell.classList.remove('active'); clShell.classList.remove('active');
+      exShell.classList.add('active');
+      overlay.classList.add('open'); document.body.style.overflow = 'hidden';
+      document.getElementById('exWho').textContent = cli.nome + ' · ' + emp.nome;
+      document.getElementById('exAv').textContent = initials(cli.nome);
+      document.getElementById('exBack').style.display = fromCompany ? '' : 'none';
+      renderExternal();
+    };
+    document.getElementById('exNav').addEventListener('click', function(ev) {
+      var b = ev.target.closest('.sb-item'); if (!b) return;
+      ex.view = b.getAttribute('data-k'); renderExternal();
+    });
+    document.getElementById('exToggle').addEventListener('click', function() { exSb.classList.toggle('collapsed'); });
+    document.getElementById('exMain').addEventListener('click', function(ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.getAttribute('data-r')) {
+        var it = b.closest('.cl-item'), ok = b.getAttribute('data-r') === 'ok';
+        it.querySelector('.st').innerHTML = ok ? pill('ok', 'Aprovado') : pill('bad', 'Ajuste solicitado');
+        it.querySelectorAll('button').forEach(function(x) { x.style.display = 'none'; });
+        showToast(ok ? 'Aprovado' : 'Ajuste solicitado', it.querySelector('.m').textContent);
+      } else if (b.getAttribute('data-dl')) {
+        showToast('Relatório', 'Download disponível quando a geração real for conectada.');
+      } else if (b.getAttribute('data-solic') || b.getAttribute('data-add') === 'solicitacao') {
+        showToast('Solicitação enviada', 'A equipe da ' + esc(ex.emp.nome) + ' foi avisada.');
+      }
+    });
+    function leaveExternal() { exShell.classList.remove('active'); ex.emp = null; ex.cli = null; }
+    document.getElementById('exBack').addEventListener('click', function() {
+      leaveExternal();
+      if (cl.emp) { clShell.classList.add('active'); document.querySelector('#clNav [data-k="clientes"]').click(); }
+      else { adminShell.classList.add('active'); }
+    });
+    document.getElementById('exLogout').addEventListener('click', function() {
+      var back = ex.fromCompany; leaveExternal();
+      if (back) { clShell.classList.add('active'); document.querySelector('#clNav [data-k="clientes"]').click(); }
       else { loginForm.reset(); loginScreen.style.display = 'flex'; }
     });
 
