@@ -877,8 +877,39 @@
   .cal-cell { min-height: 74px; border: 1px solid var(--line); border-radius: 8px; padding: 5px; background: var(--zenite); }
   .cal-cell.off { border: none; background: none; }
   .cal-n { font-size: 11px; color: var(--grafite-dim); margin-bottom: 4px; }
-  .cal-ev { font-size: 10.5px; background: rgba(227,168,59,0.14); color: var(--pico); border-radius: 5px; padding: 2px 5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-ev { font-size: 10.5px; background: rgba(227,168,59,0.14); color: var(--pico); border-radius: 5px; padding: 2px 5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .cal-ev.done { background: rgba(95,201,127,0.14); color: #5FC97F; text-decoration: line-through; }
   .cal-more { font-size: 10px; color: var(--grafite-dim); }
+  .cal-add { font-size: 10.5px; color: var(--grafite-dim); cursor: pointer; padding: 2px 5px; border-radius: 5px; }
+  .cal-add:hover { color: var(--pico); background: var(--zenite-3); }
+  .cal-add-input { width: 100%; background: var(--zenite-3); border: 1px solid var(--pico); border-radius: 5px; color: var(--papel); font-size: 10.5px; padding: 2px 5px; font-family: inherit; }
+
+  /* ---------- painel de tarefa (estilo Asana) ---------- */
+  .task-drawer-overlay { position: fixed; inset: 0; z-index: 250; background: rgba(6,6,7,0.55); display: none; }
+  .task-drawer-overlay.open { display: block; }
+  .task-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 420px; max-width: 92vw; background: var(--zenite-2); border-left: 1px solid var(--line); overflow-y: auto; padding: 20px 22px 30px; }
+  .td-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .td-check { display: flex; align-items: center; gap: 7px; background: var(--zenite-3); border: 1px solid var(--line); color: var(--papel); font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 20px; cursor: pointer; font-family: inherit; }
+  .td-check.done { background: rgba(95,201,127,0.16); border-color: rgba(95,201,127,0.4); color: #5FC97F; }
+  .td-title { width: 100%; background: none; border: none; color: var(--papel); font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; margin-bottom: 16px; padding: 4px 0; }
+  .td-title:focus { outline: none; border-bottom: 1px solid var(--pico); }
+  .td-field { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .td-field label { font-size: 12px; color: var(--grafite); }
+  .td-field select, .td-field input { background: var(--zenite); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; color: var(--papel); font-size: 12.5px; font-family: inherit; }
+  .td-sec { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .td-sec > label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--grafite); display: block; margin-bottom: 10px; }
+  .td-sec textarea { width: 100%; background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--papel); font-size: 13px; font-family: inherit; resize: vertical; }
+  .td-sub { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
+  .td-sub span { flex: 1; }
+  .td-sub.done span { text-decoration: line-through; color: var(--grafite-dim); }
+  .td-sub button { background: none; border: none; color: var(--grafite-dim); cursor: pointer; font-size: 14px; }
+  .td-addrow { display: flex; gap: 8px; margin-top: 8px; }
+  .td-addrow input, .td-addrow textarea { flex: 1; background: var(--zenite); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; color: var(--papel); font-size: 12.5px; font-family: inherit; }
+  .td-addrow button { background: var(--zenite-3); border: 1px solid var(--line); color: var(--papel); border-radius: 7px; padding: 0 14px; cursor: pointer; font-size: 12.5px; font-family: inherit; }
+  .td-comment { border-bottom: 1px solid var(--line); padding: 8px 0; font-size: 12.5px; }
+  .td-comment b { font-size: 12px; }
+  .td-comment .s { color: var(--grafite-dim); font-size: 11px; margin-left: 6px; }
+  .td-foot { margin-top: 22px; }
   .tl-row { display: flex; align-items: center; gap: 12px; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
   .tl-lbl { width: 220px; flex-shrink: 0; }
   .tl-bar { flex: 1; height: 8px; border-radius: 5px; background: var(--zenite-3); overflow: hidden; }
@@ -1389,6 +1420,34 @@
         <button type="button" class="login-btn" id="dnsCheck">Verificar agora</button>
       </div>
     </div>
+  </div>
+
+  <div class="task-drawer-overlay" id="taskDrawerOverlay">
+    <aside class="task-drawer" id="taskDrawer">
+      <div class="td-head">
+        <button type="button" class="td-check" id="tdDone">✓ Marcar como concluída</button>
+        <button type="button" class="sys-x" id="tdClose" aria-label="Fechar">&times;</button>
+      </div>
+      <input type="text" class="td-title" id="tdTitulo" placeholder="Nome da tarefa">
+      <div class="td-field"><label>Responsável</label><select id="tdResp"></select></div>
+      <div class="td-field"><label>Prazo</label><input type="date" id="tdPrazo"></div>
+      <div class="td-field"><label>Cliente</label><select id="tdCliente"></select></div>
+      <div class="td-sec">
+        <label>Descrição</label>
+        <textarea id="tdDesc" rows="4" placeholder="Do que se trata esta tarefa?"></textarea>
+      </div>
+      <div class="td-sec">
+        <label>Subtarefas</label>
+        <div id="tdSubs"></div>
+        <div class="td-addrow"><input type="text" id="tdSubNew" placeholder="Adicionar subtarefa"><button type="button" id="tdSubAdd">+</button></div>
+      </div>
+      <div class="td-sec">
+        <label>Comentários</label>
+        <div id="tdComments"></div>
+        <div class="td-addrow"><textarea id="tdCommentNew" rows="2" placeholder="Adicione um comentário"></textarea><button type="button" id="tdCommentAdd">Enviar</button></div>
+      </div>
+      <div class="td-foot"><button type="button" class="btn-ghost" id="tdDelete">Excluir tarefa</button></div>
+    </aside>
   </div>
 
   <div id="clientShell">
@@ -2481,27 +2540,45 @@
       }
       return '<div class="cal-wrap"><div class="cal-dow"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="cal-grid">' + cells + '</div></div>';
     }
+    function renderTaskCalendar(e, tasks) {
+      var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+      var first = new Date(y, m, 1), startDow = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      var byDay = {};
+      tasks.forEach(function(t) { if (t.prazo) (byDay[t.prazo] = byDay[t.prazo] || []).push(t); });
+      var cells = '';
+      for (var i = 0; i < startDow; i++) cells += '<div class="cal-cell off"></div>';
+      for (var d = 1; d <= days; d++) {
+        var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        var evs = byDay[iso] || [];
+        cells += '<div class="cal-cell">' +
+          '<div class="cal-n">' + d + '</div>' +
+          evs.map(function(t) { return '<div class="cal-ev' + (t.status === 'done' ? ' done' : '') + '" data-opentask="' + t.id + '">' + esc(t.titulo) + '</div>'; }).join('') +
+          '<div class="cal-add" data-quickadd="' + iso + '">+ Adicionar tarefa</div>' +
+          '</div>';
+      }
+      return '<div class="cal-wrap"><div class="cal-dow"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div><div class="cal-grid">' + cells + '</div></div>';
+    }
     function timeline(items) {
       var sorted = items.filter(function(it) { return it.prazo; }).sort(function(a, b) { return a.prazo < b.prazo ? -1 : 1; });
       if (!sorted.length) return '<div class="cl-empty">Nenhuma tarefa com prazo ainda.</div>';
       return '<div class="cl-list">' + sorted.map(function(t) {
         var dl = daysLeft(t.prazo), pct = Math.max(4, Math.min(100, 100 - dl * 4));
-        return '<div class="tl-row"><div class="tl-lbl"><div class="m">' + esc(t.titulo) + '</div><div class="s">' + fmtDia(t.prazo) + '</div></div><div class="tl-bar"><div class="tl-fill" style="width:' + pct + '%;background:' + (dl < 0 ? '#F0906B' : dl <= 3 ? '#E3A83B' : '#5FC97F') + ';"></div></div></div>';
+        return '<div class="tl-row"><div class="tl-lbl" data-opentask="' + t.id + '" style="cursor:pointer;"><div class="m">' + esc(t.titulo) + '</div><div class="s">' + fmtDia(t.prazo) + '</div></div><div class="tl-bar"><div class="tl-fill" style="width:' + pct + '%;background:' + (dl < 0 ? '#F0906B' : dl <= 3 ? '#E3A83B' : '#5FC97F') + ';"></div></div></div>';
       }).join('') + '</div>';
     }
+    function statusPill(t) { return pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(c) { return c[0] === t.status; })[0][1]); }
     function renderProjetos(e) {
-      if (!cl.pv) cl.pv = 'quadro';
+      if (!cl.pv || cl.pv === 'lista' || cl.pv === 'quadro') cl.pv = 'calendario';
       var tasks = e.tasks || [];
-      var sub = subnav([['lista', 'Lista'], ['quadro', 'Quadro'], ['calendario', 'Calendário'], ['timeline', 'Timeline'], ['minhas', 'Minhas tarefas']], cl.pv, 'pv');
+      var sub = subnav([['calendario', 'Calendário'], ['timeline', 'Timeline'], ['minhas', 'Minhas tarefas']], cl.pv, 'pv');
       var body;
-      if (cl.pv === 'lista') {
-        body = table(['Tarefa', 'Cliente', 'Responsável', 'Prazo', 'Status'], tasks.map(function(t) {
-          return [esc(t.titulo), esc(cliName(e, t.cliente)), esc(respName(e, t.responsavel)), fmtDia(t.prazo), pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(c) { return c[0] === t.status; })[0][1])];
-        }), 'Nenhuma execução ainda.');
-      } else if (cl.pv === 'calendario') { body = miniCal(tasks, 'prazo'); }
-      else if (cl.pv === 'timeline') { body = timeline(tasks); }
-      else if (cl.pv === 'minhas') { body = board(tasks.filter(function(t) { return t.responsavel === cl.user.id; }), TASK_COLS, taskCard, e); }
-      else { body = board(tasks, TASK_COLS, taskCard, e); }
+      if (cl.pv === 'timeline') { body = timeline(tasks); }
+      else if (cl.pv === 'minhas') {
+        var minhas = tasks.filter(function(t) { return t.responsavel === cl.user.id; });
+        body = table(['Tarefa', 'Cliente', 'Prazo', 'Status'], minhas.map(function(t) {
+          return ['<span class="cell-main" data-opentask="' + t.id + '" style="cursor:pointer;">' + esc(t.titulo) + '</span>', esc(cliName(e, t.cliente)), fmtDia(t.prazo), statusPill(t)];
+        }), 'Nenhuma tarefa atribuída a você ainda.');
+      } else { body = renderTaskCalendar(e, tasks); }
       return head('Execuções', '', addBtn('tarefa', 'Nova tarefa')) + sub + body;
     }
     function renderConteudo(e) {
@@ -2944,6 +3021,102 @@
       var emp = cl.emp, field = store === 'tasks' ? 'status' : 'etapa';
       (emp[store] || []).forEach(function(it) { if (it.id === id) it[field] = newCol; });
       dragCard = null; persist(); renderClient();
+    });
+
+    // ------------------------------------------------------------------
+    // Painel de tarefa (estilo Asana): abre ao clicar num card/evento,
+    // edita responsável, prazo, cliente, descrição, subtarefas e comentários.
+    // ------------------------------------------------------------------
+    var tdOverlay = document.getElementById('taskDrawerOverlay');
+    var td = { id: null };
+    function curTask() { return (cl.emp.tasks || []).filter(function(t) { return t.id === td.id; })[0]; }
+    function renderTdSubs() {
+      var t = curTask(); if (!t) return;
+      var subs = t.subtarefas || [];
+      document.getElementById('tdSubs').innerHTML = subs.length ? subs.map(function(s) {
+        return '<div class="td-sub' + (s.feita ? ' done' : '') + '"><input type="checkbox" data-subtog="' + s.id + '"' + (s.feita ? ' checked' : '') + '><span>' + esc(s.titulo) + '</span><button type="button" data-subdel="' + s.id + '">&times;</button></div>';
+      }).join('') : '';
+    }
+    function renderTdComments() {
+      var t = curTask(); if (!t) return;
+      var cs = t.comentarios || [];
+      document.getElementById('tdComments').innerHTML = cs.length ? cs.map(function(c) {
+        return '<div class="td-comment"><b>' + esc(c.autor) + '</b><span class="s">' + esc(c.quando) + '</span><div>' + esc(c.texto) + '</div></div>';
+      }).join('') : '<div class="cl-note" style="margin:0;">Nenhum comentário ainda.</div>';
+    }
+    function renderTaskDrawer() {
+      var e = cl.emp, t = curTask(); if (!t) return closeTaskDrawer();
+      document.getElementById('tdTitulo').value = t.titulo || '';
+      var respSel = document.getElementById('tdResp');
+      respSel.innerHTML = respList(e).map(function(r) { return '<option value="' + r.id + '"' + (r.id === t.responsavel ? ' selected' : '') + '>' + esc(r.nome) + '</option>'; }).join('');
+      document.getElementById('tdPrazo').value = t.prazo || '';
+      var cliSel = document.getElementById('tdCliente');
+      cliSel.innerHTML = '<option value="">—</option>' + (e.clientes || []).map(function(c) { return '<option value="' + c.id + '"' + (c.id === t.cliente ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('');
+      document.getElementById('tdDesc').value = t.descricao || '';
+      var doneBtn = document.getElementById('tdDone');
+      doneBtn.classList.toggle('done', t.status === 'done');
+      doneBtn.innerHTML = t.status === 'done' ? '✓ Concluída' : '✓ Marcar como concluída';
+      renderTdSubs(); renderTdComments();
+    }
+    window.openTaskDrawer = function(id) { td.id = id; renderTaskDrawer(); tdOverlay.classList.add('open'); };
+    function closeTaskDrawer() { tdOverlay.classList.remove('open'); td.id = null; }
+    document.getElementById('tdClose').addEventListener('click', closeTaskDrawer);
+    tdOverlay.addEventListener('click', function(e) { if (e.target === tdOverlay) closeTaskDrawer(); });
+    document.getElementById('tdTitulo').addEventListener('change', function() { var t = curTask(); if (!t) return; t.titulo = this.value.trim() || t.titulo; this.value = t.titulo; persist(); renderClient(); });
+    document.getElementById('tdResp').addEventListener('change', function() { var t = curTask(); if (t) { t.responsavel = this.value; persist(); renderClient(); } });
+    document.getElementById('tdPrazo').addEventListener('change', function() { var t = curTask(); if (t) { t.prazo = this.value; persist(); renderClient(); } });
+    document.getElementById('tdCliente').addEventListener('change', function() { var t = curTask(); if (t) { t.cliente = this.value; persist(); renderClient(); } });
+    document.getElementById('tdDesc').addEventListener('change', function() { var t = curTask(); if (t) { t.descricao = this.value; persist(); } });
+    document.getElementById('tdDone').addEventListener('click', function() {
+      var t = curTask(); if (!t) return;
+      t.status = t.status === 'done' ? 'todo' : 'done';
+      persist(); renderTaskDrawer(); renderClient();
+    });
+    document.getElementById('tdSubAdd').addEventListener('click', function() {
+      var inp = document.getElementById('tdSubNew'), v = inp.value.trim(), t = curTask(); if (!v || !t) return;
+      (t.subtarefas = t.subtarefas || []).push({ id: 's' + Date.now(), titulo: v, feita: false });
+      inp.value = ''; persist(); renderTdSubs();
+    });
+    document.getElementById('tdSubs').addEventListener('click', function(ev) {
+      var t = curTask(); if (!t) return;
+      var chk = ev.target.closest('[data-subtog]'), del = ev.target.closest('[data-subdel]');
+      if (chk) { (t.subtarefas || []).forEach(function(s) { if (s.id === chk.getAttribute('data-subtog')) s.feita = !s.feita; }); persist(); renderTdSubs(); }
+      else if (del) { t.subtarefas = (t.subtarefas || []).filter(function(s) { return s.id !== del.getAttribute('data-subdel'); }); persist(); renderTdSubs(); }
+    });
+    document.getElementById('tdCommentAdd').addEventListener('click', function() {
+      var ta = document.getElementById('tdCommentNew'), v = ta.value.trim(), t = curTask(); if (!v || !t) return;
+      (t.comentarios = t.comentarios || []).push({ autor: cl.user.nome || cl.user.email, texto: v, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) });
+      ta.value = ''; persist(); renderTdComments();
+    });
+    document.getElementById('tdDelete').addEventListener('click', function() {
+      if (!confirm('Excluir esta tarefa?')) return;
+      cl.emp.tasks = (cl.emp.tasks || []).filter(function(t) { return t.id !== td.id; });
+      persist(); closeTaskDrawer(); renderClient();
+    });
+    // clique num card/evento/linha abre o painel; "+ Adicionar tarefa" no calendário cria rápido
+    document.getElementById('clMain').addEventListener('click', function(ev) {
+      var ot = ev.target.closest('[data-opentask]'); if (ot) { openTaskDrawer(ot.getAttribute('data-opentask')); return; }
+      var qa = ev.target.closest('[data-quickadd]');
+      if (qa) {
+        var iso = qa.getAttribute('data-quickadd');
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.className = 'cal-add-input'; inp.placeholder = 'Nome da tarefa'; inp.setAttribute('data-quickadd-day', iso);
+        qa.replaceWith(inp); inp.focus();
+      }
+    });
+    document.getElementById('clMain').addEventListener('keydown', function(ev) {
+      if (ev.key !== 'Enter') return;
+      var inp = ev.target.closest('.cal-add-input'); if (!inp) return;
+      ev.preventDefault(); inp.blur();
+    });
+    document.getElementById('clMain').addEventListener('focusout', function(ev) {
+      var inp = ev.target.closest('.cal-add-input'); if (!inp) return;
+      var v = inp.value.trim(), iso = inp.getAttribute('data-quickadd-day'), emp = cl.emp;
+      if (v) {
+        (emp.tasks = emp.tasks || []).push({ id: 't' + Date.now(), titulo: v, cliente: '', responsavel: cl.user.id, prazo: iso, status: 'todo', subtarefas: [], comentarios: [], descricao: '' });
+        persist();
+      }
+      renderClient();
     });
     function leaveClient() { clShell.classList.remove('active'); clModal.classList.remove('open'); cl.emp = null; }
     document.getElementById('clBack').addEventListener('click', function() {
