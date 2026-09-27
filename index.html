@@ -1280,7 +1280,13 @@
         <div class="login-error" id="adminLoginError">E-mail ou senha incorretos. Tente novamente.</div>
       </form>
       <button type="button" class="admin-back" id="forgotPassBtn" style="margin-top:2px;">Esqueci minha senha</button>
-      <div class="login-hint">Acesso de demonstração: <code>admin@apexx.com</code> / <code>apexx2026</code></div>
+      <div class="login-hint">
+        Acesso de demonstração —<br>
+        Super admin: <code>admin@apexx.com</code> / <code>apexx2026</code><br>
+        Titular da empresa: <code>empresa@apexx.com</code> / <code>empresa123</code><br>
+        Colaborador: <code>colaborador@apexx.com</code> / <code>colab123</code><br>
+        Cliente (portal externo): <code>cliente@apexx.com</code> / <code>cliente123</code>
+      </div>
     </div>
 
     <div class="sys-modal" id="forgotModal">
@@ -1982,6 +1988,24 @@
     function loadEmpresas() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; } }
     function saveEmpresas(list) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {} }
     var empresas = loadEmpresas();
+    // conta de demonstração: cria uma vez (por navegador) uma empresa com titular,
+    // colaborador e cliente já prontos, pra dar pra testar os 3 acessos sem cadastrar nada.
+    var seedDone = true; try { seedDone = !!localStorage.getItem('apexx_seed_v1'); } catch (e) { seedDone = false; }
+    if (!empresas.length && !seedDone) {
+      empresas.push({
+        id: 'demo1', criado: Date.now(), cor: COLORS[0],
+        nome: 'Empresa Demo', cnpj: '', segmento: 'Agência', dominio: '', cidade: 'São Paulo / SP',
+        resp: 'Titular Demo', tel: '', email: 'contato@empresademo.com',
+        plano: 'Operação', ciclo: 'Mensal', venc: '10', status: 'Ativo',
+        mods: ['projetos', 'processos', 'conteudo', 'sites', 'dominios', 'integracoes', 'relatorios', 'financeiro'],
+        clientes: [{ id: 'cli-demo', nome: 'Cliente Demo', contato: 'Fernanda Souza', tel: '', email: '', segmento: 'E-commerce', status: 'Ativo', login: 'cliente@apexx.com', senha: 'cliente123' }],
+        colabs: [{ id: 'col-demo', nome: 'Colaborador Demo', cargo: 'Analista', email: 'colaborador@apexx.com', perfil: 'Membro', senha: 'colab123', ativo: true }],
+        links: [], logo: '',
+        login: 'empresa@apexx.com', senha: 'empresa123'
+      });
+      saveEmpresas(empresas);
+      try { localStorage.setItem('apexx_seed_v1', '1'); } catch (e) {}
+    }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function initials(n) { var p = n.trim().split(/\s+/); return ((p[0] || '')[0] + ((p[1] || '')[0] || (p[0] || '')[1] || '')).toUpperCase(); }
     function fmtDate(ts) { return new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, ''); }
