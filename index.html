@@ -2522,6 +2522,50 @@
       return head('Conteúdo', '', addBtn('conteudo', 'Novo conteúdo')) + sub + body;
     }
 
+    var CD_TABS = [['visao', 'Visão geral'], ['dados', 'Dados'], ['usuarios', 'Usuários'], ['projetos', 'Projetos'], ['tarefas', 'Tarefas'], ['conteudos', 'Conteúdos'], ['aprovacoes', 'Aprovações'], ['site', 'Site'], ['dominio', 'Domínio'], ['redes', 'Redes sociais'], ['metricas', 'Métricas'], ['relatorios', 'Relatórios']];
+    function renderClienteDetalhe(e, c) {
+      if (!cl.cdTab) cl.cdTab = 'visao';
+      var back = '<button type="button" class="btn-ghost" data-cliback="1" style="margin-bottom:14px;">← Voltar aos clientes</button>';
+      var hd = '<div class="view-head view-head-row"><div><h2>' + esc(c.nome) + '</h2></div></div>';
+      var sub = subnav(CD_TABS, cl.cdTab, 'cd');
+      var minhasTasks = (e.tasks || []).filter(function(t) { return t.cliente === c.id; });
+      var meusConts = (e.conteudos || []).filter(function(ct) { return ct.cliente === c.id; });
+      var body;
+      if (cl.cdTab === 'visao') {
+        body = kpis([['Status', c.status, ''], ['Execuções em aberto', String(minhasTasks.filter(function(t) { return t.status !== 'done'; }).length), ''], ['Conteúdos em produção', String(meusConts.filter(function(ct) { return ct.etapa !== 'publicado'; }).length), ''], ['Cliente desde', c.criado ? fmtDate(c.criado) : '—', '']]);
+      } else if (cl.cdTab === 'dados') {
+        body = '<div class="cf"><div class="cf-grid">' +
+          '<div><label>Contato<input type="text" value="' + esc(c.contato || '') + '" disabled></label></div>' +
+          '<div><label>Telefone<input type="text" value="' + esc(c.tel || '') + '" disabled></label></div>' +
+          '<div><label>E-mail<input type="text" value="' + esc(c.email || '') + '" disabled></label></div>' +
+          '<div><label>Segmento<input type="text" value="' + esc(c.segmento || '') + '" disabled></label></div>' +
+          '</div></div><div class="cl-note">Para editar, exclua e recadastre — a edição direta entra numa próxima etapa.</div>';
+      } else if (cl.cdTab === 'usuarios') {
+        body = c.login ? table(['Usuário', 'E-mail de acesso', 'Status'], [[esc(c.nome), esc(c.login), pill('ok', 'Ativo')]], '') : '<div class="cl-empty">Esse cliente ainda não tem acesso ao portal externo.</div>';
+      } else if (cl.cdTab === 'projetos' || cl.cdTab === 'tarefas') {
+        body = table(['Tarefa', 'Responsável', 'Prazo', 'Status'], minhasTasks.map(function(t) {
+          return [esc(t.titulo), esc(respName(e, t.responsavel)), fmtDia(t.prazo), pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(x) { return x[0] === t.status; })[0][1])];
+        }), 'Nenhuma execução para esse cliente ainda.');
+      } else if (cl.cdTab === 'conteudos') {
+        body = meusConts.length ? '<div class="cl-list">' + meusConts.map(function(ct) { return '<div class="cl-item"><div><div class="m">' + esc(ct.titulo) + '</div><div class="s">' + esc(ct.canal || '') + '</div></div><div class="act">' + pill('gray', CONT_COLS.filter(function(x) { return x[0] === ct.etapa; })[0][1]) + '</div></div>'; }).join('') + '</div>' : '<div class="cl-empty">Nenhum conteúdo para esse cliente ainda.</div>';
+      } else if (cl.cdTab === 'aprovacoes') {
+        var pend = meusConts.filter(function(ct) { return ct.etapa === 'aprovacao'; });
+        body = pend.length ? '<div class="cl-list">' + pend.map(function(ct) { return '<div class="cl-item"><div><div class="m">' + esc(ct.titulo) + '</div></div><div class="act">' + pill('warn', 'Pendente') + '</div></div>'; }).join('') + '</div>' : '<div class="cl-empty">Nada aguardando aprovação para esse cliente.</div>';
+      } else if (cl.cdTab === 'site') {
+        body = '<div class="cl-empty">Esse cliente ainda não tem site vinculado. Ligue um em Sites.</div>';
+      } else if (cl.cdTab === 'dominio') {
+        var dm = dominios.filter(function(d) { return d.empresa === e.id; });
+        body = dm.length ? table(['Domínio', 'Status'], dm.map(function(d) { return [esc(d.dominio), pill(domPill[d.status] || 'gray', d.status)]; }), '') : '<div class="cl-empty">Nenhum domínio da empresa vinculado ainda.</div>';
+      } else if (cl.cdTab === 'redes') {
+        body = '<div class="cl-empty">Nenhuma rede social conectada para esse cliente ainda.</div>';
+      } else if (cl.cdTab === 'metricas') {
+        body = kpis([['Alcance (30d)', '—', ''], ['Cliques (30d)', '—', ''], ['CPL', '—', '']]) + '<div class="cl-note">Métricas reais chegam quando as integrações forem conectadas.</div>';
+      } else {
+        body = '<div class="cl-empty">Nenhum relatório gerado para esse cliente ainda.</div>';
+      }
+      return back + hd + sub + body;
+    }
+
     var CV = {
       dashboard: function(e) {
         var tasks = e.tasks || [], conts = e.conteudos || [];
@@ -2536,7 +2580,7 @@
           '<div class="panel-row">' +
           '<div class="panel"><div class="panel-head"><span class="t">Clientes ativos</span></div>' +
           (clientesAtivos.length ? '<div class="cl-list">' + clientesAtivos.slice(0, 5).map(function(c) {
-            return '<div class="cl-item"><div><div class="m">' + esc(c.nome) + '</div><div class="s">' + esc(c.segmento || '') + '</div></div><div class="act">' + pill('ok', 'Ativo') + '</div></div>';
+            return '<div class="cl-item" data-abrircli="' + c.id + '" style="cursor:pointer;"><div><div class="m">' + esc(c.nome) + '</div><div class="s">' + esc(c.segmento || '') + '</div></div><div class="act">' + pill('ok', 'Ativo') + '</div></div>';
           }).join('') + '</div>' : '<div class="cl-empty">Cadastre um cliente para ver a visão dele aqui.</div>') +
           '</div>' +
           '<div class="panel"><div class="panel-head"><span class="t">Alertas</span></div>' +
@@ -2632,8 +2676,9 @@
           '</form>';
       },
       clientes: function(e) {
+        if (cl.cliDet) { var cd = (e.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (cd) return renderClienteDetalhe(e, cd); cl.cliDet = null; }
         var rows = (e.clientes || []).map(function(c) {
-          return ['<div class="name-cell"><div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div><div><div class="cell-main">' + esc(c.nome) + '</div><div class="cell-sub">' + esc(c.segmento || '') + '</div></div></div>',
+          return ['<div class="name-cell" data-abrircli="' + c.id + '" style="cursor:pointer;"><div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div><div><div class="cell-main">' + esc(c.nome) + '</div><div class="cell-sub">' + esc(c.segmento || '') + '</div></div></div>',
             esc(c.contato || ''), '<span class="dim">' + esc(c.email || '') + '</span>', esc(c.tel || ''),
             pill(pillOf[c.status] || 'gray', esc(c.status)),
             '<div class="row-act">' + (c.login ? '<button type="button" data-verportal="' + c.id + '">Ver portal</button>' : '') + '<button class="del" data-del="clientes:' + c.id + '">Excluir</button></div>'];
@@ -2792,13 +2837,17 @@
     };
     document.getElementById('clNav').addEventListener('click', function(ev) {
       var b = ev.target.closest('.sb-item'); if (!b) return;
-      cl.view = b.getAttribute('data-k'); renderClient();
+      cl.view = b.getAttribute('data-k'); cl.cliDet = null; renderClient();
     });
     document.getElementById('clToggle').addEventListener('click', function() { clSb.classList.toggle('collapsed'); });
     document.getElementById('clMain').addEventListener('click', function(ev) {
+      var ac = ev.target.closest('[data-abrircli]');
+      if (ac) { cl.cliDet = ac.getAttribute('data-abrircli'); cl.cdTab = 'visao'; cl.view = 'clientes'; renderClient(); return; }
       var b = ev.target.closest('button'); if (!b) return;
       var emp = cl.emp;
-      if (b.getAttribute('data-add')) { openForm(b.getAttribute('data-add')); }
+      if (b.getAttribute('data-cliback')) { cl.cliDet = null; renderClient(); }
+      else if (b.getAttribute('data-cd')) { cl.cdTab = b.getAttribute('data-cd'); renderClient(); }
+      else if (b.getAttribute('data-add')) { openForm(b.getAttribute('data-add')); }
       else if (b.getAttribute('data-del')) {
         var p = b.getAttribute('data-del').split(':');
         if (!confirm('Confirmar exclusão?')) return;
