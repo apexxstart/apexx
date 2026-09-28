@@ -776,7 +776,9 @@
   }
   .sidebar.collapsed ~ .admin-main .sys-modal { left: 64px; }
   .sys-modal.open { display: flex; }
-  #domModal, #dnsModal, #forgotModal { left: 0; }
+  #domModal, #dnsModal, #forgotModal, #subModal { left: 0; }
+  #subModal { z-index: 260; }
+  .sub-meta { font-size: 10.5px; color: var(--grafite-dim); }
   .sys-box { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 14px; width: 100%; max-width: 780px; margin: auto 0; }
   .sys-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 22px 26px 8px; }
   .sys-head h3 { font-family: 'Space Grotesk', sans-serif; font-size: 19px; margin: 0 0 4px; }
@@ -1530,6 +1532,26 @@
     </div>
   </div>
 
+  <div class="sys-modal" id="subModal">
+    <div class="sys-box" style="max-width:420px;">
+      <div class="sys-head">
+        <div><h3>Subtarefa</h3><p>Vira uma execução no quadro assim que tiver um responsável.</p></div>
+        <button class="sys-x" id="subModalClose" type="button" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="sys-body cf">
+        <div class="cf-grid">
+          <div class="full"><label>Título *<input type="text" id="subEditTitulo"></label></div>
+          <div><label>Prazo<input type="date" id="subEditPrazo"></label></div>
+          <div><label>Responsável<select id="subEditResp"></select></label></div>
+        </div>
+      </div>
+      <div class="sys-foot">
+        <button type="button" class="btn-ghost" id="subEditDelete">Excluir</button>
+        <button type="button" class="login-btn" id="subEditSave" style="width:auto;padding:10px 20px;margin:0;">Salvar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="task-drawer-overlay" id="taskDrawerOverlay">
     <aside class="task-drawer" id="taskDrawer">
       <div class="td-head">
@@ -1572,6 +1594,10 @@
       <div class="td-line">
         <span class="td-lbl">Cliente</span>
         <select id="tdCliente" class="chip-sel"></select>
+      </div>
+      <div class="td-line" id="tdProjetoLine" style="display:none;">
+        <span class="td-lbl">Projeto</span>
+        <select id="tdProjeto" class="chip-sel"></select>
       </div>
       <div class="td-line">
         <span class="td-lbl">Tags</span>
@@ -2869,9 +2895,16 @@
           '</div></div><div class="cl-note">Para editar, exclua e recadastre — a edição direta entra numa próxima etapa.</div>';
       } else if (cl.cdTab === 'usuarios') {
         body = c.login ? table(['Usuário', 'E-mail de acesso', 'Status'], [[esc(c.nome), esc(c.login), pill('ok', 'Ativo')]], '') : '<div class="cl-empty">Esse cliente ainda não tem acesso ao portal externo.</div>';
-      } else if (cl.cdTab === 'projetos' || cl.cdTab === 'tarefas') {
-        body = table(['Tarefa', 'Responsável', 'Prazo', 'Status'], minhasTasks.map(function(t) {
-          return [esc(t.titulo), esc(respName(e, t.responsavel)), fmtDia(t.prazo), pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(x) { return x[0] === t.status; })[0][1])];
+      } else if (cl.cdTab === 'projetos') {
+        var projs = c.projetos || [];
+        body = '<div class="view-head view-head-row"><div></div>' + addBtn('cliproj', 'Novo projeto') + '</div>' +
+          (projs.length ? '<div class="cl-list">' + projs.map(function(pj) {
+            var n = minhasTasks.filter(function(t) { return t.projeto === pj.id; }).length;
+            return '<div class="cl-item"><div class="name-cell"><div class="avatar-sm" style="background:' + pj.cor + ';">' + esc(initials(pj.nome)) + '</div><div><div class="cell-main">' + esc(pj.nome) + '</div><div class="cell-sub">' + n + ' execuções</div></div></div><div class="act"><button type="button" class="no" data-delcliproj="' + pj.id + '">Excluir</button></div></div>';
+          }).join('') + '</div>' : '<div class="cl-empty">Nenhum projeto ainda. Crie pastas para organizar as execuções desse cliente.</div>');
+      } else if (cl.cdTab === 'tarefas') {
+        body = table(['Tarefa', 'Projeto', 'Responsável', 'Prazo', 'Status'], minhasTasks.map(function(t) {
+          return [esc(t.titulo), t.projeto ? esc(projName(e, t.projeto)) : '', esc(respName(e, t.responsavel)), fmtDia(t.prazo), pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(x) { return x[0] === t.status; })[0][1])];
         }), 'Nenhuma execução para esse cliente ainda.');
       } else if (cl.cdTab === 'conteudos') {
         body = meusConts.length ? '<div class="cl-list">' + meusConts.map(function(ct) { return '<div class="cl-item"><div><div class="m">' + esc(ct.titulo) + '</div><div class="s">' + esc(ct.canal || '') + '</div></div><div class="act">' + pill('gray', CONT_COLS.filter(function(x) { return x[0] === ct.etapa; })[0][1]) + '</div></div>'; }).join('') + '</div>' : '<div class="cl-empty">Nenhum conteúdo para esse cliente ainda.</div>';
@@ -3107,6 +3140,7 @@
         if (data.senha.length < 6) { clmErr.textContent = 'A senha precisa ter ao menos 6 caracteres.'; clmErr.style.display = 'block'; return; }
         if (lgc === ADMIN_EMAIL || allLoginsTaken(lgc)) { clmErr.textContent = 'Esse e-mail já tem acesso a algum ambiente do Apexx.'; clmErr.style.display = 'block'; return; }
         data.login = lgc;
+        data.projetos = [];
       }
       if (curForm.list === '__dominio') {
         var dm = data.dominio.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -3179,6 +3213,19 @@
       if (b.getAttribute('data-cliback')) { cl.cliDet = null; renderClient(); }
       else if (b.getAttribute('data-cd')) { cl.cdTab = b.getAttribute('data-cd'); renderClient(); }
       else if (b.getAttribute('data-add') === 'tarefa') { quickCreateTask(); }
+      else if (b.getAttribute('data-add') === 'cliproj') {
+        var pjNome = prompt('Nome do novo projeto:'); if (!pjNome || !pjNome.trim()) return;
+        var cd = (emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd) return;
+        cd.projetos = cd.projetos || [];
+        cd.projetos.push({ id: 'pj' + Date.now(), nome: pjNome.trim(), cor: COLORS[cd.projetos.length % COLORS.length] });
+        persist(); renderClient();
+      }
+      else if (b.getAttribute('data-delcliproj')) {
+        if (!confirm('Excluir este projeto?')) return;
+        var cd2 = (emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd2) return;
+        cd2.projetos = (cd2.projetos || []).filter(function(p) { return p.id !== b.getAttribute('data-delcliproj'); });
+        persist(); renderClient();
+      }
       else if (b.getAttribute('data-add')) { openForm(b.getAttribute('data-add')); }
       else if (b.getAttribute('data-del')) {
         var p = b.getAttribute('data-del').split(':');
@@ -3285,11 +3332,33 @@
     var tdOverlay = document.getElementById('taskDrawerOverlay');
     var td = { id: null };
     function curTask() { return (cl.emp.tasks || []).filter(function(t) { return t.id === td.id; })[0]; }
+    function syncSubtaskPromotion(parentTask, sub) {
+      var emp = cl.emp, linkedId = 'st-' + sub.id;
+      var existing = (emp.tasks || []).filter(function(x) { return x.id === linkedId; })[0];
+      if (sub.responsavel) {
+        if (existing) {
+          existing.titulo = sub.titulo; existing.prazo = sub.prazo || ''; existing.responsavel = sub.responsavel; existing.status = sub.feita ? 'done' : 'todo'; existing.cliente = parentTask.cliente; existing.projeto = parentTask.projeto;
+        } else {
+          (emp.tasks = emp.tasks || []).push({ id: linkedId, titulo: sub.titulo, cliente: parentTask.cliente, projeto: parentTask.projeto, responsavel: sub.responsavel, prazo: sub.prazo || '', status: sub.feita ? 'done' : 'todo', subtarefas: [], comentarios: [], descricao: '', anexos: [], membros: [], tags: [], parentId: parentTask.id });
+        }
+      } else if (existing) {
+        emp.tasks = emp.tasks.filter(function(x) { return x.id !== linkedId; });
+      }
+    }
+    function syncPromotedStatusToParent(task) {
+      if (!task.parentId) return;
+      var emp = cl.emp, parent = (emp.tasks || []).filter(function(x) { return x.id === task.parentId; })[0]; if (!parent) return;
+      var subId = task.id.replace('st-', '');
+      (parent.subtarefas || []).forEach(function(s) { if (s.id === subId) s.feita = task.status === 'done'; });
+    }
     function renderTdSubs() {
-      var t = curTask(); if (!t) return;
+      var e = cl.emp, t = curTask(); if (!t) return;
       var subs = t.subtarefas || [];
       document.getElementById('tdSubs').innerHTML = subs.length ? subs.map(function(s) {
-        return '<div class="td-sub' + (s.feita ? ' done' : '') + '"><input type="checkbox" data-subtog="' + s.id + '"' + (s.feita ? ' checked' : '') + '><span>' + esc(s.titulo) + '</span><button type="button" data-subdel="' + s.id + '">&times;</button></div>';
+        var extra = '';
+        if (s.prazo) extra += '<span class="sub-meta">' + fmtDia(s.prazo) + '</span>';
+        if (s.responsavel) extra += '<span class="chip-av" style="margin-left:4px;" title="' + esc(respName(e, s.responsavel)) + '">' + esc(initials(respName(e, s.responsavel))) + '</span>';
+        return '<div class="td-sub' + (s.feita ? ' done' : '') + '" data-subopen="' + s.id + '"><input type="checkbox" data-subtog="' + s.id + '"' + (s.feita ? ' checked' : '') + '><span>' + esc(s.titulo) + '</span>' + extra + '<button type="button" data-subdel="' + s.id + '">&times;</button></div>';
       }).join('') : '';
     }
     function renderTdComments() {
@@ -3327,6 +3396,7 @@
       document.getElementById('tdPrazo').value = t.prazo || '';
       var cliSel = document.getElementById('tdCliente');
       cliSel.innerHTML = '<option value="">—</option>' + (e.clientes || []).map(function(c) { return '<option value="' + c.id + '"' + (c.id === t.cliente ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('');
+      renderTdProjeto();
       var desc = document.getElementById('tdDesc');
       if (document.activeElement !== desc) desc.textContent = t.descricao || '';
       var stSel = document.getElementById('tdStatusSel');
@@ -3390,8 +3460,18 @@
     });
     document.getElementById('tdPrazoClear').addEventListener('click', function(ev) { ev.stopPropagation(); var t = curTask(); if (t) { t.prazo = ''; persist(); renderTaskDrawer(); renderClient(); } });
     document.getElementById('tdPrazo').addEventListener('change', function() { var t = curTask(); if (t) { t.prazo = this.value; persist(); renderTaskDrawer(); renderClient(); } this.hidden = true; this.style.position = ''; });
-    document.getElementById('tdCliente').addEventListener('change', function() { var t = curTask(); if (t) { t.cliente = this.value; persist(); renderClient(); } });
-    document.getElementById('tdStatusSel').addEventListener('change', function() { var t = curTask(); if (t) { t.status = this.value; persist(); renderTaskDrawer(); renderClient(); } });
+    function renderTdProjeto() {
+      var e = cl.emp, t = curTask(); if (!t) return;
+      var c = (e.clientes || []).filter(function(x) { return x.id === t.cliente; })[0];
+      var line = document.getElementById('tdProjetoLine'), sel = document.getElementById('tdProjeto');
+      var projs = c ? (c.projetos || []) : [];
+      if (!c || !projs.length) { line.style.display = 'none'; return; }
+      line.style.display = '';
+      sel.innerHTML = '<option value="">—</option>' + projs.map(function(p) { return '<option value="' + p.id + '"' + (p.id === t.projeto ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('');
+    }
+    document.getElementById('tdCliente').addEventListener('change', function() { var t = curTask(); if (t) { t.cliente = this.value; t.projeto = ''; persist(); renderTdProjeto(); renderClient(); } });
+    document.getElementById('tdProjeto').addEventListener('change', function() { var t = curTask(); if (t) { t.projeto = this.value; persist(); renderClient(); } });
+    document.getElementById('tdStatusSel').addEventListener('change', function() { var t = curTask(); if (t) { t.status = this.value; syncPromotedStatusToParent(t); persist(); renderTaskDrawer(); renderClient(); } });
     document.getElementById('tdDesc').addEventListener('input', function() { var t = curTask(); if (t) { t.descricao = this.textContent; persist(); } });
     document.getElementById('tdMemAddBtn').addEventListener('click', function(ev) {
       ev.stopPropagation(); document.getElementById('tdMemPop').classList.toggle('open');
@@ -3465,18 +3545,58 @@
     document.getElementById('tdDone').addEventListener('click', function() {
       var t = curTask(); if (!t) return;
       t.status = t.status === 'done' ? 'todo' : 'done';
+      syncPromotedStatusToParent(t);
       persist(); renderTaskDrawer(); renderClient();
     });
     document.getElementById('tdSubAdd').addEventListener('click', function() {
       var inp = document.getElementById('tdSubNew'), v = inp.value.trim(), t = curTask(); if (!v || !t) return;
-      (t.subtarefas = t.subtarefas || []).push({ id: 's' + Date.now(), titulo: v, feita: false });
+      (t.subtarefas = t.subtarefas || []).push({ id: 's' + Date.now(), titulo: v, feita: false, prazo: '', responsavel: '' });
       inp.value = ''; persist(); renderTdSubs();
     });
+    document.getElementById('tdSubNew').addEventListener('keydown', function(ev) { if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('tdSubAdd').click(); } });
     document.getElementById('tdSubs').addEventListener('click', function(ev) {
       var t = curTask(); if (!t) return;
-      var chk = ev.target.closest('[data-subtog]'), del = ev.target.closest('[data-subdel]');
-      if (chk) { (t.subtarefas || []).forEach(function(s) { if (s.id === chk.getAttribute('data-subtog')) s.feita = !s.feita; }); persist(); renderTdSubs(); }
-      else if (del) { t.subtarefas = (t.subtarefas || []).filter(function(s) { return s.id !== del.getAttribute('data-subdel'); }); persist(); renderTdSubs(); }
+      var chk = ev.target.closest('[data-subtog]'), del = ev.target.closest('[data-subdel]'), row = ev.target.closest('[data-subopen]');
+      if (chk) {
+        var s2 = (t.subtarefas || []).filter(function(s) { return s.id === chk.getAttribute('data-subtog'); })[0];
+        if (s2) { s2.feita = !s2.feita; syncSubtaskPromotion(t, s2); }
+        persist(); renderTdSubs(); renderClient();
+      } else if (del) {
+        var subId = del.getAttribute('data-subdel');
+        t.subtarefas = (t.subtarefas || []).filter(function(s) { return s.id !== subId; });
+        cl.emp.tasks = (cl.emp.tasks || []).filter(function(x) { return x.id !== 'st-' + subId; });
+        persist(); renderTdSubs(); renderClient();
+      } else if (row) { openSubModal(row.getAttribute('data-subopen')); }
+    });
+    var subEdit = { subId: null };
+    window.openSubModal = function(subId) {
+      var e = cl.emp, t = curTask(); if (!t) return;
+      var s = (t.subtarefas || []).filter(function(x) { return x.id === subId; })[0]; if (!s) return;
+      subEdit.subId = subId;
+      document.getElementById('subEditTitulo').value = s.titulo || '';
+      document.getElementById('subEditPrazo').value = s.prazo || '';
+      var sel = document.getElementById('subEditResp');
+      sel.innerHTML = '<option value="">—</option>' + respList(e).map(function(r) { return '<option value="' + r.id + '"' + (r.id === s.responsavel ? ' selected' : '') + '>' + esc(r.nome) + '</option>'; }).join('');
+      document.getElementById('subModal').classList.add('open');
+    };
+    function closeSubModal() { document.getElementById('subModal').classList.remove('open'); subEdit.subId = null; }
+    document.getElementById('subModalClose').addEventListener('click', closeSubModal);
+    document.getElementById('subModal').addEventListener('click', function(e) { if (e.target === document.getElementById('subModal')) closeSubModal(); });
+    document.getElementById('subEditSave').addEventListener('click', function() {
+      var t = curTask(); if (!t || !subEdit.subId) return;
+      var s = (t.subtarefas || []).filter(function(x) { return x.id === subEdit.subId; })[0]; if (!s) return;
+      var titulo = document.getElementById('subEditTitulo').value.trim();
+      if (!titulo) { alert('Informe um título para a subtarefa.'); return; }
+      s.titulo = titulo; s.prazo = document.getElementById('subEditPrazo').value; s.responsavel = document.getElementById('subEditResp').value;
+      syncSubtaskPromotion(t, s);
+      persist(); renderTdSubs(); renderClient(); closeSubModal();
+    });
+    document.getElementById('subEditDelete').addEventListener('click', function() {
+      var t = curTask(); if (!t || !subEdit.subId) return;
+      if (!confirm('Excluir esta subtarefa?')) return;
+      t.subtarefas = (t.subtarefas || []).filter(function(x) { return x.id !== subEdit.subId; });
+      cl.emp.tasks = (cl.emp.tasks || []).filter(function(x) { return x.id !== 'st-' + subEdit.subId; });
+      persist(); renderTdSubs(); renderClient(); closeSubModal();
     });
     document.getElementById('tdCommentAdd').addEventListener('click', function() {
       var ta = document.getElementById('tdCommentNew'), v = ta.value.trim(), t = curTask(); if (!v || !t) return;
@@ -3494,7 +3614,7 @@
       if (tc) {
         ev.stopPropagation();
         var tid = tc.getAttribute('data-taskcheck'), t = (cl.emp.tasks || []).filter(function(x) { return x.id === tid; })[0];
-        if (t) { t.status = t.status === 'done' ? 'todo' : 'done'; persist(); renderClient(); }
+        if (t) { t.status = t.status === 'done' ? 'todo' : 'done'; syncPromotedStatusToParent(t); persist(); renderClient(); }
         return;
       }
       var cn = ev.target.closest('[data-calnav]');
