@@ -899,7 +899,7 @@
   .wk-mode { background: none; border: none; color: var(--grafite); font-size: 12.5px; font-weight: 600; padding: 6px 13px; border-radius: 7px; cursor: pointer; font-family: inherit; }
   .wk-mode.active { background: rgba(227,168,59,0.14); color: var(--pico); }
   .wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .wk-col { background: var(--zenite-2); min-height: 320px; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .wk-col { background: var(--zenite-2); min-height: calc(100vh - 260px); padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
   .wk-col.today { background: rgba(227,168,59,0.06); }
   .wk-day-h { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
   .wk-dow { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--grafite-dim); }
@@ -922,7 +922,11 @@
   /* ---------- painel de tarefa (estilo Asana) ---------- */
   .task-drawer-overlay { position: fixed; inset: 0; z-index: 250; background: none; display: none; pointer-events: none; }
   .task-drawer-overlay.open { display: block; }
-  .task-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; max-width: 92vw; background: var(--zenite-2); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,0.25); overflow-y: auto; padding: 24px 28px 32px; font-size: 13px; pointer-events: auto; }
+  .task-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 46vw; min-width: 400px; max-width: 620px; background: var(--zenite-2); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,0.25); overflow-y: auto; padding: 24px 32px 32px; font-size: 13px; pointer-events: auto; transition: width .18s ease; }
+  .task-drawer.wide { width: 92vw; max-width: none; }
+  @media (max-width: 900px) { .task-drawer { width: 92vw; min-width: 0; } }
+  #clientShell.has-drawer .admin-main { margin-right: clamp(400px, 46vw, 620px); transition: margin-right .18s ease; }
+  @media (max-width: 900px) { #clientShell.has-drawer .admin-main { margin-right: 0; } }
   .td-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
   .td-check { display: flex; align-items: center; gap: 6px; background: var(--zenite-3); border: 1px solid var(--line); color: var(--grafite); font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-family: inherit; }
   .td-check.done { background: rgba(95,201,127,0.14); border-color: rgba(95,201,127,0.35); color: #5FC97F; }
@@ -960,12 +964,43 @@
   .td-comment { border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 12.5px; }
   .td-comment b { font-size: 12px; }
   .td-comment .s { color: var(--grafite-dim); font-size: 11px; margin-left: 6px; }
-  .td-foot { margin-top: 26px; }
-  .td-comment-addrow { margin-top: 10px; }
-  .td-comment-input { width: 100%; background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 8px 0; color: var(--papel); font-size: 12.5px; font-family: inherit; resize: none; transition: border-color .15s ease; }
-  .td-comment-input:focus { outline: none; border-bottom-color: var(--pico); }
-  .td-comment-addrow { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-  .td-comment-addrow #tdCommentAdd { background: var(--zenite-3); border: 1px solid var(--line); color: var(--papel); border-radius: 7px; padding: 6px 14px; cursor: pointer; font-size: 12px; font-family: inherit; }
+  .td-comment-box { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .td-comment-input { width: 100%; background: none; border: none; padding: 0 0 8px; color: var(--papel); font-size: 12.5px; font-family: inherit; resize: none; }
+  .td-comment-input:focus { outline: none; }
+  .td-comment-tools { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; }
+  .td-comment-icons { color: var(--grafite-dim); font-size: 13px; letter-spacing: 6px; }
+  .td-comment-tools #tdCommentAdd { background: var(--zenite-3); border: 1px solid var(--line); color: var(--grafite-dim); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-size: 13px; font-family: inherit; }
+  .td-comment-tools #tdCommentAdd:hover { color: var(--pico); border-color: var(--pico); }
+  .td-priv-bar { background: var(--zenite-3); border-radius: 7px; padding: 9px 13px; font-size: 12px; color: var(--grafite-dim); margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+  .td-priv-i { cursor: help; opacity: .7; }
+  .td-ic-btn { background: none; border: none; color: var(--grafite-dim); cursor: pointer; padding: 5px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+  .td-ic-btn:hover { color: var(--papel); background: var(--zenite-3); }
+  .td-more { position: relative; }
+  .td-more-pop { display: none; position: absolute; top: 30px; right: 0; background: var(--zenite-3); border: 1px solid var(--line); border-radius: 8px; padding: 4px; min-width: 140px; z-index: 5; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+  .td-more-pop.open { display: block; }
+  .td-more-pop button { width: 100%; text-align: left; background: none; border: none; color: #F0906B; font-size: 12.5px; padding: 7px 9px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+  .td-more-pop button:hover { background: var(--zenite); }
+  .td-tok { display: inline-flex; align-items: center; gap: 6px; background: rgba(95,201,127,0.14); color: #5FC97F; border-radius: 7px; padding: 5px 6px 5px 10px; font-size: 12.5px; cursor: pointer; }
+  .td-tok-x { background: none; border: none; color: inherit; opacity: .7; cursor: pointer; font-size: 13px; line-height: 1; padding: 2px; }
+  .td-tok-x:hover { opacity: 1; }
+  .td-status-sel { margin-left: auto; }
+  .td-desc { width: 100%; min-height: 40px; background: none; border: none; color: var(--papel); font-size: 13px; font-family: inherit; line-height: 1.5; outline: none; white-space: pre-wrap; word-break: break-word; }
+  .td-desc:empty::before { content: attr(data-placeholder); color: var(--grafite-dim); }
+  .td-count { color: var(--grafite-dim); font-weight: 500; text-transform: none; margin-left: 4px; }
+  .td-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .td-tag-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(240,144,107,0.16); color: #F0906B; border-radius: 6px; padding: 3px 6px 3px 9px; font-size: 11.5px; font-weight: 500; }
+  .td-tag-pill button { background: none; border: none; color: inherit; opacity: .7; cursor: pointer; font-size: 12px; line-height: 1; }
+  .td-tag-add { width: 22px; height: 22px; border-radius: 50%; background: var(--zenite-3); border: 1px dashed var(--grafite-dim); color: var(--grafite-dim); font-size: 12px; cursor: pointer; line-height: 1; }
+  .td-tag-add:hover { color: var(--pico); border-color: var(--pico); }
+  .td-tags-wrap { position: relative; }
+  .td-tag-pop { display: none; position: absolute; top: 30px; right: 0; background: var(--zenite-3); border: 1px solid var(--line); border-radius: 9px; padding: 8px; z-index: 5; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+  .td-tag-pop.open { display: block; }
+  .td-tag-pop input { background: var(--zenite); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; color: var(--papel); font-size: 12px; font-family: inherit; width: 140px; }
+  .td-mem-pop-h { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--grafite-dim); margin-bottom: 8px; }
+  .td-mem-input { width: 100%; background: var(--zenite); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; color: var(--papel); font-size: 12px; font-family: inherit; margin-bottom: 6px; }
+  .td-mem-err { color: #F0906B; font-size: 11px; margin-bottom: 4px; display: none; }
+  .td-mem-err.show { display: block; }
+  .td-mem-list { max-height: 150px; overflow-y: auto; }
   .td-members { position: relative; display: flex; align-items: center; gap: 2px; }
   .td-mem-avs { display: flex; }
   .td-mem-avs span { width: 22px; height: 22px; border-radius: 50%; background: rgba(227,168,59,0.16); color: var(--pico); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; font-family: ''Space Grotesk'', sans-serif; border: 2px solid var(--zenite-2); margin-left: -6px; }
@@ -1497,34 +1532,57 @@
           <div class="td-members" id="tdMembers">
             <div class="td-mem-avs" id="tdMemAvs"></div>
             <button type="button" class="td-mem-add" id="tdMemAddBtn" title="Adicionar membros">+</button>
-            <div class="td-mem-pop" id="tdMemPop"></div>
+            <div class="td-mem-pop" id="tdMemPop">
+              <div class="td-mem-pop-h">Adicionar membro</div>
+              <input type="email" id="tdMemEmail" class="td-mem-input" placeholder="e-mail do colaborador">
+              <div class="td-mem-err" id="tdMemErr"></div>
+              <div class="td-mem-list" id="tdMemList"></div>
+            </div>
+          </div>
+          <button type="button" class="td-ic-btn" id="tdShareBtn" title="Compartilhar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2"/></svg></button>
+          <button type="button" class="td-ic-btn" id="tdLikeBtn" title="Curtir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M7 22V11M2 13v7a2 2 0 0 0 2 2h12.9a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 18.3 11H14V5a2 2 0 0 0-2-2L7 11"/></svg></button>
+          <button type="button" class="td-ic-btn" id="tdLinkBtn" title="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/></svg></button>
+          <button type="button" class="td-ic-btn" id="tdExpandBtn" title="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+          <div class="td-more">
+            <button type="button" class="td-ic-btn" id="tdMoreBtn" title="Mais ações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+            <div class="td-more-pop" id="tdMorePop"><button type="button" id="tdDeleteBtn">Excluir tarefa</button></div>
           </div>
           <button type="button" class="sys-x" id="tdClose" aria-label="Fechar">&times;</button>
         </div>
       </div>
+      <div class="td-priv-bar">🔒 Esta tarefa é visível para a equipe da empresa. <span class="td-priv-i" title="Todos os colaboradores desta empresa podem ver esta tarefa.">ⓘ</span></div>
       <input type="text" class="td-title" id="tdTitulo" placeholder="Nome da tarefa">
 
       <div class="td-line">
         <span class="td-lbl">Responsável</span>
         <span class="chip-av" id="tdRespAv"></span><select id="tdResp" class="chip-sel"></select>
-        <select id="tdStatusSel" class="chip-sel"></select>
+        <select id="tdStatusSel" class="chip-sel td-status-sel"></select>
       </div>
       <div class="td-line">
         <span class="td-lbl">Prazo</span>
-        <input type="date" id="tdPrazo" class="chip-sel">
+        <div class="td-tok" id="tdPrazoTok"><span class="td-tok-ic">📅</span><span id="tdPrazoLabel">—</span><button type="button" class="td-tok-x" id="tdPrazoClear" title="Remover">&times;</button></div>
+        <input type="date" id="tdPrazo" hidden>
       </div>
       <div class="td-line">
         <span class="td-lbl">Cliente</span>
         <select id="tdCliente" class="chip-sel"></select>
       </div>
-
-      <div class="td-sec">
-        <label>Descrição</label>
-        <textarea id="tdDesc" rows="4" placeholder="Do que se trata esta tarefa?"></textarea>
+      <div class="td-line">
+        <span class="td-lbl">Tags</span>
+        <div class="td-tags" id="tdTags"></div>
+        <div class="td-tags-wrap">
+          <button type="button" class="td-tag-add" id="tdTagAddBtn" title="Adicionar tag">+</button>
+          <div class="td-tag-pop" id="tdTagPop"><input type="text" id="tdTagNew" placeholder="Nome da tag"></div>
+        </div>
       </div>
 
       <div class="td-sec">
-        <label>Subtarefas</label>
+        <label>Descrição</label>
+        <div class="td-desc" id="tdDesc" contenteditable="true" data-placeholder="Do que se trata esta tarefa?"></div>
+      </div>
+
+      <div class="td-sec">
+        <label>Subtarefas <span class="td-count" id="tdSubCount"></span></label>
         <div id="tdSubs"></div>
         <div class="td-addrow"><input type="text" id="tdSubNew" placeholder="Adicionar subtarefa"><button type="button" id="tdSubAdd">+</button></div>
       </div>
@@ -1539,10 +1597,13 @@
         <div class="td-tabs"><button type="button" class="td-tab active" data-tdtab="comentarios">Comentários</button><button type="button" class="td-tab" data-tdtab="atividades">Todas as atividades</button></div>
         <div id="tdComments"></div>
         <div id="tdActivities" style="display:none;"></div>
-        <div class="td-comment-addrow"><textarea id="tdCommentNew" rows="2" class="td-comment-input" placeholder="Adicione um comentário"></textarea><button type="button" id="tdCommentAdd">Enviar</button></div>
+        <div class="td-comment-box">
+          <textarea id="tdCommentNew" rows="2" class="td-comment-input" placeholder="Adicione um comentário"></textarea>
+          <div class="td-comment-tools"><span class="td-comment-icons">😊 @</span><button type="button" id="tdCommentAdd" title="Enviar">↑</button></div>
+        </div>
       </div>
 
-      <div class="td-foot"><button type="button" class="btn-ghost" id="tdDelete">Excluir tarefa</button></div>
+
     </aside>
   </div>
 
@@ -2658,7 +2719,6 @@
       var start = weekStart(ref), today = new Date();
       var byDay = {};
       tasks.forEach(function(t) { if (t.prazo) (byDay[t.prazo] = byDay[t.prazo] || []).push(t); });
-      var noDate = tasks.filter(function(t) { return !t.prazo; });
       var cols = '';
       for (var i = 0; i < 7; i++) {
         var d = new Date(start); d.setDate(start.getDate() + i);
@@ -2671,8 +2731,7 @@
       }
       var end = new Date(start); end.setDate(start.getDate() + 6);
       var label = start.toLocaleDateString('pt-BR', { day: '2-digit' }) + ' – ' + end.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
-      var noDateBox = '<div class="wk-nodate"><div class="wk-nodate-h">Sem data (' + noDate.length + ')</div>' + noDate.map(function(t) { return taskRow(e, t); }).join('') + '</div>';
-      return calToolbar(label) + '<div class="wk-grid">' + cols + '</div>' + (noDate.length ? noDateBox : '');
+      return calToolbar(label) + '<div class="wk-grid">' + cols + '</div>';
     }
     function monthView(e, tasks, ref) {
       var y = ref.getFullYear(), m = ref.getMonth();
@@ -3195,16 +3254,29 @@
         return '<div class="td-att-item"><img src="' + a.data + '" alt=""><button type="button" data-attdel="' + a.id + '">&times;</button></div>';
       }).join('');
     }
+    function fmtPrazoLabel(iso) {
+      if (!iso) return { label: '—', cls: '' };
+      var dl = daysLeft(iso);
+      if (dl === 0) return { label: 'Hoje', cls: 'soon' };
+      if (dl === 1) return { label: 'Amanhã', cls: 'soon' };
+      if (dl < 0) return { label: fmtDia(iso), cls: 'late' };
+      return { label: fmtDia(iso), cls: '' };
+    }
     function renderTaskDrawer() {
       var e = cl.emp, t = curTask(); if (!t) return closeTaskDrawer();
       document.getElementById('tdTitulo').value = t.titulo || '';
       var respSel = document.getElementById('tdResp');
       respSel.innerHTML = respList(e).map(function(r) { return '<option value="' + r.id + '"' + (r.id === t.responsavel ? ' selected' : '') + '>' + esc(r.nome) + '</option>'; }).join('');
       document.getElementById('tdRespAv').textContent = initials(respName(e, t.responsavel));
+      var pz = fmtPrazoLabel(t.prazo);
+      document.getElementById('tdPrazoLabel').textContent = pz.label;
+      document.getElementById('tdPrazoTok').className = 'td-tok' + (pz.cls ? ' ' + pz.cls : '');
+      document.getElementById('tdPrazoClear').style.display = t.prazo ? '' : 'none';
       document.getElementById('tdPrazo').value = t.prazo || '';
       var cliSel = document.getElementById('tdCliente');
       cliSel.innerHTML = '<option value="">—</option>' + (e.clientes || []).map(function(c) { return '<option value="' + c.id + '"' + (c.id === t.cliente ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('');
-      document.getElementById('tdDesc').value = t.descricao || '';
+      var desc = document.getElementById('tdDesc');
+      if (document.activeElement !== desc) desc.textContent = t.descricao || '';
       var stSel = document.getElementById('tdStatusSel');
       stSel.innerHTML = TASK_COLS.map(function(c) { return '<option value="' + c[0] + '"' + (c[0] === t.status ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
       var doneBtn = document.getElementById('tdDone');
@@ -3212,7 +3284,7 @@
       doneBtn.innerHTML = t.status === 'done' ? '✓ Concluída' : '✓ Marcar como concluída';
       var stColor = { todo: '#E3A83B', doing: '#F0C066', review: '#F0C066', done: '#5FC97F' };
       document.getElementById('tdStatusSel').style.color = stColor[t.status] || '';
-      renderTdMembers();
+      renderTdMembers(); renderTdTags();
       renderTdSubs(); renderTdComments(); renderTdAtt();
     }
     function renderTdMembers() {
@@ -3223,40 +3295,94 @@
         var r = team.filter(function(x) { return x.id === id; })[0]; if (!r) return '';
         return '<span title="' + esc(r.nome) + '">' + esc(initials(r.nome)) + '</span>';
       }).join('');
-      document.getElementById('tdMemPop').innerHTML = team.map(function(r) {
-        var checked = membros.indexOf(r.id) >= 0;
-        return '<label class="td-mem-row"><input type="checkbox" data-memid="' + r.id + '"' + (checked ? ' checked' : '') + '><span>' + esc(r.nome) + '</span></label>';
+      document.getElementById('tdMemList').innerHTML = membros.length ? membros.map(function(id) {
+        var r = team.filter(function(x) { return x.id === id; })[0]; if (!r) return '';
+        return '<div class="td-mem-row"><span>' + esc(r.nome) + '</span><button type="button" data-memrm="' + r.id + '" style="background:none;border:none;color:var(--grafite-dim);cursor:pointer;">&times;</button></div>';
+      }).join('') : '<div class="cl-note" style="margin:0;">Nenhum membro adicionado ainda.</div>';
+    }
+    function renderTdTags() {
+      var t = curTask(); if (!t) return;
+      var tags = t.tags || [];
+      document.getElementById('tdTags').innerHTML = tags.map(function(tag, i) {
+        return '<span class="td-tag-pill">' + esc(tag) + '<button type="button" data-tagrm="' + i + '">&times;</button></span>';
       }).join('');
     }
     window.openTaskDrawer = function(id, focusTitle) {
       td.id = id; renderTaskDrawer(); tdOverlay.classList.add('open');
+      document.getElementById('clientShell').classList.add('has-drawer');
       if (focusTitle) { var ti = document.getElementById('tdTitulo'); setTimeout(function() { ti.focus(); ti.select(); }, 30); }
     };
-    function closeTaskDrawer() { tdOverlay.classList.remove('open'); document.getElementById('tdMemPop').classList.remove('open'); td.id = null; }
+    function closeTaskDrawer() {
+      tdOverlay.classList.remove('open'); document.getElementById('taskDrawer').classList.remove('wide');
+      document.getElementById('clientShell').classList.remove('has-drawer');
+      document.getElementById('tdMemPop').classList.remove('open'); document.getElementById('tdTagPop').classList.remove('open'); document.getElementById('tdMorePop').classList.remove('open');
+      td.id = null;
+    }
     document.getElementById('tdClose').addEventListener('click', closeTaskDrawer);
+    document.getElementById('tdExpandBtn').addEventListener('click', function() { document.getElementById('taskDrawer').classList.toggle('wide'); });
+    document.getElementById('tdShareBtn').addEventListener('click', function() { showToast('Compartilhar', 'Chega numa próxima etapa.'); });
+    document.getElementById('tdLinkBtn').addEventListener('click', function() { showToast('Copiar link', 'Chega numa próxima etapa.'); });
+    document.getElementById('tdLikeBtn').addEventListener('click', function() { this.classList.toggle('on'); this.style.color = this.classList.contains('on') ? 'var(--pico)' : ''; });
+    document.getElementById('tdMoreBtn').addEventListener('click', function(ev) { ev.stopPropagation(); document.getElementById('tdMorePop').classList.toggle('open'); });
+    document.getElementById('tdDeleteBtn').addEventListener('click', function() {
+      if (!confirm('Excluir esta tarefa?')) return;
+      cl.emp.tasks = (cl.emp.tasks || []).filter(function(t) { return t.id !== td.id; });
+      persist(); closeTaskDrawer(); renderClient();
+    });
     document.getElementById('tdTitulo').addEventListener('change', function() { var t = curTask(); if (!t) return; t.titulo = this.value.trim() || t.titulo; this.value = t.titulo; persist(); renderClient(); });
     document.getElementById('tdResp').addEventListener('change', function() { var t = curTask(); if (t) { t.responsavel = this.value; persist(); renderClient(); } });
-    document.getElementById('tdPrazo').addEventListener('change', function() { var t = curTask(); if (t) { t.prazo = this.value; persist(); renderClient(); } });
+    document.getElementById('tdPrazoTok').addEventListener('click', function() {
+      var inp = document.getElementById('tdPrazo');
+      if (inp.showPicker) { try { inp.showPicker(); return; } catch (e2) {} }
+      inp.style.position = 'static'; inp.hidden = false; inp.focus(); inp.click();
+    });
+    document.getElementById('tdPrazoClear').addEventListener('click', function(ev) { ev.stopPropagation(); var t = curTask(); if (t) { t.prazo = ''; persist(); renderTaskDrawer(); renderClient(); } });
+    document.getElementById('tdPrazo').addEventListener('change', function() { var t = curTask(); if (t) { t.prazo = this.value; persist(); renderTaskDrawer(); renderClient(); } this.hidden = true; this.style.position = ''; });
     document.getElementById('tdCliente').addEventListener('change', function() { var t = curTask(); if (t) { t.cliente = this.value; persist(); renderClient(); } });
     document.getElementById('tdStatusSel').addEventListener('change', function() { var t = curTask(); if (t) { t.status = this.value; persist(); renderTaskDrawer(); renderClient(); } });
-    document.getElementById('tdDesc').addEventListener('change', function() { var t = curTask(); if (t) { t.descricao = this.value; persist(); } });
-    document.getElementById('tdMemAddBtn').addEventListener('click', function(ev) { ev.stopPropagation(); document.getElementById('tdMemPop').classList.toggle('open'); });
-    document.getElementById('tdMemPop').addEventListener('click', function(ev) {
-      var box = ev.target.closest('[data-memid]'); if (!box) return;
-      var t = curTask(); if (!t) return;
-      var id = box.getAttribute('data-memid');
+    document.getElementById('tdDesc').addEventListener('input', function() { var t = curTask(); if (t) { t.descricao = this.textContent; persist(); } });
+    document.getElementById('tdMemAddBtn').addEventListener('click', function(ev) {
+      ev.stopPropagation(); document.getElementById('tdMemPop').classList.toggle('open');
+      document.getElementById('tdMemErr').classList.remove('show'); document.getElementById('tdMemEmail').value = '';
+    });
+    document.getElementById('tdMemEmail').addEventListener('keydown', function(ev) {
+      if (ev.key !== 'Enter') return; ev.preventDefault();
+      var e = cl.emp, t = curTask(); if (!t) return;
+      var email = this.value.trim().toLowerCase(), err = document.getElementById('tdMemErr');
+      if (!email) return;
+      var found = respList(e).filter(function(r) { var em = r.id === 'titular' ? e.login : (e.colabs || []).filter(function(c) { return c.id === r.id; })[0].email; return em && em.toLowerCase() === email; })[0];
+      if (!found) { err.textContent = 'Nenhum colaborador com esse e-mail.'; err.classList.add('show'); return; }
       t.membros = t.membros || [];
-      var i = t.membros.indexOf(id);
-      if (box.checked) { if (i < 0) t.membros.push(id); } else { if (i >= 0) t.membros.splice(i, 1); }
+      if (t.membros.indexOf(found.id) < 0) t.membros.push(found.id);
+      persist(); renderTdMembers(); this.value = ''; err.classList.remove('show');
+    });
+    document.getElementById('tdMemList').addEventListener('click', function(ev) {
+      var b = ev.target.closest('[data-memrm]'); if (!b) return;
+      var t = curTask(); if (!t) return;
+      t.membros = (t.membros || []).filter(function(id) { return id !== b.getAttribute('data-memrm'); });
       persist(); renderTdMembers();
     });
+    document.getElementById('tdTagAddBtn').addEventListener('click', function(ev) { ev.stopPropagation(); document.getElementById('tdTagPop').classList.toggle('open'); document.getElementById('tdTagNew').focus(); });
+    document.getElementById('tdTagNew').addEventListener('keydown', function(ev) {
+      if (ev.key !== 'Enter') return; ev.preventDefault();
+      var v = this.value.trim(), t = curTask(); if (!v || !t) return;
+      (t.tags = t.tags || []).push(v); persist(); renderTdTags(); this.value = ''; document.getElementById('tdTagPop').classList.remove('open');
+    });
+    document.getElementById('tdTags').addEventListener('click', function(ev) {
+      var b = ev.target.closest('[data-tagrm]'); if (!b) return;
+      var t = curTask(); if (!t) return;
+      t.tags.splice(parseInt(b.getAttribute('data-tagrm'), 10), 1);
+      persist(); renderTdTags();
+    });
     document.addEventListener('click', function(ev) {
-      var pop = document.getElementById('tdMemPop');
-      if (pop && pop.classList.contains('open') && !ev.target.closest('.td-members')) pop.classList.remove('open');
+      ['tdMemPop', 'tdTagPop', 'tdMorePop'].forEach(function(id) {
+        var pop = document.getElementById(id);
+        if (pop && pop.classList.contains('open') && !ev.target.closest('.td-members, .td-tags-wrap, .td-more') && ev.target.id !== 'tdTagAddBtn' && ev.target.id !== 'tdMoreBtn') pop.classList.remove('open');
+      });
     });
     function quickCreateTask() {
       var emp = cl.emp;
-      var t = { id: 't' + Date.now(), titulo: '', cliente: '', responsavel: cl.user.id, prazo: '', status: 'todo', subtarefas: [], comentarios: [], descricao: '', anexos: [], membros: [] };
+      var t = { id: 't' + Date.now(), titulo: '', cliente: '', responsavel: cl.user.id, prazo: '', status: 'todo', subtarefas: [], comentarios: [], descricao: '', anexos: [], membros: [], tags: [] };
       (emp.tasks = emp.tasks || []).push(t); persist(); renderClient();
       openTaskDrawer(t.id, true);
     }
@@ -3305,7 +3431,7 @@
       (t.comentarios = t.comentarios || []).push({ autor: cl.user.nome || cl.user.email, texto: v, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) });
       ta.value = ''; persist(); renderTdComments();
     });
-    document.getElementById('tdDelete').addEventListener('click', function() {
+    document.getElementById('tdDeleteBtn').addEventListener('click', function() {
       if (!confirm('Excluir esta tarefa?')) return;
       cl.emp.tasks = (cl.emp.tasks || []).filter(function(t) { return t.id !== td.id; });
       persist(); closeTaskDrawer(); renderClient();
