@@ -842,6 +842,9 @@
 
   .sb-sep { height: 1px; background: var(--line); margin: 8px 6px; }
   .sidebar.collapsed .sb-sep { margin: 8px 2px; }
+  .sb-group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--grafite-dim); padding: 14px 11px 5px; white-space: nowrap; }
+  .sb-group-label:first-child { padding-top: 4px; }
+  .sidebar.collapsed .sb-group-label { display: none; }
   .cl-main { padding: 26px; flex: 1; overflow-y: auto; max-width: none; margin: 0; }
   .cl-empty { background: var(--zenite-2); border: 1px dashed var(--line); border-radius: 12px; padding: 34px 20px; text-align: center; color: var(--grafite); font-size: 13px; }
   .cl-open { border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--zenite-3); color: var(--pico); text-decoration: none; }
@@ -851,6 +854,9 @@
   #externalShell.active { display: flex; }
 
   /* ---------- quadro (kanban), calendário e timeline ---------- */
+  .lst-group { margin-bottom: 22px; }
+  .lst-group-h { font-size: 12.5px; font-weight: 700; color: var(--grafite); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .03em; }
+  .wk-ic { font-size: 10.5px; color: var(--grafite-dim); margin-left: 8px; }
   .subnav { display: flex; gap: 4px; margin: 14px 0 16px; flex-wrap: wrap; }
   .subnav-i { background: var(--zenite-2); border: 1px solid var(--line); color: var(--grafite); font-size: 12.5px; font-weight: 600; padding: 7px 13px; border-radius: 8px; cursor: pointer; font-family: inherit; }
   .subnav-i:hover { color: var(--papel); }
@@ -927,16 +933,16 @@
   @media (max-width: 900px) { .task-drawer { width: 92vw; min-width: 0; } }
   #clientShell.has-drawer .admin-main { margin-right: clamp(400px, 46vw, 620px); transition: margin-right .18s ease; }
   @media (max-width: 900px) { #clientShell.has-drawer .admin-main { margin-right: 0; } }
-  .td-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .td-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .td-check { display: flex; align-items: center; gap: 6px; background: var(--zenite-3); border: 1px solid var(--line); color: var(--grafite); font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-family: inherit; }
-  .td-check.done { background: rgba(95,201,127,0.14); border-color: rgba(95,201,127,0.35); color: #5FC97F; }
+  .td-check.done { background: rgba(95,201,127,0.14); border-color: rgba(95,201,127,0.35); color: #5FC97F; width: 28px; padding: 6px; justify-content: center; }
   .td-head-r { display: flex; align-items: center; gap: 8px; }
   .td-av { width: 26px; height: 26px; border-radius: 50%; background: rgba(227,168,59,0.14); color: var(--pico); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
   .td-lock { background: none; border: none; font-size: 15px; cursor: pointer; padding: 4px; color: var(--grafite-dim); line-height: 1; opacity: .7; }
   .td-lock.on { color: var(--pico); opacity: 1; }
   .td-priv { display: none; background: none; border-radius: 6px; padding: 0 0 14px; font-size: 12px; color: var(--grafite-dim); }
   .td-priv.show { display: block; }
-  .td-title { width: 100%; background: none; border: none; color: var(--papel); font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; margin-bottom: 20px; padding: 2px 0; }
+  .td-title { width: 100%; background: none; border: none; color: var(--papel); font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; margin-bottom: 14px; padding: 0; }
   .td-title:focus { outline: none; }
   .td-line { display: flex; align-items: center; gap: 10px; padding: 8px 0; flex-wrap: nowrap; }
   .td-lbl { width: 92px; flex-shrink: 0; font-size: 12.5px; color: var(--grafite-dim); }
@@ -1594,9 +1600,8 @@
       </div>
 
       <div class="td-sec">
-        <div class="td-tabs"><button type="button" class="td-tab active" data-tdtab="comentarios">Comentários</button><button type="button" class="td-tab" data-tdtab="atividades">Todas as atividades</button></div>
+        <label>Comentários</label>
         <div id="tdComments"></div>
-        <div id="tdActivities" style="display:none;"></div>
         <div class="td-comment-box">
           <textarea id="tdCommentNew" rows="2" class="td-comment-input" placeholder="Adicione um comentário"></textarea>
           <div class="td-comment-tools"><span class="td-comment-icons">😊 @</span><button type="button" id="tdCommentAdd" title="Enviar">↑</button></div>
@@ -2703,9 +2708,10 @@
     function sameDay(a, b) { return isoOf(a) === isoOf(b); }
     function weekStart(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); var dow = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dow); return x; }
     function taskRow(e, t) {
-      return '<div class="wk-task' + (t.status === 'done' ? ' done' : '') + '" data-opentask="' + t.id + '">' +
+      var acc = taskAccentColor(e, t);
+      return '<div class="wk-task' + (t.status === 'done' ? ' done' : '') + '" data-opentask="' + t.id + '"' + (acc ? ' style="border-left:3px solid ' + acc + ';"' : '') + '>' +
         '<button type="button" class="wk-chk" data-taskcheck="' + t.id + '" title="Concluir">' + (t.status === 'done' ? '✓' : '') + '</button>' +
-        '<span class="wk-task-t">' + esc(t.titulo) + '</span>' +
+        '<span class="wk-task-t">' + esc(t.titulo) + '</span>' + taskRowIcons(t) +
         (t.cliente ? '<span class="wk-task-c">' + esc(cliName(e, t.cliente)) + '</span>' : '') +
         '</div>';
     }
@@ -2746,7 +2752,7 @@
         var isToday = sameDay(new Date(y, m, d), today);
         cells += '<div class="cal-cell' + (isToday ? ' today' : '') + '">' +
           '<div class="cal-n">' + d + '</div>' +
-          evs.map(function(t) { return '<div class="cal-ev' + (t.status === 'done' ? ' done' : '') + '" data-opentask="' + t.id + '">' + esc(t.titulo) + '</div>'; }).join('') +
+          evs.map(function(t) { var acc = taskAccentColor(e, t); return '<div class="cal-ev' + (t.status === 'done' ? ' done' : '') + '" data-opentask="' + t.id + '"' + (acc ? ' style="border-left:3px solid ' + acc + ';"' : '') + '>' + esc(t.titulo) + '</div>'; }).join('') +
           '<div class="cal-add" data-quickadd="' + iso + '">+ Adicionar uma tarefa</div>' +
           '</div>';
       }
@@ -2769,18 +2775,60 @@
     }
     function statusPill(t) { return pill({ todo: 'pico', doing: 'warn', review: 'warn', done: 'ok' }[t.status], TASK_COLS.filter(function(c) { return c[0] === t.status; })[0][1]); }
     function visibleTasks(list) { return list.filter(function(t) { return !t.privada || t.responsavel === cl.user.id; }); }
+    function projName(e, id) { var pj = projFind(e, id); return pj ? pj.nome : ''; }
+    function projFind(e, id) {
+      if (!id) return null;
+      for (var i = 0; i < (e.clientes || []).length; i++) {
+        var pj = (e.clientes[i].projetos || []).filter(function(p) { return p.id === id; })[0];
+        if (pj) return pj;
+      }
+      return null;
+    }
+    function tagColor(tag) { var h = 0; for (var i = 0; i < tag.length; i++) h += tag.charCodeAt(i); return COLORS[h % COLORS.length]; }
+    function taskAccentColor(e, t) {
+      var pj = projFind(e, t.projeto); if (pj) return pj.cor;
+      if (t.tags && t.tags.length) return tagColor(t.tags[0]);
+      return null;
+    }
+    function taskRowIcons(t) {
+      var out = '';
+      if ((t.comentarios || []).length) out += '<span class="wk-ic">💬' + t.comentarios.length + '</span>';
+      if ((t.subtarefas || []).length) out += '<span class="wk-ic">▤' + t.subtarefas.length + '</span>';
+      return out;
+    }
+    function listGroupLabel(dl) {
+      if (dl == null) return 'Sem data de conclusão';
+      if (dl < 0) return 'Atrasadas';
+      if (dl === 0) return 'Hoje';
+      if (dl <= 7) return 'Próximos 7 dias';
+      return 'Mais adiante';
+    }
+    function listView(e, tasks) {
+      var order = ['Atrasadas', 'Hoje', 'Próximos 7 dias', 'Mais adiante', 'Sem data de conclusão'];
+      var groups = {};
+      tasks.forEach(function(t) { var g = listGroupLabel(daysLeft(t.prazo)); (groups[g] = groups[g] || []).push(t); });
+      var html = '';
+      order.forEach(function(g) {
+        var rows = groups[g]; if (!rows || !rows.length) return;
+        html += '<div class="lst-group"><div class="lst-group-h">' + g + ' <span class="td-count">' + rows.length + '</span></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Data</th><th>Colaborador</th><th>Projeto</th><th>Tags</th></tr></thead><tbody>' +
+          rows.map(function(t) {
+            var acc = taskAccentColor(e, t);
+            return '<tr' + (acc ? ' style="box-shadow:inset 3px 0 0 ' + acc + ';"' : '') + '>' +
+              '<td><span class="cell-main" data-opentask="' + t.id + '" style="cursor:pointer;">' + esc(t.titulo) + '</span>' + taskRowIcons(t) + '</td>' +
+              '<td class="dim">' + (daysLeft(t.prazo) === 0 ? '<span style="color:#5FC97F;">Hoje</span>' : (daysLeft(t.prazo) < 0 ? '<span style="color:#F0906B;">' + fmtDia(t.prazo) + '</span>' : fmtDia(t.prazo))) + '</td>' +
+              '<td class="dim">' + esc(respName(e, t.responsavel)) + '</td>' +
+              '<td>' + (t.projeto ? '<span class="pill gray"><i></i>' + esc(projName(e, t.projeto)) + '</span>' : '') + '</td>' +
+              '<td>' + (t.tags || []).map(function(tg) { return '<span class="td-tag-pill" style="margin-right:4px;">' + esc(tg) + '</span>'; }).join('') + '</td>' +
+              '</tr>';
+          }).join('') + '</tbody></table></div></div>';
+      });
+      return html || '<div class="cl-empty">Nenhuma execução ainda.</div>';
+    }
     function renderProjetos(e) {
-      if (!cl.pv || cl.pv === 'lista' || cl.pv === 'quadro') cl.pv = 'calendario';
+      if (!cl.pv || cl.pv === 'timeline' || cl.pv === 'minhas' || cl.pv === 'quadro') cl.pv = 'lista';
       var tasks = visibleTasks(e.tasks || []);
-      var sub = subnav([['calendario', 'Calendário'], ['timeline', 'Timeline'], ['minhas', 'Minhas tarefas']], cl.pv, 'pv');
-      var body;
-      if (cl.pv === 'timeline') { body = timeline(tasks); }
-      else if (cl.pv === 'minhas') {
-        var minhas = tasks.filter(function(t) { return t.responsavel === cl.user.id; });
-        body = table(['Tarefa', 'Cliente', 'Prazo', 'Status'], minhas.map(function(t) {
-          return ['<span class="cell-main" data-opentask="' + t.id + '" style="cursor:pointer;">' + esc(t.titulo) + '</span>', esc(cliName(e, t.cliente)), fmtDia(t.prazo), statusPill(t)];
-        }), 'Nenhuma tarefa atribuída a você ainda.');
-      } else { body = renderTaskCalendar(e, tasks); }
+      var sub = subnav([['lista', 'Lista'], ['calendario', 'Calendário']], cl.pv, 'pv');
+      var body = cl.pv === 'calendario' ? renderTaskCalendar(e, tasks) : listView(e, tasks);
       return head('Tarefas', '', addBtn('tarefa', 'Nova tarefa')) + sub + body;
     }
     function renderConteudo(e) {
@@ -3075,14 +3123,18 @@
       persist(); var lbl = curForm.title; closeForm(); renderClient(); showToast('Salvo', lbl.replace('Novo ', '').replace('nova ', '') + ' adicionado.');
     });
 
+    var SB_SECTION = { dashboard: 'Geral', clientes: 'Atendimento', projetos: 'Operação', processos: 'Operação', conteudo: 'Operação', sites: 'Presença digital', dominios: 'Presença digital', integracoes: 'Presença digital', ia: 'Inteligência', relatorios: 'Gestão', financeiro: 'Gestão', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Sistema' };
     function renderClient() {
       var e = cl.emp;
       var head1 = ['dashboard', 'clientes'], tail = ['equipe', 'suporte', 'configuracoes'];
       var keys = head1.concat(e.mods).concat(tail);
       if (keys.indexOf(cl.view) < 0) cl.view = keys[0];
-      var sepAt = head1.length + e.mods.length;
-      document.getElementById('clNav').innerHTML = keys.map(function(k, i) {
-        return (i === head1.length || i === sepAt ? '<div class="sb-sep"></div>' : '') +
+      var lastSec = null;
+      document.getElementById('clNav').innerHTML = keys.map(function(k) {
+        var sec = SB_SECTION[k] || '';
+        var head = (sec !== lastSec) ? '<div class="sb-group-label">' + sec + '</div>' : '';
+        lastSec = sec;
+        return head +
           '<button class="sb-item' + (k === cl.view ? ' active' : '') + '" data-k="' + k + '"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[k] + '</svg></span><span class="label">' + TITLES[k] + '</span>' + (NAV_DOT[k] ? '<span class="sb-dot" title="Em breve"></span>' : '') + '</button>';
       }).join('');
       document.getElementById('clTitle').textContent = TITLES[cl.view];
@@ -3281,7 +3333,7 @@
       stSel.innerHTML = TASK_COLS.map(function(c) { return '<option value="' + c[0] + '"' + (c[0] === t.status ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('');
       var doneBtn = document.getElementById('tdDone');
       doneBtn.classList.toggle('done', t.status === 'done');
-      doneBtn.innerHTML = t.status === 'done' ? '✓ Concluída' : '✓ Marcar como concluída';
+      doneBtn.innerHTML = t.status === 'done' ? '✓' : '✓ Marcar como concluída';
       var stColor = { todo: '#E3A83B', doing: '#F0C066', review: '#F0C066', done: '#5FC97F' };
       document.getElementById('tdStatusSel').style.color = stColor[t.status] || '';
       renderTdMembers(); renderTdTags();
