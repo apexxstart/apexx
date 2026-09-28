@@ -920,11 +920,11 @@
   @media (max-width: 900px) { .wk-grid { grid-template-columns: repeat(7, 150px); } }
 
   /* ---------- painel de tarefa (estilo Asana) ---------- */
-  .task-drawer-overlay { position: fixed; inset: 0; z-index: 250; background: rgba(6,6,7,0.55); display: none; }
+  .task-drawer-overlay { position: fixed; inset: 0; z-index: 250; background: none; display: none; pointer-events: none; }
   .task-drawer-overlay.open { display: block; }
-  .task-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; max-width: 92vw; background: var(--zenite-2); border-left: 1px solid var(--line); overflow-y: auto; padding: 24px 28px 32px; font-size: 13px; }
+  .task-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; max-width: 92vw; background: var(--zenite-2); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,0.25); overflow-y: auto; padding: 24px 28px 32px; font-size: 13px; pointer-events: auto; }
   .td-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-  .td-check { display: flex; align-items: center; gap: 6px; background: var(--zenite-3); border: 1px solid var(--line); color: var(--grafite); font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-family: inherit; }
+  .td-check { display: flex; align-items: center; gap: 6px; background: var(--zenite-3); border: 1px solid var(--line); color: var(--grafite); font-size: 12.5px; font-weight: 500; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-family: inherit; }
   .td-check.done { background: rgba(95,201,127,0.14); border-color: rgba(95,201,127,0.35); color: #5FC97F; }
   .td-head-r { display: flex; align-items: center; gap: 8px; }
   .td-av { width: 26px; height: 26px; border-radius: 50%; background: rgba(227,168,59,0.14); color: var(--pico); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
@@ -932,11 +932,11 @@
   .td-lock.on { color: var(--pico); opacity: 1; }
   .td-priv { display: none; background: none; border-radius: 6px; padding: 0 0 14px; font-size: 12px; color: var(--grafite-dim); }
   .td-priv.show { display: block; }
-  .td-title { width: 100%; background: none; border: none; color: var(--papel); font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; padding: 2px 0; }
+  .td-title { width: 100%; background: none; border: none; color: var(--papel); font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; margin-bottom: 20px; padding: 2px 0; }
   .td-title:focus { outline: none; }
   .td-line { display: flex; align-items: center; gap: 10px; padding: 8px 0; flex-wrap: nowrap; }
   .td-lbl { width: 92px; flex-shrink: 0; font-size: 12.5px; color: var(--grafite-dim); }
-  .chip-sel { background: var(--zenite-3); border: none; border-radius: 7px; padding: 6px 11px; color: var(--papel); font-size: 12.5px; font-weight: 500; font-family: inherit; cursor: pointer; max-width: 180px; }
+  .chip-sel { background: var(--zenite-3); border: none; border-radius: 7px; padding: 6px 11px; color: var(--papel); font-size: 12.5px; font-weight: 400; font-family: inherit; cursor: pointer; max-width: 180px; }
   .chip-sel:focus { outline: 1px solid var(--pico); }
   input.chip-sel { padding: 6px 11px; cursor: text; }
   .chip-av { width: 20px; height: 20px; border-radius: 50%; background: rgba(227,168,59,0.14); color: var(--pico); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; font-family: 'Space Grotesk', sans-serif; flex-shrink: 0; }
@@ -948,7 +948,7 @@
   .td-att-item img { width: 100%; height: 100%; object-fit: cover; }
   .td-att-item button { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgba(6,6,7,0.75); border: none; color: #fff; font-size: 10px; line-height: 1; cursor: pointer; }
   .td-sec { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
-  .td-sec > label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--grafite-dim); display: block; margin-bottom: 12px; }
+  .td-sec > label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--grafite-dim); display: block; margin-bottom: 12px; }
   .td-sec textarea { width: 100%; background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px; color: var(--papel); font-size: 13px; font-family: inherit; resize: vertical; }
   .td-sub { display: flex; align-items: center; gap: 9px; font-size: 13px; padding: 7px 0; }
   .td-sub span { flex: 1; }
@@ -961,6 +961,22 @@
   .td-comment b { font-size: 12px; }
   .td-comment .s { color: var(--grafite-dim); font-size: 11px; margin-left: 6px; }
   .td-foot { margin-top: 26px; }
+  .td-comment-addrow { margin-top: 10px; }
+  .td-comment-input { width: 100%; background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 8px 0; color: var(--papel); font-size: 12.5px; font-family: inherit; resize: none; transition: border-color .15s ease; }
+  .td-comment-input:focus { outline: none; border-bottom-color: var(--pico); }
+  .td-comment-addrow { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .td-comment-addrow #tdCommentAdd { background: var(--zenite-3); border: 1px solid var(--line); color: var(--papel); border-radius: 7px; padding: 6px 14px; cursor: pointer; font-size: 12px; font-family: inherit; }
+  .td-members { position: relative; display: flex; align-items: center; gap: 2px; }
+  .td-mem-avs { display: flex; }
+  .td-mem-avs span { width: 22px; height: 22px; border-radius: 50%; background: rgba(227,168,59,0.16); color: var(--pico); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; font-family: ''Space Grotesk'', sans-serif; border: 2px solid var(--zenite-2); margin-left: -6px; }
+  .td-mem-avs span:first-child { margin-left: 0; }
+  .td-mem-add { width: 24px; height: 24px; border-radius: 50%; background: var(--zenite-3); border: 1px dashed var(--grafite-dim); color: var(--grafite-dim); font-size: 13px; cursor: pointer; line-height: 1; margin-left: 4px; }
+  .td-mem-add:hover { color: var(--pico); border-color: var(--pico); }
+  .td-mem-pop { display: none; position: absolute; top: 30px; right: 0; background: var(--zenite-3); border: 1px solid var(--line); border-radius: 9px; padding: 6px; min-width: 170px; z-index: 5; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+  .td-mem-pop.open { display: block; }
+  .td-mem-row { display: flex; align-items: center; gap: 8px; padding: 6px 7px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .td-mem-row:hover { background: var(--zenite); }
+  .td-mem-row input { accent-color: var(--pico); }
   .tl-row { display: flex; align-items: center; gap: 12px; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
   .tl-lbl { width: 220px; flex-shrink: 0; }
   .tl-bar { flex: 1; height: 8px; border-radius: 5px; background: var(--zenite-3); overflow: hidden; }
@@ -1478,12 +1494,14 @@
       <div class="td-head">
         <button type="button" class="td-check" id="tdDone">✓ Marcar como concluída</button>
         <div class="td-head-r">
-          <span class="td-av" id="tdHeadAv"></span>
-          <button type="button" class="td-lock" id="tdLockBtn" title="Só eu vejo esta tarefa">🔓</button>
+          <div class="td-members" id="tdMembers">
+            <div class="td-mem-avs" id="tdMemAvs"></div>
+            <button type="button" class="td-mem-add" id="tdMemAddBtn" title="Adicionar membros">+</button>
+            <div class="td-mem-pop" id="tdMemPop"></div>
+          </div>
           <button type="button" class="sys-x" id="tdClose" aria-label="Fechar">&times;</button>
         </div>
       </div>
-      <div class="td-priv" id="tdPrivBar">🔒 Esta tarefa é visível só para <span id="tdPrivWho"></span>.</div>
       <input type="text" class="td-title" id="tdTitulo" placeholder="Nome da tarefa">
 
       <div class="td-line">
@@ -1521,7 +1539,7 @@
         <div class="td-tabs"><button type="button" class="td-tab active" data-tdtab="comentarios">Comentários</button><button type="button" class="td-tab" data-tdtab="atividades">Todas as atividades</button></div>
         <div id="tdComments"></div>
         <div id="tdActivities" style="display:none;"></div>
-        <div class="td-addrow"><textarea id="tdCommentNew" rows="2" placeholder="Adicione um comentário"></textarea><button type="button" id="tdCommentAdd">Enviar</button></div>
+        <div class="td-comment-addrow"><textarea id="tdCommentNew" rows="2" class="td-comment-input" placeholder="Adicione um comentário"></textarea><button type="button" id="tdCommentAdd">Enviar</button></div>
       </div>
 
       <div class="td-foot"><button type="button" class="btn-ghost" id="tdDelete">Excluir tarefa</button></div>
@@ -3049,6 +3067,7 @@
       var emp = cl.emp;
       if (b.getAttribute('data-cliback')) { cl.cliDet = null; renderClient(); }
       else if (b.getAttribute('data-cd')) { cl.cdTab = b.getAttribute('data-cd'); renderClient(); }
+      else if (b.getAttribute('data-add') === 'tarefa') { quickCreateTask(); }
       else if (b.getAttribute('data-add')) { openForm(b.getAttribute('data-add')); }
       else if (b.getAttribute('data-del')) {
         var p = b.getAttribute('data-del').split(':');
@@ -3182,7 +3201,6 @@
       var respSel = document.getElementById('tdResp');
       respSel.innerHTML = respList(e).map(function(r) { return '<option value="' + r.id + '"' + (r.id === t.responsavel ? ' selected' : '') + '>' + esc(r.nome) + '</option>'; }).join('');
       document.getElementById('tdRespAv').textContent = initials(respName(e, t.responsavel));
-      document.getElementById('tdHeadAv').textContent = initials(respName(e, t.responsavel));
       document.getElementById('tdPrazo').value = t.prazo || '';
       var cliSel = document.getElementById('tdCliente');
       cliSel.innerHTML = '<option value="">—</option>' + (e.clientes || []).map(function(c) { return '<option value="' + c.id + '"' + (c.id === t.cliente ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('');
@@ -3192,28 +3210,56 @@
       var doneBtn = document.getElementById('tdDone');
       doneBtn.classList.toggle('done', t.status === 'done');
       doneBtn.innerHTML = t.status === 'done' ? '✓ Concluída' : '✓ Marcar como concluída';
-      var privBar = document.getElementById('tdPrivBar');
-      privBar.classList.toggle('show', !!t.privada);
-      document.getElementById('tdPrivWho').textContent = respName(e, t.responsavel);
-      var lockBtn = document.getElementById('tdLockBtn');
-      lockBtn.classList.toggle('on', !!t.privada);
-      lockBtn.textContent = t.privada ? '🔒' : '🔓';
-      lockBtn.title = t.privada ? 'Visível só para você — clique para liberar à equipe' : 'Clique para tornar visível só para você';
       var stColor = { todo: '#E3A83B', doing: '#F0C066', review: '#F0C066', done: '#5FC97F' };
       document.getElementById('tdStatusSel').style.color = stColor[t.status] || '';
+      renderTdMembers();
       renderTdSubs(); renderTdComments(); renderTdAtt();
     }
-    window.openTaskDrawer = function(id) { td.id = id; renderTaskDrawer(); tdOverlay.classList.add('open'); };
-    function closeTaskDrawer() { tdOverlay.classList.remove('open'); td.id = null; }
+    function renderTdMembers() {
+      var e = cl.emp, t = curTask(); if (!t) return;
+      var team = respList(e);
+      var membros = t.membros || [];
+      document.getElementById('tdMemAvs').innerHTML = membros.map(function(id) {
+        var r = team.filter(function(x) { return x.id === id; })[0]; if (!r) return '';
+        return '<span title="' + esc(r.nome) + '">' + esc(initials(r.nome)) + '</span>';
+      }).join('');
+      document.getElementById('tdMemPop').innerHTML = team.map(function(r) {
+        var checked = membros.indexOf(r.id) >= 0;
+        return '<label class="td-mem-row"><input type="checkbox" data-memid="' + r.id + '"' + (checked ? ' checked' : '') + '><span>' + esc(r.nome) + '</span></label>';
+      }).join('');
+    }
+    window.openTaskDrawer = function(id, focusTitle) {
+      td.id = id; renderTaskDrawer(); tdOverlay.classList.add('open');
+      if (focusTitle) { var ti = document.getElementById('tdTitulo'); setTimeout(function() { ti.focus(); ti.select(); }, 30); }
+    };
+    function closeTaskDrawer() { tdOverlay.classList.remove('open'); document.getElementById('tdMemPop').classList.remove('open'); td.id = null; }
     document.getElementById('tdClose').addEventListener('click', closeTaskDrawer);
-    tdOverlay.addEventListener('click', function(e) { if (e.target === tdOverlay) closeTaskDrawer(); });
     document.getElementById('tdTitulo').addEventListener('change', function() { var t = curTask(); if (!t) return; t.titulo = this.value.trim() || t.titulo; this.value = t.titulo; persist(); renderClient(); });
     document.getElementById('tdResp').addEventListener('change', function() { var t = curTask(); if (t) { t.responsavel = this.value; persist(); renderClient(); } });
     document.getElementById('tdPrazo').addEventListener('change', function() { var t = curTask(); if (t) { t.prazo = this.value; persist(); renderClient(); } });
     document.getElementById('tdCliente').addEventListener('change', function() { var t = curTask(); if (t) { t.cliente = this.value; persist(); renderClient(); } });
     document.getElementById('tdStatusSel').addEventListener('change', function() { var t = curTask(); if (t) { t.status = this.value; persist(); renderTaskDrawer(); renderClient(); } });
     document.getElementById('tdDesc').addEventListener('change', function() { var t = curTask(); if (t) { t.descricao = this.value; persist(); } });
-    document.getElementById('tdLockBtn').addEventListener('click', function() { var t = curTask(); if (t) { t.privada = !t.privada; persist(); renderTaskDrawer(); renderClient(); } });
+    document.getElementById('tdMemAddBtn').addEventListener('click', function(ev) { ev.stopPropagation(); document.getElementById('tdMemPop').classList.toggle('open'); });
+    document.getElementById('tdMemPop').addEventListener('click', function(ev) {
+      var box = ev.target.closest('[data-memid]'); if (!box) return;
+      var t = curTask(); if (!t) return;
+      var id = box.getAttribute('data-memid');
+      t.membros = t.membros || [];
+      var i = t.membros.indexOf(id);
+      if (box.checked) { if (i < 0) t.membros.push(id); } else { if (i >= 0) t.membros.splice(i, 1); }
+      persist(); renderTdMembers();
+    });
+    document.addEventListener('click', function(ev) {
+      var pop = document.getElementById('tdMemPop');
+      if (pop && pop.classList.contains('open') && !ev.target.closest('.td-members')) pop.classList.remove('open');
+    });
+    function quickCreateTask() {
+      var emp = cl.emp;
+      var t = { id: 't' + Date.now(), titulo: '', cliente: '', responsavel: cl.user.id, prazo: '', status: 'todo', subtarefas: [], comentarios: [], descricao: '', anexos: [], membros: [] };
+      (emp.tasks = emp.tasks || []).push(t); persist(); renderClient();
+      openTaskDrawer(t.id, true);
+    }
     document.getElementById('tdAttFile').addEventListener('change', function() {
       var file = this.files[0]; this.value = ''; var t = curTask(); if (!file || !t) return;
       if (file.size > 3 * 1024 * 1024) { alert('Imagem muito grande (máx. 3 MB).'); return; }
