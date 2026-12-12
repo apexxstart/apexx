@@ -5822,20 +5822,16 @@
     var CONECTORES_DEF = [
       { id: 'github', nome: 'GitHub', desc: 'Repositórios de código e automações de deploy.', cor: '#9CA3AF', icon: '<path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 7l-2 10"/>' },
       { id: 'canva', nome: 'Canva', desc: 'Designs e templates para posts e apresentações.', cor: '#00C4CC', icon: '<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>' },
-      { id: 'gmail', nome: 'Gmail', desc: 'Enviar e receber e-mails direto do Apexx.', cor: '#EA4335', icon: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>' },
-      { id: 'googleAgenda', nome: 'Google Agenda', desc: 'Sincroniza os agendamentos do Comercial com sua agenda.', cor: '#1A73E8', icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' },
-      { id: 'meta', nome: 'Meta Ads', desc: 'Campanhas e públicos de Facebook e Instagram Ads.', cor: '#0866FF', icon: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12c0-3 1.4-5 3.3-5 1.6 0 2.2 1.4 2.7 3 .5-1.6 1.1-3 2.7-3C18.6 7 20 9 20 12s-1.4 5-3.3 5c-1.6 0-2.2-1.4-2.7-3-.5 1.6-1.1 3-2.7 3C9.4 17 8 15 8 12Z"/>' },
-      { id: 'googleAnalytics', nome: 'Google Analytics', desc: 'Métricas de tráfego, audiência e conversão do site.', cor: '#E8710A', icon: '<path d="M7 20V10M12 20V4M17 20v-7"/><path d="M4 20h16"/>' },
-      { id: 'googleSearchConsole', nome: 'Google Search Console', desc: 'Desempenho de busca orgânica e indexação do site.', cor: '#4285F4', icon: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11l2 2 3-4"/>' },
-      { id: 'googleDrive', nome: 'Google Drive', desc: 'Sincroniza arquivos externos na pasta do Drive do Apexx.', icon: null }
+      { id: 'google', nome: 'Google', desc: 'Drive, Gmail, Agenda, Analytics e Search Console — tudo com um só login.', cor: '#4285F4', icon: null },
+      { id: 'meta', nome: 'Meta Ads', desc: 'Campanhas e públicos de Facebook e Instagram Ads.', cor: '#0866FF', icon: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12c0-3 1.4-5 3.3-5 1.6 0 2.2 1.4 2.7 3 .5-1.6 1.1-3 2.7-3C18.6 7 20 9 20 12s-1.4 5-3.3 5c-1.6 0-2.2-1.4-2.7-3-.5 1.6-1.1 3-2.7 3C9.4 17 8 15 8 12Z"/>' }
     ];
     function renderConectores(e) {
       e.conectores = e.conectores || {};
       return '<div class="cl-note" style="margin-bottom:14px;">Centralize aqui as ferramentas que a equipe usa: a conta é só pra identificar quem usa o quê. A chave de API de cada integração é controlada direto pela Apexx, de forma central pra toda a plataforma.</div>' +
         '<div class="conect-grid">' + CONECTORES_DEF.map(function(c) {
-          var ligado = c.id === 'googleDrive' ? !!e.googleDriveConectado : !!(e.conectores[c.id] && e.conectores[c.id].ligado);
-          var contaTxt = c.id === 'googleDrive' ? (e.googleDriveConectado ? e.googleDriveConectado.email : '') : (e.conectores[c.id] ? e.conectores[c.id].conta : '');
-          var ehReal = c.id === 'googleDrive' ? true : !!(e.conectores[c.id] && e.conectores[c.id].real);
+          var ligado = !!(e.conectores[c.id] && e.conectores[c.id].ligado);
+          var contaTxt = e.conectores[c.id] ? e.conectores[c.id].conta : '';
+          var ehReal = !!(e.conectores[c.id] && e.conectores[c.id].real);
           var icCor = c.cor || '#7C89B8';
           return '<div class="conect-card' + (ligado ? ' on' : '') + '"><div class="conect-ic" style="background:' + icCor + '22;color:' + (c.corIc || icCor) + ';">' + (c.icon ? svgIc(c.icon, 22) : googleDriveIcon(22)) + '</div>' +
             '<div class="conect-nome">' + esc(c.nome) + (ligado && ehReal ? ' ' + pill('ok', 'real') : '') + '</div><div class="conect-desc">' + esc(c.desc) + '</div>' +
@@ -6033,6 +6029,28 @@
           }); });
       }
     };
+    // Um único login do Google libera todos os serviços de uma vez (token em
+    // memória/empresa, válido por ~1h — o próprio Google Identity Services não dá
+    // refresh token no fluxo implícito; expirando, pede login de novo na hora).
+    var GOOGLE_SCOPES_TODOS = [
+      'https://www.googleapis.com/auth/drive.readonly',
+      'https://www.googleapis.com/auth/gmail.readonly',
+      'https://www.googleapis.com/auth/calendar.events',
+      'https://www.googleapis.com/auth/analytics.readonly',
+      'https://www.googleapis.com/auth/webmasters.readonly'
+    ].join(' ');
+    function googleGarantirToken(e) {
+      var g = e.conectores && e.conectores.google;
+      if (g && g.accessToken && g.obtidoEm && (Date.now() - g.obtidoEm) < 55 * 60000) return Promise.resolve(g.accessToken);
+      var clientId = apexxKey('googleDriveOAuth');
+      if (!clientId) return Promise.reject(new Error('Conecte o Google em Integrações (Super Admin) primeiro.'));
+      return API_REAL.googleOAuthToken(clientId, GOOGLE_SCOPES_TODOS).then(function(token) {
+        e.conectores = e.conectores || {};
+        e.conectores.google = { ligado: true, conta: 'Conta Google', quando: Date.now(), real: true, accessToken: token, obtidoEm: Date.now() };
+        persist();
+        return token;
+      });
+    }
     // Conectores que usam chave/token colado direto (sem fluxo de OAuth).
     var CONECTORES_CHAVE_DIRETA = [];
     function renderApexxIntegGrid() {
@@ -6077,9 +6095,9 @@
       })() + (function() {
         var gRec = apexxInteg.googleDriveOAuth, gTem = !!(gRec && gRec.chave);
         return '<div class="conect-card' + (gTem ? ' on' : '') + '"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
-          '<div class="conect-nome">Google</div><div class="conect-desc">Drive, Gmail, Agenda e Analytics.</div>' +
+          '<div class="conect-nome">Google<i class="conect-info" title="Client ID do Google Cloud — não é segredo, fica visível de propósito pra conferir se colou certo. Um único Client ID libera Drive, Gmail, Agenda, Analytics e Search Console.">i</i></div><div class="conect-desc">Drive, Gmail, Agenda e Analytics.</div>' +
           (gTem ? '<div class="conect-conta">Chave configurada</div>' : '') +
-          '<input type="password" class="apexx-integ-inp" data-integid="googleDriveOAuth" placeholder="Client ID" style="width:100%;margin-top:8px;" value="">' +
+          '<input type="text" class="apexx-integ-inp" data-integid="googleDriveOAuth" placeholder="xxxxxxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;" value="' + (gTem ? esc(apexxKey('googleDriveOAuth')) : '') + '">' +
           '<div style="display:flex;gap:6px;margin-top:8px;">' +
           '<button type="button" class="btn btn-primary" style="flex:1;" data-integsave="googleDriveOAuth">Salvar</button>' +
           (gTem ? '<button type="button" class="btn-ghost no" style="flex:1;" data-integdel="googleDriveOAuth">Remover</button>' : '') +
@@ -6087,9 +6105,9 @@
       })() + (function() {
         var mRec = apexxInteg.metaAppId, mTem = !!(mRec && mRec.chave);
         return '<div class="conect-card' + (mTem ? ' on' : '') + '"><div class="conect-ic" style="background:#0866FF22;color:#0866FF;">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12c0-3 1.4-5 3.3-5 1.6 0 2.2 1.4 2.7 3 .5-1.6 1.1-3 2.7-3C18.6 7 20 9 20 12s-1.4 5-3.3 5c-1.6 0-2.2-1.4-2.7-3-.5 1.6-1.1 3-2.7 3C9.4 17 8 15 8 12Z"/>', 22) + '</div>' +
-          '<div class="conect-nome">Meta</div><div class="conect-desc">Login e contas de anúncio.</div>' +
+          '<div class="conect-nome">Meta<i class="conect-info" title="App ID do Meta for Developers — não é segredo, fica visível de propósito pra conferir se colou certo.">i</i></div><div class="conect-desc">Login e contas de anúncio.</div>' +
           (mTem ? '<div class="conect-conta">Chave configurada</div>' : '') +
-          '<input type="password" class="apexx-integ-inp" data-integid="metaAppId" placeholder="App ID" style="width:100%;margin-top:8px;" value="">' +
+          '<input type="text" class="apexx-integ-inp" data-integid="metaAppId" placeholder="000000000000000" style="width:100%;margin-top:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;" value="' + (mTem ? esc(apexxKey('metaAppId')) : '') + '">' +
           '<div style="display:flex;gap:6px;margin-top:8px;">' +
           '<button type="button" class="btn btn-primary" style="flex:1;" data-integsave="metaAppId">Salvar</button>' +
           (mTem ? '<button type="button" class="btn-ghost no" style="flex:1;" data-integdel="metaAppId">Remover</button>' : '') +
@@ -6234,41 +6252,11 @@
           showToast(def.nome + ' conectado de verdade', (data.login ? '@' + data.login + ' autorizado via OAuth.' : 'Conta autorizada via OAuth.'));
         }).catch(function(err) { conectorRealFalhou(def, err); });
       },
-      gmail: function(e, def) {
-        var clientId = apexxKey('googleDriveOAuth');
-        if (!clientId) return null;
-        return API_REAL.gmailAutenticar(clientId).then(function(token) { return API_REAL.gmailListar(token); }).then(function(msgs) {
-          conectorRealConcluir(e, 'gmail', def, msgs.length + ' e-mail(s) recente(s) encontrado(s).');
+      google: function(e, def) {
+        return googleGarantirToken(e).then(function() {
+          renderClient();
+          showToast(def.nome + ' conectado de verdade', 'Drive, Gmail, Agenda, Analytics e Search Console liberados com um só login.');
         }).catch(function(err) { conectorRealFalhou(def, err); });
-      },
-      googleAgenda: function(e, def) {
-        var clientId = apexxKey('googleDriveOAuth');
-        if (!clientId) return null;
-        return API_REAL.googleAgendaAutenticar(clientId).then(function(token) { return API_REAL.googleAgendaListar(token); }).then(function(evs) {
-          conectorRealConcluir(e, 'googleAgenda', def, evs.length + ' próximo(s) evento(s) na agenda.');
-        }).catch(function(err) { conectorRealFalhou(def, err); });
-      },
-      googleAnalytics: function(e, def) {
-        var clientId = apexxKey('googleDriveOAuth');
-        if (!clientId) return null;
-        return new Promise(function(resolve) {
-          appDialog({ type: 'prompt', title: 'ID da propriedade do Analytics (GA4)', placeholder: 'Ex.: 123456789', okLabel: 'Conectar', onOk: function(propertyId) {
-            resolve(API_REAL.googleAnalyticsAutenticar(clientId).then(function(token) { return API_REAL.googleAnalyticsRelatorio(token, propertyId.trim()); }).then(function() {
-              conectorRealConcluir(e, 'googleAnalytics', def, 'Propriedade ' + propertyId.trim() + ' · últimos 7 dias.');
-            }).catch(function(err) { conectorRealFalhou(def, err); }));
-          } });
-        });
-      },
-      googleSearchConsole: function(e, def) {
-        var clientId = apexxKey('googleDriveOAuth');
-        if (!clientId) return null;
-        return new Promise(function(resolve) {
-          appDialog({ type: 'prompt', title: 'URL da propriedade no Search Console', placeholder: 'sc-domain:seusite.com.br ou https://seusite.com.br/', okLabel: 'Conectar', onOk: function(siteUrl) {
-            resolve(API_REAL.googleSearchConsoleAutenticar(clientId).then(function(token) { return API_REAL.googleSearchConsoleListar(token, siteUrl.trim()); }).then(function(rows) {
-              conectorRealConcluir(e, 'googleSearchConsole', def, rows.length + ' consulta(s) nos últimos 7 dias.');
-            }).catch(function(err) { conectorRealFalhou(def, err); }));
-          } });
-        });
       },
       meta: function(e, def) {
         var appId = apexxKey('metaAppId');
@@ -6279,7 +6267,6 @@
       }
     };
     function openConectorDialog(id) {
-      if (id === 'googleDrive') { openGoogleDriveDialog(); return; }
       var def = CONECTORES_DEF.filter(function(x) { return x.id === id; })[0]; if (!def) return;
       var e = cl.emp;
       if (e.conectores[id] && e.conectores[id].ligado) {
@@ -6306,7 +6293,7 @@
       e.crmAgendamentos = e.crmAgendamentos || [];
       cl.agCalRef = cl.agCalRef || new Date();
       var ags = e.crmAgendamentos.slice().sort(function(a, b) { return (a.data + a.hora) < (b.data + b.hora) ? -1 : 1; });
-      var googleOn = !!(e.conectores && e.conectores.googleAgenda && e.conectores.googleAgenda.ligado);
+      var googleOn = !!(e.conectores && e.conectores.google && e.conectores.google.ligado);
       var toolbar = '<div class="crm-wa-top">' +
         '<button type="button" class="lst-ic-btn" data-crmagback="1" title="Voltar pra Conversas">‹ Conversas</button>' +
         '<button type="button" class="lst-ic-btn' + (googleOn ? ' crm-ai-tog on' : '') + '" data-crmagendagcal="1" title="Sincronizar com o Google Agenda">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12) + ' Google Agenda ' + (googleOn ? 'conectado' : 'desconectado') + '</button>' +
@@ -6415,9 +6402,8 @@
       if (editRec) document.getElementById('crmAgDelBtn').addEventListener('click', function() {
         emp.crmAgendamentos = emp.crmAgendamentos.filter(function(a) { return a.id !== editRec.id; });
         persist(); close(); renderClient();
-        var clientIdDel = apexxKey('googleDriveOAuth');
-        if (editRec.googleEventId && clientIdDel) {
-          API_REAL.googleAgendaAutenticar(clientIdDel).then(function(token) {
+        if (editRec.googleEventId && emp.conectores && emp.conectores.google && emp.conectores.google.ligado) {
+          googleGarantirToken(emp).then(function(token) {
             return API_REAL.googleAgendaExcluirEvento(token, editRec.googleEventId);
           }).catch(function() {});
         }
@@ -6429,7 +6415,7 @@
         var servicoId = document.getElementById('crmAgServico').value, profissionalId = document.getElementById('crmAgProf').value;
         var clienteNome = presetLead ? presetLead.nome : cliName(emp, clienteId);
         var serv = emp.crmServicos.filter(function(s) { return s.id === servicoId; })[0];
-        var googleOn = !!(emp.conectores && emp.conectores.googleAgenda && emp.conectores.googleAgenda.ligado);
+        var googleOn = !!(emp.conectores && emp.conectores.google && emp.conectores.google.ligado);
         var rec;
         if (editRec) {
           var statusNovo = document.getElementById('crmAgStatus').value, statusMudou = statusNovo !== editRec.status;
@@ -6448,11 +6434,10 @@
         // Conectado de verdade (não é mais simulação): cria/atualiza o evento na conta Google
         // do usuário via API_REAL.googleAgendaCriarEvento. Fica em segundo plano — o
         // agendamento no Apexx já foi salvo independente do resultado dessa chamada.
-        var clientId = apexxKey('googleDriveOAuth');
-        if (googleOn && clientId) {
+        if (googleOn) {
           var inicio = new Date(data + 'T' + hora + ':00');
           var fim = new Date(inicio.getTime() + (serv && serv.duracaoMin ? serv.duracaoMin : 60) * 60000);
-          API_REAL.googleAgendaAutenticar(clientId).then(function(token) {
+          googleGarantirToken(emp).then(function(token) {
             return API_REAL.googleAgendaCriarEvento(token, {
               summary: (serv ? serv.nome : 'Agendamento') + ' — ' + clienteNome,
               description: 'Criado pelo Apexx (Comercial → Agendamentos).',
@@ -7820,33 +7805,24 @@
     }
     function openGoogleDriveDialog() {
       var e = cl.emp;
-      if (e.googleDriveConectado) {
-        appDialog({ title: 'Desconectar Google Drive', message: 'A conta ' + e.googleDriveConectado.email + ' deixa de aparecer no Drive.', okLabel: 'Desconectar', onOk: function() {
-          delete e.googleDriveConectado;
+      var ligado = !!(e.conectores && e.conectores.google && e.conectores.google.ligado);
+      if (ligado) {
+        appDialog({ title: 'Desconectar Google', message: 'O Drive (e os demais serviços Google conectados) deixam de aparecer no Apexx.', okLabel: 'Desconectar', onOk: function() {
+          delete e.conectores.google;
           if (cl.driveFolder === '__google__') cl.driveFolder = null;
-          persist(); renderClient(); showToast('Google Drive desconectado', 'A pasta sincronizada foi removida.');
+          persist(); renderClient(); showToast('Google desconectado', 'A pasta sincronizada foi removida.');
         } });
         return;
       }
-      var clientId = apexxKey('googleDriveOAuth');
-      if (clientId) {
-        showToast('Abrindo o Google…', 'Autentique com a conta que tem acesso ao Drive.');
-        API_REAL.googleDriveAutenticar(clientId).then(function(accessToken) {
-          return API_REAL.googleDriveListar(accessToken);
-        }).then(function(files) {
-          e.googleDriveConectado = { email: 'conta Google autenticada', conectadoEm: Date.now() };
-          persist(); renderClient();
-          showToast('Google Drive conectado de verdade', files.length + ' arquivo(s) encontrados na conta (lista não é salva — só exibida nesta sessão).');
-        }).catch(function(err) {
-          showToast('Não deu pra conectar', err.message || 'Falha na autenticação com o Google.');
-        });
-        return;
-      }
-      appDialog({ type: 'prompt', title: 'Conectar ao Google Drive', inputType: 'email', placeholder: 'seu-email@gmail.com', defaultValue: cl.user.email || '', okLabel: 'Conectar', onOk: function(email) {
-        if (!/^\S+@\S+\.\S+$/.test(email)) { showToast('E-mail inválido', 'Informe um e-mail do Google válido.'); return; }
-        e.googleDriveConectado = { email: email, conectadoEm: Date.now() };
-        persist(); renderClient(); showToast('Google Drive conectado', 'Sem Client ID de OAuth configurado em Conectores (Apexx) — conexão simulada por e-mail.');
-      } });
+      showToast('Abrindo o Google…', 'Autentique com a conta que tem acesso ao Drive.');
+      googleGarantirToken(e).then(function(accessToken) {
+        return API_REAL.googleDriveListar(accessToken);
+      }).then(function(files) {
+        renderClient();
+        showToast('Google Drive conectado de verdade', files.length + ' arquivo(s) encontrados na conta (lista não é salva — só exibida nesta sessão).');
+      }).catch(function(err) {
+        showToast('Não deu pra conectar', err.message || 'Falha na autenticação com o Google.');
+      });
     }
     var DMIG_SOURCES = [
       { id: 'gdrive', nome: 'Google Drive', ds: 'Conecta com OAuth e lê a árvore de pastas direto da conta.' },
@@ -7981,12 +7957,12 @@
       if (!e.driveFolders) { e.driveFolders = defaultDriveFolders(); persist(); }
       ensureIdentidadeFolder(e);
       if (!forcedClienteId && (cl.driveFolder || null) === '__google__') {
-        if (!e.googleDriveConectado) { cl.driveFolder = null; }
+        if (!(e.conectores && e.conectores.google && e.conectores.google.ligado)) { cl.driveFolder = null; }
         else {
           var gfiles = GOOGLE_DRIVE_MOCK_FILES.map(function(f, i) {
             return '<div class="drv-file" data-drivegooglefile="1"><div class="drv-file-thumb">' + driveFileIcon(f.tipo) + '</div><div class="drv-file-n" title="' + esc(f.nome) + '">' + esc(f.nome) + '</div><div class="drv-file-s">' + driveFmtSize(f.tamanho) + '</div></div>';
           }).join('');
-          return '<div class="cl-note" style="margin:0 0 14px;">Conectado como ' + esc(e.googleDriveConectado.email) + '. Arquivos sincronizados da conta Google (somente leitura nesta simulação).</div>' +
+          return '<div class="cl-note" style="margin:0 0 14px;">Conectado via Google. Arquivos sincronizados da conta (somente leitura nesta simulação).</div>' +
             '<div class="drv-grid">' + gfiles + '</div>';
         }
       }
@@ -8003,7 +7979,7 @@
       }
       var subfolders = curId
         ? (e.driveFolders || []).filter(function(f) { return f.parentId === curId; })
-        : (e.clientes || []).filter(function(c) { return driveClientePermitido(c.id); }).map(function(c) { return { id: 'cli:' + c.id, nome: c.nome, cor: c.cor || '#7C89B8' }; }).concat((e.driveFolders || []).filter(function(f) { return !f.parentId; })).concat((!forcedClienteId && e.googleDriveConectado) ? [{ id: '__google__', nome: 'Google Drive', cor: '#1a73e8', google: true }] : []);
+        : (e.clientes || []).filter(function(c) { return driveClientePermitido(c.id); }).map(function(c) { return { id: 'cli:' + c.id, nome: c.nome, cor: c.cor || '#7C89B8' }; }).concat((e.driveFolders || []).filter(function(f) { return !f.parentId; })).concat((!forcedClienteId && e.conectores && e.conectores.google && e.conectores.google.ligado) ? [{ id: '__google__', nome: 'Google Drive', cor: '#1a73e8', google: true }] : []);
       var files = (cl.driveFiles || []).filter(function(f) { return (f.folderId || null) === curId; });
       var allFiles = cl.driveFiles || [];
       var folderCards = subfolders.map(function(f) {
@@ -8449,7 +8425,7 @@
           '<button type="button" class="drv-viewtog-btn' + (dv0 === 'grid' ? ' active' : '') + '" data-driveviewmode="grid" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>' +
           '<button type="button" class="drv-viewtog-btn' + (dv0 === 'list' ? ' active' : '') + '" data-driveviewmode="list" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
           '</div>' +
-          (view === 'drive' ? '<button type="button" class="btn-ghost" data-drivegoogletoggle="1" style="padding:6px 12px;font-size:12.5px;">' + googleDriveIcon(13) + (e.googleDriveConectado ? ' Google Drive conectado' : ' Conectar Google Drive') + '</button>' : '') +
+          (view === 'drive' ? '<button type="button" class="btn-ghost" data-drivegoogletoggle="1" style="padding:6px 12px;font-size:12.5px;">' + googleDriveIcon(13) + ((e.conectores && e.conectores.google && e.conectores.google.ligado) ? ' Google Drive conectado' : ' Conectar Google Drive') + '</button>' : '') +
           (view === 'drive' ? '<button type="button" class="btn-ghost" data-driveimportbulk="1" style="padding:6px 12px;font-size:12.5px;" title="Migrar um Drive grande (TBs) de outro lugar pro Apexx">' + svgIc('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', 13) + ' Importar Drive existente</button>' : '') +
           '<button type="button" class="btn-ghost" data-drivenewfolder="1" style="padding:6px 12px;font-size:12.5px;">+ Nova pasta</button>' +
           '<button type="button" class="btn btn-primary" data-driveupload="1" style="padding:6px 12px;font-size:12.5px;">+ Enviar arquivo</button>';
@@ -9090,7 +9066,7 @@
       if (crmColColor) { ev.stopPropagation(); openEmCrmColorPop(crmColColor); return; }
       var crmFilterBtn2 = ev.target.closest('[data-crmfilterbtn]');
       if (crmFilterBtn2) { openCrmFilterPop(crmFilterBtn2, cl.emp); return; }
-      if (ev.target.closest('[data-crmagendagcal]')) { openConectorDialog('googleAgenda'); return; }
+      if (ev.target.closest('[data-crmagendagcal]')) { openConectorDialog('google'); return; }
       if (ev.target.closest('[data-crmachopen]')) { cl.view = 'achadinhos'; renderClient(); return; }
       if (ev.target.closest('[data-crmmetrics]')) { cl.crmMetricsOpen = !cl.crmMetricsOpen; renderClient(); return; }
       if (ev.target.closest('[data-crmachback]')) { cl.view = 'comercial'; renderClient(); return; }
