@@ -4263,7 +4263,19 @@
       if (row && !ev.target.closest('button,a,input,select,[data-del]')) return row.querySelector('[' + attr + ']');
       return null;
     }
-    function persist() { saveEmpresas(empresas); }
+    // A tela sempre le o objeto `empresas` direto da memoria (nunca relê do
+    // localStorage pra renderizar), entao a GRAVAÇÃO em disco pode esperar um
+    // pouquinho: agrupa varios persist() seguidos (clique a clique, digitação)
+    // numa só escrita, em vez de fazer JSON.stringify do app inteiro a cada
+    // clique — isso que deixava a tela travando conforme os dados cresciam.
+    var persistWriteTimer = null;
+    function persist() {
+      if (persistWriteTimer) clearTimeout(persistWriteTimer);
+      persistWriteTimer = setTimeout(function() { persistWriteTimer = null; saveEmpresas(empresas); }, 350);
+    }
+    function persistFlush() { if (persistWriteTimer) { clearTimeout(persistWriteTimer); persistWriteTimer = null; } saveEmpresas(empresas); }
+    window.addEventListener('beforeunload', persistFlush);
+    window.addEventListener('pagehide', persistFlush);
     // Evita reconstruir a tela inteira (inclusive o menu lateral) a cada tecla digitada
     // numa busca: só re-renderiza depois de uma pequena pausa na digitação.
     function debounce(fn, ms) {
