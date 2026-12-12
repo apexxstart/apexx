@@ -6032,9 +6032,11 @@
     // Um único login do Google libera todos os serviços de uma vez (token em
     // memória/empresa, válido por ~1h — o próprio Google Identity Services não dá
     // refresh token no fluxo implícito; expirando, pede login de novo na hora).
+    // Por enquanto só escopos "sensíveis" (verificação mais simples no Google).
+    // Drive e Gmail são escopos "restritos" (pedem política de privacidade,
+    // vídeo de demonstração e às vezes auditoria paga) — ficam de fora até
+    // decidirmos encarar essa verificação mais pesada.
     var GOOGLE_SCOPES_TODOS = [
-      'https://www.googleapis.com/auth/drive.readonly',
-      'https://www.googleapis.com/auth/gmail.readonly',
       'https://www.googleapis.com/auth/calendar.events',
       'https://www.googleapis.com/auth/analytics.readonly',
       'https://www.googleapis.com/auth/webmasters.readonly'
