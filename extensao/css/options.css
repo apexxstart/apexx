@@ -1,0 +1,200 @@
+:root {
+    --zenite: #0E0E10;
+    --zenite-2: #17171A;
+    --zenite-3: #202024;
+    --papel: #F7F5F1;
+    --pico: #E3A83B;
+    --pico-hover: #EFB854;
+    --pico-text: #241804;
+    --alvo: #C4691F;
+    --grafite: #9A9AA0;
+    --grafite-dim: #6B6B70;
+    --line: #2A2A2E;
+    --brasa: #C13F35;
+    --musgo: #4C8B5A;
+}
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: var(--zenite);
+    color: var(--papel);
+}
+.appex-wrap { display: flex; min-height: 100vh; }
+
+.appex-sidebar {
+    width: 240px;
+    background: var(--zenite-2);
+    border-right: 1px solid var(--line);
+    color: var(--papel);
+    display: flex;
+    flex-direction: column;
+}
+.appex-logo {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+.appex-logo img { height: 20px; width: auto; flex-shrink: 0; }
+.appex-wordmark { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 17px; line-height: 0.82; margin-left: -2px; letter-spacing: -0.02em; }
+.appex-wordmark b { color: var(--pico); font-weight: 700; }
+
+.appex-sidebar nav { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.appex-nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 11px;
+    border-radius: 9px;
+    background: none;
+    border: none;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grafite);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.appex-nav-btn:hover { background: var(--zenite-3); color: var(--papel); }
+.appex-nav-btn.active { background: rgba(227,168,59,0.12); color: var(--pico); }
+
+.appex-install-identity { padding: 14px 16px; border-top: 1px solid var(--line); }
+.appex-install-identity .appex-input-small { width: 100%; margin-top: 4px; }
+.appex-install-identity .appex-hint { margin-top: 6px; word-break: break-all; }
+
+.appex-content { flex: 1; padding: 28px 36px; max-width: 760px; }
+.appex-tab { display: none; }
+.appex-tab.active { display: block; }
+h2 { margin-top: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 500; color: var(--papel); }
+
+.appex-card {
+    background: var(--zenite-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+}
+.appex-label { display: block; font-weight: 500; margin-bottom: 8px; font-size: 13px; color: var(--papel); }
+.appex-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--zenite-3);
+    color: var(--papel);
+}
+.appex-input, .appex-textarea { transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+.appex-input:focus, .appex-textarea:focus { border-color: var(--pico); outline: none; box-shadow: 0 0 0 3px rgba(227,168,59,0.18); }
+.appex-input-small { width: 120px; margin-top: 8px; }
+.appex-textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    background: var(--zenite-3);
+    color: var(--papel);
+}
+.appex-textarea-small { min-height: 70px; margin-top: 8px; }
+.appex-hint { font-size: 12px; color: var(--grafite); margin-top: 6px; }
+.appex-hint a { color: var(--pico); }
+.appex-radio-row { display: flex; gap: 20px; font-size: 13px; margin: 8px 0; color: var(--papel); }
+.appex-check-row { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 10px 0; color: var(--papel); }
+
+.appex-btn {
+    border: 1px solid var(--line);
+    background: var(--zenite-3);
+    color: var(--papel);
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+.appex-btn-primary { background: var(--pico); color: var(--pico-text); border-color: var(--pico); font-weight: 500; }
+.appex-btn-primary:hover { background: var(--pico-hover); transform: translateY(-1px); }
+.appex-save-status { margin-left: 10px; font-size: 12px; color: var(--pico); }
+
+.appex-file-list { margin-top: 10px; font-size: 13px; }
+.appex-file-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--papel); }
+.appex-file-remove { color: var(--brasa); cursor: pointer; font-size: 12px; }
+
+.appex-tag-create-row { display: flex; gap: 10px; align-items: center; }
+.appex-tag-create-row .appex-input { flex: 1; }
+
+.appex-table-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.appex-table-row:last-child { border-bottom: 0; }
+.appex-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.appex-table-row .grow { flex: 1; color: var(--papel); }
+.appex-link-action { color: var(--brasa); cursor: pointer; font-size: 12px; }
+
+.appex-rule-form { display: flex; flex-direction: column; gap: 4px; }
+
+/* Sequência de followup: cards conectados por seta, tipo mapa mental horizontal. */
+.appex-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    padding: 6px 2px 10px;
+}
+.appex-flow-node {
+    flex-shrink: 0;
+    width: 190px;
+    background: var(--zenite-3);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.appex-flow-node.tag-node {
+    background: rgba(227,168,59,0.12);
+    border-color: var(--pico);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-weight: 500;
+    color: var(--pico);
+}
+.appex-flow-arrow {
+    flex-shrink: 0;
+    width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--grafite-dim);
+    font-size: 18px;
+}
+.appex-flow-step-time {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 11px;
+    color: var(--pico);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+.appex-flow-step-msg { font-size: 12px; color: var(--papel); line-height: 1.4; }
+.appex-flow-step-file { font-size: 11px; color: var(--grafite); }
+.appex-flow-node-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+.appex-flow-add {
+    border: 1px dashed var(--line);
+    background: none;
+    color: var(--grafite);
+    cursor: pointer;
+}
+.appex-flow-add:hover { border-color: var(--pico); color: var(--pico); }

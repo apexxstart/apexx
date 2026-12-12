@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    width: 260px;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: #0E0E10;
+    color: #F7F5F1;
+}
+.appex-popup {
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+/* Logo pronta (ícone "A" + "PEXX" empilhados), a mesma imagem da identidade visual —
+   sem recriar com texto, só altura fixa com largura automática pra não distorcer. */
+.appex-popup-logo { height: 110px; width: auto; margin-bottom: 18px; }
+
+.appex-popup-switch { position: relative; display: inline-block; width: 52px; height: 28px; margin-bottom: 8px; }
+.appex-popup-switch input { opacity: 0; width: 0; height: 0; }
+.appex-popup-slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: #2A2A2E; border-radius: 28px; transition: background 0.18s ease;
+}
+.appex-popup-slider::before {
+    content: ""; position: absolute; height: 22px; width: 22px; left: 3px; top: 3px;
+    background: #F7F5F1; border-radius: 50%; transition: transform 0.18s ease;
+}
+.appex-popup-switch input:checked + .appex-popup-slider { background: #E3A83B; }
+.appex-popup-switch input:checked + .appex-popup-slider::before { transform: translateX(24px); background: #241804; }
+
+.appex-popup-status { font-size: 13px; font-weight: 500; margin-bottom: 16px; }
+.appex-popup-hint { font-size: 11px; color: #9A9AA0; line-height: 1.5; margin-bottom: 16px; }
+.appex-popup-hint b { color: #E3A83B; }
+
+.appex-popup-link {
+    display: block;
+    font-size: 12px;
+    color: #E3A83B;
+    text-decoration: none;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: color 0.15s ease;
+}
+.appex-popup-link:hover { color: #EFB854; text-decoration: underline; }
+.appex-popup-switch:hover .appex-popup-slider { box-shadow: 0 0 0 4px rgba(227,168,59,0.15); }
+.appex-popup-slider { transition: background 0.18s ease, box-shadow 0.18s ease; }

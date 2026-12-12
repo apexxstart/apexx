@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Apexx Configurações</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/options.css">
+</head>
+<body>
+    <div class="appex-wrap">
+        <div class="appex-sidebar">
+            <div class="appex-logo">
+                <img src="logo/apexx_large_white.png" alt="Apexx" />
+                <span class="appex-wordmark">APE<b>XX</b></span>
+            </div>
+            <nav>
+                <button class="appex-nav-btn active" data-tab="ia">IA &amp; Playbook</button>
+                <button class="appex-nav-btn" data-tab="tags">Tags</button>
+                <button class="appex-nav-btn" data-tab="quick">Respostas rápidas</button>
+                <button class="appex-nav-btn" data-tab="followups">Followups</button>
+            </nav>
+            <div class="appex-install-identity">
+                <label class="appex-label">Este navegador</label>
+                <input type="text" id="install_label" class="appex-input appex-input-small" placeholder="Ex: Chrome do escritório" maxlength="40" />
+                <div class="appex-hint" id="install_id_hint"></div>
+            </div>
+        </div>
+        <div class="appex-content">
+
+            <section id="tab-ia" class="appex-tab active">
+                <h2>Agente de IA</h2>
+                <div class="appex-card">
+                    <label class="appex-label">Chave de API do Gemini</label>
+                    <input type="password" id="gemini_key" class="appex-input" placeholder="Cole aqui sua API key do Google AI Studio" />
+                    <div class="appex-hint">Gere a chave em <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>. Fica salva só neste navegador.</div>
+                </div>
+                <div class="appex-card">
+                    <label class="appex-label">Modo de envio</label>
+                    <div class="appex-radio-row">
+                        <label><input type="radio" name="mode" value="review" /> Revisar antes de enviar (mostra sugestão)</label>
+                        <label><input type="radio" name="mode" value="auto" /> Enviar automaticamente</label>
+                    </div>
+                    <label class="appex-check-row">
+                        <input type="checkbox" id="ai_global" /> Ligar IA por padrão em todas as conversas
+                    </label>
+                    <label class="appex-check-row">
+                        <input type="checkbox" id="ai_only_unsaved" /> Responder só números sem contato salvo (leads de anúncio)
+                    </label>
+                    <div class="appex-hint">Ligado: responde só leads sem contato salvo. Também dá pra ligar/desligar por conversa no painel do WhatsApp.</div>
+                </div>
+                <div class="appex-card">
+                    <label class="appex-label">Personalidade do agente (Playbook)</label>
+                    <textarea id="personality" class="appex-textarea" placeholder="Ex: Você é a Ana, atendente da Appex. Fale de forma simpática e direta, use emojis com moderação, sempre pergunte o nome do cliente se não souber..."></textarea>
+                </div>
+                <div class="appex-card">
+                    <label class="appex-label">Arquivos do Playbook (catálogo, tabela de preços, políticas...)</label>
+                    <input type="file" id="playbook_files" multiple accept=".pdf,.txt,.md" />
+                    <div class="appex-hint">Esses arquivos são enviados junto de cada resposta da IA como contexto. Aceita PDF e texto.</div>
+                    <div id="file_list" class="appex-file-list"></div>
+                </div>
+                <button id="save_ia" class="appex-btn appex-btn-primary">Salvar configurações de IA</button>
+                <span id="save_ia_status" class="appex-save-status"></span>
+            </section>
+
+            <section id="tab-tags" class="appex-tab">
+                <h2>Tags</h2>
+                <div class="appex-card">
+                    <div class="appex-tag-create-row">
+                        <input type="text" id="new_tag_name" class="appex-input" placeholder="Nome da nova tag" />
+                        <input type="color" id="new_tag_color" value="#4332de" />
+                        <button id="add_tag_btn" class="appex-btn appex-btn-primary">Adicionar</button>
+                    </div>
+                </div>
+                <div id="tags_table" class="appex-card"></div>
+            </section>
+
+            <section id="tab-quick" class="appex-tab">
+                <h2>Respostas rápidas</h2>
+                <div class="appex-hint" style="margin-bottom:12px;">
+                    Aparecem como botões na barra do WhatsApp Web. Sem atraso: só insere o texto. Com atraso: envia sozinha.
+                </div>
+                <div class="appex-card">
+                    <div class="appex-rule-form">
+                        <input type="text" id="qr_icon" class="appex-input" placeholder="Emoji (opcional), ex: 📸" style="max-width:120px;" />
+                        <input type="text" id="qr_label" class="appex-input" placeholder="Nome do botão, ex: Meu Instagram" />
+                        <textarea id="qr_message" class="appex-textarea appex-textarea-small" placeholder="Mensagem que será inserida..."></textarea>
+                        <label class="appex-label" style="margin-top:4px;">Documento/imagem anexo (opcional)</label>
+                        <input type="file" id="qr_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
+                        <label class="appex-label" style="margin-top:8px;">Segundos pra enviar (0 = só insere)</label>
+                        <input type="number" id="qr_delay" class="appex-input appex-input-small" min="0" placeholder="0" />
+                        <button id="add_qr_btn" class="appex-btn appex-btn-primary" style="margin-top:8px;">Adicionar</button>
+                    </div>
+                </div>
+                <div id="qr_table" class="appex-card"></div>
+            </section>
+
+            <section id="tab-followups" class="appex-tab">
+                <h2>Sequências de followup</h2>
+                <div class="appex-hint" style="margin-bottom:12px;">
+                    Cada tag tem sua sequência de etapas, uma atrás da outra, enquanto a conversa não responder. Precisa do WhatsApp Web aberto pra disparar.
+                </div>
+                <div class="appex-card">
+                    <label class="appex-label">Tag</label>
+                    <select id="seq_tag" class="appex-input"></select>
+                    <div id="seq_tag_chats" class="appex-hint"></div>
+                </div>
+                <div class="appex-card">
+                    <div id="seq_flow" class="appex-flow"></div>
+                </div>
+                <div class="appex-card" id="seq_step_form_card">
+                    <label class="appex-label">Nova etapa</label>
+                    <div class="appex-rule-form">
+                        <input type="number" id="step_delay" class="appex-input appex-input-small" placeholder="Minutos sem resposta desde a etapa anterior" min="1" />
+                        <textarea id="step_message" class="appex-textarea appex-textarea-small" placeholder="Mensagem desta etapa..."></textarea>
+                        <label class="appex-label" style="margin-top:4px;">Documento/imagem anexo (opcional)</label>
+                        <input type="file" id="step_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />
+                        <label class="appex-check-row"><input type="checkbox" id="step_use_ai" /> Deixar a IA reescrever essa mensagem no tom da conversa</label>
+                        <button id="add_step_btn" class="appex-btn appex-btn-primary" style="margin-top:8px;">Adicionar etapa à sequência</button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+    <script src="js/options.js"></script>
+</body>
+</html>

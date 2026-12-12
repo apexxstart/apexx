@@ -1,0 +1,24 @@
+$listener = New-Object System.Net.HttpListener
+$listener.Prefixes.Add('http://localhost:8787/')
+$listener.Start()
+Write-Output 'Listening on 8787'
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+while ($listener.IsListening) {
+  $ctx = $listener.GetContext()
+  $req = $ctx.Request
+  $path = $req.Url.LocalPath
+  if ($path -eq '/') { $path = '/index.html' }
+  $file = Join-Path $root ($path.TrimStart('/'))
+  if (Test-Path $file -PathType Leaf) {
+    $bytes = [System.IO.File]::ReadAllBytes($file)
+    $ext = [System.IO.Path]::GetExtension($file)
+    $ct = 'text/plain'
+    if ($ext -eq '.html') { $ct = 'text/html' } elseif ($ext -eq '.js') { $ct = 'application/javascript' } elseif ($ext -eq '.css') { $ct = 'text/css' }
+    $ctx.Response.ContentType = $ct
+    $ctx.Response.ContentLength64 = $bytes.Length
+    $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+  } else {
+    $ctx.Response.StatusCode = 404
+  }
+  $ctx.Response.OutputStream.Close()
+}

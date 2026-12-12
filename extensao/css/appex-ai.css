@@ -1,0 +1,1081 @@
+/* Régua de espaçamento única — todo gap/padding/margin novo usa uma dessas variáveis,
+   pra manter o mesmo "respiro" em botões, ícones, cards e linhas de lista.
+   Cores seguem os mesmos nomes/tons da identidade (ver css/options.css: --zenite/--papel/
+   --pico/--alvo/--grafite/--brasa/--musgo) — mesma marca, dois arquivos. */
+:root {
+    --appex-sp-1: 4px;
+    --appex-sp-2: 8px;
+    --appex-sp-3: 12px;
+    --appex-sp-4: 16px;
+    --appex-sp-5: 20px;
+    --appex-sp-6: 28px;
+    --appex-radius-sm: 6px;
+    --appex-radius-md: 8px;
+    --appex-radius-lg: 12px;
+    --appex-icon-btn: 28px;
+
+    --appex-zenite-2: #17171A;
+    --appex-papel: #F7F5F1;
+    --appex-surface: #FFFFFF;
+    --appex-pico: #E3A83B;
+    --appex-pico-hover: #EFB854;
+    --appex-alvo: #C4691F;
+    --appex-tinta: #1A1A1E;
+    --appex-grafite-forte: #58585C;
+    --appex-grafite: #9A9AA0;
+    --appex-grafite-dim: #6B6B70;
+    --appex-line: #2A2A2E;
+    --appex-line-light: #ECE8DF;
+    --appex-line-input: #E3E3E6;
+    --appex-brasa: #C13F35;
+    --appex-musgo: #4C8B5A;
+    --appex-line-muted: #D8D5CC;
+}
+
+/* Modo escuro: segue o tema do PRÓPRIO WhatsApp Web automaticamente (não é um botão pra
+   ligar/desligar) — `html[data-appex-theme="dark"]` é marcado sozinho a cada scan (ver
+   isWhatsAppDarkMode em appex-ai.js), lendo a cor de fundo real do WhatsApp, não uma classe
+   interna dele (essas mudam de nome a cada atualização do WhatsApp, então depender de nome
+   de classe quebraria sozinho mais cedo ou mais tarde). Só redefine as MESMAS variáveis —
+   todo o resto do arquivo já usa var(--appex-...) em vez de cor fixa, então casceia sozinho
+   sem precisar duplicar regra por regra. */
+html[data-appex-theme="dark"] {
+    --appex-papel: #1E1E22;
+    --appex-surface: #28282D;
+    --appex-tinta: #EDEBE6;
+    --appex-grafite-forte: #C7C5C2;
+    --appex-grafite: #9B9A9E;
+    --appex-grafite-dim: #86858A;
+    --appex-line: #3A3A40;
+    --appex-line-light: #38383E;
+    --appex-line-input: #3E3E45;
+    --appex-line-muted: #4A4A52;
+}
+
+/* Botão flutuante sempre visível — único elemento que não depende de achar nada
+   dentro do WhatsApp, então ele é a garantia de que o Appex Flow apareceu. */
+.appex-fab {
+    position: fixed;
+    bottom: 90px;
+    left: 16px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--appex-zenite-2);
+    border: 1px solid var(--appex-line);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    z-index: 550;
+    padding: 0;
+}
+.appex-fab:active { cursor: grabbing; }
+.appex-fab:hover { border-color: var(--appex-pico); }
+.appex-fab img { width: 22px; height: 22px; border-radius: 5px; }
+
+/* Barra de respostas rápidas: fixa, ancorada por `bottom` (ver ensureToolbar em
+   appex-ai.js) logo acima do rodapé do WhatsApp. Usar `bottom` em vez de `top` evita
+   ter que saber a altura da barra antes de posicionar — ela cresce pra cima conforme
+   os chips quebram linha, sem nunca invadir a conversa por cima. */
+/* Encostada no rodapé, sem cantos arredondados nem sombra pra baixo — lê como parte
+   grudada no rodapé do WhatsApp, não como um cartão flutuando solto. */
+/* Colada logo abaixo do cabeçalho da conversa (nome do contato), não perto do rodapé. */
+.appex-toolbar {
+    position: fixed;
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--appex-papel);
+    border-bottom: 1px solid var(--appex-line-light);
+    box-shadow: 0 2px 10px rgba(14,14,16,0.08);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    z-index: 520;
+    box-sizing: border-box;
+}
+.appex-toolbar-chips {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap; /* quebra linha em vez de rolar — sem barra de rolagem feia */
+    gap: 6px;
+    max-height: 72px;
+    overflow-y: auto;
+}
+.appex-toolbar-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+.appex-toolbar-collapse-btn {
+    /* Alvo de toque mínimo (WCAG 2.2 / área clicável real, não só o ícone visível) —
+       antes era 18px, abaixo dos 24px mínimos pra um botão que fecha a barra inteira. */
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: var(--appex-radius-sm);
+    color: var(--appex-grafite);
+    cursor: pointer;
+    align-self: flex-start;
+    margin-top: -3px;
+    margin-right: -3px;
+}
+.appex-toolbar-collapse-btn svg { width: 14px; height: 14px; }
+.appex-toolbar-collapse-btn:hover { color: var(--appex-pico); background: var(--appex-line-light); }
+
+/* Tela compacta (conversa estreita): os ícones de ação disputavam a mesma linha dos
+   chips de resposta rápida e um acabava desenhado por cima do outro ("Boas-vin" cortado
+   com os ícones grudados em cima). A barra entra em modo compacto sozinha (ver
+   ensureToolbar no JS) e aqui os ícones ganham a linha de baixo só pra eles, nunca mais
+   dividindo espaço com o texto dos chips.
+   Antes os chips QUEBRAVAM linha (2-3 linhas empilhadas, cortadas pelo max-height) — isso
+   que ficava feio. Agora cada linha (chips e ícones) é uma fileira ÚNICA que rola na
+   horizontal quando não cabe tudo, nunca quebra/empilha, então nunca fica com texto
+   cortado ou ícone montado em cima de outro, não importa o quanto a janela encolha. */
+.appex-toolbar-compact .appex-toolbar-chips,
+.appex-toolbar-compact .appex-toolbar-actions {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    scrollbar-width: thin;
+}
+.appex-toolbar-compact .appex-toolbar-chips { padding-bottom: 3px; }
+.appex-toolbar-compact .appex-toolbar-chips::-webkit-scrollbar,
+.appex-toolbar-compact .appex-toolbar-actions::-webkit-scrollbar { height: 4px; }
+.appex-toolbar-compact .appex-toolbar-chips::-webkit-scrollbar-thumb,
+.appex-toolbar-compact .appex-toolbar-actions::-webkit-scrollbar-thumb { background: var(--appex-line-input); border-radius: 2px; }
+.appex-toolbar-compact .appex-quick-reply-btn,
+.appex-toolbar-compact .appex-toolbar-icon-btn { flex-shrink: 0; }
+.appex-toolbar-compact .appex-toolbar-tags { flex-basis: 100%; margin-bottom: 2px; }
+.appex-toolbar-compact .appex-toolbar-actions {
+    justify-content: flex-start;
+    padding-top: var(--appex-sp-1);
+    margin-top: 2px;
+    border-top: 1px dashed var(--appex-line-light);
+}
+
+.appex-toolbar-icon-btn {
+    border: none;
+    background: var(--appex-line-light);
+    border-radius: var(--appex-radius-md);
+    width: var(--appex-icon-btn);
+    height: var(--appex-icon-btn);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    color: var(--appex-grafite-dim);
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.appex-toolbar-icon-btn:hover { color: var(--appex-alvo); background: #E3A83B22; transform: translateY(-1px); }
+
+/* Botão de ligar/desligar a IA por conversa — precisa ficar ÓBVIO de longe se está ligado
+   (verde, preenchido) ou desligado (cinza neutro, igual os outros ícones), já que é
+   exatamente o controle de segurança pra saber onde a Sexta-feira pode responder sozinha. */
+.appex-toolbar-ai-toggle { position: relative; }
+.appex-toolbar-ai-toggle.active { background: #25D366; color: #FFFFFF; }
+.appex-toolbar-ai-toggle.active:hover { background: #1FB757; color: #FFFFFF; }
+.appex-toolbar-ai-toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--appex-grafite);
+    border: 1.5px solid var(--appex-papel);
+}
+.appex-toolbar-ai-toggle.active::after { background: #0B5B2C; }
+.appex-toolbar-icon-btn:active { transform: translateY(0); }
+.appex-toolbar-icon-btn svg { width: 16px; height: 16px; }
+.appex-toolbar-icon-btn img { width: 16px; height: 16px; border-radius: 4px; }
+
+/* Tags visíveis direto na barra, sem precisar abrir o painel */
+.appex-toolbar-tags {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding-right: 6px;
+    border-right: 1px solid var(--appex-line-light);
+    margin-right: 2px;
+}
+.appex-toolbar-tag-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.appex-toolbar-tag-chip {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+}
+
+/* Etiquetas de tag coladas no nome, direto na lista de conversas à esquerda — com o
+   nome da tag mesmo, pra bater o olho e já saber do que se trata sem abrir a conversa. */
+.appex-row-tag-dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.appex-row-tag-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,0.25); }
+
+/* Cartão que aparece sozinho ao abrir uma conversa com tags, e some depois de alguns
+   segundos — só um lembrete rápido, sem precisar abrir o painel. */
+.appex-tag-card {
+    position: fixed;
+    top: 110px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: min(480px, 70vw);
+    background: rgba(23, 23, 26, 0.95);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--appex-line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    z-index: 510;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    animation: appexTagCardIn 0.18s ease;
+}
+@keyframes appexTagCardIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.appex-tag-card-label { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--appex-grafite); flex-shrink: 0; }
+.appex-tag-card-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--appex-line);
+    border-radius: 999px;
+    padding: 2px 10px 2px 6px;
+    font-size: 12px;
+    color: var(--appex-papel);
+}
+
+.appex-inline-tag-popover {
+    position: fixed;
+    width: 220px;
+    background: var(--appex-surface);
+    border: 1px solid var(--appex-line-light);
+    border-radius: 10px;
+    box-shadow: 0 14px 30px rgba(14,14,16,0.18);
+    padding: 10px;
+    z-index: 540;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    color: var(--appex-tinta);
+    max-height: 260px;
+    overflow-y: auto;
+}
+.appex-inline-tag-popover .appex-tag-row { font-size: 12px; }
+
+.appex-quick-reply-btn {
+    border: 1px solid var(--appex-line-light);
+    background: var(--appex-surface);
+    color: var(--appex-tinta);
+    border-radius: 999px;
+    padding: var(--appex-sp-1) var(--appex-sp-3);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.appex-quick-reply-btn .qr-meta { color: var(--appex-grafite); margin-left: var(--appex-sp-1); }
+.appex-quick-reply-btn:hover { border-color: var(--appex-pico); color: var(--appex-alvo); transform: translateY(-1px); }
+.appex-quick-reply-add { border-style: dashed; color: var(--appex-grafite); background: transparent; }
+.appex-quick-reply-add:hover { color: var(--appex-alvo); border-color: var(--appex-pico); }
+
+/* Painel flutuante (overlay, não empurra o WhatsApp Web) */
+/* Segue o padrão real do produto Apexx: cabeçalho escuro (Zênite), conteúdo claro
+   (Papel). Vai até quase o fim da tela — fica por cima da conversa, o que é intencional. */
+.appex-overlay-panel {
+    position: fixed;
+    bottom: 140px;
+    left: 16px;
+    width: 330px;
+    min-width: 280px;
+    min-height: 200px;
+    max-height: calc(100vh - 220px);
+    background: var(--appex-papel);
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+    z-index: 530;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    color: var(--appex-tinta);
+    flex-direction: column;
+    overflow: hidden;
+}
+/* Modo fixo: vira uma coluna encostada na borda direita, do topo ao rodapé, e empurra
+   o #app do WhatsApp pra esquerda (margin-right) — divide a tela de verdade em vez de
+   flutuar por cima. Alternado pelo ícone de pino no cabeçalho. */
+/* O WhatsApp define a largura do #app via JS (pixel fixo), então margin-right não
+   encolhe nada — ele só "vaza" por baixo do nosso painel. Tem que forçar a largura
+   mesmo, por cima do valor que o próprio WhatsApp calculou. */
+html.appex-docked #app { width: calc(100% - 340px) !important; transition: width 0.2s ease; }
+/* `.appex-tag-card` e `.appex-suggestion-box` são centrados com `left:50%` na janela
+   INTEIRA — com o painel fixado (acima), a área de conversa de verdade é só os primeiros
+   `100% - 340px`, então sem isso os dois ficavam descentralizados, parte por cima da coluna
+   do próprio painel. Recentra só dentro da área que sobrou pro WhatsApp. */
+html.appex-docked .appex-tag-card,
+html.appex-docked .appex-suggestion-box { left: calc(50% - 170px); }
+.appex-overlay-panel.appex-docked {
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    width: 340px;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: -8px 0 24px rgba(0,0,0,0.3);
+}
+.appex-overlay-panel.appex-docked .appex-overlay-header { border-radius: 0; }
+.appex-overlay-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    cursor: move;
+    user-select: none;
+    /* Cabeçalho escuro (Zênite) por cima do corpo claro (Papel) do painel — é o padrão
+       real do Apexx, e é nele que a versão clara/dourada da marca (APExx) lê certo. */
+    background: var(--appex-zenite-2);
+    border-radius: 14px 14px 0 0;
+    flex-shrink: 0;
+}
+.appex-panel-logo { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; }
+/* Logo pronta (ícone "A" + "PEXX"), a mesma imagem da identidade visual — sem recriar com
+   texto, só redimensiona pra caber na faixa do cabeçalho. */
+.appex-overlay-wordmark { height: 34px; width: auto; flex: 1; object-fit: contain; object-position: left center; }
+.appex-overlay-pin, .appex-overlay-close {
+    cursor: pointer; color: var(--appex-grafite); line-height: 1; padding: 4px; display: flex; border-radius: 6px;
+}
+.appex-overlay-pin:hover, .appex-overlay-close:hover { color: var(--appex-papel); background: rgba(255,255,255,0.08); }
+.appex-overlay-pin.active { color: var(--appex-pico); }
+.appex-overlay-pin svg, .appex-overlay-close svg { width: 16px; height: 16px; }
+
+.appex-overlay-tabs { display: flex; padding: 0 8px; }
+.appex-overlay-tab {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--appex-grafite);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 4px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+.appex-overlay-tab:hover { color: var(--appex-grafite-forte); }
+.appex-overlay-tab.active { color: var(--appex-alvo); border-bottom-color: var(--appex-pico); }
+.appex-overlay-tab svg { width: 14px; height: 14px; display: block; margin: 0 auto; }
+/* Separa as abas de fluxo de trabalho (Disparo/IA/Tags/Respostas) das abas utilitárias
+   (Relatório/Ferramentas), que ficam coladas uma na outra à direita, só ícone. */
+.appex-overlay-tabs-divider { flex: 0 0 auto; width: 1px; align-self: stretch; background: var(--appex-line-input); margin: 8px 2px; }
+
+.appex-overlay-body {
+    padding: var(--appex-sp-4);
+    overflow-y: auto;
+    flex: 1;
+    background: var(--appex-papel);
+    font-size: 12.5px;
+}
+
+.appex-overlay-settings-btn { width: calc(100% - 40px); margin: 0 var(--appex-sp-5) var(--appex-sp-5); }
+
+/* Campanhas agendadas: colunas alinhadas em vez de uma linha de texto corrida. */
+.appex-campaign-row {
+    display: grid;
+    grid-template-columns: 1fr 56px 1fr 50px 24px 24px;
+    align-items: center;
+    gap: var(--appex-sp-2);
+    padding: var(--appex-sp-3) var(--appex-sp-1);
+    border-bottom: 1px solid var(--appex-line-light);
+    font-size: 11px;
+}
+.appex-campaign-row:last-child { border-bottom: none; }
+
+/* Barra de progresso da campanha (só aparece enquanto ela está rodando) — ocupa a largura
+   inteira da linha, numa linha própria abaixo das colunas, com a "pizza" de contagem
+   regressiva do próximo disparo do lado. */
+.appex-campaign-progress-row { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--appex-sp-2); margin-top: 2px; }
+.appex-campaign-progress { position: relative; flex: 1; height: 16px; background: var(--appex-line-light); border-radius: 999px; overflow: hidden; }
+.appex-campaign-countdown { position: relative; width: 26px; height: 26px; flex-shrink: 0; }
+.appex-campaign-countdown svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.appex-campaign-countdown-bg { fill: none; stroke: var(--appex-line-light); stroke-width: 3; }
+.appex-campaign-countdown-fg {
+    fill: none;
+    stroke: var(--appex-pico);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+}
+.appex-campaign-countdown-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 600;
+    color: var(--appex-grafite-forte);
+}
+.appex-campaign-progress-fill {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--appex-alvo), var(--appex-pico));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+.appex-campaign-progress-label {
+    position: relative;
+    z-index: 1;
+    display: block;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--appex-tinta);
+}
+
+/* Lista de resultado por número, direto no painel (sem precisar abrir o F12). Respiro
+   bem enxuto de propósito — é uma lista de conferência rápida, não um cartão de leitura. */
+.appex-disparo-results-wrap { grid-column: 1 / -1; margin-top: 4px; }
+.appex-disparo-results {
+    margin: var(--appex-sp-1) 0 var(--appex-sp-2);
+    max-height: 160px;
+    overflow-y: auto;
+    border: 1px solid var(--appex-line-light);
+    border-radius: var(--appex-radius-sm);
+}
+.appex-disparo-result-row {
+    display: flex;
+    align-items: center;
+    gap: var(--appex-sp-1);
+    padding: 3px var(--appex-sp-1);
+    border-bottom: 1px solid var(--appex-line-light);
+    font-size: 11px;
+    animation: appexCollapseIn 0.2s ease;
+}
+.appex-disparo-result-row:last-child { border-bottom: none; }
+.appex-disparo-result-icon { width: 14px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.appex-disparo-result-icon svg { width: 12px; height: 12px; }
+.appex-disparo-result-row.is-ok .appex-disparo-result-icon { color: var(--appex-musgo); }
+.appex-disparo-result-row.is-fail .appex-disparo-result-icon { color: var(--appex-brasa); }
+.appex-disparo-result-target { color: var(--appex-tinta); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appex-disparo-result-reason { color: var(--appex-grafite); margin-left: auto; text-align: right; flex-shrink: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* As duas colunas `1fr` da grid (quando/anexo) sem `min-width:0` não encolhiam de verdade
+   (grid usa o tamanho do conteúdo como mínimo por padrão) — numa campanha de verdade (data
+   completa "10/12/2026, 14:30:00" + nome de arquivo), isso quebrava a célula em 2-3 linhas e
+   descolava os ícones de editar/excluir do resto da linha. */
+.appex-campaign-when, .appex-campaign-file { min-width: 0; }
+.appex-campaign-when { color: var(--appex-tinta); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appex-campaign-count, .appex-campaign-file { color: var(--appex-grafite-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appex-campaign-status { font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 10px; }
+.appex-campaign-icon-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--appex-radius-sm);
+    color: var(--appex-grafite);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.appex-campaign-icon-btn svg { width: 14px; height: 14px; }
+.appex-campaign-icon-btn:hover { color: var(--appex-alvo); background: #E3A83B22; }
+.appex-campaign-status.is-pending { color: var(--appex-alvo); }
+.appex-campaign-status.is-sent { color: var(--appex-grafite-dim); }
+.appex-campaign-status.is-failed { color: var(--appex-brasa); }
+
+.appex-label { display: block; font-weight: 500; font-size: 11px; color: var(--appex-grafite-forte); margin-bottom: var(--appex-sp-2); margin-top: var(--appex-sp-3); }
+.appex-label:first-child { margin-top: 0; }
+
+/* Quadro único e sempre visível pros 3 botões acima (selecionar grupos / organizar /
+   salvar como lista) — mostra sempre alguma coisa (as listas salvas, por padrão), com
+   altura mínima reservada, pra nunca "pular" o resto da tela quando troca de conteúdo.
+   Vive dentro do .appex-mini-group de Destinatários, então só precisa de uma divisória
+   leve (não outra caixa inteira por cima da de fora). */
+.appex-disparo-util-card {
+    border-top: 1px solid var(--appex-line-input);
+    background: var(--appex-papel);
+    border-radius: var(--appex-radius-sm);
+    padding: var(--appex-sp-2);
+    margin-top: 6px;
+    min-height: 40px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+.appex-disparo-util-card .appex-panel-row { padding: var(--appex-sp-1) 0; }
+
+.appex-input-icon-row { display: flex; align-items: flex-start; gap: 6px; }
+.appex-input-icon-row textarea { flex: 1; }
+.appex-input-icon-row .appex-composer-icon-btn { margin-top: 2px; }
+.appex-composer-icon-btn:disabled { opacity: 0.5; cursor: default; }
+.appex-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.appex-status-row .appex-disparo-status { margin: 0; }
+
+.appex-tool-cards { display: flex; align-items: stretch; gap: var(--appex-sp-2); margin-bottom: var(--appex-sp-3); }
+.appex-tool-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--appex-sp-1);
+    padding: var(--appex-sp-2) var(--appex-sp-1);
+    border: 1px solid var(--appex-line-input);
+    border-radius: var(--appex-radius-md);
+    background: var(--appex-surface);
+    color: var(--appex-grafite-forte);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.appex-tool-card:hover { border-color: var(--appex-pico); transform: translateY(-1px); }
+.appex-tool-card.active { border-color: var(--appex-pico); background: #E3A83B14; color: var(--appex-alvo); }
+.appex-tool-card-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.appex-tool-card-icon svg { width: 15px; height: 15px; display: block; }
+.appex-tool-panel { animation: appexCollapseIn 0.15s ease; }
+.appex-panel-row { display: flex; align-items: center; gap: var(--appex-sp-2); font-size: 12px; padding: var(--appex-sp-2) 0; color: var(--appex-tinta); line-height: 1.4; }
+.appex-panel-ai-row { border-bottom: 1px solid var(--appex-line-input); padding-bottom: var(--appex-sp-2); margin-bottom: var(--appex-sp-2); }
+
+.appex-panel-chat-name { font-size: 12px; color: var(--appex-grafite-forte); margin: var(--appex-sp-2) 0; word-break: break-word; }
+
+.appex-panel-tags { display: flex; flex-direction: column; gap: var(--appex-sp-2); max-height: 160px; overflow-y: auto; margin-bottom: var(--appex-sp-3); }
+.appex-tag-row { display: flex; align-items: center; gap: var(--appex-sp-2); padding: var(--appex-sp-2) 0; cursor: pointer; color: var(--appex-tinta); font-size: 12px; line-height: 1.4; }
+.appex-tag-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.appex-tag-add { display: flex; gap: var(--appex-sp-2); margin: var(--appex-sp-2) 0; }
+.appex-panel-new-tag-input {
+    flex: 1;
+    border: 1px solid var(--appex-line-input);
+    background: var(--appex-surface);
+    color: var(--appex-tinta);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 12px;
+    min-width: 0;
+}
+
+.appex-overlay-reply-list { display: flex; flex-direction: column; margin-top: var(--appex-sp-2); }
+
+.appex-hint { font-size: 11px; color: var(--appex-grafite); }
+.appex-hint a { color: var(--appex-alvo); text-decoration: none; }
+.appex-hint a:hover { text-decoration: underline; }
+
+.appex-collapsible summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--appex-alvo);
+    background: #E3A83B14;
+    border: 1px solid #E3A83B33;
+    border-radius: 999px;
+    cursor: pointer;
+    list-style: none;
+    padding: 4px 11px;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.appex-collapsible summary::-webkit-details-marker { display: none; }
+.appex-collapsible summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+}
+.appex-collapsible[open] summary::before { transform: rotate(45deg); }
+.appex-collapsible summary:hover { background: #E3A83B22; border-color: var(--appex-pico); transform: translateY(-1px); }
+.appex-collapsible summary svg { width: 12px; height: 12px; flex-shrink: 0; }
+/* Cabeçalho de pasta: alinhado com a mesma margem das tags soltas (não é mais um chip
+   avulso) — senão o começo do texto da pasta ficava fora do prumo das tags abaixo. */
+.appex-tagmgr-folder { margin-bottom: var(--appex-sp-2); }
+.appex-tagmgr-folder summary {
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: var(--appex-sp-2) 0;
+    color: var(--appex-grafite-forte);
+    font-weight: 600;
+}
+.appex-tagmgr-folder summary::before { margin-right: 2px; }
+.appex-tagmgr-folder summary:hover { background: none; border-color: transparent; transform: none; color: var(--appex-alvo); }
+.appex-tagmgr-folder .appex-tagmgr-row { margin-left: var(--appex-sp-4); }
+.appex-tagmgr-folder .appex-tagmgr-row:first-of-type { padding-top: 0; }
+.appex-folder-opt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: var(--appex-radius-sm);
+    cursor: pointer;
+    font-size: 12px;
+}
+.appex-folder-opt:hover { background: var(--appex-line-input); }
+.appex-folder-opt.selected { background: #E3A83B22; color: var(--appex-alvo); font-weight: 600; }
+.appex-folder-opt .appex-tagmgr-icon-btn { opacity: 0.6; }
+.appex-folder-opt .appex-tagmgr-icon-btn:hover { opacity: 1; }
+.appex-folder-new-row { display: flex; align-items: center; gap: 6px; margin-top: var(--appex-sp-1); padding-top: var(--appex-sp-1); border-top: 1px solid var(--appex-line-input); }
+.appex-folder-new-row .appex-input { flex: 1; padding: 6px 8px; font-size: 12px; margin-bottom: 0; }
+.appex-folder-new-row .appex-btn { padding: 6px 12px; flex-shrink: 0; }
+.appex-collapsible .appex-hint {
+    margin-top: 6px;
+    animation: appexCollapseIn 0.18s ease;
+}
+@keyframes appexCollapseIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.appex-btn {
+    border: 1px solid var(--appex-line-input);
+    background: var(--appex-surface);
+    color: var(--appex-tinta);
+    border-radius: var(--appex-radius-md);
+    padding: var(--appex-sp-2) var(--appex-sp-4);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .01em;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.appex-btn:hover { box-shadow: 0 2px 8px rgba(14,14,16,0.08); }
+.appex-btn svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; flex-shrink: 0; }
+.appex-btn:active { transform: translateY(0); box-shadow: none; }
+.appex-btn-primary { background: var(--appex-pico); color: #241804; border-color: var(--appex-pico); font-weight: 600; }
+.appex-btn-primary:hover { background: #EFB854; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(227,168,59,0.35); }
+.appex-btn-ghost { background: transparent; border-color: var(--appex-line-input); color: var(--appex-grafite-forte); }
+.appex-btn-ghost:hover { border-color: var(--appex-line-muted); background: var(--appex-surface); box-shadow: none; }
+.appex-btn-danger { background: var(--appex-brasa); color: #FFFFFF; border-color: var(--appex-brasa); font-weight: 600; }
+.appex-btn-danger:hover { background: #D14A3F; transform: translateY(-1px); }
+
+.appex-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(14,14,16,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 560;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+.appex-modal {
+    width: 300px;
+    max-width: calc(100vw - 32px);
+    background: var(--appex-surface);
+    border-radius: var(--appex-radius-lg);
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
+.appex-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--appex-zenite-2);
+    color: var(--appex-papel);
+    font-weight: 600;
+    font-size: 13px;
+}
+.appex-modal-header img { width: 18px; height: 18px; border-radius: 4px; }
+.appex-modal-body { padding: 14px 16px; }
+.appex-modal-message { font-size: 13px; color: var(--appex-tinta); line-height: 1.45; }
+.appex-modal-field + .appex-modal-field { margin-top: 10px; }
+.appex-modal-field .appex-label { margin-top: 0; }
+.appex-modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; }
+
+.appex-export-download { padding: 6px var(--appex-sp-4); font-size: 11px; }
+
+.appex-table-row { display: flex; align-items: center; gap: var(--appex-sp-1); padding: var(--appex-sp-1) 0; border-bottom: 1px solid var(--appex-line-input); font-size: 12px; line-height: 1.4; }
+.appex-table-row:last-child { border-bottom: 0; }
+.appex-table-row .grow { flex: 1; color: var(--appex-tinta); }
+.appex-link-action { color: var(--appex-brasa); cursor: pointer; font-size: 11px; flex-shrink: 0; }
+
+.appex-fmt-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 4px 0 var(--appex-sp-2); }
+.appex-disparo-numbers { margin-bottom: 2px; }
+.appex-fmt-divider { width: 1px; align-self: stretch; background: var(--appex-line-input); margin: 0 2px; flex-shrink: 0; }
+.appex-fmt-toolbar-extras { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.appex-fmt-btn {
+    border: 1px solid var(--appex-line-input);
+    background: var(--appex-surface);
+    color: var(--appex-grafite-forte);
+    border-radius: var(--appex-radius-sm);
+    width: 24px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+.appex-fmt-btn svg { width: 13px; height: 13px; }
+.appex-fmt-btn:hover { border-color: var(--appex-pico); color: var(--appex-alvo); }
+.appex-fmt-emoji-panel {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    border: 1px solid var(--appex-line-input);
+    border-radius: var(--appex-radius-md);
+    background: var(--appex-surface);
+    padding: var(--appex-sp-1);
+    margin-bottom: var(--appex-sp-1);
+}
+.appex-fmt-emoji-opt {
+    border: none;
+    background: transparent;
+    border-radius: var(--appex-radius-sm);
+    font-size: 15px;
+    line-height: 1;
+    padding: 4px 0;
+    cursor: pointer;
+}
+.appex-fmt-emoji-opt:hover { background: #E3A83B22; }
+
+.appex-composer-icon-btn { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; padding: 0; }
+.appex-composer-icon-btn svg { width: 13px; height: 13px; }
+.appex-composer-icon-btn.has-value { border-color: var(--appex-musgo); color: var(--appex-musgo); background: #4C8B5A14; }
+.appex-composer-icon-value { font-size: 11px; color: var(--appex-musgo); font-weight: 600; margin-right: 3px; align-self: center; white-space: nowrap; }
+/* Menu suspenso de verdade: flutua por cima (position:fixed, coordenadas calculadas no
+   clique do ícone — ver toggleComposerPopover) em vez de nascer dentro do fluxo normal
+   da aba e empurrar tudo que vem depois pra baixo cada vez que abre. */
+.appex-composer-popover {
+    position: fixed;
+    z-index: 600;
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--appex-line-input);
+    border-radius: var(--appex-radius-md);
+    background: var(--appex-surface);
+    padding: var(--appex-sp-2) var(--appex-sp-3);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+}
+.appex-composer-popover .appex-label:first-child { margin-top: 0; }
+.appex-composer-popover-tight { padding: 6px var(--appex-sp-2); }
+.appex-composer-popover input[type="number"],
+.appex-composer-popover input[type="time"] {
+    display: block !important;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid var(--appex-line-input);
+    border-radius: var(--appex-radius-sm);
+    font-size: 12px;
+    font-family: inherit;
+    margin: 0;
+    -moz-appearance: textfield;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.appex-composer-popover input[type="number"]:focus,
+.appex-composer-popover input[type="time"]:focus {
+    border-color: var(--appex-pico);
+    box-shadow: 0 0 0 3px rgba(227,168,59,0.15);
+}
+.appex-composer-popover input[type="number"]::-webkit-inner-spin-button,
+.appex-composer-popover input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.appex-composer-popover select.appex-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 var(--appex-sp-2);
+}
+.appex-schedule-kind-panel { margin-top: var(--appex-sp-2); }
+/* Grid de 7 colunas fixas — nunca quebra linha (antes "Sáb" sozinho ia pra uma 2ª linha
+   num flex-wrap comum, porque os 7 dias juntos passavam da largura do painel). */
+.appex-weekday-picker { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 4px 0 var(--appex-sp-2); }
+.appex-weekday-picker label { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--appex-tinta); }
+.appex-weekday-picker input { margin: 0; }
+
+/* Agrupa os campos de UMA ferramenta/função num quadro só com título próprio — em vez de
+   soltar label+campo atrás de label+campo sem nenhuma fronteira visual entre funções
+   diferentes (ex: "cancelar automaticamente" é uma função, "quando enviar" é outra). */
+.appex-mini-group {
+    border: 1px solid var(--appex-line-input);
+    border-radius: var(--appex-radius-md);
+    background: var(--appex-surface);
+    padding: var(--appex-sp-3);
+    margin-bottom: var(--appex-sp-3);
+}
+.appex-mini-group .appex-label:first-child { margin-top: 0; }
+.appex-mini-group-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--appex-grafite-forte);
+    margin-bottom: var(--appex-sp-1);
+}
+/* Checkbox com texto mais curto e mais compacto, pra caber numa linha só dentro do
+   quadro (sem o prefixo repetido "Cancelar se..." em cada linha). */
+.appex-panel-row-compact { padding: 3px 0; font-size: 11.5px; }
+.appex-disparo-chain-item {
+    border: 1px solid var(--appex-line-light);
+    border-radius: var(--appex-radius-sm);
+    padding: var(--appex-sp-2);
+    margin-bottom: var(--appex-sp-2);
+}
+.appex-disparo-chain-item .appex-disparo-chain-message { margin-bottom: 6px; }
+.appex-disparo-chain-item .appex-disparo-chain-remove { display: inline-block; margin-top: 4px; }
+
+
+/* Relatório de disparos: card compacto com rolagem própria, em vez de crescer sem limite
+   e empurrar o painel inteiro pra baixo. */
+.appex-disparo-campaign-list {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--appex-line-light);
+    border-radius: var(--appex-radius-md);
+    padding: 0 var(--appex-sp-2);
+    background: var(--appex-surface);
+}
+.appex-disparo-campaign-list:empty { display: none; border: none; }
+
+/* Mesmo tratamento nas listas de Tags e Respostas rápidas: card com rolagem própria, em
+   vez de uma lista crescendo sem limite e empurrando o resto da aba pra baixo — uma
+   conta com muitas tags ou respostas salvas virava uma rolagem gigante no painel inteiro. */
+.appex-tagmgr-list,
+.appex-overlay-reply-list {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--appex-line-light);
+    border-radius: var(--appex-radius-md);
+    padding: 0 var(--appex-sp-2);
+    background: var(--appex-surface);
+    margin-top: var(--appex-sp-2);
+}
+.appex-tagmgr-list:empty,
+.appex-overlay-reply-list:empty { display: none; border: none; }
+
+.appex-input, .appex-textarea {
+    width: 100%;
+    border: 1px solid var(--appex-line-input);
+    background: var(--appex-surface);
+    color: var(--appex-tinta);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-family: inherit;
+    margin-bottom: var(--appex-sp-3);
+    box-sizing: border-box;
+}
+.appex-input, .appex-textarea { transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+.appex-input:focus, .appex-textarea:focus { border-color: var(--appex-pico); outline: none; box-shadow: 0 0 0 3px rgba(227,168,59,0.15); }
+.appex-textarea-small { min-height: 96px; resize: vertical; line-height: 1.4; }
+.appex-rule-form { display: flex; flex-direction: column; }
+
+/* Seletor de arquivo nativo do navegador, padronizado igual nas 3 telas que usam
+   (Playbook, etapa de followup, disparo) — sem ficar cada um de um jeito. */
+.appex-input[type="file"] { padding: 6px; color: var(--appex-grafite-dim); font-size: 12px; cursor: pointer; }
+.appex-input[type="file"]::file-selector-button {
+    border: none;
+    background: var(--appex-pico);
+    color: var(--appex-tinta);
+    font-weight: 600;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+.appex-input[type="file"]::file-selector-button:hover { background: var(--appex-alvo); color: var(--appex-papel); }
+
+/* Horário em destaque, maior, acima da data — nada escondido num combo apertado. */
+.appex-disparo-time {
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+    text-align: center;
+    color: var(--appex-alvo);
+    border-color: var(--appex-pico);
+}
+
+/* Calendário visível direto no painel, no lugar do seletor nativo escondido. */
+.appex-mini-cal {
+    border: 1px solid var(--appex-line-input);
+    border-radius: 8px;
+    padding: var(--appex-sp-3);
+    margin-bottom: var(--appex-sp-3);
+    background: var(--appex-surface);
+}
+.appex-mini-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--appex-sp-2); }
+.appex-mini-cal-label { font-size: 12px; font-weight: 600; color: var(--appex-tinta); text-transform: capitalize; }
+.appex-mini-cal-prev, .appex-mini-cal-next {
+    border: none; background: var(--appex-papel); color: var(--appex-grafite-dim); width: 22px; height: 22px;
+    border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 1;
+}
+.appex-mini-cal-prev:hover, .appex-mini-cal-next:hover { background: #E3A83B33; color: var(--appex-alvo); }
+.appex-mini-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.appex-mini-cal-dow { font-size: 9px; text-align: center; color: var(--appex-grafite); padding-bottom: 2px; }
+.appex-mini-cal-day {
+    border: none; background: transparent; border-radius: 6px; padding: 5px 0;
+    font-size: 11px; color: var(--appex-tinta); cursor: pointer;
+}
+.appex-mini-cal-day:hover:not(:disabled) { background: #E3A83B33; }
+.appex-mini-cal-day:disabled { color: var(--appex-line-muted); cursor: default; }
+.appex-mini-cal-day.today { color: var(--appex-alvo); font-weight: 600; }
+.appex-mini-cal-day.selected { background: var(--appex-pico); color: var(--appex-tinta); font-weight: 600; }
+
+/* Chave seletora (toggle), no lugar do checkbox cru, pros liga/desliga da IA. */
+.appex-switch-row { display: flex; align-items: center; gap: 10px; padding: var(--appex-sp-2) 0; }
+.appex-switch-row span { font-size: 12.5px; color: var(--appex-tinta); }
+.appex-switch { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+.appex-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.appex-switch-slider {
+    position: absolute; inset: 0; cursor: pointer;
+    background: var(--appex-line-muted); border-radius: 20px; transition: background 0.15s ease;
+}
+.appex-switch-slider::before {
+    content: ""; position: absolute; height: 16px; width: 16px; left: 2px; top: 2px;
+    background: #FFFFFF; border-radius: 50%; transition: transform 0.15s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.appex-switch input:checked + .appex-switch-slider { background: var(--appex-pico); }
+.appex-switch input:checked + .appex-switch-slider::before { transform: translateX(16px); }
+
+/* Paleta de cores das tags, igual outros sistemas de atendimento já usam. */
+.appex-color-swatches { display: flex; gap: var(--appex-sp-2); margin: var(--appex-sp-2) 0 var(--appex-sp-3); flex-wrap: wrap; }
+.appex-color-swatch {
+    width: 20px; height: 20px; border-radius: 6px; cursor: pointer;
+    border: 2px solid transparent; box-sizing: border-box;
+}
+.appex-color-swatch.selected { border-color: var(--appex-tinta); }
+
+.appex-tagmgr-row { border-bottom: 1px solid var(--appex-line-light); padding: var(--appex-sp-3) 0; }
+.appex-tagmgr-row:last-child { border-bottom: none; }
+.appex-tagmgr-row-main { display: flex; align-items: center; gap: var(--appex-sp-2); font-size: 12px; line-height: 1.4; }
+/* Um nome de tag/resposta rápida digitado como uma palavra só e comprida (sem espaço) não
+   tinha onde quebrar e estourava a largura da linha, empurrando os ícones de editar/excluir. */
+.appex-tagmgr-row-main .grow { flex: 1; min-width: 0; color: var(--appex-tinta); overflow-wrap: anywhere; }
+.appex-tagmgr-icon-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--appex-radius-sm);
+    color: var(--appex-grafite);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.appex-tagmgr-icon-btn svg { width: 13px; height: 13px; }
+.appex-tagmgr-icon-btn:hover { color: var(--appex-alvo); background: #E3A83B22; }
+.appex-tagmgr-icon-btn[data-action="del"]:hover { color: var(--appex-brasa); background: #C13F3522; }
+.appex-tagmgr-bar { width: 14px; height: 14px; border-radius: var(--appex-radius-sm); flex-shrink: 0; cursor: pointer; }
+.appex-tagmgr-edit-colors { padding-left: var(--appex-sp-5); }
+.appex-tagmgr-rule-hint { font-size: 10.5px; color: var(--appex-grafite); margin-top: 2px; }
+.appex-tagmgr-edit-rule { padding: var(--appex-sp-2) 0 var(--appex-sp-1) var(--appex-sp-5); }
+
+.appex-panel-section-title {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--appex-alvo);
+    margin: var(--appex-sp-4) 0 var(--appex-sp-2);
+    padding-top: var(--appex-sp-3);
+    border-top: 1px solid var(--appex-line-input);
+}
+.appex-panel-section-title:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* 3 botões de ícone pras ações rápidas dos destinatários (selecionar grupos / organizar /
+   salvar como lista) — o resultado de qualquer um deles aparece sempre no mesmo quadro
+   logo abaixo (.appex-disparo-util-card), nunca espalhado pela tela. */
+.appex-disparo-quick-actions {
+    display: flex;
+    gap: 6px;
+    margin: 2px 0 var(--appex-sp-2);
+}
+
+.appex-suggestion-box {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 420px;
+    max-width: 90vw;
+    background: var(--appex-zenite-2);
+    border: 1px solid var(--appex-pico);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+    padding: 12px 14px;
+    z-index: 540;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+.appex-suggestion-label { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; color: var(--appex-pico); font-size: 12px; margin-bottom: 6px; }
+.appex-suggestion-text { font-size: 13px; color: var(--appex-papel); margin-bottom: 10px; white-space: pre-wrap; max-height: 140px; overflow-y: auto; }
+.appex-suggestion-actions { display: flex; gap: 8px; justify-content: flex-end; }
+/* O "Enviar" (primary) já tem fundo claro e lê bem sozinho — os outros dois usam botão
+   padrão (fundo branco) ou ghost (texto cinza escuro), feitos pra tela clara. Em cima do
+   fundo escuro da caixa de sugestão isso ficava ilegível ("Descartar" quase invisível) ou
+   um retângulo branco destoando de tudo. Aqui os dois ficam "outline" claros, do jeito da
+   própria caixa. */
+.appex-suggestion-actions .appex-btn:not(.appex-btn-primary) {
+    background: transparent;
+    border-color: rgba(247,245,241,0.35);
+    color: var(--appex-papel);
+}
+.appex-suggestion-actions .appex-btn:not(.appex-btn-primary):hover {
+    background: rgba(247,245,241,0.1);
+    border-color: var(--appex-papel);
+    box-shadow: none;
+}
+
+/* Sequência de followup, versão compacta pro painel (cards ligados por seta). */
+.appex-flow { display: flex; align-items: stretch; overflow-x: auto; gap: 0; margin: var(--appex-sp-2) 0 var(--appex-sp-3); padding-bottom: var(--appex-sp-1); }
+.appex-flow-node {
+    flex-shrink: 0;
+    width: 140px;
+    background: var(--appex-surface);
+    border: 1px solid var(--appex-line-input);
+    border-radius: var(--appex-radius-lg);
+    padding: var(--appex-sp-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--appex-sp-1);
+    font-size: 11px;
+}
+.appex-flow-node.tag-node {
+    background: rgba(227,168,59,0.14);
+    border-color: var(--appex-pico);
+    color: var(--appex-alvo);
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+}
+.appex-flow-arrow { flex-shrink: 0; width: 20px; display: flex; align-items: center; justify-content: center; color: var(--appex-grafite); }
+.appex-flow-step-time { color: var(--appex-alvo); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; font-size: 9px; }
+.appex-flow-step-msg { color: var(--appex-tinta); }

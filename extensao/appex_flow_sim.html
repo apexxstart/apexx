@@ -1,0 +1,369 @@
+<title>Appex Flow — Simulação</title>
+<style>
+  /*
+    Layout: réplica do WhatsApp Web real + a UI do Appex Flow exatamente como está
+    codificada hoje (mesmas cores, fontes e estrutura de css/appex-ai.css e js/appex-ai.js).
+    Token plan:
+    Color — --zenite (#0E0E10 fundo escuro), --papel (#F7F5F1 fundo claro/conteúdo),
+            --pico (#E3A83B destaque), --alvo (#C4691F apoio/hover), --line (#2A2A2E)
+    Type — 'Space Grotesk' (wordmark/títulos), 'IBM Plex Sans' (texto/interface)
+  */
+  :root {
+    --bg: #ECE5DD;
+    --fg: #111B21;
+    --panel: #ffffff;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0b141a; --fg: #e9edef; --panel: #111b21; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #0b141a; --fg: #e9edef; --panel: #111b21; color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .note {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    background: #1A1A1E; color: #F7F5F1; font-size: 12px; padding: 6px 14px;
+    border-radius: 999px; z-index: 999999; font-family: 'IBM Plex Sans', sans-serif;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  }
+
+  /* ---------- moldura simulando a janela do Chrome com o WhatsApp Web ---------- */
+  .browser-frame {
+    width: min(1100px, 100%);
+    height: min(720px, 90vh);
+    background: #202124;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+  }
+  .browser-chrome {
+    height: 40px;
+    background: #35363a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    flex-shrink: 0;
+  }
+  .browser-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .browser-url {
+    margin-left: 12px;
+    background: #202124;
+    color: #9aa0a6;
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 14px;
+    flex: 1;
+    max-width: 320px;
+  }
+
+  .wa-root {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+    background: var(--panel);
+  }
+
+  /* ---------- lista de conversas ---------- */
+  .wa-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    border-right: 1px solid rgba(134,150,160,0.15);
+    display: flex;
+    flex-direction: column;
+  }
+  .wa-sidebar-head {
+    height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px;
+    flex-shrink: 0;
+  }
+  .wa-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#8a8f94,#5c6166); }
+  .wa-search { margin: 8px 12px; background: rgba(134,150,160,0.12); border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #8696a0; }
+  .wa-chat-row { display: flex; gap: 12px; padding: 10px 16px; cursor: pointer; }
+  .wa-chat-row.active { background: rgba(134,150,160,0.12); }
+  .wa-chat-row .wa-avatar { width: 48px; height: 48px; }
+  .wa-chat-meta { flex: 1; min-width: 0; }
+  .wa-chat-name { font-size: 14px; font-weight: 500; }
+  .wa-chat-last { font-size: 12.5px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wa-chat-time { font-size: 11px; color: #8696a0; }
+
+  /* ---------- conversa aberta ---------- */
+  .wa-main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+  .wa-header {
+    height: 58px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+    border-bottom: 1px solid rgba(134,150,160,0.15);
+  }
+  .wa-header-name { font-size: 14.5px; font-weight: 500; }
+  .wa-header-sub { font-size: 12px; color: #8696a0; }
+  .wa-body {
+    flex: 1; padding: 20px 6%; overflow-y: auto;
+    background-image: radial-gradient(rgba(134,150,160,0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .bubble { max-width: 70%; padding: 7px 10px; border-radius: 8px; font-size: 13.5px; margin-bottom: 10px; line-height: 1.4; position: relative; }
+  .bubble.in { background: var(--panel); border: 1px solid rgba(134,150,160,0.15); }
+  .bubble.out { background: #d9fdd3; color: #111b21; margin-left: auto; }
+  :root[data-theme="dark"] .bubble.out, @media (prefers-color-scheme: dark) { }
+  .bubble time { display: block; text-align: right; font-size: 10.5px; color: #8696a0; margin-top: 2px; }
+
+  .wa-footer { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+  .wa-input {
+    flex: 1; background: var(--panel); border: 1px solid rgba(134,150,160,0.2); border-radius: 20px;
+    padding: 9px 16px; font-size: 13.5px; color: #8696a0;
+  }
+
+  /* ================= Appex Flow — réplica exata da UI real ================= */
+
+  .appex-fab {
+    position: absolute; top: 14px; right: 16px; width: 40px; height: 40px; border-radius: 10px;
+    background: #17171A; border: 1px solid #2A2A2E; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50;
+  }
+  .appex-fab svg { width: 20px; height: 20px; }
+  .appex-fab:hover { border-color: #E3A83B; }
+
+  .appex-toolbar {
+    position: absolute; left: 16px; right: 16px; bottom: 76px;
+    display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px;
+    background: rgba(23,23,26,0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid #2A2A2E; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    font-family: 'IBM Plex Sans', sans-serif; z-index: 40;
+  }
+  .appex-toolbar-chips { flex: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; max-height: 72px; overflow-y: auto; }
+  .appex-chip {
+    border: 1px solid #2A2A2E; background: #202024; color: #F7F5F1; border-radius: 999px;
+    padding: 5px 12px; font-size: 12px; cursor: pointer; flex-shrink: 0; font-family: inherit;
+  }
+  .appex-chip:hover { border-color: #E3A83B; color: #E3A83B; }
+  .appex-chip.add { border-style: dashed; color: #9A9AA0; }
+  .appex-icon-btn {
+    border: 1px solid #2A2A2E; background: #202024; border-radius: 8px; width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; flex-shrink: 0;
+  }
+  .appex-toolbar-tags { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding-right: 6px; border-right: 1px solid #2A2A2E; margin-right: 2px; align-self: center; }
+  .appex-toolbar-tag-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  .appex-panel {
+    position: absolute; top: 60px; right: 16px; width: 300px; max-height: 56vh;
+    background: #F7F5F1; border: 1px solid #2A2A2E; border-radius: 12px;
+    box-shadow: 0 20px 44px rgba(0,0,0,0.5); z-index: 60;
+    font-family: 'IBM Plex Sans', sans-serif; color: #1A1A1E;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .appex-panel-header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px; background: #17171A; border-bottom: 2px solid #E3A83B; }
+  .appex-panel-header img, .appex-panel-header svg { width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0; }
+  .appex-panel-title { font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 15px; flex: 1; color: #F7F5F1; }
+  .appex-panel-title b { color: #E3A83B; font-weight: 500; }
+  .appex-panel-close { cursor: pointer; font-size: 18px; color: #9A9AA0; line-height: 1; }
+
+  .appex-tabs { display: flex; border-bottom: 1px solid #2A2A2E; background: #17171A; }
+  .appex-tab { flex: 1; background: none; border: none; color: #9A9AA0; font-family: inherit; font-size: 12px; font-weight: 500; padding: 9px 4px; cursor: pointer; border-bottom: 2px solid transparent; }
+  .appex-tab:hover { color: #F7F5F1; }
+  .appex-tab.active { color: #E3A83B; border-bottom-color: #E3A83B; }
+
+  .appex-body { padding: 12px; overflow-y: auto; flex: 1; background: #F7F5F1; }
+  .appex-view { display: none; }
+  .appex-view.active { display: block; }
+
+  .appex-label { display: block; font-weight: 500; font-size: 11px; color: #58585C; margin-bottom: 4px; margin-top: 8px; }
+  .appex-label:first-child { margin-top: 0; }
+  .appex-input, .appex-textarea {
+    width: 100%; border: 1px solid #E3E3E6; background: #FFFFFF; color: #1A1A1E; border-radius: 6px;
+    padding: 7px 8px; font-size: 12px; font-family: inherit; margin-bottom: 2px;
+  }
+  .appex-textarea { min-height: 50px; resize: vertical; }
+  .appex-btn { border: 1px solid #E3E3E6; background: #FFFFFF; color: #1A1A1E; border-radius: 8px; padding: 7px 10px; font-size: 12px; cursor: pointer; font-family: inherit; width: 100%; margin-top: 8px; }
+  .appex-btn-primary { background: #E3A83B; color: #241804; border-color: #E3A83B; font-weight: 500; }
+  .appex-section-title { font-family: 'Space Grotesk', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #C4691F; margin: 12px 0 6px; }
+  .appex-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 4px 0; }
+  .appex-hint { font-size: 11px; color: #8A8A8E; }
+  .appex-table-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #E3E3E6; font-size: 12px; }
+  .appex-table-row .grow { flex: 1; }
+  .appex-link { color: #C13F35; cursor: pointer; font-size: 11px; flex-shrink: 0; }
+  .appex-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+</style>
+
+<div class="note">Simulação estática — mesma UI, cores e textos do código real (sem WhatsApp de verdade por trás)</div>
+
+<div class="browser-frame">
+  <div class="browser-chrome">
+    <div class="browser-dot" style="background:#ff5f57"></div>
+    <div class="browser-dot" style="background:#febc2e"></div>
+    <div class="browser-dot" style="background:#28c840"></div>
+    <div class="browser-url">web.whatsapp.com</div>
+  </div>
+
+  <div class="wa-root">
+    <div class="wa-sidebar">
+      <div class="wa-sidebar-head">
+        <div class="wa-avatar"></div>
+        <div style="display:flex;gap:16px;color:#8696a0;font-size:18px;">⋯</div>
+      </div>
+      <div class="wa-search">🔍 Pesquisar ou começar uma nova conversa</div>
+      <div class="wa-chat-row active">
+        <div class="wa-avatar"></div>
+        <div class="wa-chat-meta">
+          <div class="wa-chat-name">+55 91 91236-5800</div>
+          <div class="wa-chat-last">Oi, vi o anúncio de vocês no Instagram...</div>
+        </div>
+        <div class="wa-chat-time">13:37</div>
+      </div>
+      <div class="wa-chat-row">
+        <div class="wa-avatar"></div>
+        <div class="wa-chat-meta">
+          <div class="wa-chat-name">Bruno | Almaz</div>
+          <div class="wa-chat-last">visto por último hoje às 13:37</div>
+        </div>
+        <div class="wa-chat-time">12:01</div>
+      </div>
+      <div class="wa-chat-row">
+        <div class="wa-avatar"></div>
+        <div class="wa-chat-meta">
+          <div class="wa-chat-name">HostGator Brasil</div>
+          <div class="wa-chat-last">Conta comercial</div>
+        </div>
+        <div class="wa-chat-time">seg</div>
+      </div>
+    </div>
+
+    <div class="wa-main">
+      <div class="wa-header">
+        <div class="wa-avatar"></div>
+        <div>
+          <div class="wa-header-name">+55 91 91236-5800</div>
+          <div class="wa-header-sub">lead do anúncio — sem contato salvo</div>
+        </div>
+      </div>
+
+      <div class="wa-body">
+        <div class="bubble in">Oi, vi o anúncio de vocês no Instagram. Como funciona a entrega?<time>13:35</time></div>
+        <div class="bubble out">Oi! Tudo bem? Fazemos entrega pra todo o Brasil, em até 5 dias úteis 🙂<time>13:36</time></div>
+        <div class="bubble in">Perfeito, e qual o valor do frete?<time>13:37</time></div>
+      </div>
+
+      <div class="appex-toolbar">
+        <div class="appex-toolbar-tags" title="Tags desta conversa — clique pra marcar/desmarcar">
+          <span class="appex-toolbar-tag-dot" style="background:#E3A83B"></span>
+          <span style="cursor:pointer;font-size:13px;">🏷️</span>
+        </div>
+        <div class="appex-toolbar-chips">
+          <button class="appex-chip">👋 Boas-vindas</button>
+          <button class="appex-chip">💳 Formas de pagamento</button>
+          <button class="appex-chip">⏳ Aguarde um instante ⏱5s</button>
+          <button class="appex-chip add">+ nova</button>
+        </div>
+        <div class="appex-icon-btn" title="Salvar mensagem digitada">💾</div>
+      </div>
+
+      <div class="wa-footer">
+        <div style="font-size:18px;color:#8696a0;">😊</div>
+        <div style="font-size:18px;color:#8696a0;">📎</div>
+        <div class="wa-input">Digite uma mensagem</div>
+        <div style="font-size:18px;color:#8696a0;">🎤</div>
+      </div>
+
+      <div class="appex-fab" id="fab">
+        <svg viewBox="0 0 100 100"><polyline points="50,15 15,82 85,82" fill="none" stroke="#F7F5F1" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="50,36 33,82 67,82" fill="none" stroke="#F7F5F1" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      </div>
+
+      <div class="appex-panel" id="panel">
+        <div class="appex-panel-header">
+          <svg viewBox="0 0 100 100"><polyline points="50,15 15,82 85,82" fill="none" stroke="#F7F5F1" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="50,36 33,82 67,82" fill="none" stroke="#F7F5F1" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <div class="appex-panel-title">Appex<b>Flow</b></div>
+          <div class="appex-panel-close" id="panelClose">×</div>
+        </div>
+        <div class="appex-tabs">
+          <button class="appex-tab active" data-tab="disparo">Disparo</button>
+          <button class="appex-tab" data-tab="ia">IA</button>
+          <button class="appex-tab" data-tab="tags">Tags</button>
+          <button class="appex-tab" data-tab="respostas">Respostas</button>
+        </div>
+        <div class="appex-body">
+
+          <div class="appex-view active" data-view="disparo">
+            <label class="appex-label">Números (separados por vírgula)</label>
+            <textarea class="appex-textarea" placeholder="5591912365800, 5518256562311"></textarea>
+            <label class="appex-label">Mensagem</label>
+            <textarea class="appex-textarea" placeholder="Digite sua mensagem..."></textarea>
+            <button class="appex-btn appex-btn-primary">Enviar agora</button>
+            <div class="appex-section-title">Agendar campanha</div>
+            <input type="datetime-local" class="appex-input" value="2026-11-20T09:00">
+            <button class="appex-btn">Agendar</button>
+            <div class="appex-section-title">Campanhas agendadas</div>
+            <div class="appex-table-row"><span class="grow">20/11/2026 09:00 · 48 número(s) · ⏳ pendente</span><span class="appex-link">excluir</span></div>
+            <div class="appex-table-row"><span class="grow">18/11/2026 14:30 · 12 número(s) · ✅ enviada</span><span class="appex-link">excluir</span></div>
+          </div>
+
+          <div class="appex-view" data-view="ia">
+            <label class="appex-row"><input type="checkbox" checked> <span>IA ligada (geral)</span></label>
+            <div class="appex-hint" style="margin:8px 0;">📞 +55 91 91236-5800</div>
+            <label class="appex-row"><input type="checkbox" checked> <span>IA responde esta conversa</span></label>
+            <div class="appex-hint" style="margin-top:8px;">Só responde números sem contato salvo (leads de anúncio).</div>
+          </div>
+
+          <div class="appex-view" data-view="tags">
+            <div class="appex-row"><input type="checkbox" checked><span class="appex-dot" style="background:#E3A83B"></span> Lead quente</div>
+            <div class="appex-row"><input type="checkbox"><span class="appex-dot" style="background:#4C8B5A"></span> Cliente VIP</div>
+            <div class="appex-row"><input type="checkbox"><span class="appex-dot" style="background:#C13F35"></span> Reclamação</div>
+            <div style="display:flex;gap:6px;margin:8px 0;">
+              <input type="text" class="appex-input" placeholder="Nova tag..." style="margin:0;">
+              <button class="appex-btn appex-btn-primary" style="width:auto;margin:0;padding:7px 14px;">+</button>
+            </div>
+            <div class="appex-section-title" style="color:#C4691F;">Followups ativos nesta conversa</div>
+            <div class="appex-hint">Em 30 min sem resposta → "Oi, ainda tem interesse? Separei um desconto especial pra você 😉"</div>
+          </div>
+
+          <div class="appex-view" data-view="respostas">
+            <div class="appex-table-row"><span class="grow">👋 Boas-vindas</span><span class="appex-link">excluir</span></div>
+            <div class="appex-table-row"><span class="grow">💳 Formas de pagamento</span><span class="appex-link">excluir</span></div>
+            <div class="appex-table-row"><span class="grow">⏳ Aguarde um instante · 📎 catalogo.pdf · ⏱ 5s</span><span class="appex-link">excluir</span></div>
+            <input type="text" class="appex-input" placeholder="Nome do botão" style="margin-top:10px;">
+            <textarea class="appex-textarea" placeholder="Mensagem..."></textarea>
+            <label class="appex-label">Enviar sozinha após quantos segundos? (0 = só insere)</label>
+            <input type="number" class="appex-input" placeholder="0" min="0" value="5">
+            <button class="appex-btn appex-btn-primary">Adicionar</button>
+          </div>
+
+        </div>
+        <button class="appex-btn" style="margin:0 12px 12px;width:calc(100% - 24px);">⚙ Configurações avançadas (Playbook, Followups)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.appex-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.appex-tab').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.appex-view').forEach(function (v) { v.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelector('.appex-view[data-view="' + btn.dataset.tab + '"]').classList.add('active');
+    });
+  });
+  var panel = document.getElementById('panel');
+  var fab = document.getElementById('fab');
+  document.getElementById('panelClose').addEventListener('click', function () {
+    panel.style.display = 'none'; fab.style.display = 'flex';
+  });
+  fab.addEventListener('click', function () {
+    panel.style.display = 'flex'; fab.style.display = 'none';
+  });
+</script>
