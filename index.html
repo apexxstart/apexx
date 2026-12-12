@@ -6007,7 +6007,7 @@
       }
     };
     // Conectores que usam chave/token colado direto (sem fluxo de OAuth).
-    var CONECTORES_CHAVE_DIRETA = ['github', 'canva'];
+    var CONECTORES_CHAVE_DIRETA = ['github'];
     function renderApexxIntegGrid() {
       var grid = document.getElementById('apexxIntegGrid'); if (!grid) return;
       var apexxInteg = loadApexxInteg();
@@ -6036,6 +6036,11 @@
           '</div>' +
           '</div>';
       }).join('') + (function() {
+        return '<div class="conect-card on"><div class="conect-ic" style="background:#00C4CC22;color:#00C4CC;">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>', 22) + '</div>' +
+          '<div class="conect-nome">Canva (OAuth real)<i class="conect-info" title="Cada empresa conecta a própria conta Canva (fluxo OAuth com popup, dentro de Conteúdos). Não precisa colar nada aqui.">i</i></div><div class="conect-desc">Configurado via variáveis de ambiente na Vercel (CANVA_CLIENT_ID / CANVA_CLIENT_SECRET).</div>' +
+          '<div class="conect-conta">Credenciais na Vercel — nada a fazer aqui</div>' +
+          '</div>';
+      })() + (function() {
         var gRec = apexxInteg.googleDriveOAuth, gTem = !!(gRec && gRec.chave);
         return '<div class="conect-card' + (gTem ? ' on' : '') + '"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
           '<div class="conect-nome">Google (OAuth real)<i class="conect-info" title="Um único Client ID libera Drive, Gmail, Google Agenda, Analytics e Search Console — é só habilitar cada API no mesmo projeto do Google Cloud.">i</i></div><div class="conect-desc">Client ID do Google Cloud Console.</div>' +
