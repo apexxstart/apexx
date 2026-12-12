@@ -6044,9 +6044,9 @@
       })() + (function() {
         var gRec = apexxInteg.googleDriveOAuth, gTem = !!(gRec && gRec.chave);
         return '<div class="conect-card' + (gTem ? ' on' : '') + '"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
-          '<div class="conect-nome">Google (OAuth real)<i class="conect-info" title="Um único Client ID libera Drive, Gmail, Google Agenda, Analytics e Search Console — é só habilitar cada API no mesmo projeto do Google Cloud.">i</i></div><div class="conect-desc">Client ID do Google Cloud Console.</div>' +
-          (gTem ? '<div class="conect-conta">Client ID configurado</div>' : '') +
-          '<input type="text" class="apexx-integ-inp" data-integid="googleDriveOAuth" placeholder="xxxxxxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;" value="">' +
+          '<div class="conect-nome">Google</div><div class="conect-desc">Drive, Gmail, Agenda e Analytics.</div>' +
+          (gTem ? '<div class="conect-conta">Chave configurada</div>' : '') +
+          '<input type="password" class="apexx-integ-inp" data-integid="googleDriveOAuth" placeholder="Client ID" style="width:100%;margin-top:8px;" value="">' +
           '<div style="display:flex;gap:6px;margin-top:8px;">' +
           '<button type="button" class="btn btn-primary" style="flex:1;" data-integsave="googleDriveOAuth">Salvar</button>' +
           (gTem ? '<button type="button" class="btn-ghost no" style="flex:1;" data-integdel="googleDriveOAuth">Remover</button>' : '') +
@@ -6054,9 +6054,9 @@
       })() + (function() {
         var mRec = apexxInteg.metaAppId, mTem = !!(mRec && mRec.chave);
         return '<div class="conect-card' + (mTem ? ' on' : '') + '"><div class="conect-ic" style="background:#0866FF22;color:#0866FF;">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12c0-3 1.4-5 3.3-5 1.6 0 2.2 1.4 2.7 3 .5-1.6 1.1-3 2.7-3C18.6 7 20 9 20 12s-1.4 5-3.3 5c-1.6 0-2.2-1.4-2.7-3-.5 1.6-1.1 3-2.7 3C9.4 17 8 15 8 12Z"/>', 22) + '</div>' +
-          '<div class="conect-nome">Meta (OAuth real)<i class="conect-info" title="Enquanto o app estiver em modo de desenvolvimento, só funciona pra quem é admin/dev/tester dele. Pra qualquer anunciante usar, a Meta exige revisão do escopo ads_read (App Review).">i</i></div><div class="conect-desc">App ID do Meta for Developers, pra login e contas de anúncio.</div>' +
-          (mTem ? '<div class="conect-conta">App ID configurado</div>' : '') +
-          '<input type="text" class="apexx-integ-inp" data-integid="metaAppId" placeholder="000000000000000" style="width:100%;margin-top:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;" value="">' +
+          '<div class="conect-nome">Meta</div><div class="conect-desc">Login e contas de anúncio.</div>' +
+          (mTem ? '<div class="conect-conta">Chave configurada</div>' : '') +
+          '<input type="password" class="apexx-integ-inp" data-integid="metaAppId" placeholder="App ID" style="width:100%;margin-top:8px;" value="">' +
           '<div style="display:flex;gap:6px;margin-top:8px;">' +
           '<button type="button" class="btn btn-primary" style="flex:1;" data-integsave="metaAppId">Salvar</button>' +
           (mTem ? '<button type="button" class="btn-ghost no" style="flex:1;" data-integdel="metaAppId">Remover</button>' : '') +
