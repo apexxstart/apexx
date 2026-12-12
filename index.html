@@ -5822,7 +5822,7 @@
     var CONECTORES_DEF = [
       { id: 'github', nome: 'GitHub', desc: 'Repositórios de código e automações de deploy.', cor: '#9CA3AF', icon: '<path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 7l-2 10"/>' },
       { id: 'canva', nome: 'Canva', desc: 'Designs e templates para posts e apresentações.', cor: '#00C4CC', icon: '<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>' },
-      { id: 'google', nome: 'Google', desc: 'Drive, Gmail, Agenda, Analytics e Search Console — tudo com um só login.', cor: '#4285F4', icon: null },
+      { id: 'google', nome: 'Google', desc: 'Agenda, Analytics e Search Console — tudo com um só login.', cor: '#4285F4', icon: null },
       { id: 'meta', nome: 'Meta Ads', desc: 'Campanhas e públicos de Facebook e Instagram Ads.', cor: '#0866FF', icon: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12c0-3 1.4-5 3.3-5 1.6 0 2.2 1.4 2.7 3 .5-1.6 1.1-3 2.7-3C18.6 7 20 9 20 12s-1.4 5-3.3 5c-1.6 0-2.2-1.4-2.7-3-.5 1.6-1.1 3-2.7 3C9.4 17 8 15 8 12Z"/>' }
     ];
     function renderConectores(e) {
@@ -6098,14 +6098,14 @@
         var gRec = apexxInteg.googleDriveOAuth, gTem = !!(gRec && gRec.chave);
         if (gTem) {
           return '<div class="conect-card on"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
-            '<div class="conect-nome">Google</div><div class="conect-desc">Drive, Gmail, Agenda e Analytics.</div>' +
+            '<div class="conect-nome">Google</div><div class="conect-desc">Agenda, Analytics e Search Console.</div>' +
             '<div class="conect-conta">Chave configurada</div>' +
             '<input type="password" class="apexx-integ-inp" value="••••••••••••" disabled style="width:100%;margin-top:8px;opacity:.5;cursor:not-allowed;">' +
             '<button type="button" class="btn-ghost no" style="width:100%;margin-top:8px;" data-integdel="googleDriveOAuth">Remover</button>' +
             '</div>';
         }
         return '<div class="conect-card"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
-          '<div class="conect-nome">Google<i class="conect-info" title="Client ID do Google Cloud — não é segredo, fica visível de propósito pra conferir se colou certo. Um único Client ID libera Drive, Gmail, Agenda, Analytics e Search Console.">i</i></div><div class="conect-desc">Drive, Gmail, Agenda e Analytics.</div>' +
+          '<div class="conect-nome">Google<i class="conect-info" title="Client ID do Google Cloud — não é segredo, fica visível de propósito pra conferir se colou certo. Um único Client ID libera Agenda, Analytics e Search Console (Drive e Gmail ficam de fora por enquanto, até passarem pela verificação mais pesada do Google).">i</i></div><div class="conect-desc">Agenda, Analytics e Search Console.</div>' +
           '<input type="text" class="apexx-integ-inp" data-integid="googleDriveOAuth" placeholder="xxxxxxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;" value="">' +
           '<button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;" data-integsave="googleDriveOAuth">Salvar</button>' +
           '</div>';
@@ -6262,7 +6262,7 @@
       google: function(e, def) {
         return googleGarantirToken(e).then(function() {
           renderClient();
-          showToast(def.nome + ' conectado de verdade', 'Drive, Gmail, Agenda, Analytics e Search Console liberados com um só login.');
+          showToast(def.nome + ' conectado de verdade', 'Agenda, Analytics e Search Console liberados com um só login.');
         }).catch(function(err) { conectorRealFalhou(def, err); });
       },
       meta: function(e, def) {
@@ -8432,7 +8432,7 @@
           '<button type="button" class="drv-viewtog-btn' + (dv0 === 'grid' ? ' active' : '') + '" data-driveviewmode="grid" title="Grade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>' +
           '<button type="button" class="drv-viewtog-btn' + (dv0 === 'list' ? ' active' : '') + '" data-driveviewmode="list" title="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
           '</div>' +
-          (view === 'drive' ? '<button type="button" class="btn-ghost" data-drivegoogletoggle="1" style="padding:6px 12px;font-size:12.5px;">' + googleDriveIcon(13) + ((e.conectores && e.conectores.google && e.conectores.google.ligado) ? ' Google Drive conectado' : ' Conectar Google Drive') + '</button>' : '') +
+          '' +
           (view === 'drive' ? '<button type="button" class="btn-ghost" data-driveimportbulk="1" style="padding:6px 12px;font-size:12.5px;" title="Migrar um Drive grande (TBs) de outro lugar pro Apexx">' + svgIc('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', 13) + ' Importar Drive existente</button>' : '') +
           '<button type="button" class="btn-ghost" data-drivenewfolder="1" style="padding:6px 12px;font-size:12.5px;">+ Nova pasta</button>' +
           '<button type="button" class="btn btn-primary" data-driveupload="1" style="padding:6px 12px;font-size:12.5px;">+ Enviar arquivo</button>';
