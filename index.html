@@ -6126,6 +6126,42 @@
     function conectorRealFalhou(def, err) {
       showToast('Não deu pra conectar ao ' + def.nome, err.message || 'Falha na autenticação.');
     }
+    // Canva: OAuth de verdade via popup (code+PKCE trocado no backend, nunca expõe o client secret).
+    function canvaAbrirPopupOAuth() {
+      return new Promise(function(resolve, reject) {
+        var w = window.open('/api/canva-oauth-start', 'canvaOAuth', 'width=520,height=680');
+        function onMsg(ev) {
+          if (!ev.data || ev.data.source !== 'apexx-canva-oauth') return;
+          window.removeEventListener('message', onMsg);
+          if (ev.data.ok) resolve(ev.data.data); else reject(new Error((ev.data.data && ev.data.data.error) || 'Falha na autorização do Canva.'));
+        }
+        window.addEventListener('message', onMsg);
+        var timer = setInterval(function() {
+          if (w && w.closed) { clearInterval(timer); window.removeEventListener('message', onMsg); reject(new Error('Janela fechada antes de concluir.')); }
+        }, 500);
+      });
+    }
+    function canvaCriarDesign(emp, job) {
+      var conta = emp.conectores && emp.conectores.canva;
+      var run = (conta && conta.accessToken) ? Promise.resolve(conta.accessToken) : canvaAbrirPopupOAuth().then(function(data) {
+        emp.conectores = emp.conectores || {};
+        emp.conectores.canva = { ligado: true, accessToken: data.access_token, refreshToken: data.refresh_token, obtidoEm: Date.now() };
+        persist();
+        return data.access_token;
+      });
+      showToast('Canva', 'Conectando e criando o design…');
+      run.then(function(accessToken) {
+        return fetch('/api/canva-create-design', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: accessToken, title: job.titulo || 'Design Apexx' })
+        }).then(function(r) { return r.json(); });
+      }).then(function(data) {
+        if (data && data.ok && data.editUrl) { window.open(data.editUrl, '_blank'); showToast('Design criado!', 'Abrindo no Canva…'); }
+        else appDialog({ title: 'Não deu pra criar o design', message: (data && data.error) || 'Erro desconhecido.' });
+      }).catch(function(err) {
+        appDialog({ title: 'Não deu pra conectar ao Canva', message: err.message || 'Falha na autenticação.' });
+      });
+    }
     // Fluxos com chamada real já ligada (fora isso, cai no "Conectar" simulado por e-mail).
     // id => função que, dado (e, def), tenta a conexão real; resolve pra seguir, rejeita pra abortar.
     var CONECTOR_FLUXO_REAL = {
@@ -7076,6 +7112,7 @@
         '<select class="job-card-stagesel" data-contjobstagesel="' + c.id + '" style="height:26px;max-width:160px;">' + contCols().map(function(cc) { return '<option value="' + cc[0] + '"' + (cc[0] === c.etapa ? ' selected' : '') + '>' + esc(cc[1]) + '</option>'; }).join('') + '</select>' +
         (c.etapa === 'aprovado' ? '<button type="button" class="cf-mini no" data-contjobfinish="' + c.id + '">Finalizar e remover</button>' : '') +
         '<button type="button" class="cf-mini" data-contjobedit="' + c.id + '" title="Editar dados">' + svgIc('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 13) + '</button>' +
+        '<button type="button" class="cf-mini" data-contjobcanva="' + c.id + '" title="Criar design no Canva">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>', 13) + ' Canva</button>' +
         '</div></div>';
       if (!cl.contMidiaLoaded || !cl.contMidiaLoaded[contId]) {
         if (!cl.contMidiaLoading) cl.contMidiaLoading = {};
@@ -9283,6 +9320,12 @@
       if (cjEdit) {
         var cRecE = (cl.emp.conteudos || []).filter(function(x) { return x.id === cjEdit.getAttribute('data-contjobedit'); })[0];
         if (cRecE) openForm('conteudo', cRecE);
+        return;
+      }
+      var cjCanva = ev.target.closest('[data-contjobcanva]');
+      if (cjCanva) {
+        var cRecCv = (cl.emp.conteudos || []).filter(function(x) { return x.id === cjCanva.getAttribute('data-contjobcanva'); })[0];
+        if (cRecCv) canvaCriarDesign(cl.emp, cRecCv);
         return;
       }
       var cjFinish = ev.target.closest('[data-contjobfinish]');
