@@ -9478,8 +9478,18 @@
         } else {
           appDialog({ type: 'prompt', title: 'Em qual repositório publicar?', defaultValue: 'apresentacao-apexx', placeholder: 'nome-do-repositorio', okLabel: 'Publicar', onOk: function(repo) {
             repo = (repo || 'apresentacao-apexx').trim().replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
-            var conta = emp.conectores.github.conta || 'sua-conta';
-            showToast('Publicado (simulação)', 'Enviado direto pro repositório ' + repo + '. Em uma integração real, ficaria em https://' + conta.split('@')[0] + '.github.io/' + repo + '.');
+            var cliG = repMsgG.relatorio.clienteId ? (emp.clientes || []).filter(function(x) { return x.id === repMsgG.relatorio.clienteId; })[0] : null;
+            var htmlG = gerarApresentacaoHtml(emp, repMsgG.relatorio, cliG);
+            showToast('Publicando…', 'Enviando pro GitHub, aguarde.');
+            fetch('/api/github-publish', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ repo: repo, html: htmlG })
+            }).then(function(r) { return r.json(); }).then(function(data) {
+              if (data && data.ok) showToast('Publicado!', 'Disponível em ' + data.url);
+              else appDialog({ title: 'Não deu pra publicar', message: (data && data.error) || 'Erro desconhecido ao publicar no GitHub.' });
+            }).catch(function() {
+              appDialog({ title: 'Não deu pra publicar', message: 'Falha de rede ao tentar publicar no GitHub.' });
+            });
           } });
         }
       }
