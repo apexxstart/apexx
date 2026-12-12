@@ -2493,7 +2493,12 @@
         </div>
         <div class="field">
           <label>Senha</label>
-          <input type="password" id="adminLoginPass" placeholder="••••••••" required>
+          <div style="position:relative;">
+            <input type="password" id="adminLoginPass" placeholder="••••••••" required style="padding-right:38px;">
+            <button type="button" id="adminLoginPassToggle" aria-label="Mostrar senha" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--grafite);padding:4px;display:flex;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <button type="submit" class="login-btn">Entrar</button>
         <div class="login-error" id="adminLoginError">E-mail ou senha incorretos. Tente novamente.</div>
@@ -3312,6 +3317,16 @@
       if (td0 && td0.classList.contains('open')) return;
       if (document.querySelector('.app-dialog-ov, #tdDatePop, #tdRepeatMenu, #subAssignPop, .sys-modal.open')) return;
       closeAdminOverlay();
+    });
+
+    document.getElementById('adminLoginPassToggle').addEventListener('click', function() {
+      var inp = document.getElementById('adminLoginPass');
+      var mostrando = inp.type === 'text';
+      inp.type = mostrando ? 'password' : 'text';
+      this.setAttribute('aria-label', mostrando ? 'Mostrar senha' : 'Esconder senha');
+      this.innerHTML = mostrando
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 4.2A11 11 0 0 1 12 4c7 0 11 7 11 7a13.4 13.4 0 0 1-3.1 3.8M6.1 6.1A13.4 13.4 0 0 0 1 11s4 7 11 7a10.8 10.8 0 0 0 4.2-.8"/></svg>';
     });
 
     // recuperar senha (visual — envio real de e-mail entra numa próxima etapa)
@@ -6007,7 +6022,7 @@
       }
     };
     // Conectores que usam chave/token colado direto (sem fluxo de OAuth).
-    var CONECTORES_CHAVE_DIRETA = ['github'];
+    var CONECTORES_CHAVE_DIRETA = [];
     function renderApexxIntegGrid() {
       var grid = document.getElementById('apexxIntegGrid'); if (!grid) return;
       var apexxInteg = loadApexxInteg();
@@ -6036,6 +6051,12 @@
           '</div>' +
           '</div>';
       }).join('') + (function() {
+        return '<div class="conect-card on"><div class="conect-ic" style="background:#9CA3AF22;color:#9CA3AF;">' + svgIc('<path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 7l-2 10"/>', 22) + '</div>' +
+          '<div class="conect-nome">GitHub</div><div class="conect-desc">Repositórios de código e automações de deploy.</div>' +
+          '<div class="conect-conta">Chave configurada</div>' +
+          '<input type="password" class="apexx-integ-inp" value="••••••••••••" disabled style="width:100%;margin-top:8px;opacity:.5;cursor:not-allowed;">' +
+          '</div>';
+      })() + (function() {
         return '<div class="conect-card on"><div class="conect-ic" style="background:#00C4CC22;color:#00C4CC;">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>', 22) + '</div>' +
           '<div class="conect-nome">Canva</div><div class="conect-desc">Designs e templates para posts e apresentações.</div>' +
           '<div class="conect-conta">Chave configurada</div>' +
@@ -6133,6 +6154,20 @@
       showToast('Não deu pra conectar ao ' + def.nome, err.message || 'Falha na autenticação.');
     }
     // Canva: OAuth de verdade via popup (code+PKCE trocado no backend, nunca expõe o client secret).
+    function githubAbrirPopupOAuth() {
+      return new Promise(function(resolve, reject) {
+        var w = window.open('/api/github-oauth-start', 'githubOAuth', 'width=520,height=680');
+        function onMsg(ev) {
+          if (!ev.data || ev.data.source !== 'apexx-github-oauth') return;
+          window.removeEventListener('message', onMsg);
+          if (ev.data.ok) resolve(ev.data.data); else reject(new Error((ev.data.data && ev.data.data.error) || 'Falha na autorização do GitHub.'));
+        }
+        window.addEventListener('message', onMsg);
+        var timer = setInterval(function() {
+          if (w && w.closed) { clearInterval(timer); window.removeEventListener('message', onMsg); reject(new Error('Janela fechada antes de concluir.')); }
+        }, 500);
+      });
+    }
     function canvaAbrirPopupOAuth() {
       return new Promise(function(resolve, reject) {
         var w = window.open('/api/canva-oauth-start', 'canvaOAuth', 'width=520,height=680');
@@ -6171,11 +6206,20 @@
     // Fluxos com chamada real já ligada (fora isso, cai no "Conectar" simulado por e-mail).
     // id => função que, dado (e, def), tenta a conexão real; resolve pra seguir, rejeita pra abortar.
     var CONECTOR_FLUXO_REAL = {
+      canva: function(e, def) {
+        return canvaAbrirPopupOAuth().then(function(data) {
+          e.conectores = e.conectores || {};
+          e.conectores.canva = { ligado: true, conta: 'Conta Canva', quando: Date.now(), real: true, accessToken: data.access_token, refreshToken: data.refresh_token, obtidoEm: Date.now() };
+          persist(); renderClient();
+          showToast(def.nome + ' conectado de verdade', 'Conta Canva autorizada via OAuth.');
+        }).catch(function(err) { conectorRealFalhou(def, err); });
+      },
       github: function(e, def) {
-        var token = apexxKey('github');
-        if (!token) return null;
-        return API_REAL.githubListarRepos(token).then(function(repos) {
-          conectorRealConcluir(e, 'github', def, repos.length + ' repositório(s) encontrado(s) via token.');
+        return githubAbrirPopupOAuth().then(function(data) {
+          e.conectores = e.conectores || {};
+          e.conectores.github = { ligado: true, conta: data.login || 'Conta GitHub', quando: Date.now(), real: true, accessToken: data.access_token };
+          persist(); renderClient();
+          showToast(def.nome + ' conectado de verdade', (data.login ? '@' + data.login + ' autorizado via OAuth.' : 'Conta autorizada via OAuth.'));
         }).catch(function(err) { conectorRealFalhou(def, err); });
       },
       gmail: function(e, def) {
@@ -9533,7 +9577,7 @@
             showToast('Publicando…', 'Enviando pro GitHub, aguarde.');
             fetch('/api/github-publish', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ repo: repo, html: htmlG })
+              body: JSON.stringify({ repo: repo, html: htmlG, access_token: emp.conectores.github.accessToken })
             }).then(function(r) { return r.json(); }).then(function(data) {
               if (data && data.ok) showToast('Publicado!', 'Disponível em ' + data.url);
               else appDialog({ title: 'Não deu pra publicar', message: (data && data.error) || 'Erro desconhecido ao publicar no GitHub.' });

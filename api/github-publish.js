@@ -1,8 +1,8 @@
 module.exports = async function (req, res) {
   if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'Método não permitido.' }); return; }
-  var token = process.env.GITHUB_TOKEN;
-  if (!token) { res.status(500).json({ ok: false, error: 'GITHUB_TOKEN não configurado na Vercel.' }); return; }
   var body = req.body || {};
+  var token = String(body.access_token || '');
+  if (!token) { res.status(400).json({ ok: false, error: 'Faltou o token de acesso do GitHub — conecte o GitHub primeiro.' }); return; }
   var repo = String(body.repo || '').trim().replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
   var html = String(body.html || '');
   if (!repo || !html) { res.status(400).json({ ok: false, error: 'Faltou repositório ou conteúdo.' }); return; }
