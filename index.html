@@ -6094,14 +6094,19 @@
           '</div>';
       })() + (function() {
         var gRec = apexxInteg.googleDriveOAuth, gTem = !!(gRec && gRec.chave);
-        return '<div class="conect-card' + (gTem ? ' on' : '') + '"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
+        if (gTem) {
+          return '<div class="conect-card on"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
+            '<div class="conect-nome">Google</div><div class="conect-desc">Drive, Gmail, Agenda e Analytics.</div>' +
+            '<div class="conect-conta">Chave configurada</div>' +
+            '<input type="password" class="apexx-integ-inp" value="••••••••••••" disabled style="width:100%;margin-top:8px;opacity:.5;cursor:not-allowed;">' +
+            '<button type="button" class="btn-ghost no" style="width:100%;margin-top:8px;" data-integdel="googleDriveOAuth">Remover</button>' +
+            '</div>';
+        }
+        return '<div class="conect-card"><div class="conect-ic" style="background:#4285F422;color:#4285F4;">' + googleDriveIcon(22) + '</div>' +
           '<div class="conect-nome">Google<i class="conect-info" title="Client ID do Google Cloud — não é segredo, fica visível de propósito pra conferir se colou certo. Um único Client ID libera Drive, Gmail, Agenda, Analytics e Search Console.">i</i></div><div class="conect-desc">Drive, Gmail, Agenda e Analytics.</div>' +
-          (gTem ? '<div class="conect-conta">Chave configurada</div>' : '') +
-          '<input type="text" class="apexx-integ-inp" data-integid="googleDriveOAuth" placeholder="xxxxxxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;" value="' + (gTem ? esc(apexxKey('googleDriveOAuth')) : '') + '">' +
-          '<div style="display:flex;gap:6px;margin-top:8px;">' +
-          '<button type="button" class="btn btn-primary" style="flex:1;" data-integsave="googleDriveOAuth">Salvar</button>' +
-          (gTem ? '<button type="button" class="btn-ghost no" style="flex:1;" data-integdel="googleDriveOAuth">Remover</button>' : '') +
-          '</div></div>';
+          '<input type="text" class="apexx-integ-inp" data-integid="googleDriveOAuth" placeholder="xxxxxxxx.apps.googleusercontent.com" style="width:100%;margin-top:8px;font-family:\'IBM Plex Mono\',monospace;font-size:11px;" value="">' +
+          '<button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;" data-integsave="googleDriveOAuth">Salvar</button>' +
+          '</div>';
       })() + (function() {
         var mRec = apexxInteg.metaAppId, mTem = !!(mRec && mRec.chave);
         return '<div class="conect-card' + (mTem ? ' on' : '') + '"><div class="conect-ic" style="background:#0866FF22;color:#0866FF;">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12c0-3 1.4-5 3.3-5 1.6 0 2.2 1.4 2.7 3 .5-1.6 1.1-3 2.7-3C18.6 7 20 9 20 12s-1.4 5-3.3 5c-1.6 0-2.2-1.4-2.7-3-.5 1.6-1.1 3-2.7 3C9.4 17 8 15 8 12Z"/>', 22) + '</div>' +
