@@ -5452,12 +5452,22 @@
     var ACH_LINK_STATUS = { ativo: ['ok', 'Link ativo'], sem_estoque: ['warn', 'Sem estoque'], expirado: ['bad', 'Expirado/fora do ar'], nao_verificado: ['gray', 'Não verificado'] };
     function renderAchadinhos(e) {
       e.achadinhos = e.achadinhos || [];
+      e.achCupons = e.achCupons || [];
+      e.achEnquetes = e.achEnquetes || [];
       e.conectores = e.conectores || {};
+      cl.achTab = cl.achTab || 'ofertas';
+      var backBtn = '<button type="button" class="lst-ic-btn" data-crmachback="1" title="Voltar pra Conversas">‹ Conversas</button>';
+      var achTabLabel = { ofertas: 'Ofertas', cupons: 'Cupons', enquetes: 'Enquetes' };
+      var achTabBar = '<div class="crm-filter-tabs" style="margin-bottom:12px;">' + ['ofertas', 'cupons', 'enquetes'].map(function(t) {
+        return '<button type="button" class="crm-filter-tab' + (cl.achTab === t ? ' active' : '') + '" data-achtab="' + t + '">' + achTabLabel[t] + '</button>';
+      }).join('') + '</div>';
+      var topo = '<div class="crm-wa-top">' + backBtn + '</div>' + achTabBar;
+      if (cl.achTab === 'cupons') return topo + renderAchCupons(e);
+      if (cl.achTab === 'enquetes') return topo + renderAchEnquetes(e);
       var items = e.achadinhos;
       var hojeIso = isoOf(new Date());
       var hojeCount = items.filter(function(a) { return a.criadoEm && isoOf(new Date(a.criadoEm)) === hojeIso; }).length;
       var categorias = Array.from(new Set(items.map(function(a) { return a.categoria; }).filter(Boolean)));
-      var backBtn = '<button type="button" class="lst-ic-btn" data-crmachback="1" title="Voltar pra Conversas">‹ Conversas</button>';
       e.achCanais = e.achCanais || [];
       var canaisStrip = '<div class="ach-plat-strip">' +
         '<span class="ach-plat-lbl">Canais de referência</span>' +
@@ -5466,7 +5476,7 @@
         }).join('') : '<span class="crm-contact-dim">Nenhum canal cadastrado ainda</span>') + '</div>' +
         '<button type="button" class="cf-mini" data-achradartoggle="1" style="margin-left:auto;">Gerenciar canais</button>' +
         '</div>';
-      var toolbar = '<div class="crm-wa-top">' + backBtn + (hojeCount ? '<span class="cl-note" style="margin:0;"><b>+' + hojeCount + ' achadinho(s) hoje.</b></span>' : '') + '<div style="margin-left:auto;display:flex;gap:8px;">' +
+      var toolbar = topo + '<div class="crm-wa-top">' + (hojeCount ? '<span class="cl-note" style="margin:0;"><b>+' + hojeCount + ' achadinho(s) hoje.</b></span>' : '') + '<button type="button" class="btn btn-primary" data-achnovo="1" style="margin-left:' + (hojeCount ? '8px' : '0') + ';">+ Novo achadinho</button><div style="margin-left:auto;display:flex;gap:8px;">' +
         '<button type="button" class="btn-ghost' + (e.achRadar && e.achRadar.ativo ? ' on' : '') + '" data-achradartoggle="1">' + svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 12) + ' Radar automático' + (e.achRadar && e.achRadar.ativo ? ' · ligado' : '') + '</button></div></div>' +
         canaisStrip +
         (cl.achRadarOpen ? achRadarPanelHtml(e) : '') +
@@ -5474,6 +5484,36 @@
       var filtered = cl.achCatFiltro ? items.filter(function(a) { return a.categoria === cl.achCatFiltro; }) : items;
       var grid = filtered.length ? '<div class="ig-grid">' + filtered.map(function(a) { return achadinhoCard(e, a); }).join('') + '</div>' : '<div class="cl-empty">Nenhum achadinho ' + (cl.achCatFiltro ? 'nessa categoria' : 'cadastrado ainda') + '.</div>';
       return toolbar + grid;
+    }
+    function renderAchCupons(e) {
+      var items = e.achCupons || [];
+      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achcupomnovo="1">+ Novo cupom</button>' +
+        (items.length ? '<button type="button" class="lst-ic-btn" data-achcupomenviarsel="1" style="margin-left:8px;">Enviar selecionados</button>' : '') + '</div>';
+      var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(c) {
+        var st = c.status === 'usado' ? pill('ok', 'Usado') : c.status === 'expirado' ? pill('bad', 'Expirado') : pill('warn', 'Ativo');
+        return '<div class="cl-item"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achcupomsel="' + c.id + '">' +
+          '<div><div class="m">' + esc(c.titulo) + '</div><div class="s">' + (c.loja ? esc(c.loja) + ' · ' : '') + 'Cupom: <b>' + esc(c.cupom) + '</b>' + (c.validade ? ' · válido até ' + esc(c.validade) : '') + '</div></div></label>' +
+          '<div class="act" style="display:flex;gap:6px;align-items:center;">' + st +
+          '<button type="button" class="cf-mini" data-achcupomedit="' + c.id + '">Editar</button>' +
+          '<button type="button" class="kcard-del" data-del="achCupons:' + c.id + '" title="Excluir">&times;</button>' +
+          '</div></div>';
+      }).join('') + '</div>' : '<div class="cl-empty">Nenhum cupom cadastrado ainda.</div>';
+      return toolbar + list;
+    }
+    function renderAchEnquetes(e) {
+      var items = e.achEnquetes || [];
+      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achenquetenovo="1">+ Nova enquete</button></div>';
+      var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(q) {
+        var respostas = [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean);
+        var st = q.status === 'enviada' ? pill('ok', 'Enviada') : pill('warn', 'Rascunho');
+        return '<div class="cl-item"><div><div class="m">' + esc(q.pergunta) + '</div><div class="s">' + respostas.map(function(r) { return esc(r); }).join(' · ') + '</div></div>' +
+          '<div class="act" style="display:flex;gap:6px;align-items:center;">' + st +
+          (q.status !== 'enviada' ? '<button type="button" class="cf-mini" data-achenqueteenviar="' + q.id + '">Enviar</button>' : '') +
+          '<button type="button" class="cf-mini" data-achenqueteedit="' + q.id + '">Editar</button>' +
+          '<button type="button" class="kcard-del" data-del="achEnquetes:' + q.id + '" title="Excluir">&times;</button>' +
+          '</div></div>';
+      }).join('') + '</div>' : '<div class="cl-empty">Nenhuma enquete criada ainda.</div>';
+      return toolbar + list;
     }
     function achadinhoCard(e, a) {
       var nCli = (a.clientesLiberados || []).length;
@@ -8120,6 +8160,18 @@
         { n: 'cupom', l: 'Cupom (opcional)' },
         { n: 'link', l: 'Seu link de afiliado', t: 'url', full: 1, placeholder: 'https://...' },
         { n: 'descricao', l: 'Descrição', t: 'textarea', full: 1 }] },
+      cupomAch: { title: 'Novo cupom', sub: 'Um cupom pra compartilhar nos grupos do WhatsApp.', list: 'achCupons', fields: [
+        { n: 'titulo', l: 'Título *', req: 1, full: 1, placeholder: 'Ex.: 20% off em toda a loja' },
+        { n: 'loja', l: 'Loja', optsFn: function() { return [['', 'Selecione']].concat(ACH_LOJAS_NOMES.map(function(nm) { return [nm, nm]; })); } },
+        { n: 'cupom', l: 'Código do cupom *', req: 1 },
+        { n: 'validade', l: 'Válido até', t: 'date' },
+        { n: 'link', l: 'Link (opcional)', t: 'url', full: 1, placeholder: 'https://...' }] },
+      enqueteAch: { title: 'Nova enquete', sub: 'Uma pergunta de múltipla escolha pra mandar pros grupos do WhatsApp.', list: 'achEnquetes', fields: [
+        { n: 'pergunta', l: 'Pergunta *', req: 1, full: 1 },
+        { n: 'resposta1', l: 'Resposta 1 *', req: 1 },
+        { n: 'resposta2', l: 'Resposta 2 *', req: 1 },
+        { n: 'resposta3', l: 'Resposta 3 (opcional)' },
+        { n: 'resposta4', l: 'Resposta 4 (opcional)' }] },
       tema: { title: 'Novo tema', sub: 'Uma proposta de pauta pro calendário editorial. O cliente vê e aprova.', list: 'temas', fields: [
         { n: 'titulo', l: 'Tema *', req: 1, full: 1, placeholder: 'Ex.: Quadril, Medicina do Esporte...' },
         { n: 'cliente', l: 'Cliente', optsFn: function(e) { return [['', 'Nenhum']].concat((e.clientes || []).map(function(c) { return [c.id, c.nome]; })); } },
@@ -8347,6 +8399,8 @@
       }
       if (curForm.list === 'temas' && !curEditRecord) { data.status = 'pendente'; }
       if (curForm.list === 'achadinhos' && !curEditRecord) { data.criadoEm = Date.now(); data.linkStatus = data.link ? 'nao_verificado' : ''; }
+      if (curForm.list === 'achCupons' && !curEditRecord) { data.criadoEm = Date.now(); data.status = 'ativo'; }
+      if (curForm.list === 'achEnquetes' && !curEditRecord) { data.criadoEm = Date.now(); data.status = 'rascunho'; }
       if (curForm.list === 'conteudos' && data.data && (!curEditRecord || !curEditRecord.calStatus)) { data.calStatus = 'pendente'; }
       if (curForm.list === '__processo') {
         var cd3 = (emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd3) return;
@@ -9606,6 +9660,35 @@
         }
       }
       else if (b.getAttribute('data-achcatfiltro') !== null) { cl.achCatFiltro = b.getAttribute('data-achcatfiltro') || ''; renderClient(); }
+      else if (b.getAttribute('data-achtab')) { cl.achTab = b.getAttribute('data-achtab'); renderClient(); }
+      else if (b.getAttribute('data-achnovo')) { openForm('achadinho'); }
+      else if (b.getAttribute('data-achcupomnovo')) { openForm('cupomAch'); }
+      else if (b.getAttribute('data-achcupomedit')) {
+        var cupomRec = (emp.achCupons || []).filter(function(x) { return x.id === b.getAttribute('data-achcupomedit'); })[0];
+        if (cupomRec) openForm('cupomAch', cupomRec);
+      }
+      else if (b.getAttribute('data-achcupomenviarsel')) {
+        var cupomSelIds = Array.from(document.querySelectorAll('[data-achcupomsel]:checked')).map(function(cb) { return cb.getAttribute('data-achcupomsel'); });
+        if (!cupomSelIds.length) { showToast('Selecione ao menos um cupom', ''); }
+        else {
+          (emp.achCupons || []).forEach(function(c) { if (cupomSelIds.indexOf(c.id) >= 0) c.status = 'usado'; });
+          persist(); renderClient();
+          showToast('Cupons enviados', cupomSelIds.length + ' cupom(ns) mandado(s) pros grupos configurados (simulação).');
+        }
+      }
+      else if (b.getAttribute('data-achenquetenovo')) { openForm('enqueteAch'); }
+      else if (b.getAttribute('data-achenqueteedit')) {
+        var enqRec = (emp.achEnquetes || []).filter(function(x) { return x.id === b.getAttribute('data-achenqueteedit'); })[0];
+        if (enqRec) openForm('enqueteAch', enqRec);
+      }
+      else if (b.getAttribute('data-achenqueteenviar')) {
+        var enqRec2 = (emp.achEnquetes || []).filter(function(x) { return x.id === b.getAttribute('data-achenqueteenviar'); })[0];
+        if (enqRec2) {
+          enqRec2.status = 'enviada'; enqRec2.enviadaEm = Date.now();
+          persist(); renderClient();
+          showToast('Enquete enviada', enqRec2.pergunta + ' foi pros grupos configurados (simulação).');
+        }
+      }
       else if (b.getAttribute('data-conectortoggle')) { openConectorDialog(b.getAttribute('data-conectortoggle')); }
       else if (b.getAttribute('data-airepview')) {
         var repMsgV = (emp.aiReportChat || [])[parseInt(b.getAttribute('data-airepview'), 10)];
