@@ -2473,9 +2473,8 @@
 
 <!-- =====================================================================
      ACESSO / ADMIN
-     Aberto pelo botão "Entrar" do site. Autenticação ainda é só um
-     placeholder (ADMIN_EMAIL / ADMIN_PASS no script) — troque pelo
-     fluxo real quando ele existir. Tudo aqui é visual: nada persiste.
+     Aberto pelo botão "Entrar" do site. Login do super admin autentica de
+     verdade via Supabase (auth.users + profiles.role) — ver script abaixo.
 ====================================================================== -->
 <div id="adminOverlay">
   <div id="loginScreen">
@@ -3217,6 +3216,7 @@
 ====================================================================== -->
 <div class="toast" id="toast"><b id="toastTitle">Pronto</b><span id="toastMsg"></span></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script>
   (function() {
     document.getElementById('leadForm').addEventListener('submit', function(e) {
@@ -3240,12 +3240,28 @@
 
   // ---------------------------------------------------------------------
   // admin access: opened by the "Entrar" button/link on the public site.
-  // Auth is a hardcoded placeholder (ADMIN_EMAIL / ADMIN_PASS) until the
-  // real access flow is built — replace this check then.
+  // Super admin autentica via Supabase (auth.users + profiles.role).
   // ---------------------------------------------------------------------
   (function() {
+    // Supabase: reservado para empresas/colaboradores/clientes (dados reais,
+    // isolados por RLS) — ver supabase_schema.sql. O super admin NÃO usa
+    // Supabase Auth: a senha dele vive só em variável de ambiente na Vercel,
+    // conferida por uma function serverless (api/admin-login.js), nunca no
+    // navegador.
+    var SUPA_URL = 'https://avfoowmhgaphojbpdkr.supabase.co';
+    var SUPA_ANON_KEY = 'sb_publishable_S8ZOFVHNjmI4j6r-nddY0g_1bpXXzhE';
+    var supa = window.supabase.createClient(SUPA_URL, SUPA_ANON_KEY);
+    // Mantido só pra checagem de e-mail duplicado em formulários abaixo.
     var ADMIN_EMAIL = 'admin@apexx.com';
-    var ADMIN_PASS = 'apexx2026';
+    function vercelAdminLogin(email, pass) {
+      return fetch('/api/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, pass: pass })
+      }).then(function(r) { return r.json(); }).then(function(data) {
+        return !!(data && data.ok);
+      }).catch(function() { return false; });
+    }
     var isLoggedIn = false;
     var currentAdmMember = null;
 
@@ -3330,15 +3346,7 @@
       if (loginRes === 'pending') { loginError.style.display = 'none'; openCriarSenhaDialog(); return; }
       if (loginRes === true) { loginError.style.display = 'none'; return; }
       var member = admTeam.filter(function(m) { return m.email === email && m.senha === pass && m.ativo !== false; })[0];
-      if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-        isLoggedIn = true;
-        currentAdmMember = null;
-        loginError.style.display = 'none';
-        loginScreen.style.display = 'none';
-        adminShell.classList.add('active');
-        applyAdmAccess();
-        salvarSessao({ tipo: 'admin' });
-      } else if (member) {
+      if (member) {
         isLoggedIn = true;
         currentAdmMember = member;
         loginError.style.display = 'none';
@@ -3346,9 +3354,21 @@
         adminShell.classList.add('active');
         applyAdmAccess();
         salvarSessao({ tipo: 'admmember', email: member.email });
-      } else {
-        loginError.style.display = 'block';
+        return;
       }
+      vercelAdminLogin(email, pass).then(function(ok) {
+        if (ok) {
+          isLoggedIn = true;
+          currentAdmMember = null;
+          loginError.style.display = 'none';
+          loginScreen.style.display = 'none';
+          adminShell.classList.add('active');
+          applyAdmAccess();
+          salvarSessao({ tipo: 'admin' });
+        } else {
+          loginError.style.display = 'block';
+        }
+      });
     });
     function applyAdmAccess() {
       var allowed = currentAdmMember ? currentAdmMember.acessos || [] : null;
