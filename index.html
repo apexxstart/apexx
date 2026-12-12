@@ -6630,6 +6630,74 @@
       }
       return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="180" height="180" style="background:#fff;border-radius:8px;">' + rects + '</svg>';
     }
+    // Conexao real do WhatsApp (QR Code / codigo por telefone) via o servidor
+    // dedicado em Apexx-WhatsApp (Baileys). O estado ao vivo (qr, pairingCode,
+    // status) fica em holder.waLive — nao e persistido, so a confirmacao final
+    // (crmConectado/crmConexaoTipo) vai pro localStorage via persist().
+    function waLiveState(holder) {
+      holder.waLive = holder.waLive || { modo: 'qr', status: 'idle', qr: null, pairingCode: null, numero: null, erro: null, polling: false };
+      return holder.waLive;
+    }
+    function waIniciarSessao(sid, holder, phone, onRender, onConectado) {
+      var lv = waLiveState(holder);
+      lv.status = 'gerando'; lv.erro = null; lv.qr = null; lv.pairingCode = null;
+      onRender();
+      fetch('/api/whatsapp-start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid, phone: phone }) })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (!data.ok) { lv.status = 'erro'; lv.erro = data.error || 'Falha ao iniciar.'; onRender(); return; }
+          waPollStatus(sid, holder, onRender, onConectado);
+        })
+        .catch(function() { lv.status = 'erro'; lv.erro = 'Não foi possível falar com o servidor do WhatsApp.'; onRender(); });
+    }
+    function waPollStatus(sid, holder, onRender, onConectado) {
+      var lv = waLiveState(holder);
+      if (lv.polling) return;
+      lv.polling = true;
+      (function tick() {
+        fetch('/api/whatsapp-status?empresaId=' + encodeURIComponent(sid)).then(function(r) { return r.json(); }).then(function(data) {
+          if (!data.ok) { lv.polling = false; lv.status = 'erro'; lv.erro = data.error || 'Falha ao consultar status.'; onRender(); return; }
+          lv.status = data.status;
+          if (data.qr) lv.qr = data.qr;
+          if (data.pairingCode) lv.pairingCode = data.pairingCode;
+          lv.numero = data.numero; lv.erro = data.error || null;
+          if (data.status === 'connected') { lv.polling = false; onRender(); if (onConectado) onConectado(data.numero); return; }
+          onRender();
+          setTimeout(tick, 2500);
+        }).catch(function() { setTimeout(tick, 4000); });
+      })();
+    }
+    function waDesconectar(sid, holder, onFeito) {
+      fetch('/api/whatsapp-disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid }) }).then(function() {
+        holder.waLive = null;
+        onFeito();
+      });
+    }
+    function waQrPainelHtml(holder, prefixo) {
+      var lv = waLiveState(holder);
+      var gerando = lv.status === 'gerando' || lv.status === 'connecting';
+      var modoToggle = '<div style="display:flex;gap:6px;margin-bottom:10px;">' +
+        '<button type="button" class="lst-ic-btn' + (lv.modo !== 'tel' ? ' on' : '') + '" data-' + prefixo + 'wamodo="qr">QR Code</button>' +
+        '<button type="button" class="lst-ic-btn' + (lv.modo === 'tel' ? ' on' : '') + '" data-' + prefixo + 'wamodo="tel">Código por telefone</button>' +
+        '</div>';
+      var corpo;
+      if (lv.modo === 'tel') {
+        corpo = '<label class="conect-field" style="text-align:left;"><span>Número com DDI e DDD</span><input type="text" id="' + prefixo + 'WaTelefone" placeholder="5511999999999" value="' + esc(holder.waTelDraft || '') + '"></label>' +
+          (lv.pairingCode ? '<div style="font:700 22px/1 \'IBM Plex Mono\',monospace;letter-spacing:3px;margin:14px 0;">' + esc(lv.pairingCode) + '</div><div class="cl-note">WhatsApp → Aparelhos conectados → Conectar com número de telefone. Digite esse código.</div>' :
+            (gerando ? '<div class="cl-note" style="margin-top:8px;">Gerando código…</div>' : '')) +
+          (lv.erro ? '<div class="cl-note" style="color:#D33;">' + esc(lv.erro) + '</div>' : '') +
+          '<button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" data-' + prefixo + 'wagerar="1"' + (gerando ? ' disabled' : '') + '>' + (lv.pairingCode ? 'Gerar novo código' : 'Gerar código') + '</button>';
+      } else {
+        corpo = (lv.qr ? '<img src="' + lv.qr + '" width="180" height="180" style="border-radius:8px;" alt="QR Code do WhatsApp">' :
+            '<div style="width:180px;height:180px;margin:0 auto;border-radius:8px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:12px;">' + (gerando ? 'Gerando…' : 'Clique em gerar') + '</div>') +
+          (lv.erro ? '<div class="cl-note" style="color:#D33;margin-top:8px;">' + esc(lv.erro) + '</div>' : '') +
+          '<button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" data-' + prefixo + 'wagerar="1"' + (gerando ? ' disabled' : '') + '>' + (lv.qr ? 'Gerar novo QR Code' : 'Gerar QR Code') + '</button>';
+      }
+      return '<div class="conect-card" style="text-align:center;">' +
+        '<div class="conect-nome">QR Code direto</div>' +
+        '<div class="cl-note" style="margin-bottom:10px;">Escaneia com o celular ou vincula pelo número.</div>' +
+        modoToggle + corpo + '</div>';
+    }
     function renderComercial(e) {
       e.crmCols = e.crmCols || crmSeedCols();
       e.crmLeads = e.crmLeads || [];
@@ -6647,15 +6715,15 @@
           var choiceExt = '<button type="button" class="conect-choice" data-crmconnectchoice="ext">' +
             '<div class="conect-ic">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 20) + '</div>' +
             '<div class="conect-nome">Pela extensão</div>' +
-            '<div class="cl-note">Instala no navegador e espelha seu WhatsApp Web. Depende do navegador ficar aberto.</div></button>';
+            '<div class="cl-note">Espelha seu WhatsApp Web no navegador.</div></button>';
           var choiceApi = '<button type="button" class="conect-choice" data-crmconnectchoice="api">' +
             '<div class="conect-ic">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 20) + '</div>' +
             '<div class="conect-nome">Direto com a Meta ' + pill('ok', 'Recomendado') + '</div>' +
-            '<div class="cl-note">API oficial do WhatsApp Business. Exige verificação da empresa no Meta Business e aprovação de modelo de mensagem, mas é estável e não corre risco de bloqueio.</div></button>';
+            '<div class="cl-note">API oficial do WhatsApp Business. Estável, mas exige aprovação da Meta.</div></button>';
           var choiceQr = '<button type="button" class="conect-choice" data-crmconnectchoice="qr">' +
             '<div class="conect-ic">' + svgIc('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/>', 20) + '</div>' +
             '<div class="conect-nome">QR Code direto</div>' +
-            '<div class="cl-note">Escaneia pelo celular, sem instalar nada. Usa o protocolo não-oficial do WhatsApp Web (ex.: Baileys) — mais rápido de ligar, mas fora dos Termos de Uso da Meta e com risco de o número ser bloqueado.</div></button>';
+            '<div class="cl-note">Escaneia com o celular ou vincula pelo número. Mais rápido, mas fora dos Termos da Meta.</div></button>';
           return '<div class="wa-connect-wrap"><div style="max-width:720px;width:100%;"><h3 style="text-align:center;margin-bottom:4px;">Conecte o WhatsApp</h3><div class="cl-note" style="text-align:center;margin-bottom:20px;">Escolha como prefere conectar. Pra uso contínuo e sem risco de bloqueio, prefira "Direto com a Meta".</div>' +
             '<div class="conect-grid" style="grid-template-columns:1fr 1fr 1fr;">' + choiceExt + choiceApi + choiceQr + '</div></div></div>';
         }
@@ -6689,15 +6757,7 @@
               '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" data-crmverificarapi="1"' + (stApi === 'checking' ? ' disabled' : '') + '>' + (stApi === 'checking' ? 'Verificando…' : 'Verificar credenciais') + '</button>' + checkBadge(stApi)) +
             '</div>';
         } else {
-          var stQr = cl.crmConnStatus.qr || 'idle';
-          painel = '<div class="conect-card" style="text-align:center;">' + waFakeQrSvg() +
-            '<div class="conect-nome">QR Code direto</div>' +
-            '<ol class="conect-steps"><li>Abra o WhatsApp no celular da empresa</li><li>Toque em Mais opções ⋮ (Android) ou Configurações (iPhone)</li><li>Toque em <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b></li><li>Aponte o celular pra esta tela pra capturar o código</li></ol>' +
-            '<div class="cl-note" style="margin:10px 0;">Essa tela é uma simulação. Na prática, esse caminho usa uma biblioteca não-oficial (ex.: Baileys) que fala diretamente com o protocolo do WhatsApp Web — sem passar pela extensão nem pela API oficial da Meta. Funciona e é rápido de ligar, mas não tem suporte da Meta e o número corre risco de bloqueio.</div>' +
-            (stQr === 'ok' ?
-              checkBadge('ok') + '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-crmconectarqr="1">Concluir conexão</button>' :
-              '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-crmverificarqr="1"' + (stQr === 'checking' ? ' disabled' : '') + '>' + (stQr === 'checking' ? 'Aguardando leitura…' : 'Simular leitura do QR') + '</button>' + checkBadge(stQr)) +
-            '</div>';
+          painel = waQrPainelHtml(cl, 'crm');
         }
         return '<div class="wa-connect-wrap"><div style="max-width:420px;width:100%;">' + backBtn + painel + '</div></div>';
       }
@@ -6740,7 +6800,8 @@
       var pipBtn = '<button type="button" class="lst-ic-btn" data-crmpipopen="1" title="Ver como pipeline/funil">' + svgIc('<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="16" rx="1"/><rect x="16" y="4" width="5" height="16" rx="1"/>', 12) + ' Pipeline</button>';
       var planBtn = '<button type="button" class="lst-ic-btn" data-crmplanopen="1" title="Planilha personalizada dos dados do atendimento">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>', 12) + ' Planilha</button>';
       var metrBtn = '<button type="button" class="lst-ic-btn crm-ai-tog' + (cl.crmMetricsOpen ? ' on' : '') + '" data-crmmetrics="1" title="Métricas básicas das conversas">' + svgIc('<path d="M3 3v18h18M7 15l4-5 3 3 5-7"/>', 12) + ' Métricas</button>';
-      var toolbar = '<div class="crm-wa-top">' + filtrosBtn + etapaBtn + pipBtn + planBtn + achBtn + agBtn + metrBtn + simBtn + iaBtn + '</div>';
+      var waDiscBtn = e.crmConexaoTipo === 'qr' ? '<button type="button" class="lst-ic-btn" data-crmwadesconectar="1" title="Desconectar o WhatsApp">Desconectar WhatsApp</button>' : '';
+      var toolbar = '<div class="crm-wa-top">' + filtrosBtn + etapaBtn + pipBtn + planBtn + achBtn + agBtn + metrBtn + simBtn + iaBtn + waDiscBtn + '</div>';
       var metricsHtml = cl.crmMetricsOpen ? crmMetricasHtml(leadsArrAll) : '';
       var searchHtml = '<div class="crm-list-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" id="crmSearch" placeholder="Buscar conversa…"></div>';
       var crmEmptyMsg = leadsArrAll.length ? 'Nenhuma conversa com esse filtro.' : 'Nenhuma conversa ainda. Use "Simular" pra receber uma mensagem de teste pelo WhatsApp.';
@@ -9150,16 +9211,30 @@
         showToast('WhatsApp conectado', 'Extensão ativa — as conversas chegam aqui automaticamente.');
         return;
       }
-      if (ev.target.closest('[data-crmverificarqr]')) {
-        cl.crmConnStatus = cl.crmConnStatus || { ext: 'idle', api: 'idle' };
-        cl.crmConnStatus.qr = 'checking'; renderClient();
-        setTimeout(function() { cl.crmConnStatus.qr = 'ok'; renderClient(); }, 1300);
+      var crmWaModo = ev.target.closest('[data-crmwamodo]');
+      if (crmWaModo) { waLiveState(cl).modo = crmWaModo.getAttribute('data-crmwamodo'); renderClient(); return; }
+      if (ev.target.closest('[data-crmwagerar]')) {
+        var lvCrm = waLiveState(cl);
+        var phoneCrm = null;
+        if (lvCrm.modo === 'tel') {
+          var telInpCrm = document.getElementById('crmWaTelefone');
+          cl.waTelDraft = telInpCrm ? telInpCrm.value.trim() : '';
+          if (!cl.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; }
+          phoneCrm = cl.waTelDraft;
+        }
+        waIniciarSessao('emp_' + cl.emp.id, cl, phoneCrm, renderClient, function(numero) {
+          cl.emp.crmConectado = true; cl.emp.crmConexaoTipo = 'qr'; cl.emp.crmQrNumero = numero || null; cl.crmConnStatus = null; cl.crmConnectChoice = ''; cl.waLive = null;
+          persist(); renderClient();
+          showToast('WhatsApp conectado', numero ? ('Número ' + numero + ' vinculado.') : 'Conexão direta ativa.');
+        });
         return;
       }
-      if (ev.target.closest('[data-crmconectarqr]')) {
-        cl.emp.crmConectado = true; cl.emp.crmConexaoTipo = 'qr'; cl.crmConnStatus = null;
-        persist(); renderClient();
-        showToast('WhatsApp conectado', 'Conexão direta por QR Code ativa.');
+      if (ev.target.closest('[data-crmwadesconectar]')) {
+        waDesconectar('emp_' + cl.emp.id, cl, function() {
+          cl.emp.crmConectado = false; cl.emp.crmConexaoTipo = null; cl.emp.crmQrNumero = null;
+          persist(); renderClient();
+          showToast('WhatsApp desconectado', '');
+        });
         return;
       }
       if (ev.target.closest('[data-crmextinstall]')) {
@@ -11698,15 +11773,15 @@
         var choiceExt = '<button type="button" class="conect-choice" data-exconnectchoice="ext">' +
           '<div class="conect-ic">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 20) + '</div>' +
           '<div class="conect-nome">Pela extensão</div>' +
-          '<div class="cl-note">Instala no seu navegador e espelha seu WhatsApp Web. Depende do navegador ficar aberto.</div></button>';
+          '<div class="cl-note">Espelha seu WhatsApp Web no navegador.</div></button>';
         var choiceApi = '<button type="button" class="conect-choice" data-exconnectchoice="api">' +
           '<div class="conect-ic">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 20) + '</div>' +
           '<div class="conect-nome">Direto com a Meta ' + pill('ok', 'Recomendado') + '</div>' +
-          '<div class="cl-note">API oficial do WhatsApp Business. Exige verificação no Meta Business, mas é estável e não corre risco de bloqueio.</div></button>';
+          '<div class="cl-note">API oficial do WhatsApp Business. Estável, mas exige aprovação da Meta.</div></button>';
         var choiceQr = '<button type="button" class="conect-choice" data-exconnectchoice="qr">' +
           '<div class="conect-ic">' + svgIc('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/>', 20) + '</div>' +
           '<div class="conect-nome">QR Code direto</div>' +
-          '<div class="cl-note">Escaneia pelo celular, sem instalar nada. Usa o protocolo não-oficial do WhatsApp Web — mais rápido de ligar, mas com risco de o número ser bloqueado.</div></button>';
+          '<div class="cl-note">Escaneia com o celular ou vincula pelo número. Mais rápido, mas fora dos Termos da Meta.</div></button>';
         return '<div class="wa-connect-wrap"><div style="max-width:720px;width:100%;"><h3 style="text-align:center;margin-bottom:4px;">Conecte o WhatsApp</h3><div class="cl-note" style="text-align:center;margin-bottom:20px;">Escolha como prefere conectar. Pra uso contínuo e sem risco de bloqueio, prefira "Direto com a Meta".</div>' +
           '<div class="conect-grid" style="grid-template-columns:1fr 1fr 1fr;">' + choiceExt + choiceApi + choiceQr + '</div></div></div>';
       }
@@ -11740,15 +11815,7 @@
             '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" data-exverificarapi="1"' + (stApi === 'checking' ? ' disabled' : '') + '>' + (stApi === 'checking' ? 'Verificando…' : 'Verificar credenciais') + '</button>' + checkBadge(stApi)) +
           '</div>';
       } else {
-        var stQr = ex.crmConnStatus.qr || 'idle';
-        painel = '<div class="conect-card" style="text-align:center;">' + waFakeQrSvg() +
-          '<div class="conect-nome">QR Code direto</div>' +
-          '<ol class="conect-steps"><li>Abra o WhatsApp no seu celular</li><li>Toque em Mais opções ⋮ (Android) ou Configurações (iPhone)</li><li>Toque em <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b></li><li>Aponte o celular pra esta tela pra capturar o código</li></ol>' +
-          '<div class="cl-note" style="margin:10px 0;">Essa tela é uma simulação.</div>' +
-          (stQr === 'ok' ?
-            checkBadge('ok') + '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-exconectarqr="1">Concluir conexão</button>' :
-            '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-exverificarqr="1"' + (stQr === 'checking' ? ' disabled' : '') + '>' + (stQr === 'checking' ? 'Aguardando leitura…' : 'Simular leitura do QR') + '</button>' + checkBadge(stQr)) +
-          '</div>';
+        painel = waQrPainelHtml(ex, 'ex');
       }
       return '<div class="wa-connect-wrap"><div style="max-width:420px;width:100%;">' + backBtn + painel + '</div></div>';
     }
@@ -11759,7 +11826,8 @@
       c.crmLeadsOwn = c.crmLeadsOwn || [];
       var leads = c.crmLeadsOwn;
       var simBtn = '<button type="button" class="lst-ic-btn" data-exsimreceive="1" title="Simular um cliente mandando mensagem pelo WhatsApp">' + svgIc('<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5Z"/>', 12) + ' Simular</button>';
-      var toolbar = '<div class="crm-wa-top">' + simBtn + '<div style="margin-left:auto;"><button type="button" class="btn btn-primary" data-exnewcontact="1" style="height:26px;box-sizing:border-box;padding:0 12px;font-size:12px;">+ Novo contato</button></div></div>';
+      var exWaDiscBtn = c.crmConexaoTipo === 'qr' ? '<button type="button" class="lst-ic-btn" data-exwadesconectar="1" title="Desconectar o WhatsApp">Desconectar WhatsApp</button>' : '';
+      var toolbar = '<div class="crm-wa-top">' + simBtn + exWaDiscBtn + '<div style="margin-left:auto;"><button type="button" class="btn btn-primary" data-exnewcontact="1" style="height:26px;box-sizing:border-box;padding:0 12px;font-size:12px;">+ Novo contato</button></div></div>';
       var searchHtml = '<div class="crm-list-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" id="exCrmSearch" placeholder="Buscar conversa…"></div>';
       var listHtml = '<div class="crm-list-col">' + searchHtml + '<div class="crm-list-scroll" id="exCrmBoard">' + (leads.length ? leads.map(function(l) { return exCrmListRow(l); }).join('') : '<div class="crm-list-empty">Nenhuma conversa ainda.</div>') + '</div></div>';
       var sel = leads.filter(function(l) { return l.id === ex.crmSel; })[0];
@@ -12188,16 +12256,29 @@
         showToast('WhatsApp conectado', 'Extensão ativa — suas conversas chegam aqui automaticamente.');
         return;
       }
-      if (b.getAttribute('data-exverificarqr')) {
-        ex.crmConnStatus = ex.crmConnStatus || { ext: 'idle', api: 'idle' };
-        ex.crmConnStatus.qr = 'checking'; renderExternal();
-        setTimeout(function() { ex.crmConnStatus.qr = 'ok'; renderExternal(); }, 1300);
+      if (b.getAttribute('data-exwamodo')) { waLiveState(ex).modo = b.getAttribute('data-exwamodo'); renderExternal(); return; }
+      if (b.getAttribute('data-exwagerar')) {
+        var lvEx = waLiveState(ex);
+        var phoneEx = null;
+        if (lvEx.modo === 'tel') {
+          var telInpEx = document.getElementById('exWaTelefone');
+          ex.waTelDraft = telInpEx ? telInpEx.value.trim() : '';
+          if (!ex.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; }
+          phoneEx = ex.waTelDraft;
+        }
+        waIniciarSessao('emp_' + ex.emp.id + '_cli_' + ex.cli.id, ex, phoneEx, renderExternal, function(numero) {
+          ex.cli.crmConectado = true; ex.cli.crmConexaoTipo = 'qr'; ex.cli.crmQrNumero = numero || null; ex.crmConnStatus = null; ex.crmConnectChoice = ''; ex.waLive = null;
+          persist(); renderExternal();
+          showToast('WhatsApp conectado', numero ? ('Número ' + numero + ' vinculado.') : 'Conexão direta ativa.');
+        });
         return;
       }
-      if (b.getAttribute('data-exconectarqr')) {
-        ex.cli.crmConectado = true; ex.cli.crmConexaoTipo = 'qr'; ex.crmConnStatus = null; ex.crmConnectChoice = '';
-        persist(); renderExternal();
-        showToast('WhatsApp conectado', 'Conexão direta por QR Code ativa.');
+      if (b.getAttribute('data-exwadesconectar')) {
+        waDesconectar('emp_' + ex.emp.id + '_cli_' + ex.cli.id, ex, function() {
+          ex.cli.crmConectado = false; ex.cli.crmConexaoTipo = null; ex.cli.crmQrNumero = null;
+          persist(); renderExternal();
+          showToast('WhatsApp desconectado', '');
+        });
         return;
       }
       if (b.getAttribute('data-exverificarapi')) {
