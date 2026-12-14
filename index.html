@@ -1266,6 +1266,21 @@
   .ach-plat-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--grafite-dim); flex-shrink: 0; }
   .ach-plat-chip.on { color: var(--papel); }
   .ach-plat-chip.on .dot { background: #5FC97F; }
+  .ach-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+  .ach-main { min-width: 0; }
+  .ach-side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ach-side-sec { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .ach-side-t { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--grafite-dim); margin: 0 0 10px; }
+  .ach-side-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--grafite); }
+  .ach-side-row:last-child { margin-bottom: 0; }
+  .ach-row { display: flex; align-items: center; gap: 12px; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 13px; }
+  .ach-row:hover { border-color: var(--pico); }
+  .ach-row-thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--zenite-3); background-size: cover; background-position: center; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 8.5px; color: var(--grafite-dim); text-align: center; overflow: hidden; line-height: 1.2; }
+  .ach-row-body { flex: 1; min-width: 0; }
+  .ach-row-body .m { font-size: 13px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ach-row-body .s { font-size: 11.5px; color: var(--grafite-dim); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ach-row-act { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+  @media (max-width: 960px) { .ach-layout { grid-template-columns: 1fr; } .ach-side { position: static; } }
   @keyframes connSpin { to { transform: rotate(360deg); } }
   .conect-conta { font-size: 11px; color: #5FC97F; margin-top: 6px; }
   .drv-preview-box { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 880px; height: 86vh; display: flex; flex-direction: column; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
@@ -5454,6 +5469,7 @@
       e.achadinhos = e.achadinhos || [];
       e.achCupons = e.achCupons || [];
       e.achEnquetes = e.achEnquetes || [];
+      e.achFila = e.achFila || [];
       e.conectores = e.conectores || {};
       cl.achTab = cl.achTab || 'ofertas';
       var backBtn = '<button type="button" class="lst-ic-btn" data-crmachback="1" title="Voltar pra Conversas">‹ Conversas</button>';
@@ -5464,10 +5480,6 @@
       var topo = '<div class="crm-wa-top">' + backBtn + '</div>' + achTabBar;
       if (cl.achTab === 'cupons') return topo + renderAchCupons(e);
       if (cl.achTab === 'enquetes') return topo + renderAchEnquetes(e);
-      var items = e.achadinhos;
-      var hojeIso = isoOf(new Date());
-      var hojeCount = items.filter(function(a) { return a.criadoEm && isoOf(new Date(a.criadoEm)) === hojeIso; }).length;
-      var categorias = Array.from(new Set(items.map(function(a) { return a.categoria; }).filter(Boolean)));
       e.achCanais = e.achCanais || [];
       var canaisStrip = '<div class="ach-plat-strip">' +
         '<span class="ach-plat-lbl">Canais de referência</span>' +
@@ -5476,14 +5488,105 @@
         }).join('') : '<span class="crm-contact-dim">Nenhum canal cadastrado ainda</span>') + '</div>' +
         '<button type="button" class="cf-mini" data-achradartoggle="1" style="margin-left:auto;">Gerenciar canais</button>' +
         '</div>';
-      var toolbar = topo + '<div class="crm-wa-top">' + (hojeCount ? '<span class="cl-note" style="margin:0;"><b>+' + hojeCount + ' achadinho(s) hoje.</b></span>' : '') + '<button type="button" class="btn btn-primary" data-achnovo="1" style="margin-left:' + (hojeCount ? '8px' : '0') + ';">+ Novo achadinho</button><div style="margin-left:auto;display:flex;gap:8px;">' +
-        '<button type="button" class="btn-ghost' + (e.achRadar && e.achRadar.ativo ? ' on' : '') + '" data-achradartoggle="1">' + svgIc('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 12) + ' Radar automático' + (e.achRadar && e.achRadar.ativo ? ' · ligado' : '') + '</button></div></div>' +
-        canaisStrip +
-        (cl.achRadarOpen ? achRadarPanelHtml(e) : '') +
-        (categorias.length ? '<div class="crm-filter-tabs" style="margin-bottom:12px;"><button type="button" class="crm-filter-tab' + (!cl.achCatFiltro ? ' active' : '') + '" data-achcatfiltro="">Todas as categorias</button>' + categorias.map(function(c) { return '<button type="button" class="crm-filter-tab' + (cl.achCatFiltro === c ? ' active' : '') + '" data-achcatfiltro="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : '');
-      var filtered = cl.achCatFiltro ? items.filter(function(a) { return a.categoria === cl.achCatFiltro; }) : items;
-      var grid = filtered.length ? '<div class="ig-grid">' + filtered.map(function(a) { return achadinhoCard(e, a); }).join('') + '</div>' : '<div class="cl-empty">Nenhum achadinho ' + (cl.achCatFiltro ? 'nessa categoria' : 'cadastrado ainda') + '.</div>';
-      return toolbar + grid;
+      var toolbarTop = topo + canaisStrip + (cl.achRadarOpen ? achCanaisEditorHtml(e) : '');
+      cl.achSubTab = cl.achSubTab || 'verificar';
+      var filaAguardando = e.achFila.filter(function(it) { return it.status === 'fila'; });
+      var filaAgendada = e.achFila.filter(function(it) { return it.status === 'agendada'; });
+      var subTabs = [['verificar', 'Verificar', filaAguardando.length], ['agendada', 'Na fila', filaAgendada.length], ['publicados', 'Publicados', e.achadinhos.length]];
+      var subTabBar = '<div class="crm-filter-tabs" style="margin-bottom:10px;">' + subTabs.map(function(t) {
+        return '<button type="button" class="crm-filter-tab' + (cl.achSubTab === t[0] ? ' active' : '') + '" data-achsubtab="' + t[0] + '">' + t[1] + ' ' + t[2] + '</button>';
+      }).join('') + '</div>';
+      var now = Date.now();
+      e.achFila.forEach(function(it) { it.atrasada = it.status === 'fila' && it.prazoEnvio < now; });
+      var rows;
+      if (cl.achSubTab === 'publicados') {
+        var categorias = Array.from(new Set(e.achadinhos.map(function(a) { return a.categoria; }).filter(Boolean)));
+        var filtered = cl.achCatFiltro ? e.achadinhos.filter(function(a) { return a.categoria === cl.achCatFiltro; }) : e.achadinhos;
+        rows = (categorias.length ? '<div class="crm-filter-tabs" style="margin-bottom:10px;"><button type="button" class="crm-filter-tab' + (!cl.achCatFiltro ? ' active' : '') + '" data-achcatfiltro="">Todas as categorias</button>' + categorias.map(function(c) { return '<button type="button" class="crm-filter-tab' + (cl.achCatFiltro === c ? ' active' : '') + '" data-achcatfiltro="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : '') +
+          (filtered.length ? '<div class="cl-list">' + filtered.map(function(a) { return achadinhoRowHtml(a); }).join('') + '</div>' : '<div class="cl-empty">Nenhum achadinho ' + (cl.achCatFiltro ? 'nessa categoria' : 'publicado ainda') + '.</div>');
+      } else {
+        var filaMostra = (cl.achSubTab === 'agendada' ? filaAgendada : filaAguardando).slice().sort(function(a, b) { return b.encontradoEm - a.encontradoEm; });
+        rows = filaMostra.length ? ('<div class="cl-list">' + filaMostra.map(function(it) { return achFilaRowHtml(it); }).join('') + '</div>') : ('<div class="cl-empty">' + (cl.achSubTab === 'agendada' ? 'Nada agendado agora.' : 'Nenhuma oferta pra verificar agora.') + '</div>');
+      }
+      var main = '<div class="ach-main">' + subTabBar + rows + '</div>';
+      var side = '<div class="ach-side">' + achSidePanelHtml(e) + '</div>';
+      var hojeIso = isoOf(new Date());
+      var hojeCount = e.achadinhos.filter(function(a) { return a.criadoEm && isoOf(new Date(a.criadoEm)) === hojeIso; }).length;
+      var acoes = '<div class="crm-wa-top">' + (hojeCount ? '<span class="cl-note" style="margin:0;"><b>+' + hojeCount + ' achadinho(s) hoje.</b></span>' : '') + '<button type="button" class="btn btn-primary" data-achnovo="1" style="margin-left:' + (hojeCount ? '8px' : '0') + ';">+ Novo achadinho</button></div>';
+      return toolbarTop + acoes + '<div class="ach-layout">' + main + side + '</div>';
+    }
+    function achadinhoRowHtml(a) {
+      var nCli = (a.clientesLiberados || []).length;
+      var nGrp = (a.gruposEnviados || []).length;
+      var st = ACH_LINK_STATUS[a.linkStatus] || null;
+      return '<div class="ach-row">' +
+        (a.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + a.foto + '\');"></div>' : '<div class="ach-row-thumb">' + (a.categoria ? esc(a.categoria) : 'sem foto') + '</div>') +
+        '<div class="ach-row-body"><div class="m">' + esc(a.titulo) + '</div><div class="s">' + (a.preco ? esc(a.preco) + ' · ' : '') + (a.cupom ? 'Cupom ' + esc(a.cupom) + ' · ' : '') + (nGrp ? 'enviado a ' + nGrp + ' grupo(s)' : (nCli ? nCli + ' cliente(s) liberado(s)' : 'não enviado ainda')) + '</div></div>' +
+        (st ? pill(st[0], st[1]) : '') +
+        '<div class="ach-row-act">' +
+        (a.link ? '<button type="button" class="cf-mini" data-achverificar="' + a.id + '" title="Verificar se o link ainda está ativo">Verificar link</button>' : '') +
+        '<button type="button" class="cf-mini" data-achedit="' + a.id + '" title="Editar">' + svgIc('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 12) + '</button>' +
+        '<button type="button" class="cf-mini" data-achshare="' + a.id + '" title="Compartilhar">' + svgIc('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-3.9M8.6 13.5l6.8 3.9"/>', 12) + '</button>' +
+        '<button type="button" class="kcard-del" data-del="achadinhos:' + a.id + '" title="Excluir">&times;</button>' +
+        '</div></div>';
+    }
+    function achFilaRowHtml(it) {
+      var badge = it.status === 'agendada' ? pill('ok', 'Agendada') : (it.atrasada ? pill('bad', 'Atrasada') : pill('warn', 'Aguardando'));
+      return '<div class="ach-row">' +
+        (it.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + it.foto + '\');"></div>' : '<div class="ach-row-thumb">sem foto</div>') +
+        '<div class="ach-row-body"><div class="m">' + esc(it.titulo) + '</div><div class="s">' + esc(it.textoCanal || '') + ' · desconto ' + it.desconto + '% · achada ' + fmtDataHora(it.encontradoEm) + '</div></div>' +
+        badge +
+        '<div class="ach-row-act">' +
+        (it.status === 'agendada' ? '' : '<button type="button" class="cf-mini" data-achfilaenviar="' + it.id + '">Verificar e agendar</button>') +
+        '<button type="button" class="cf-mini" data-achfiladescartar="' + it.id + '">Descartar</button>' +
+        '</div></div>';
+    }
+    function achCanaisEditorHtml(e) {
+      var canais = e.achCanais || [];
+      var canaisHtml = (canais.length ? '<div class="td-mem-list" style="margin-bottom:8px;">' + canais.map(function(cn) {
+        return '<div class="td-mem-row" style="display:flex;align-items:center;gap:8px;"><span style="flex:1;">' + esc(cn.nome) + ' <span class="crm-contact-dim">· ' + esc(cn.link || '') + '</span></span><button type="button" class="cf-mini" data-achcanalrm="' + cn.id + '">Remover</button></div>';
+      }).join('') + '</div>' : '<div class="cl-note" style="margin:0 0 8px;">Nenhum canal cadastrado. Adicione os perfis/canais do WhatsApp que já divulgam achadinhos — o radar lê as publicações deles.</div>') +
+        '<div class="app-dialog-btns" style="justify-content:flex-start;margin:0;">' +
+        '<input type="text" class="app-dialog-input" id="achCanalNome" placeholder="Nome do canal" style="margin:0;flex:1 1 140px;">' +
+        '<input type="text" class="app-dialog-input" id="achCanalLink" placeholder="Link do canal no WhatsApp" style="margin:0;flex:1 1 180px;">' +
+        '<button type="button" class="btn-ghost" id="achCanalAdd">+ Canal</button></div>';
+      return '<div class="conect-card" style="margin-bottom:12px;">' + canaisHtml + '</div>';
+    }
+    function achSidePanelHtml(e) {
+      e.achRadar = e.achRadar || achRadarDefaults();
+      var r = e.achRadar;
+      var grupos = e.whatsappGrupos || [];
+      var gruposHtml = grupos.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + grupos.map(function(g) {
+        var checked = (r.destinos || []).indexOf(g.id) >= 0;
+        return '<label class="lst-qf-pill' + (checked ? ' on' : '') + '" style="cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + ' style="display:none;">' + esc(g.nome) + (g.espelhoDe ? ' ·esp' : '') + '</label>';
+      }).join('') + '</div>' : '<div class="cl-note" style="margin:0;">Cadastre grupos do WhatsApp (botão Compartilhar de um achadinho → "+ Grupo").</div>';
+      var categoriasExistentes = Array.from(new Set((e.achadinhos || []).map(function(a) { return a.categoria; }).filter(Boolean)));
+      var catPillsHtml = categoriasExistentes.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + categoriasExistentes.map(function(c) {
+        return '<button type="button" class="lst-qf-pill' + (cl.achCatFiltro === c ? ' on' : '') + '" data-achcatfiltro="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('') + '</div>' : '<div class="cl-note" style="margin:0;">Categorias aparecem aqui conforme você cadastra achadinhos.</div>';
+      return '' +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">Radar automático</div>' +
+        '<button type="button" class="' + (r.ativo ? 'btn btn-primary' : 'btn-ghost') + '" style="width:100%;margin-bottom:8px;" data-achradartoggleativo="1">' + (r.ativo ? '● Ligado — lendo os canais' : '○ Desligado') + '</button>' +
+        '<label style="font-size:11.5px;">Desconto mínimo pra considerar (%)<input type="number" id="achRadarDesconto" value="' + r.descontoMin + '" min="0" max="90"></label>' +
+        '<label style="font-size:11.5px;">Prazo pra verificar antes de "atrasada" (min)<input type="number" id="achRadarSla" value="' + r.slaMin + '" min="1"></label>' +
+        '</div>' +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">Categorias</div>' + catPillsHtml +
+        '</div>' +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">Grupos de destino</div>' + gruposHtml +
+        '</div>' +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">Texto do disparo</div>' +
+        '<textarea id="achRadarTexto" rows="3" style="margin:0;" placeholder="{titulo} {preco} {cupom} {link}">' + esc(r.textoModelo) + '</textarea>' +
+        '</div>' +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">Extensão Apexx</div>' +
+        '<input type="text" id="achExtensaoId" value="' + esc(e.achExtensaoId || '') + '" placeholder="ID da extensão (chrome://extensions)">' +
+        '<div class="cl-note" style="margin:8px 0 0;">Envio de verdade pela extensão instalada no Chrome — sem servidor, sem custo.</div>' +
+        '</div>' +
+        '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
     }
     function renderAchCupons(e) {
       var items = e.achCupons || [];
@@ -5514,23 +5617,6 @@
           '</div></div>';
       }).join('') + '</div>' : '<div class="cl-empty">Nenhuma enquete criada ainda.</div>';
       return toolbar + list;
-    }
-    function achadinhoCard(e, a) {
-      var nCli = (a.clientesLiberados || []).length;
-      var nGrp = (a.gruposEnviados || []).length;
-      var st = ACH_LINK_STATUS[a.linkStatus] || null;
-      return '<div class="ig-card">' +
-        (a.foto ? '<div class="ig-media" style="background-image:url(\'' + a.foto + '\');background-size:cover;background-position:center;"><span></span></div>' : '<div class="ig-media"><span>' + (a.categoria ? esc(a.categoria) : 'Sem imagem') + '</span></div>') +
-        '<div class="ig-foot"><div><div class="m">' + esc(a.titulo) + '</div><div class="s">' + (a.preco ? esc(a.preco) + ' · ' : '') + (nCli ? nCli + ' cliente(s) liberado(s)' : 'Não compartilhado ainda') + (nGrp ? ' · enviado a ' + nGrp + ' grupo(s)' : '') + '</div>' +
-        (a.cupom ? '<div class="s">Cupom: <b>' + esc(a.cupom) + '</b></div>' : '') +
-        (a.link ? '<div class="s" style="margin-top:4px;display:flex;align-items:center;gap:6px;">' + (st ? pill(st[0], st[1]) : '') + (a.ultimaVerificacao ? '<span class="crm-contact-dim">verificado ' + fmtDataHora(a.ultimaVerificacao) + '</span>' : '') + '</div>' : '') +
-        '</div>' +
-        '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-        (a.link ? '<button type="button" class="cf-mini" data-achverificar="' + a.id + '" title="Verificar se o link ainda está ativo">Verificar link</button>' : '') +
-        '<button type="button" class="cf-mini" data-achedit="' + a.id + '" title="Editar">' + svgIc('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 12) + '</button>' +
-        '<button type="button" class="cf-mini" data-achshare="' + a.id + '" title="Compartilhar">' + svgIc('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-3.9M8.6 13.5l6.8 3.9"/>', 12) + '</button>' +
-        '<button type="button" class="kcard-del" data-del="achadinhos:' + a.id + '" title="Excluir">&times;</button>' +
-        '</div></div>';
     }
     // ===================== RADAR AUTOMÁTICO DE ACHADINHOS =====================
     // Lê os canais de referência cadastrados (achCanalScanSimular) em intervalos
@@ -5657,56 +5743,6 @@
     }
     function achRadarStop(e) {
       if (achRadarTimers[e.id]) { clearInterval(achRadarTimers[e.id]); delete achRadarTimers[e.id]; }
-    }
-    function achRadarPanelHtml(e) {
-      e.achRadar = e.achRadar || achRadarDefaults();
-      e.achFila = e.achFila || [];
-      var r = e.achRadar;
-      var grupos = e.whatsappGrupos || [];
-      var now = Date.now();
-      e.achFila.forEach(function(it) { it.atrasada = it.status === 'fila' && it.prazoEnvio < now; });
-      var filaOrdenada = e.achFila.slice().sort(function(a, b) { return b.encontradoEm - a.encontradoEm; });
-      var filaHtml = filaOrdenada.length ? '<div class="cl-list" style="margin-top:8px;">' + filaOrdenada.map(function(it) {
-        var badge = it.status === 'agendada' ? pill('ok', 'Agendada') : (it.atrasada ? pill('bad', 'Atrasada') : pill('warn', 'Aguardando verificação'));
-        return '<div class="cl-item"><div><div class="m">' + esc(it.titulo) + '</div><div class="s">' + esc(it.textoCanal || '') + ' · desconto ' + it.desconto + '% · achada ' + fmtDataHora(it.encontradoEm) + '</div></div>' +
-          '<div class="act" style="display:flex;gap:6px;align-items:center;">' + badge +
-          (it.status === 'agendada' ? '' : '<button type="button" class="cf-mini" data-achfilaenviar="' + it.id + '">Verificar e agendar</button>') +
-          '<button type="button" class="cf-mini" data-achfiladescartar="' + it.id + '">Descartar</button>' +
-          '</div></div>';
-      }).join('') + '</div>' : '<div class="cl-empty">Nenhuma oferta na fila agora.</div>';
-      var canais = e.achCanais || [];
-      var canaisHtml = (canais.length ? '<div class="td-mem-list" style="margin-bottom:8px;">' + canais.map(function(cn) {
-        return '<div class="td-mem-row" style="display:flex;align-items:center;gap:8px;"><span style="flex:1;">' + esc(cn.nome) + ' <span class="crm-contact-dim">· ' + esc(cn.link || '') + '</span></span><button type="button" class="cf-mini" data-achcanalrm="' + cn.id + '">Remover</button></div>';
-      }).join('') + '</div>' : '<div class="cl-note" style="margin:0 0 8px;">Nenhum canal cadastrado. Adicione os perfis/canais do WhatsApp que já divulgam achadinhos — o radar lê as publicações deles.</div>') +
-        '<div class="app-dialog-btns" style="justify-content:flex-start;margin:0;">' +
-        '<input type="text" class="app-dialog-input" id="achCanalNome" placeholder="Nome do canal" style="margin:0;flex:1 1 140px;">' +
-        '<input type="text" class="app-dialog-input" id="achCanalLink" placeholder="Link do canal no WhatsApp" style="margin:0;flex:1 1 180px;">' +
-        '<button type="button" class="btn-ghost" id="achCanalAdd">+ Canal</button></div>';
-      var gruposHtml = grupos.length ? grupos.map(function(g) {
-        var checked = (r.destinos || []).indexOf(g.id) >= 0;
-        var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
-        return '<div class="td-mem-row" style="display:flex;align-items:center;gap:8px;"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + '>' + esc(g.nome) + (g.espelhoDe ? ' <span class="crm-contact-dim">· espelho</span>' : '') + '</label><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select></div>';
-      }).join('') : '<div class="cl-note" style="margin:0;">Cadastre grupos do WhatsApp (botão "Compartilhar" de um achadinho → "+ Grupo") pra defini-los aqui como destino.</div>';
-      return '<div class="conect-card cf" style="margin-bottom:14px;">' +
-        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">' +
-        '<button type="button" class="' + (r.ativo ? 'btn btn-primary' : 'btn-ghost') + '" data-achradartoggleativo="1">' + (r.ativo ? '● Radar ligado' : '○ Radar desligado') + '</button>' +
-        '<div class="cl-note" style="margin:0;flex:1 1 220px;">Com o radar ligado, o Apexx lê os canais de referência sozinho' + (r.ativo ? ' — rodando agora.' : '.') + ' Toda publicação encontrada entra na fila: o preço e o link de afiliado são sempre conferidos por uma pessoa antes de enviar.</div>' +
-        '</div>' +
-        '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin:0 0 6px;text-transform:uppercase;">Canais de referência</div>' +
-        canaisHtml +
-        '<div class="cf-grid" style="margin-top:12px;">' +
-        '<label>Desconto mínimo pra considerar (%)<input type="number" id="achRadarDesconto" value="' + r.descontoMin + '" min="0" max="90"></label>' +
-        '<label>Prazo pra verificar antes de virar "atrasada" (min)<input type="number" id="achRadarSla" value="' + r.slaMin + '" min="1"></label>' +
-        '<label class="full">Texto do disparo (use {titulo} {preco} {cupom} {link})<textarea id="achRadarTexto" rows="3">' + esc(r.textoModelo) + '</textarea></label>' +
-        '<label class="full">ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(e.achExtensaoId || '') + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
-        '</div>' +
-        '<div class="cl-note" style="margin:0 0 10px;">O envio de verdade acontece pela extensão Apexx instalada no Chrome (o mesmo WhatsApp Web que você já usa) — sem servidor, sem custo. Precisa do Chrome aberto com a extensão e o WhatsApp Web logados.</div>' +
-        '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin:12px 0 6px;text-transform:uppercase;">Grupos/canais de destino (com espelhamento)</div>' +
-        gruposHtml +
-        '<button type="button" class="btn btn-primary" data-achradarsave="1" style="margin-top:12px;">Salvar configuração do radar</button>' +
-        '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin:16px 0 6px;text-transform:uppercase;">Fila pra verificar</div>' +
-        filaHtml +
-        '</div>';
     }
     // "Verificado": exige que a pessoa confira o preço real e cole o link de afiliado
     // dela (nunca o link do canal de referência) antes de deixar enviar — é essa checagem
@@ -8513,11 +8549,16 @@
         var optMods = (e.mods || []).filter(function(m) { return m !== 'achadinhos'; });
         var mods = alwaysOn.concat(driveOn ? ['drive'] : []).concat(isAdm() ? optMods : optMods.filter(function(m) { return (cl.user.acessos || []).indexOf(m) >= 0; })).concat(relatoriosOn ? ['relatoriosia'] : []).concat(achadinhosOn ? ['achadinhos'] : []);
         var modsExpanded = [];
+        // Pipeline/Agendamentos/Planilha saem do menu lateral: já tem botão pra abrir
+        // cada um de dentro de Conversas (pipBtn/agBtn/planBtn) — item repetido no menu.
+        // Continuam existindo como view (pra esses botões funcionarem), só não aparecem
+        // na navegação lateral: entram em keys mas são filtrados fora de navKeys.
         mods.forEach(function(m) { if (m === 'comercial') modsExpanded.push('comercial', 'crmPipeline', 'crmAutom', 'crmAgenda', 'crmPlanilha'); else modsExpanded.push(m); });
         keys = head1.concat(modsExpanded).concat(tail);
       }
       if (keys.indexOf(cl.view) < 0) cl.view = keys[0];
-      var navKeys = keys.filter(function(k) { return k !== 'configuracoes'; });
+      var subViewsOcultas = ['crmPipeline', 'crmAgenda', 'crmPlanilha'];
+      var navKeys = keys.filter(function(k) { return k !== 'configuracoes' && subViewsOcultas.indexOf(k) < 0; });
       document.getElementById('clNav').innerHTML = renderGroupedNav(navKeys, cl.view, SB_SECTION, IC, TITLES, NAV_LOCK, NAV_DOT, cl.collapsedSec || (cl.collapsedSec = {}));
       document.getElementById('clTitle').textContent = TITLES[cl.view];
       if (cl.view === 'conteudo' && cl._lastView !== 'conteudo') cl.contFiltro = { cliente: null };
@@ -8804,7 +8845,7 @@
         eAd.achRadar.destinos = eAd.achRadar.destinos || [];
         if (achDestCb.checked) { if (eAd.achRadar.destinos.indexOf(gidAd) < 0) eAd.achRadar.destinos.push(gidAd); }
         else { eAd.achRadar.destinos = eAd.achRadar.destinos.filter(function(x) { return x !== gidAd; }); }
-        persist();
+        persist(); renderClient();
         return;
       }
       var achEspelhoSel = ev.target.closest('[data-achradespelho]');
@@ -9710,6 +9751,7 @@
         }
       }
       else if (b.getAttribute('data-achcatfiltro') !== null) { cl.achCatFiltro = b.getAttribute('data-achcatfiltro') || ''; renderClient(); }
+      else if (b.getAttribute('data-achsubtab')) { cl.achSubTab = b.getAttribute('data-achsubtab'); renderClient(); }
       else if (b.getAttribute('data-achtab')) { cl.achTab = b.getAttribute('data-achtab'); renderClient(); }
       else if (b.getAttribute('data-achnovo')) { openForm('achadinho'); }
       else if (b.getAttribute('data-achcupomnovo')) { openForm('cupomAch'); }
