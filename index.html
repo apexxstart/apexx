@@ -4180,6 +4180,7 @@
       crmAgenda: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
       crmPlanilha: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
       achadinhos: '<path d="M20.59 13.41 13 21l-9-9 7.59-7.59A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.41 1.41Z"/><circle cx="15.5" cy="8.5" r="1"/>',
+      achReferencias: '<path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 14 0"/>',
       relatoriosia: '<rect x="4" y="8" width="16" height="12" rx="2"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/><path d="M12 8V4M8 4h8"/>',
       conectores: '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/>',
       drive: '<path d="M8 2l8 0 6 11-4 7H6l-4-7z"/><path d="M8 2l-6 11h8m0-11l6 11"/>',
@@ -4187,7 +4188,7 @@
       suporte: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
       configuracoes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
     };
-    var TITLES = { dashboard: 'Dashboard', clientes: 'Clientes', projetos: 'Tarefas', conteudo: 'Conteúdo', comercial: 'Conversas', crmPipeline: 'Pipeline', crmAutom: 'Automações', crmAgenda: 'Agendamentos', crmPlanilha: 'Planilha', achadinhos: 'Achadinhos', drive: 'Drive', relatoriosia: 'Apresentações', conectores: 'Conectores', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Configurações' };
+    var TITLES = { dashboard: 'Dashboard', clientes: 'Clientes', projetos: 'Tarefas', conteudo: 'Conteúdo', comercial: 'Conversas', crmPipeline: 'Pipeline', crmAutom: 'Automações', crmAgenda: 'Agendamentos', crmPlanilha: 'Planilha', achadinhos: 'Achadinhos', achReferencias: 'Referências', drive: 'Drive', relatoriosia: 'Apresentações', conectores: 'Conectores', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Configurações' };
     var NAV_DOT = {};
     var NAV_LOCK = {};
     // migração: empresas cadastradas antes desta versão usavam outras chaves de módulo
@@ -5465,6 +5466,10 @@
       });
     }
     var ACH_LINK_STATUS = { ativo: ['ok', 'Link ativo'], sem_estoque: ['warn', 'Sem estoque'], expirado: ['bad', 'Expirado/fora do ar'], nao_verificado: ['gray', 'Não verificado'] };
+    // Cor por loja: cada linha de Ofertas ganha uma faixa dessa cor, pra bater o olho
+    // e já saber de qual loja é sem precisar ler o texto inteiro.
+    var ACH_LOJA_COR = { 'Mercado Livre': '#FFE600', 'Shopee': '#EE4D2D', 'Magalu': '#2299DD', 'Amazon': '#FF9900', 'AliExpress': '#E62E04', 'Outras': 'var(--grafite-dim)' };
+    function achLojaCor(nome) { return ACH_LOJA_COR[nome] || 'var(--pico)'; }
     function renderAchadinhos(e) {
       e.achadinhos = e.achadinhos || [];
       e.achCupons = e.achCupons || [];
@@ -5472,23 +5477,14 @@
       e.achFila = e.achFila || [];
       e.conectores = e.conectores || {};
       cl.achTab = cl.achTab || 'ofertas';
-      var backBtn = '<button type="button" class="lst-ic-btn" data-crmachback="1" title="Voltar pra Conversas">‹ Conversas</button>';
       var achTabLabel = { ofertas: 'Ofertas', cupons: 'Cupons', enquetes: 'Enquetes' };
       var achTabBar = '<div class="crm-filter-tabs" style="margin-bottom:12px;">' + ['ofertas', 'cupons', 'enquetes'].map(function(t) {
         return '<button type="button" class="crm-filter-tab' + (cl.achTab === t ? ' active' : '') + '" data-achtab="' + t + '">' + achTabLabel[t] + '</button>';
       }).join('') + '</div>';
-      var topo = '<div class="crm-wa-top">' + backBtn + '</div>' + achTabBar;
+      var topo = achTabBar;
       if (cl.achTab === 'cupons') return topo + renderAchCupons(e);
       if (cl.achTab === 'enquetes') return topo + renderAchEnquetes(e);
-      e.achCanais = e.achCanais || [];
-      var canaisStrip = '<div class="ach-plat-strip">' +
-        '<span class="ach-plat-lbl">Canais de referência</span>' +
-        '<div class="ach-plat-chips">' + (e.achCanais.length ? e.achCanais.map(function(cn) {
-          return '<span class="ach-plat-chip on" title="' + esc(cn.link || '') + '"><span class="dot"></span>' + esc(cn.nome) + '</span>';
-        }).join('') : '<span class="crm-contact-dim">Nenhum canal cadastrado ainda</span>') + '</div>' +
-        '<button type="button" class="cf-mini" data-achradartoggle="1" style="margin-left:auto;">Gerenciar canais</button>' +
-        '</div>';
-      var toolbarTop = topo + canaisStrip + (cl.achRadarOpen ? achCanaisEditorHtml(e) : '');
+      var toolbarTop = topo;
       cl.achSubTab = cl.achSubTab || 'verificar';
       var filaAguardando = e.achFila.filter(function(it) { return it.status === 'fila'; });
       var filaAgendada = e.achFila.filter(function(it) { return it.status === 'agendada'; });
@@ -5519,9 +5515,9 @@
       var nCli = (a.clientesLiberados || []).length;
       var nGrp = (a.gruposEnviados || []).length;
       var st = ACH_LINK_STATUS[a.linkStatus] || null;
-      return '<div class="ach-row">' +
+      return '<div class="ach-row" style="border-left:3px solid ' + achLojaCor(a.categoria) + ';">' +
         (a.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + a.foto + '\');"></div>' : '<div class="ach-row-thumb">' + (a.categoria ? esc(a.categoria) : 'sem foto') + '</div>') +
-        '<div class="ach-row-body"><div class="m">' + esc(a.titulo) + '</div><div class="s">' + (a.preco ? esc(a.preco) + ' · ' : '') + (a.cupom ? 'Cupom ' + esc(a.cupom) + ' · ' : '') + (nGrp ? 'enviado a ' + nGrp + ' grupo(s)' : (nCli ? nCli + ' cliente(s) liberado(s)' : 'não enviado ainda')) + '</div></div>' +
+        '<div class="ach-row-body"><div class="m">' + esc(a.titulo) + (a.categoria ? ' <span class="crm-contact-dim">· ' + esc(a.categoria) + '</span>' : '') + '</div><div class="s">' + (a.preco ? esc(a.preco) + ' · ' : '') + (a.cupom ? 'Cupom ' + esc(a.cupom) + ' · ' : '') + (nGrp ? 'enviado a ' + nGrp + ' grupo(s)' : (nCli ? nCli + ' cliente(s) liberado(s)' : 'não enviado ainda')) + '</div></div>' +
         (st ? pill(st[0], st[1]) : '') +
         '<div class="ach-row-act">' +
         (a.link ? '<button type="button" class="cf-mini" data-achverificar="' + a.id + '" title="Verificar se o link ainda está ativo">Verificar link</button>' : '') +
@@ -5532,38 +5528,46 @@
     }
     function achFilaRowHtml(it) {
       var badge = it.status === 'agendada' ? pill('ok', 'Agendada') : (it.atrasada ? pill('bad', 'Atrasada') : pill('warn', 'Aguardando'));
-      return '<div class="ach-row">' +
+      return '<div class="ach-row" style="border-left:3px solid ' + achLojaCor(it.categoria) + ';">' +
         (it.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + it.foto + '\');"></div>' : '<div class="ach-row-thumb">sem foto</div>') +
-        '<div class="ach-row-body"><div class="m">' + esc(it.titulo) + '</div><div class="s">' + esc(it.textoCanal || '') + ' · desconto ' + it.desconto + '% · achada ' + fmtDataHora(it.encontradoEm) + '</div></div>' +
+        '<div class="ach-row-body"><div class="m">' + esc(it.titulo) + (it.categoria ? ' <span class="crm-contact-dim">· ' + esc(it.categoria) + '</span>' : '') + '</div><div class="s">' + esc(it.textoCanal || '') + ' · desconto ' + it.desconto + '% · achada ' + fmtDataHora(it.encontradoEm) + '</div></div>' +
         badge +
         '<div class="ach-row-act">' +
         (it.status === 'agendada' ? '' : '<button type="button" class="cf-mini" data-achfilaenviar="' + it.id + '">Verificar e agendar</button>') +
         '<button type="button" class="cf-mini" data-achfiladescartar="' + it.id + '">Descartar</button>' +
         '</div></div>';
     }
-    function achCanaisEditorHtml(e) {
-      var canais = e.achCanais || [];
-      var canaisHtml = (canais.length ? '<div class="td-mem-list" style="margin-bottom:8px;">' + canais.map(function(cn) {
-        return '<div class="td-mem-row" style="display:flex;align-items:center;gap:8px;"><span style="flex:1;">' + esc(cn.nome) + ' <span class="crm-contact-dim">· ' + esc(cn.link || '') + '</span></span><button type="button" class="cf-mini" data-achcanalrm="' + cn.id + '">Remover</button></div>';
-      }).join('') + '</div>' : '<div class="cl-note" style="margin:0 0 8px;">Nenhum canal cadastrado. Adicione os perfis/canais do WhatsApp que já divulgam achadinhos — o radar lê as publicações deles.</div>') +
-        '<div class="app-dialog-btns" style="justify-content:flex-start;margin:0;">' +
+    function renderAchReferencias(e) {
+      e.achCanais = e.achCanais || [];
+      var canais = e.achCanais;
+      var canaisHtml = (canais.length ? '<div class="cl-list" style="margin-bottom:12px;">' + canais.map(function(cn) {
+        return '<div class="cl-item"><div><div class="m">' + esc(cn.nome) + '</div><div class="s">' + esc(cn.link || 'sem link cadastrado') + '</div></div>' +
+          '<button type="button" class="kcard-del" data-achcanalrm="' + cn.id + '" title="Remover">&times;</button></div>';
+      }).join('') + '</div>' : '<div class="cl-empty">Nenhum canal de referência cadastrado ainda. Adicione os perfis/canais do WhatsApp que já divulgam achadinhos — o radar lê as publicações deles pra montar a fila de Ofertas.</div>') +
+        '<div class="app-dialog-btns" style="justify-content:flex-start;margin:0 0 20px;">' +
         '<input type="text" class="app-dialog-input" id="achCanalNome" placeholder="Nome do canal" style="margin:0;flex:1 1 140px;">' +
         '<input type="text" class="app-dialog-input" id="achCanalLink" placeholder="Link do canal no WhatsApp" style="margin:0;flex:1 1 180px;">' +
         '<button type="button" class="btn-ghost" id="achCanalAdd">+ Canal</button></div>';
-      return '<div class="conect-card" style="margin-bottom:12px;">' + canaisHtml + '</div>';
+      var grupos = e.whatsappGrupos || [];
+      e.achRadar = e.achRadar || achRadarDefaults();
+      var r = e.achRadar;
+      var gruposHtml = grupos.length ? grupos.map(function(g) {
+        var checked = (r.destinos || []).indexOf(g.id) >= 0;
+        var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
+        return '<div class="td-mem-row" style="display:flex;align-items:center;gap:8px;"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + '>' + esc(g.nome) + (g.espelhoDe ? ' <span class="crm-contact-dim">· espelho</span>' : '') + '</label><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select></div>';
+      }).join('') : '<div class="cl-note" style="margin:0;">Cadastre grupos do WhatsApp (botão "Compartilhar" de um achadinho → "+ Grupo") pra defini-los aqui como destino das Ofertas.</div>';
+      return '<div class="cl-note" style="margin:0 0 12px;max-width:640px;">O radar lê esses canais sozinho e joga tudo que achar na fila de "Verificar" (em Ofertas) — nada sai sem uma pessoa conferir preço e colar o link de afiliado antes.</div>' +
+        canaisHtml +
+        '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin:0 0 8px;text-transform:uppercase;">Grupos/canais de destino (com espelhamento)</div>' +
+        '<div class="cf">' + gruposHtml + '</div>';
     }
     function achSidePanelHtml(e) {
       e.achRadar = e.achRadar || achRadarDefaults();
       var r = e.achRadar;
-      var grupos = e.whatsappGrupos || [];
-      var gruposHtml = grupos.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + grupos.map(function(g) {
-        var checked = (r.destinos || []).indexOf(g.id) >= 0;
-        return '<label class="lst-qf-pill' + (checked ? ' on' : '') + '" style="cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + ' style="display:none;">' + esc(g.nome) + (g.espelhoDe ? ' ·esp' : '') + '</label>';
-      }).join('') + '</div>' : '<div class="cl-note" style="margin:0;">Cadastre grupos do WhatsApp (botão Compartilhar de um achadinho → "+ Grupo").</div>';
       var categoriasExistentes = Array.from(new Set((e.achadinhos || []).map(function(a) { return a.categoria; }).filter(Boolean)));
       var catPillsHtml = categoriasExistentes.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + categoriasExistentes.map(function(c) {
         return '<button type="button" class="lst-qf-pill' + (cl.achCatFiltro === c ? ' on' : '') + '" data-achcatfiltro="' + esc(c) + '">' + esc(c) + '</button>';
-      }).join('') + '</div>' : '<div class="cl-note" style="margin:0;">Categorias aparecem aqui conforme você cadastra achadinhos.</div>';
+      }).join('') + '</div>' : '<div class="cl-note" style="margin:0;">Lojas aparecem aqui conforme você cadastra achadinhos.</div>';
       return '' +
         '<div class="ach-side-sec cf">' +
         '<div class="ach-side-t">Radar automático</div>' +
@@ -5572,10 +5576,7 @@
         '<label style="font-size:11.5px;">Prazo pra verificar antes de "atrasada" (min)<input type="number" id="achRadarSla" value="' + r.slaMin + '" min="1"></label>' +
         '</div>' +
         '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">Categorias</div>' + catPillsHtml +
-        '</div>' +
-        '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">Grupos de destino</div>' + gruposHtml +
+        '<div class="ach-side-t">Lojas</div>' + catPillsHtml +
         '</div>' +
         '<div class="ach-side-sec cf">' +
         '<div class="ach-side-t">Texto do disparo</div>' +
@@ -7802,6 +7803,7 @@
       crmAgenda: function(e) { return renderComercial(e); },
       crmPlanilha: function(e) { return renderComercial(e); },
       achadinhos: function(e) { return renderAchadinhos(e); },
+      achReferencias: function(e) { return renderAchReferencias(e); },
       relatoriosia: function(e) { return renderRelatoriosIA(e); },
       conectores: function(e) { return renderConectores(e); },
       suporte: function(e) {
@@ -8506,7 +8508,7 @@
       }
     });
 
-    var SB_SECTION = { dashboard: 'Geral', clientes: 'Atendimento', projetos: 'Operação', conteudo: 'Operação', comercial: 'Comercial', crmPipeline: 'Comercial', crmAutom: 'Comercial', crmAgenda: 'Comercial', crmPlanilha: 'Comercial', achadinhos: 'Comercial', drive: 'Operação', relatoriosia: 'Operação', conectores: 'Sistema', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Sistema' };
+    var SB_SECTION = { dashboard: 'Geral', clientes: 'Atendimento', projetos: 'Operação', conteudo: 'Operação', comercial: 'Comercial', crmPipeline: 'Comercial', crmAutom: 'Comercial', crmAgenda: 'Comercial', crmPlanilha: 'Comercial', achadinhos: 'Comercial', achReferencias: 'Comercial', drive: 'Operação', relatoriosia: 'Operação', conectores: 'Sistema', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Sistema' };
     function renderGroupedNav(keys, activeKey, sectionMap, iconMap, titleMap, lockMap, dotMap, collapsedState) {
       var groups = [], bySec = {};
       keys.forEach(function(k) {
@@ -8547,7 +8549,7 @@
         var relatoriosOn = isAdm() || (cl.user.acessos || []).indexOf('relatoriosia') >= 0;
         var achadinhosOn = isAdm() || (cl.user.acessos || []).indexOf('achadinhos') >= 0;
         var optMods = (e.mods || []).filter(function(m) { return m !== 'achadinhos'; });
-        var mods = alwaysOn.concat(driveOn ? ['drive'] : []).concat(isAdm() ? optMods : optMods.filter(function(m) { return (cl.user.acessos || []).indexOf(m) >= 0; })).concat(relatoriosOn ? ['relatoriosia'] : []).concat(achadinhosOn ? ['achadinhos'] : []);
+        var mods = alwaysOn.concat(driveOn ? ['drive'] : []).concat(isAdm() ? optMods : optMods.filter(function(m) { return (cl.user.acessos || []).indexOf(m) >= 0; })).concat(relatoriosOn ? ['relatoriosia'] : []).concat(achadinhosOn ? ['achadinhos', 'achReferencias'] : []);
         var modsExpanded = [];
         // Pipeline/Agendamentos/Planilha saem do menu lateral: já tem botão pra abrir
         // cada um de dentro de Conversas (pipBtn/agBtn/planBtn) — item repetido no menu.
@@ -9263,9 +9265,7 @@
       if (ev.target.closest('[data-crmagendagcal]')) { openConectorDialog('google'); return; }
       if (ev.target.closest('[data-crmachopen]')) { cl.view = 'achadinhos'; renderClient(); return; }
       if (ev.target.closest('[data-crmmetrics]')) { cl.crmMetricsOpen = !cl.crmMetricsOpen; renderClient(); return; }
-      if (ev.target.closest('[data-crmachback]')) { cl.view = 'comercial'; renderClient(); return; }
       if (ev.target.closest('[data-achgoconectores]')) { var achNavIt = document.querySelector('#clNav [data-k="conectores"]'); if (achNavIt) achNavIt.click(); return; }
-      if (ev.target.closest('[data-achradartoggle]')) { cl.achRadarOpen = !cl.achRadarOpen; renderClient(); return; }
       if (ev.target.closest('[data-achradartoggleativo]')) {
         cl.emp.achRadar = cl.emp.achRadar || achRadarDefaults();
         cl.emp.achRadar.ativo = !cl.emp.achRadar.ativo;
