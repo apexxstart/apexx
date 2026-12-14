@@ -110,7 +110,10 @@
                 <div class="appex-card" id="seq_step_form_card">
                     <label class="appex-label">Nova etapa</label>
                     <div class="appex-rule-form">
-                        <input type="number" id="step_delay" class="appex-input appex-input-small" placeholder="Minutos sem resposta desde a etapa anterior" min="1" />
+                        <label class="appex-label">Dias de espera desde a etapa anterior (0 = no mesmo dia)</label>
+                        <input type="number" id="step_delay_days" class="appex-input appex-input-small" placeholder="Dias" min="0" />
+                        <label class="appex-label">Horário do disparo</label>
+                        <input type="time" id="step_delay_time" class="appex-input appex-input-small" value="09:00" />
                         <textarea id="step_message" class="appex-textarea appex-textarea-small" placeholder="Mensagem desta etapa..."></textarea>
                         <label class="appex-label" style="margin-top:4px;">Documento/imagem anexo (opcional)</label>
                         <input type="file" id="step_file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" />

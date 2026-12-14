@@ -5551,19 +5551,66 @@
     function achRadarTemplateFill(tpl, item) {
       return (tpl || '').replace(/\{titulo\}/g, item.titulo || '').replace(/\{preco\}/g, item.preco || '').replace(/\{cupom\}/g, item.cupom ? 'Cupom: ' + item.cupom : '').replace(/\{link\}/g, item.link || '');
     }
+    // Ponte com a extensão Apexx (chrome.runtime.sendMessage externo — exige
+    // "externally_connectable" no manifest dela liberando o domínio da Apexx).
+    // Ela guarda a campanha em appex_campaigns e o próprio alarme dela (1/1 min)
+    // dispara de verdade pelo WhatsApp Web já logado — nenhum servidor nosso.
+    function apexxDataUrlParaArquivo(dataUrl, nomePadrao) {
+      if (!dataUrl || dataUrl.indexOf('data:') !== 0) return null;
+      var m = /^data:([^;]+);base64,([\s\S]*)$/.exec(dataUrl);
+      if (!m) return null;
+      return { name: nomePadrao || 'imagem', mimeType: m[1], dataBase64: m[2] };
+    }
+    function apexxExtensaoEnviar(e, payload) {
+      return new Promise(function(resolve, reject) {
+        var extId = (e.achExtensaoId || '').trim();
+        if (!extId) { reject(new Error('Configure o ID da extensão Apexx em Achadinhos → Gerenciar canais.')); return; }
+        if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage) {
+          reject(new Error('Só funciona no Chrome, com a Apexx aberta por https (não funciona abrindo o arquivo direto).'));
+          return;
+        }
+        try {
+          chrome.runtime.sendMessage(extId, Object.assign({ type: 'apexx_criar_campanha' }, payload), function(resp) {
+            if (chrome.runtime.lastError) { reject(new Error('Não encontrei a extensão Apexx instalada (confira o ID).')); return; }
+            if (!resp || !resp.ok) { reject(new Error((resp && resp.error) || 'A extensão recusou o envio.')); return; }
+            resolve(resp);
+          });
+        } catch (err) { reject(err); }
+      });
+    }
     function achRadarEnviar(e, item, textoFinal, fotoFinal) {
       var destinos = achRadarResolveDestinos(e, item.destinos || (e.achRadar && e.achRadar.destinos) || []);
+      var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
       e.achadinhos = e.achadinhos || [];
+      var textoMsg = textoFinal || achRadarTemplateFill((e.achRadar || achRadarDefaults()).textoModelo, item);
+      var fotoMsg = fotoFinal || item.foto || '';
       var novo = {
         id: 'i' + Date.now(), titulo: item.titulo, preco: item.preco, categoria: item.categoria, link: item.link,
-        descricao: textoFinal || achRadarTemplateFill((e.achRadar || achRadarDefaults()).textoModelo, item),
-        foto: fotoFinal || item.foto || '', cupom: item.cupom || '',
-        clientesLiberados: [], gruposEnviados: destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return { grupo: g ? g.nome : gid, quando: Date.now() }; }),
-        criadoEm: Date.now(), linkStatus: 'nao_verificado', origemRadar: true
+        descricao: textoMsg, foto: fotoMsg, cupom: item.cupom || '',
+        clientesLiberados: [], gruposEnviados: [],
+        criadoEm: Date.now(), linkStatus: 'nao_verificado', origemRadar: true, statusEnvio: 'enviando'
       };
       e.achadinhos.unshift(novo);
       e.achFila = (e.achFila || []).filter(function(x) { return x.id !== item.id; });
       persist();
+      if (!gruposNomes.length) {
+        novo.statusEnvio = 'erro'; novo.erroEnvio = 'Nenhum grupo de destino configurado.';
+        persist(); renderClient();
+        showToast('Sem destino configurado', 'Marque ao menos um grupo de destino antes de enviar.');
+        return novo;
+      }
+      apexxExtensaoEnviar(e, { numbers: gruposNomes, message: textoMsg, file: apexxDataUrlParaArquivo(fotoMsg, (item.titulo || 'achadinho') + '.jpg') })
+        .then(function() {
+          novo.statusEnvio = 'enviado';
+          novo.gruposEnviados = gruposNomes.map(function(nome) { return { grupo: nome, quando: Date.now() }; });
+          persist(); renderClient();
+          showToast('Mandado pra extensão', item.titulo + ' entrou na fila de disparo do WhatsApp (via extensão).');
+        })
+        .catch(function(err) {
+          novo.statusEnvio = 'erro'; novo.erroEnvio = err.message;
+          persist(); renderClient();
+          showToast('Não consegui enviar', err.message);
+        });
       return novo;
     }
     // Limite da fila: sem isso, um radar deixado ligado por horas acumula itens pra
@@ -5640,7 +5687,7 @@
         var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
         return '<div class="td-mem-row" style="display:flex;align-items:center;gap:8px;"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + '>' + esc(g.nome) + (g.espelhoDe ? ' <span class="crm-contact-dim">· espelho</span>' : '') + '</label><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select></div>';
       }).join('') : '<div class="cl-note" style="margin:0;">Cadastre grupos do WhatsApp (botão "Compartilhar" de um achadinho → "+ Grupo") pra defini-los aqui como destino.</div>';
-      return '<div class="conect-card" style="margin-bottom:14px;">' +
+      return '<div class="conect-card cf" style="margin-bottom:14px;">' +
         '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">' +
         '<button type="button" class="' + (r.ativo ? 'btn btn-primary' : 'btn-ghost') + '" data-achradartoggleativo="1">' + (r.ativo ? '● Radar ligado' : '○ Radar desligado') + '</button>' +
         '<div class="cl-note" style="margin:0;flex:1 1 220px;">Com o radar ligado, o Apexx lê os canais de referência sozinho' + (r.ativo ? ' — rodando agora.' : '.') + ' Toda publicação encontrada entra na fila: o preço e o link de afiliado são sempre conferidos por uma pessoa antes de enviar.</div>' +
@@ -5651,7 +5698,9 @@
         '<label>Desconto mínimo pra considerar (%)<input type="number" id="achRadarDesconto" value="' + r.descontoMin + '" min="0" max="90"></label>' +
         '<label>Prazo pra verificar antes de virar "atrasada" (min)<input type="number" id="achRadarSla" value="' + r.slaMin + '" min="1"></label>' +
         '<label class="full">Texto do disparo (use {titulo} {preco} {cupom} {link})<textarea id="achRadarTexto" rows="3">' + esc(r.textoModelo) + '</textarea></label>' +
+        '<label class="full">ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(e.achExtensaoId || '') + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
         '</div>' +
+        '<div class="cl-note" style="margin:0 0 10px;">O envio de verdade acontece pela extensão Apexx instalada no Chrome (o mesmo WhatsApp Web que você já usa) — sem servidor, sem custo. Precisa do Chrome aberto com a extensão e o WhatsApp Web logados.</div>' +
         '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin:12px 0 6px;text-transform:uppercase;">Grupos/canais de destino (com espelhamento)</div>' +
         gruposHtml +
         '<button type="button" class="btn btn-primary" data-achradarsave="1" style="margin-top:12px;">Salvar configuração do radar</button>' +
@@ -5728,7 +5777,7 @@
           document.getElementById('achFilaLinkErro').style.display = 'block'; return;
         }
         item.preco = preco; item.link = link; item.cupom = cupom; item.destinos = destinosSel;
-        var disparar = function() { achRadarEnviar(e, item, texto, fotoAtual); renderClient(); showToast('Enviado', item.titulo + ' foi pros grupos configurados.'); };
+        var disparar = function() { achRadarEnviar(e, item, texto, fotoAtual); renderClient(); };
         if (quando === 'now') { disparar(); }
         else {
           // Guarda o horário absoluto e o conteúdo final: se a aba for fechada antes do
@@ -9186,10 +9235,11 @@
       }
       if (ev.target.closest('[data-achradarsave]')) {
         var e2 = cl.emp; e2.achRadar = e2.achRadar || achRadarDefaults();
-        var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla'), rx = document.getElementById('achRadarTexto');
+        var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla'), rx = document.getElementById('achRadarTexto'), rext = document.getElementById('achExtensaoId');
         if (rd) e2.achRadar.descontoMin = parseInt(rd.value, 10) || 0;
         if (rs) e2.achRadar.slaMin = Math.max(1, parseInt(rs.value, 10) || 20);
         if (rx) e2.achRadar.textoModelo = rx.value;
+        if (rext) e2.achExtensaoId = rext.value.trim();
         persist(); renderClient();
         showToast('Configuração salva', 'O radar já usa essas regras no próximo ciclo.');
         return;
@@ -9671,9 +9721,17 @@
         var cupomSelIds = Array.from(document.querySelectorAll('[data-achcupomsel]:checked')).map(function(cb) { return cb.getAttribute('data-achcupomsel'); });
         if (!cupomSelIds.length) { showToast('Selecione ao menos um cupom', ''); }
         else {
-          (emp.achCupons || []).forEach(function(c) { if (cupomSelIds.indexOf(c.id) >= 0) c.status = 'usado'; });
-          persist(); renderClient();
-          showToast('Cupons enviados', cupomSelIds.length + ' cupom(ns) mandado(s) pros grupos configurados (simulação).');
+          var cuponsSel = (emp.achCupons || []).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
+          var gruposNomesCup = achRadarResolveDestinos(emp, (emp.achRadar || achRadarDefaults()).destinos).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+          if (!gruposNomesCup.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Gerenciar canais.'); }
+          else {
+            var textoCup = cuponsSel.map(function(c) { return '🎟️ ' + c.titulo + (c.loja ? ' · ' + c.loja : '') + '\nCupom: ' + c.cupom + (c.validade ? '\nVálido até ' + c.validade : ''); }).join('\n\n');
+            apexxExtensaoEnviar(emp, { numbers: gruposNomesCup, message: textoCup }).then(function() {
+              cuponsSel.forEach(function(c) { c.status = 'usado'; });
+              persist(); renderClient();
+              showToast('Mandado pra extensão', cupomSelIds.length + ' cupom(ns) entrou(aram) na fila de disparo do WhatsApp.');
+            }).catch(function(err) { showToast('Não consegui enviar', err.message); });
+          }
         }
       }
       else if (b.getAttribute('data-achenquetenovo')) { openForm('enqueteAch'); }
@@ -9684,9 +9742,17 @@
       else if (b.getAttribute('data-achenqueteenviar')) {
         var enqRec2 = (emp.achEnquetes || []).filter(function(x) { return x.id === b.getAttribute('data-achenqueteenviar'); })[0];
         if (enqRec2) {
-          enqRec2.status = 'enviada'; enqRec2.enviadaEm = Date.now();
-          persist(); renderClient();
-          showToast('Enquete enviada', enqRec2.pergunta + ' foi pros grupos configurados (simulação).');
+          var gruposNomesEnq = achRadarResolveDestinos(emp, (emp.achRadar || achRadarDefaults()).destinos).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+          if (!gruposNomesEnq.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Gerenciar canais.'); }
+          else {
+            var respostasEnq = [enqRec2.resposta1, enqRec2.resposta2, enqRec2.resposta3, enqRec2.resposta4].filter(Boolean);
+            var textoEnq = '📊 ' + enqRec2.pergunta + '\n' + respostasEnq.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
+            apexxExtensaoEnviar(emp, { numbers: gruposNomesEnq, message: textoEnq }).then(function() {
+              enqRec2.status = 'enviada'; enqRec2.enviadaEm = Date.now();
+              persist(); renderClient();
+              showToast('Mandada pra extensão', enqRec2.pergunta + ' entrou na fila de disparo do WhatsApp.');
+            }).catch(function(err) { showToast('Não consegui enviar', err.message); });
+          }
         }
       }
       else if (b.getAttribute('data-conectortoggle')) { openConectorDialog(b.getAttribute('data-conectortoggle')); }

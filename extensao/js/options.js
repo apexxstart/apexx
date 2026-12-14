@@ -255,7 +255,11 @@ async function renderFlow() {
 
         const node = document.createElement('div');
         node.className = 'appex-flow-node';
-        const timeLabel = idx === 0 ? `${step.delayMinutes} min sem resposta` : `+${step.delayMinutes} min depois da etapa ${idx}`;
+        const days = step.delayDays || 0;
+        const time = step.time || '09:00';
+        const timeLabel = idx === 0
+            ? (days > 0 ? `${days} dia(s) sem resposta, às ${time}` : `no mesmo dia, às ${time}`)
+            : `+${days} dia(s) depois da etapa ${idx}, às ${time}`;
         node.innerHTML = `
             <div class="appex-flow-step-time">Etapa ${idx + 1} · ${escapeHtml(timeLabel)}</div>
             <div class="appex-flow-step-msg">"${escapeHtml(step.message.slice(0, 60))}${step.message.length > 60 ? '...' : ''}"</div>
@@ -279,10 +283,17 @@ async function renderFlow() {
 
 document.getElementById('add_step_btn').addEventListener('click', async () => {
     const tagId = document.getElementById('seq_tag').value;
-    const delayMinutes = parseInt(document.getElementById('step_delay').value, 10);
+    // Bug real corrigido: essa tela gravava `delayMinutes`, mas o motor que executa as
+    // sequências de verdade (dentro do painel, em appex-ai.js) só entende `delayDays` +
+    // `time` (dias de espera + horário do disparo) — os dois formatos nunca foram
+    // compatíveis, então toda etapa criada aqui virava "hoje às 09:00" na prática,
+    // nunca o atraso que a pessoa configurou. Agora usa os MESMOS dois campos que o
+    // painel dentro do WhatsApp já usa, pro mesmo dado ser lido do jeito certo.
+    const delayDays = parseInt(document.getElementById('step_delay_days').value, 10) || 0;
+    const time = document.getElementById('step_delay_time').value || '09:00';
     const message = document.getElementById('step_message').value.trim();
     const useAI = document.getElementById('step_use_ai').checked;
-    if (!tagId || !delayMinutes || !message) return;
+    if (!tagId || !message) return;
     const fileInput = document.getElementById('step_file');
     let file = null;
     if (fileInput.files[0]) {
@@ -295,9 +306,10 @@ document.getElementById('add_step_btn').addEventListener('click', async () => {
         seq = { id: 'seq_' + Date.now(), tagId, enabled: true, steps: [] };
         sequences.push(seq);
     }
-    seq.steps.push({ id: 'step_' + Date.now(), delayMinutes, message, file, useAI });
+    seq.steps.push({ id: 'step_' + Date.now(), delayDays, time, message, file, useAI });
     await setLocal({ appex_sequences: sequences });
-    document.getElementById('step_delay').value = '';
+    document.getElementById('step_delay_days').value = '';
+    document.getElementById('step_delay_time').value = '09:00';
     document.getElementById('step_message').value = '';
     document.getElementById('step_use_ai').checked = false;
     fileInput.value = '';

@@ -27,15 +27,21 @@ async function openNumberTab(number, message) {
 let apexModalEverSeen = false;
 let apexOpenNumberCalls = 0;
 
-async function waitTillWindow() {
+async function waitTillWindow(attempt) {
+    attempt = attempt || 0;
     const modal = document.querySelector('[data-animate-modal-popup="true"]');
     if (modal) {
         apexModalEverSeen = true;
         const body = document.querySelector('[data-animate-modal-body="true"]');
         const text = body ? body.innerHTML : '';
-        if (!text.includes('invalid')) {
+        // Bug real encontrado: se esse modal for QUALQUER OUTRO aviso do WhatsApp (não o de
+        // "número inválido") e ele nunca sumir sozinho, essa função recursiva nunca parava —
+        // travava hasOpened()/openNumber() pra sempre, prendendo a campanha de Disparo
+        // naquele número sem erro nenhum. Agora desiste depois de ~10s (20 tentativas) em
+        // vez de esperar um modal que pode nunca fechar.
+        if (!text.includes('invalid') && attempt < 20) {
             await new Promise((r) => setTimeout(r, 500));
-            await waitTillWindow();
+            await waitTillWindow(attempt + 1);
         }
     }
 }

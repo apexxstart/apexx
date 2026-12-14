@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Apexx",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Disparo e agendamento de mensagens no WhatsApp, com agente de IA para atendimento, tags de conversa e followups automaticos.",
   "icons": {
     "16": "logo/apexx_small.png",
@@ -35,5 +35,8 @@
   },
   "options_page": "options.html",
   "permissions":["storage", "unlimitedStorage", "alarms"],
-  "host_permissions": ["https://generativelanguage.googleapis.com/*", "https://web.whatsapp.com/*"]
+  "host_permissions": ["https://generativelanguage.googleapis.com/*", "https://web.whatsapp.com/*"],
+  "externally_connectable": {
+    "matches": ["https://apexx-mocha.vercel.app/*"]
+  }
 }

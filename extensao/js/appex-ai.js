@@ -145,6 +145,7 @@
     }
     const queueQuickRepliesOp = makeOpQueue();
     const queueTagsOp = makeOpQueue();
+    const queueSequencesOp = makeOpQueue();
 
     async function upsertChat(chatKey, patch) {
         return queueChatsOp(async () => {
@@ -2449,6 +2450,7 @@
                 <button class="appex-btn appex-btn-primary appex-disparo-schedule" style="width:100%;margin-top:8px;">Agendar campanha</button>
                 <div class="appex-status-row" style="margin-top:8px;">
                     <div class="appex-disparo-status appex-hint"></div>
+                    <span class="appex-link-action appex-disparo-pause" style="display:none;">Pausar</span>
                     <span class="appex-link-action appex-disparo-cancel" style="display:none;">Cancelar</span>
                 </div>`;
 
@@ -2682,6 +2684,7 @@
             };
             const status = body.querySelector('.appex-disparo-status');
             const cancelBtn = body.querySelector('.appex-disparo-cancel');
+            const pauseBtn = body.querySelector('.appex-disparo-pause');
             const sendBtn = body.querySelector('.appex-disparo-send');
             sendBtn.addEventListener('click', async () => {
                 // Desliga o botão JÁ NO CLIQUE (antes de qualquer await) — clique duplo rápido
@@ -2712,6 +2715,9 @@
                     relayToContent({ type: 'appex_run_campaign', numbers, message, file, messages, intervalSeconds, dailyLimit, cancelIfReplied, createdAt, campaignId });
                     status.textContent = 'Disparo iniciado. Acompanhe no WhatsApp.';
                     cancelBtn.style.display = '';
+                    pauseBtn.style.display = '';
+                    pauseBtn.textContent = 'Pausar';
+                    pauseBtn.dataset.paused = '0';
                     // Limpa o formulário igual já fazia no "Agendar" — sem isso, números,
                     // mensagem, anexo e mensagens em sequência continuavam preenchidos depois
                     // do "Enviar agora", um convite a clicar de novo sem querer e disparar a
@@ -2729,6 +2735,18 @@
                 status.textContent = 'Cancelando depois do envio atual...';
                 status.dataset.appexLiveMsg = '2'; // trava o aviso automático até o cancelamento pegar de verdade
                 cancelBtn.style.display = 'none';
+                pauseBtn.style.display = 'none';
+            });
+            // Pausar segura ANTES do próximo número (nunca larga um envio no meio) e deixa
+            // retomar depois de onde parou — diferente de Cancelar, que encerra a campanha
+            // de vez. O próprio botão troca de texto/ação conforme o estado.
+            pauseBtn.addEventListener('click', () => {
+                const isPaused = pauseBtn.dataset.paused === '1';
+                relayToContent({ type: isPaused ? 'appex_resume_campaign' : 'appex_pause_campaign' });
+                pauseBtn.dataset.paused = isPaused ? '0' : '1';
+                pauseBtn.textContent = isPaused ? 'Pausar' : 'Retomar';
+                status.textContent = isPaused ? 'Retomando...' : 'Pausando depois do envio atual...';
+                status.dataset.appexLiveMsg = '2'; // mesma trava do Cancelar — não deixa o aviso automático sobrescrever isso
             });
 
             body.querySelector('.appex-disparo-schedule').addEventListener('click', async () => {
@@ -2774,19 +2792,30 @@
         // pendurados pra sempre na tela, mesmo depois de já ter acabado de verdade.
         const liveStatus = body.querySelector('.appex-disparo-status');
         const liveCancelBtn = body.querySelector('.appex-disparo-cancel');
+        const livePauseBtn = body.querySelector('.appex-disparo-pause');
         if (currentRunningCampaignId) {
-            // "2" = acabou de clicar em Cancelar, esperando o cancelamento pegar de
-            // verdade (só no próximo número da campanha) — não reaparece o botão nem troca
-            // a mensagem de volta pra "em andamento" nesse meio-tempo.
+            // "2" = acabou de clicar em Cancelar/Pausar/Retomar, esperando pegar de verdade
+            // (só no próximo número da campanha) — não reaparece o botão nem troca a
+            // mensagem de volta pra "em andamento" nesse meio-tempo.
             if (liveStatus.dataset.appexLiveMsg !== '2') {
                 liveCancelBtn.style.display = '';
+                livePauseBtn.style.display = '';
+                // Sincroniza o texto do botão com o estado de verdade (disparoPauseRequested
+                // é a mesma variável que o loop do Disparo lê — mesmo escopo, sem precisar de
+                // mensagem nenhuma pra consultar) — importante pra quando a aba é reaberta
+                // ou trocada enquanto já estava pausada de antes.
+                livePauseBtn.dataset.paused = disparoPauseRequested ? '1' : '0';
+                livePauseBtn.textContent = disparoPauseRequested ? 'Retomar' : 'Pausar';
                 if (liveStatus.dataset.appexLiveMsg !== '0') {
-                    liveStatus.textContent = 'Disparo em andamento — acompanhe no WhatsApp ou cancele abaixo.';
+                    liveStatus.textContent = disparoPauseRequested
+                        ? 'Disparo pausado — clique em "Retomar" quando quiser continuar.'
+                        : 'Disparo em andamento — acompanhe no WhatsApp ou cancele abaixo.';
                     liveStatus.dataset.appexLiveMsg = '1';
                 }
             }
         } else {
             liveCancelBtn.style.display = 'none';
+            livePauseBtn.style.display = 'none';
             // Só limpa o texto se foi ESSE aviso automático (ou o de cancelamento) que
             // escreveu ali — nunca apaga um resultado de verdade (tipo "3 enviada(s) com
             // sucesso") que a campanha tenha acabado de deixar escrito.
@@ -3680,14 +3709,19 @@
                 });
 
                 if (message) {
-                    const sequences = (await getLocal(['appex_sequences'])).appex_sequences || [];
-                    sequences.push({
-                        id: 'seq_' + Date.now(),
-                        tagId,
-                        enabled: true,
-                        steps: [{ id: 'step_' + Date.now(), delayDays, time, message, file: null, useAI: false }],
+                    // Fila igual queueTagsOp/queueChatsOp já usam — sem isso, duas ações quase
+                    // simultâneas mexendo em sequências podiam ler o array antes de uma gravar,
+                    // e a segunda gravação apagava a primeira em silêncio.
+                    await queueSequencesOp(async () => {
+                        const sequences = (await getLocal(['appex_sequences'])).appex_sequences || [];
+                        sequences.push({
+                            id: 'seq_' + Date.now(),
+                            tagId,
+                            enabled: true,
+                            steps: [{ id: 'step_' + Date.now(), delayDays, time, message, file: null, useAI: false }],
+                        });
+                        await setLocal({ appex_sequences: sequences });
                     });
-                    await setLocal({ appex_sequences: sequences });
                 }
 
                 input.value = '';
@@ -3803,13 +3837,15 @@
                     await setLocal({ appex_tags: allTags });
                 });
 
-                const allSeq = (await getLocal(['appex_sequences'])).appex_sequences || [];
-                let s = allSeq.find((x) => x.tagId === t.id);
                 if (message) {
-                    if (!s) { s = { id: 'seq_' + Date.now(), tagId: t.id, enabled: true, steps: [] }; allSeq.push(s); }
-                    const existingStep = s.steps[0];
-                    s.steps[0] = { id: existingStep ? existingStep.id : 'step_' + Date.now(), delayDays, time, message, file: existingStep ? existingStep.file : null, useAI: existingStep ? existingStep.useAI : false };
-                    await setLocal({ appex_sequences: allSeq });
+                    await queueSequencesOp(async () => {
+                        const allSeq = (await getLocal(['appex_sequences'])).appex_sequences || [];
+                        let s = allSeq.find((x) => x.tagId === t.id);
+                        if (!s) { s = { id: 'seq_' + Date.now(), tagId: t.id, enabled: true, steps: [] }; allSeq.push(s); }
+                        const existingStep = s.steps[0];
+                        s.steps[0] = { id: existingStep ? existingStep.id : 'step_' + Date.now(), delayDays, time, message, file: existingStep ? existingStep.file : null, useAI: existingStep ? existingStep.useAI : false };
+                        await setLocal({ appex_sequences: allSeq });
+                    });
                 }
                 refreshTagManagerList(wrap, chatInfo);
             });
@@ -3829,8 +3865,10 @@
                     const all = (await getLocal(['appex_tags'])).appex_tags || [];
                     await setLocal({ appex_tags: all.filter((x) => x.id !== t.id) });
                 });
-                const allSeq = (await getLocal(['appex_sequences'])).appex_sequences || [];
-                await setLocal({ appex_sequences: allSeq.filter((x) => x.tagId !== t.id) });
+                await queueSequencesOp(async () => {
+                    const allSeq = (await getLocal(['appex_sequences'])).appex_sequences || [];
+                    await setLocal({ appex_sequences: allSeq.filter((x) => x.tagId !== t.id) });
+                });
                 const chats = await getChats();
                 for (const key of Object.keys(chats)) {
                     if ((chats[key].tags || []).includes(t.id)) {
@@ -4165,6 +4203,7 @@
     // ---------- Followups triggered by background ----------
 
     let disparoCancelRequested = false;
+    let disparoPauseRequested = false; // pausa (pode retomar), diferente de cancelar (encerra de vez)
     let currentRunningCampaignId = null; // qual campanha está rodando agora, se alguma
 
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -4181,11 +4220,21 @@
                 return;
             }
             disparoCancelRequested = false; // cada novo disparo começa sem cancelamento pendente
+            disparoPauseRequested = false; // nem pausado
             runCampaignWithFile(message).catch((err) => console.error('Apexx campanha falhou:', err));
         }
         if (message && message.type === 'appex_cancel_campaign') {
             disparoCancelRequested = true;
+            disparoPauseRequested = false; // cancelar destrava uma pausa, senão ficava preso esperando retomar algo que já foi cancelado
             console.log('[Apexx Disparo] cancelamento pedido — para antes do próximo número.');
+        }
+        if (message && message.type === 'appex_pause_campaign') {
+            disparoPauseRequested = true;
+            console.log('[Apexx Disparo] pausa pedida — espera o envio atual terminar e segura antes do próximo.');
+        }
+        if (message && message.type === 'appex_resume_campaign') {
+            disparoPauseRequested = false;
+            console.log('[Apexx Disparo] retomando o disparo.');
         }
         if (message && message.type === 'appex_followup_debug') {
             console.log('[Apexx followup] verificação de tags:\n' + message.lines.join('\n'));
@@ -4363,6 +4412,19 @@
         reportDisparoProgress(Math.round((startIndex / (list.length || 1)) * 100), sent + failed, list.length);
         await updateCampaignProgress(campaignId, { sent, failed, skipped, total: list.length, percent: Math.round((startIndex / (list.length || 1)) * 100), done: false });
         for (let i = startIndex; i < list.length; i++) {
+            // Pausa: segura ANTES do próximo número (nunca no meio de um envio já começado),
+            // igual o cancelamento já fazia — só que aqui espera em vez de encerrar, e
+            // retoma exatamente de onde parou assim que a pessoa clicar em "Retomar".
+            if (disparoPauseRequested) {
+                reportDisparoStatus(`Pausado: ${sent} enviada(s), ${list.length - i} restante(s). Clique em "Retomar" quando quiser continuar.`);
+                await updateCampaignProgress(campaignId, { sent, failed, skipped, total: list.length, percent: Math.round((i / list.length) * 100), done: false, paused: true });
+                while (disparoPauseRequested) {
+                    await new Promise((r) => setTimeout(r, 500));
+                }
+                if (disparoCancelRequested) { i--; continue; } // cancelou durante a pausa — deixa o check de baixo cuidar disso
+                reportDisparoStatus(`Retomando: ${sent} enviada(s), ${list.length - i} restante(s)...`);
+                await updateCampaignProgress(campaignId, { sent, failed, skipped, total: list.length, percent: Math.round((i / list.length) * 100), done: false, paused: false });
+            }
             // O interruptor geral do popup (desligar a extensão inteira) só impedia coisas
             // NOVAS de começar (via o scan de 700ms) — uma campanha já rodando não checava
             // isso em nenhum momento e continuava disparando até o fim. Agora conta como
@@ -4558,6 +4620,15 @@
         target.setDate(target.getDate() + (step.delayDays || 0));
         const [hh, mm] = (step.time || '09:00').split(':').map(Number);
         target.setHours(hh || 0, mm || 0, 0, 0);
+        // Pedido do Bruno: o horário configurado é pra valer de verdade, nunca disparar na
+        // hora só porque esse horário já passou no dia em que a conta começou a contar (ex:
+        // tag aplicada às 14h com "0 dias, 09:00" não dispara às 14h — espera o 09:00 do dia
+        // seguinte). Compara com o ANCHOR (fixo), não com "agora": assim o alvo fica estável
+        // entre as checagens (a cada ~2min) e dispara de verdade quando o relógio chegar nele,
+        // em vez de ficar sempre "no futuro" porque "agora" também andou junto.
+        while (target.getTime() <= anchor) {
+            target.setDate(target.getDate() + 1);
+        }
         if (Date.now() < target.getTime()) return null;
         return { step, stepIndex: progress.stepIndex };
     }
@@ -4595,6 +4666,28 @@
     }
 
     async function runFollowupInner(msg) {
+        // Bugs reais encontrados: antes essas 3 checagens (extensão ligada, opt-out,
+        // sequência ainda existe/ativa) rodavam DEPOIS de marcar a etapa como "feita" — se
+        // qualquer uma delas cancelasse o envio (ex: a extensão estava desligada bem nesse
+        // instante, ou a pessoa apagou/desativou a sequência um instante antes dessa etapa
+        // rodar de verdade, que pode levar até ~3min esperando na fila), a etapa já tinha
+        // sido consumida e a mensagem NUNCA chegava a ser mandada — sumia do funil pra
+        // sempre, sem aviso nenhum. Agora essas checagens vêm ANTES de marcar qualquer
+        // coisa como feita, então se alguma barrar, a etapa continua "devida" e tenta de
+        // novo no próximo ciclo (2 em 2 minutos), em vez de ser perdida silenciosamente.
+        if (!(await isMasterEnabled())) return; // extensão desligada — nem marca a etapa como feita, tenta de novo depois
+        const optoutCheck = await getOptOutSet();
+        if (optoutCheck[msg.chatKey]) {
+            console.log('[Apexx Followup] "' + msg.chatKey + '" pediu pra sair (opt-out) — followup cancelado.');
+            return;
+        }
+        const { appex_sequences } = await getLocal(['appex_sequences']);
+        const seq = (appex_sequences || []).find((s) => s.id === msg.sequenceId);
+        if (!seq || seq.enabled === false) {
+            console.log('[Apexx Followup] sequência "' + msg.sequenceId + '" foi apagada ou desativada — etapa cancelada, não marca como feita.');
+            return;
+        }
+
         // Marca a etapa como feita ANTES de enviar: se o background reiniciar e perder o
         // aviso de "concluído", a checagem de 2 em 2 minutos não re-envia a mesma etapa.
         const chatsNow = await getChats();
@@ -4606,19 +4699,10 @@
             [msg.sequenceId]: { stepIndex: nextStepIndex, lastStepAt: Date.now() }
         });
         const patch = { sequenceProgress: newProgress };
-        const { appex_sequences } = await getLocal(['appex_sequences']);
-        const seq = (appex_sequences || []).find((s) => s.id === msg.sequenceId);
-        if (seq && nextStepIndex >= seq.steps.length && (chatNow.tags || []).includes(seq.tagId)) {
+        if (nextStepIndex >= seq.steps.length && (chatNow.tags || []).includes(seq.tagId)) {
             patch.tags = (chatNow.tags || []).filter((id) => id !== seq.tagId); // cumpriu tudo — tag sai sozinha
         }
         await upsertChat(msg.chatKey, patch);
-
-        if (!(await isMasterEnabled())) return; // extensão desligada — nunca abre nem manda nada
-        const optoutCheck = await getOptOutSet();
-        if (optoutCheck[msg.chatKey]) {
-            console.log('[Apexx Followup] "' + msg.chatKey + '" pediu pra sair (opt-out) — followup cancelado.');
-            return;
-        }
 
         const busyToken = await claimBusySwitch(30000);
         if (!busyToken) {

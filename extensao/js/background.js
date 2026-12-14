@@ -426,3 +426,43 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 
 });
+
+// Ponte com o site da Apexx (apexx-mocha.vercel.app, liberado em
+// externally_connectable no manifest): os Achadinhos/Cupons/Enquetes da Apexx
+// criam uma campanha aqui dentro em vez de simular o envio. Usa a MESMA fila
+// (`appex_campaigns`) e o MESMO alarme de 1 em 1 minuto (checkCampaigns) que já
+// existia pro Disparo manual — nada novo pra disparar, só mais um jeito de
+// colocar uma campanha na fila.
+chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+    if (!message || message.type !== 'apexx_criar_campanha') return;
+    (async () => {
+        try {
+            const numbers = Array.isArray(message.numbers) ? message.numbers.map(String).map((s) => s.trim()).filter(Boolean) : [];
+            if (!numbers.length) { sendResponse({ ok: false, error: 'Nenhum número/grupo de destino.' }); return; }
+            if (!message.message && !message.file) { sendResponse({ ok: false, error: 'Faltou a mensagem ou um anexo.' }); return; }
+            const { appex_campaigns } = await getLocal(['appex_campaigns']);
+            const campaigns = appex_campaigns || [];
+            const sendAt = message.sendAt && message.sendAt > Date.now() ? message.sendAt : Date.now();
+            const id = 'apexx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            campaigns.push({
+                id,
+                numbers,
+                message: message.message || '',
+                file: message.file || null,
+                messages: null,
+                intervalSeconds: message.intervalSeconds || 0,
+                dailyLimit: message.dailyLimit || 0,
+                cancelIfReplied: null,
+                createdAt: Date.now(),
+                sendAt,
+                status: 'pending',
+                origemApexx: true
+            });
+            await setLocal({ appex_campaigns: campaigns });
+            sendResponse({ ok: true, id });
+        } catch (err) {
+            sendResponse({ ok: false, error: err.message });
+        }
+    })();
+    return true;
+});
