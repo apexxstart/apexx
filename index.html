@@ -5679,7 +5679,7 @@
       var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
       cliente.achCfg = cliente.achCfg || achCfgDefaults();
       var r = cliente.achCfg;
-      var grupos = e.whatsappGrupos || [];
+      var grupos = cliente.whatsappGrupos || [];
       var qtdEnviadoGrupo = function(gid) { return (e.achadinhos || []).reduce(function(acc, a) { return acc + (a.gruposEnviados || []).filter(function(x) { return x.grupo === ((grupos.filter(function(gg) { return gg.id === gid; })[0] || {}).nome); }).length; }, 0); };
       var enviarParaHtml = grupos.length ? grupos.map(function(g) {
         var checked = (r.destinos || []).indexOf(g.id) >= 0;
@@ -5732,33 +5732,46 @@
         '<div class="cl-note" style="margin:0 0 4px;max-width:640px;">Texto e arte das mensagens são configurados pela Apexx — aqui a empresa só ajusta filtros e horários.</div>' +
         '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
     }
+    // Cada cliente de Achadinhos conecta o PRÓPRIO WhatsApp (número e grupos
+    // dele) — sem nenhuma ligação com a conexão de Comercial › Conversas.
     function renderAchConexao(e) {
-      e.whatsappGrupos = e.whatsappGrupos || [];
-      var grupos = e.whatsappGrupos;
+      var elegiveis = achClientesElegiveis(e);
+      if (!elegiveis.length) {
+        return '<div class="cl-note" style="margin:0;max-width:640px;">Libere o acesso de "Achadinhos" pra pelo menos um cliente (em Clientes → Acessos) pra conectar o WhatsApp dele aqui.</div>';
+      }
+      if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
+      var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      cliente.whatsappGrupos = cliente.whatsappGrupos || [];
+      var grupos = cliente.whatsappGrupos;
       var gruposHtml = grupos.length ? '<div class="cl-list">' + grupos.map(function(g) {
         var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
-        return '<div class="cl-item"><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (g.espelhoDe ? 'espelho' : 'escolha em Ofertas qual cliente manda pra esse grupo') + '</div></div>' +
+        return '<div class="cl-item"><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (g.espelhoDe ? 'espelho' : 'escolha em Ofertas se esse grupo recebe') + '</div></div>' +
           '<div class="act" style="display:flex;gap:6px;align-items:center;"><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select><button type="button" class="kcard-del" data-achgruporm="' + g.id + '" title="Remover">&times;</button></div></div>';
       }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo desse WhatsApp cadastrado ainda.</div>';
       var conexaoIc = svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12);
+      var clienteSelHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
+        '<div class="ach-side-t">Conectando para</div>' +
+        '<select id="achClienteSel" class="apexx-integ-inp" style="width:100%;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cliente.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select>' +
+        '<div class="cl-note" style="margin:8px 0 0;">Cada cliente conecta o próprio WhatsApp — número e grupos de um não aparecem pros outros.</div>' +
+        '</div>';
       var conexaoHtml;
-      if (!e.achWaConectado) {
+      if (!cliente.achWaConectado) {
         conexaoHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
-          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp do Achadinhos</div>' +
-          '<div class="cl-note" style="margin:0 0 10px;">Conexão própria, separada da usada em Comercial › Conversas — escaneia o QR Code (ou usa o código por telefone) com o número que vai disparar as ofertas.</div>' +
+          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp de ' + esc(cliente.nome) + '</div>' +
+          '<div class="cl-note" style="margin:0 0 10px;">Conexão própria desse cliente — escaneia o QR Code (ou usa o código por telefone) com o número que vai disparar as ofertas dele.</div>' +
           waQrPainelHtml(cl, 'ach', 'achWaLive') +
           '</div>';
       } else {
         conexaoHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
-          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp do Achadinhos</div>' +
-          '<div class="conect-meta-badge">' + svgIc('<path d="M20 6 9 17l-5-5"/>', 11) + ' Conectado' + (e.achWaNumero ? ' — ' + esc(e.achWaNumero) : '') + '</div>' +
+          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp de ' + esc(cliente.nome) + '</div>' +
+          '<div class="conect-meta-badge">' + svgIc('<path d="M20 6 9 17l-5-5"/>', 11) + ' Conectado' + (cliente.achWaNumero ? ' — ' + esc(cliente.achWaNumero) : '') + '</div>' +
           '<button type="button" class="lst-ic-btn" style="margin-top:10px;" data-achwadesconectar="1">Desconectar</button>' +
           '</div>';
       }
-      return conexaoHtml +
+      return clienteSelHtml + conexaoHtml +
         '<div class="conect-card cf" style="max-width:640px;">' +
-        '<div class="ach-side-t">Grupos desse WhatsApp</div>' +
-        '<div class="cl-note" style="margin:0 0 10px;">Os grupos ligados a esse número — marque quais recebem as Ofertas/Cupons/Enquetes.</div>' +
+        '<div class="ach-side-t">Grupos do WhatsApp de ' + esc(cliente.nome) + '</div>' +
+        '<div class="cl-note" style="margin:0 0 10px;">Os grupos ligados a esse número — marque quais recebem as Ofertas/Cupons/Enquetes desse cliente.</div>' +
         gruposHtml +
         '<div class="app-dialog-btns" style="justify-content:flex-start;margin:12px 0 0;">' +
         '<input type="text" class="app-dialog-input" id="achGrupoNome" placeholder="Nome do grupo" style="margin:0;flex:1 1 200px;">' +
@@ -5819,13 +5832,6 @@
     }
     function achClientesElegiveis(e) {
       return (e.clientes || []).filter(function(c) { return (c.acessos || []).indexOf('achadinhos') >= 0; });
-    }
-    // Cupom/enquete é conteúdo único mandado pra todo mundo — junta os destinos
-    // configurados em todos os clientes de achadinhos dessa empresa.
-    function achTodosDestinos(e) {
-      var set = {};
-      achClientesElegiveis(e).forEach(function(c) { ((c.achCfg && c.achCfg.destinos) || []).forEach(function(gid) { set[gid] = true; }); });
-      return Object.keys(set);
     }
     function achRadarResolveDestinos(e, ids) {
       var grupos = e.whatsappGrupos || [];
@@ -5897,11 +5903,12 @@
         e.achCupons = e.achCupons.filter(function(c) { return idsExcesso.indexOf(c.id) < 0; });
       }
       var cliente = (e.clientes || []).filter(function(c) { return c.id === achadinho.clienteAlvo; })[0];
-      var destinos = achRadarResolveDestinos(e, (cliente && cliente.achCfg && cliente.achCfg.destinos) || []);
-      var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+      if (!cliente) return;
+      var destinos = achRadarResolveDestinos(cliente, (cliente.achCfg && cliente.achCfg.destinos) || []);
+      var gruposNomes = destinos.map(function(gid) { var g = (cliente.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
       if (!gruposNomes.length) return;
       var textoCup = '🎟️ ' + novoCupom.titulo + (novoCupom.loja ? ' · ' + novoCupom.loja : '') + '\nCupom: ' + novoCupom.cupom;
-      apexxWaEnviar(e, { numbers: gruposNomes, message: textoCup }).then(function() {
+      apexxWaEnviar(cliente, { numbers: gruposNomes, message: textoCup }).then(function() {
         novoCupom.enviadoEm = Date.now();
         persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
       }).catch(function() {});
@@ -5946,15 +5953,28 @@
       if (horaAgora !== (e.achRadar.enqueteHora != null ? e.achRadar.enqueteHora : 9)) return;
       var nova = achEnqueteMensalCheck(e);
       if (!nova) return;
-      var destinos = achRadarResolveDestinos(e, achTodosDestinos(e));
-      var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-      if (!gruposNomes.length) return;
       var respostas = [nova.resposta1, nova.resposta2, nova.resposta3, nova.resposta4].filter(Boolean);
       var textoEnq = '📊 ' + nova.pergunta + '\n' + respostas.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
-      apexxWaEnviar(e, { numbers: gruposNomes, message: textoEnq }).then(function() {
-        nova.status = 'enviada'; nova.enviadaEm = Date.now();
-        persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
-      }).catch(function() {});
+      achDispararParaTodosClientes(e, textoEnq, null).then(function(resultados) {
+        if (resultados.some(function(r) { return r.enviado; })) {
+          nova.status = 'enviada'; nova.enviadaEm = Date.now();
+          persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
+        }
+      });
+    }
+    // Cada cliente de achadinhos tem seu próprio WhatsApp conectado e seus próprios
+    // grupos de destino — cupom/enquete (que são a mesma mensagem pra todo mundo)
+    // precisam disparar separado, pela conexão de CADA cliente que tiver destino configurado.
+    function achDispararParaTodosClientes(e, mensagem, arquivo) {
+      var envios = achClientesElegiveis(e).map(function(cliente) {
+        var destinos = achRadarResolveDestinos(cliente, (cliente.achCfg && cliente.achCfg.destinos) || []);
+        var gruposNomes = destinos.map(function(gid) { var g = (cliente.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+        if (!gruposNomes.length) return Promise.resolve({ cliente: cliente, enviado: false });
+        return apexxWaEnviar(cliente, { numbers: gruposNomes, message: mensagem, file: arquivo || null })
+          .then(function() { return { cliente: cliente, enviado: true }; })
+          .catch(function() { return { cliente: cliente, enviado: false }; });
+      });
+      return Promise.all(envios);
     }
     // Ponte com a extensão Apexx (chrome.runtime.sendMessage externo — exige
     // "externally_connectable" no manifest dela liberando o domínio da Apexx).
@@ -5967,12 +5987,12 @@
       return { name: nomePadrao || 'imagem', mimeType: m[1], dataBase64: m[2] };
     }
     // Disparo real do Achadinhos: usa a conexão PRÓPRIA (Baileys, sessão
-    // "ach_<empresaId>"), separada da extensão/CRM — não depende do Chrome
-    // nem da conexão de Comercial › Conversas estar aberta.
-    function apexxWaEnviar(e, payload) {
+    // "ach_<clienteId>" — CADA CLIENTE tem o próprio número conectado,
+    // separado tanto da extensão quanto da conexão de Comercial › Conversas.
+    function apexxWaEnviar(cliente, payload) {
       return fetch('/api/whatsapp-send', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ empresaId: 'ach_' + e.id }, payload))
+        body: JSON.stringify(Object.assign({ empresaId: 'ach_' + cliente.id }, payload))
       }).then(function(r) { return r.json(); }).then(function(data) {
         if (!data.ok) throw new Error(data.error || 'Não consegui enviar.');
         return data;
@@ -5980,8 +6000,9 @@
     }
     function achRadarEnviar(e, item, textoFinal, fotoFinal) {
       var cliente = (e.clientes || []).filter(function(c) { return c.id === item.clienteAlvo; })[0] || null;
-      var destinos = achRadarResolveDestinos(e, item.destinos || (cliente && cliente.achCfg && cliente.achCfg.destinos) || []);
-      var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+      if (!cliente) return Promise.reject(new Error('Esse achadinho não tem cliente definido.'));
+      var destinos = achRadarResolveDestinos(cliente, item.destinos || (cliente.achCfg && cliente.achCfg.destinos) || []);
+      var gruposNomes = destinos.map(function(gid) { var g = (cliente.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
       e.achadinhos = e.achadinhos || [];
       var textoMsg = textoFinal || achRadarTextoVariado(cliente, item);
       var fotoMsg = fotoFinal || item.foto || achRadarFotoVariada(cliente);
@@ -6088,7 +6109,7 @@
       var cliente = (e.clientes || []).filter(function(c) { return c.id === item.clienteAlvo; })[0] || null;
       var fotoAtual = item.foto || '';
       var destinosSel = (item.destinos || (cliente && cliente.achCfg && cliente.achCfg.destinos) || []).slice();
-      var grupos = e.whatsappGrupos || [];
+      var grupos = (cliente && cliente.whatsappGrupos) || [];
       var ov = document.createElement('div'); ov.id = 'appDialogOv'; ov.className = 'app-dialog-ov';
       ov.innerHTML = '<div class="app-dialog" style="max-width:420px;">' +
         '<button type="button" class="app-dialog-x" id="appDialogX" title="Fechar">&times;</button>' +
@@ -9211,8 +9232,9 @@
       }
       var achEspelhoSel = ev.target.closest('[data-achradespelho]');
       if (achEspelhoSel) {
-        var eAe = cl.emp, gidAe = achEspelhoSel.getAttribute('data-achradespelho');
-        var grupoAe = (eAe.whatsappGrupos || []).filter(function(x) { return x.id === gidAe; })[0]; if (!grupoAe) return;
+        var clienteAe = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        var gidAe = achEspelhoSel.getAttribute('data-achradespelho');
+        var grupoAe = clienteAe && (clienteAe.whatsappGrupos || []).filter(function(x) { return x.id === gidAe; })[0]; if (!grupoAe) return;
         grupoAe.espelhoDe = achEspelhoSel.value || null;
         persist(); renderClient();
         return;
@@ -9687,6 +9709,8 @@
         return;
       }
       if (ev.target.closest('[data-achwagerar]')) {
+        var clienteWaGe = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteWaGe) return;
         var lvAch = waLiveState(cl, 'achWaLive');
         var phoneAch = null;
         if (lvAch.modo === 'tel') {
@@ -9695,18 +9719,20 @@
           if (!cl.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; }
           phoneAch = cl.waTelDraft;
         }
-        waIniciarSessao('ach_' + cl.emp.id, cl, phoneAch, renderClient, function(numero) {
-          cl.emp.achWaConectado = true; cl.emp.achWaNumero = numero || null; cl.achWaLive = null;
+        waIniciarSessao('ach_' + clienteWaGe.id, cl, phoneAch, renderClient, function(numero) {
+          clienteWaGe.achWaConectado = true; clienteWaGe.achWaNumero = numero || null; cl.achWaLive = null;
           persist(); renderClient();
-          showToast('WhatsApp do Achadinhos conectado', numero ? ('Número ' + numero + ' vinculado.') : 'Conexão direta ativa.');
+          showToast('WhatsApp conectado', (numero ? ('Número ' + numero + ' vinculado a ') : ('Conexão direta ativa pra ')) + clienteWaGe.nome + '.');
         }, 'achWaLive');
         return;
       }
       if (ev.target.closest('[data-achwadesconectar]')) {
-        waDesconectar('ach_' + cl.emp.id, cl, function() {
-          cl.emp.achWaConectado = false; cl.emp.achWaNumero = null;
+        var clienteWaDs = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteWaDs) return;
+        waDesconectar('ach_' + clienteWaDs.id, cl, function() {
+          clienteWaDs.achWaConectado = false; clienteWaDs.achWaNumero = null;
           persist(); renderClient();
-          showToast('WhatsApp do Achadinhos desconectado', '');
+          showToast('WhatsApp desconectado', clienteWaDs.nome);
         }, 'achWaLive');
         return;
       }
@@ -9728,20 +9754,23 @@
         return;
       }
       if (ev.target.closest('#achGrupoAdd')) {
-        var eGpAdd = cl.emp, gpInp = document.getElementById('achGrupoNome');
+        var clienteGpAdd = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        var gpInp = document.getElementById('achGrupoNome');
         var gpNome = gpInp ? gpInp.value.trim() : '';
-        if (!gpNome) { if (gpInp) gpInp.focus(); return; }
-        eGpAdd.whatsappGrupos = eGpAdd.whatsappGrupos || [];
-        eGpAdd.whatsappGrupos.push({ id: 'wg' + Date.now(), nome: gpNome });
+        if (!clienteGpAdd || !gpNome) { if (gpInp) gpInp.focus(); return; }
+        clienteGpAdd.whatsappGrupos = clienteGpAdd.whatsappGrupos || [];
+        clienteGpAdd.whatsappGrupos.push({ id: 'wg' + Date.now(), nome: gpNome });
         persist(); renderClient();
         showToast('Grupo adicionado', gpNome);
         return;
       }
       var achGrupoRm = ev.target.closest('[data-achgruporm]');
       if (achGrupoRm) {
-        var eGpRm = cl.emp, gpId = achGrupoRm.getAttribute('data-achgruporm');
-        eGpRm.whatsappGrupos = (eGpRm.whatsappGrupos || []).filter(function(x) { return x.id !== gpId; });
-        (eGpRm.clientes || []).forEach(function(c) { if (c.achCfg) c.achCfg.destinos = (c.achCfg.destinos || []).filter(function(x) { return x !== gpId; }); });
+        var clienteGpRm = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteGpRm) return;
+        var gpId = achGrupoRm.getAttribute('data-achgruporm');
+        clienteGpRm.whatsappGrupos = (clienteGpRm.whatsappGrupos || []).filter(function(x) { return x.id !== gpId; });
+        if (clienteGpRm.achCfg) clienteGpRm.achCfg.destinos = (clienteGpRm.achCfg.destinos || []).filter(function(x) { return x !== gpId; });
         persist(); renderClient();
         return;
       }
@@ -10207,16 +10236,14 @@
         if (!cupomSelIds.length) { showToast('Selecione ao menos um cupom', ''); }
         else {
           var cuponsSel = (emp.achCupons || []).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
-          var gruposNomesCup = achRadarResolveDestinos(emp, achTodosDestinos(emp)).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-          if (!gruposNomesCup.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Conexão.'); }
-          else {
-            var textoCup = cuponsSel.map(function(c) { return '🎟️ ' + c.titulo + (c.loja ? ' · ' + c.loja : '') + '\nCupom: ' + c.cupom + (c.validade ? '\nVálido até ' + c.validade : ''); }).join('\n\n');
-            apexxWaEnviar(emp, { numbers: gruposNomesCup, message: textoCup }).then(function() {
-              cuponsSel.forEach(function(c) { c.status = 'usado'; });
-              persist(); renderClient();
-              showToast('Mandado pra extensão', cupomSelIds.length + ' cupom(ns) entrou(aram) na fila de disparo do WhatsApp.');
-            }).catch(function(err) { showToast('Não consegui enviar', err.message); });
-          }
+          var textoCup = cuponsSel.map(function(c) { return '🎟️ ' + c.titulo + (c.loja ? ' · ' + c.loja : '') + '\nCupom: ' + c.cupom + (c.validade ? '\nVálido até ' + c.validade : ''); }).join('\n\n');
+          achDispararParaTodosClientes(emp, textoCup, null).then(function(resultados) {
+            var n = resultados.filter(function(r) { return r.enviado; }).length;
+            if (!n) { showToast('Sem destino configurado', 'Configure o WhatsApp e os grupos de destino de cada cliente em Achadinhos → Conexão.'); return; }
+            cuponsSel.forEach(function(c) { c.status = 'usado'; });
+            persist(); renderClient();
+            showToast('Enviado', cupomSelIds.length + ' cupom(ns) disparado(s) pra ' + n + ' cliente(s).');
+          });
         }
       }
       else if (b.getAttribute('data-achenquetenovo')) { openForm('enqueteAch'); }
@@ -10227,17 +10254,15 @@
       else if (b.getAttribute('data-achenqueteenviar')) {
         var enqRec2 = (emp.achEnquetes || []).filter(function(x) { return x.id === b.getAttribute('data-achenqueteenviar'); })[0];
         if (enqRec2) {
-          var gruposNomesEnq = achRadarResolveDestinos(emp, achTodosDestinos(emp)).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-          if (!gruposNomesEnq.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Conexão.'); }
-          else {
-            var respostasEnq = [enqRec2.resposta1, enqRec2.resposta2, enqRec2.resposta3, enqRec2.resposta4].filter(Boolean);
-            var textoEnq = '📊 ' + enqRec2.pergunta + '\n' + respostasEnq.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
-            apexxWaEnviar(emp, { numbers: gruposNomesEnq, message: textoEnq }).then(function() {
-              enqRec2.status = 'enviada'; enqRec2.enviadaEm = Date.now();
-              persist(); renderClient();
-              showToast('Mandada pra extensão', enqRec2.pergunta + ' entrou na fila de disparo do WhatsApp.');
-            }).catch(function(err) { showToast('Não consegui enviar', err.message); });
-          }
+          var respostasEnq = [enqRec2.resposta1, enqRec2.resposta2, enqRec2.resposta3, enqRec2.resposta4].filter(Boolean);
+          var textoEnq = '📊 ' + enqRec2.pergunta + '\n' + respostasEnq.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
+          achDispararParaTodosClientes(emp, textoEnq, null).then(function(resultados) {
+            var n = resultados.filter(function(r) { return r.enviado; }).length;
+            if (!n) { showToast('Sem destino configurado', 'Configure o WhatsApp e os grupos de destino de cada cliente em Achadinhos → Conexão.'); return; }
+            enqRec2.status = 'enviada'; enqRec2.enviadaEm = Date.now();
+            persist(); renderClient();
+            showToast('Enviada', enqRec2.pergunta + ' disparada pra ' + n + ' cliente(s).');
+          });
         }
       }
       else if (b.getAttribute('data-conectortoggle')) { openConectorDialog(b.getAttribute('data-conectortoggle')); }
@@ -12706,7 +12731,7 @@
         ]) +
           '<div class="conect-card" style="max-width:640px;margin-bottom:14px;">' +
           '<div class="ach-side-t">Conexão do WhatsApp</div>' +
-          '<div class="conect-meta-badge">' + (e.achWaConectado ? '● Conectado' : '○ Ainda não conectado') + '</div>' +
+          '<div class="conect-meta-badge">' + (c.achWaConectado ? '● Conectado' : '○ Ainda não conectado') + '</div>' +
           '<div class="cl-note" style="margin:6px 0 0;">Só a sua empresa configura essa conexão — aqui você só acompanha se está ativa.</div>' +
           '</div>';
         var galeria = !items.length ? '<div class="cl-empty">Nenhum achadinho liberado pra você ainda.</div>' : '<div class="ig-grid">' + items.map(function(a) {

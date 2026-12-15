@@ -21,9 +21,10 @@ Esse é exatamente o contrato que `api/whatsapp-start.js`, `api/whatsapp-status.
 `WA_SERVER_URL` — não precisa mudar nada no front nem nessas funções, só apontar
 pra onde esse servidor for implantado.
 
-O Achadinhos usa uma sessão própria, com id `ach_<empresaId>` — separada da
-conexão de Comercial › Conversas (que usa `emp_<empresaId>` e, por enquanto,
-continua pela extensão/API da Meta, sem mexer).
+No Achadinhos, CADA CLIENTE tem a própria sessão, com id `ach_<clienteId>` —
+números e grupos de um cliente não se misturam com os de outro, e nenhum dos
+dois tem relação com a conexão de Comercial › Conversas (que usa
+`emp_<empresaId>` e continua do jeito que está, pela extensão/API da Meta).
 
 ## Rodar local
 
