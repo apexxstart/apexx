@@ -5733,7 +5733,6 @@
         '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
     }
     function renderAchConexao(e) {
-      var extId = e.achExtensaoId || '';
       e.whatsappGrupos = e.whatsappGrupos || [];
       var grupos = e.whatsappGrupos;
       var gruposHtml = grupos.length ? '<div class="cl-list">' + grupos.map(function(g) {
@@ -5743,27 +5742,17 @@
       }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo desse WhatsApp cadastrado ainda.</div>';
       var conexaoIc = svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12);
       var conexaoHtml;
-      if (!e.crmConectado) {
+      if (!e.achWaConectado) {
         conexaoHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
-          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp usado nos envios</div>' +
-          '<div class="conect-meta-badge">○ Nenhum WhatsApp conectado ainda</div>' +
-          '<div class="cl-note" style="margin:10px 0 14px;">Achadinhos usa o mesmo WhatsApp conectado em Comercial › Conversas (QR Code, API oficial da Meta ou extensão) — não existe uma conexão separada pra configurar aqui.</div>' +
-          '<button type="button" class="btn btn-primary" style="width:100%;" data-achirconectar="1">Conectar WhatsApp agora</button>' +
+          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp do Achadinhos</div>' +
+          '<div class="cl-note" style="margin:0 0 10px;">Conexão própria, separada da usada em Comercial › Conversas — escaneia o QR Code (ou usa o código por telefone) com o número que vai disparar as ofertas.</div>' +
+          waQrPainelHtml(cl, 'ach', 'achWaLive') +
           '</div>';
       } else {
-        var tipoLabel = e.crmConexaoTipo === 'qr' ? 'QR Code direto' : e.crmConexaoTipo === 'api' ? 'API oficial da Meta' : 'Extensão Apexx';
         conexaoHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
-          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp usado nos envios</div>' +
-          '<div class="conect-meta-badge">' + svgIc('<path d="M20 6 9 17l-5-5"/>', 11) + ' Conectado — ' + tipoLabel + '</div>' +
-          '<div class="cl-note" style="margin:10px 0 0;">Mesmo número já conectado em Comercial › Conversas.</div>' +
-          (e.crmConexaoTipo === 'ext' ?
-            '<label style="margin-top:12px;display:block;">ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(extId) + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
-            '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">' +
-            '<div class="conect-meta-badge" id="achConexaoStatus">' + (extId ? '○ Ainda não testada' : '○ Cole o ID acima') + '</div>' +
-            (extId ? '<button type="button" class="cf-mini" data-achconexaotestar="1">' + svgIc('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>', 11) + ' Testar conexão</button>' : '') +
-            '</div>' +
-            '<button type="button" class="btn btn-primary" style="margin-top:10px;" data-achconexaosave="1">Salvar</button>'
-            : '<div class="cl-note" style="margin-top:8px;">O envio automático de Achadinhos funciona quando o método é "Pela extensão". Troque o método em Comercial › Conversas se quiser usar por aqui também.</div>') +
+          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp do Achadinhos</div>' +
+          '<div class="conect-meta-badge">' + svgIc('<path d="M20 6 9 17l-5-5"/>', 11) + ' Conectado' + (e.achWaNumero ? ' — ' + esc(e.achWaNumero) : '') + '</div>' +
+          '<button type="button" class="lst-ic-btn" style="margin-top:10px;" data-achwadesconectar="1">Desconectar</button>' +
           '</div>';
       }
       return conexaoHtml +
@@ -5912,7 +5901,7 @@
       var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
       if (!gruposNomes.length) return;
       var textoCup = '🎟️ ' + novoCupom.titulo + (novoCupom.loja ? ' · ' + novoCupom.loja : '') + '\nCupom: ' + novoCupom.cupom;
-      apexxExtensaoEnviar(e, { numbers: gruposNomes, message: textoCup }).then(function() {
+      apexxWaEnviar(e, { numbers: gruposNomes, message: textoCup }).then(function() {
         novoCupom.enviadoEm = Date.now();
         persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
       }).catch(function() {});
@@ -5962,7 +5951,7 @@
       if (!gruposNomes.length) return;
       var respostas = [nova.resposta1, nova.resposta2, nova.resposta3, nova.resposta4].filter(Boolean);
       var textoEnq = '📊 ' + nova.pergunta + '\n' + respostas.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
-      apexxExtensaoEnviar(e, { numbers: gruposNomes, message: textoEnq }).then(function() {
+      apexxWaEnviar(e, { numbers: gruposNomes, message: textoEnq }).then(function() {
         nova.status = 'enviada'; nova.enviadaEm = Date.now();
         persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
       }).catch(function() {});
@@ -5977,21 +5966,16 @@
       if (!m) return null;
       return { name: nomePadrao || 'imagem', mimeType: m[1], dataBase64: m[2] };
     }
-    function apexxExtensaoEnviar(e, payload) {
-      return new Promise(function(resolve, reject) {
-        var extId = (e.achExtensaoId || '').trim();
-        if (!extId) { reject(new Error('Configure o ID da extensão Apexx em Achadinhos → Conexão.')); return; }
-        if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage) {
-          reject(new Error('Só funciona no Chrome, com a Apexx aberta por https (não funciona abrindo o arquivo direto).'));
-          return;
-        }
-        try {
-          chrome.runtime.sendMessage(extId, Object.assign({ type: 'apexx_criar_campanha' }, payload), function(resp) {
-            if (chrome.runtime.lastError) { reject(new Error('Não encontrei a extensão Apexx instalada (confira o ID).')); return; }
-            if (!resp || !resp.ok) { reject(new Error((resp && resp.error) || 'A extensão recusou o envio.')); return; }
-            resolve(resp);
-          });
-        } catch (err) { reject(err); }
+    // Disparo real do Achadinhos: usa a conexão PRÓPRIA (Baileys, sessão
+    // "ach_<empresaId>"), separada da extensão/CRM — não depende do Chrome
+    // nem da conexão de Comercial › Conversas estar aberta.
+    function apexxWaEnviar(e, payload) {
+      return fetch('/api/whatsapp-send', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ empresaId: 'ach_' + e.id }, payload))
+      }).then(function(r) { return r.json(); }).then(function(data) {
+        if (!data.ok) throw new Error(data.error || 'Não consegui enviar.');
+        return data;
       });
     }
     function achRadarEnviar(e, item, textoFinal, fotoFinal) {
@@ -6016,7 +6000,7 @@
         showToast('Sem destino configurado', 'Marque ao menos um grupo de destino antes de enviar.');
         return novo;
       }
-      apexxExtensaoEnviar(e, { numbers: gruposNomes, message: textoMsg, file: apexxDataUrlParaArquivo(fotoMsg, (item.titulo || 'achadinho') + '.jpg') })
+      apexxWaEnviar(e, { numbers: gruposNomes, message: textoMsg, file: apexxDataUrlParaArquivo(fotoMsg, (item.titulo || 'achadinho') + '.jpg') })
         .then(function() {
           novo.statusEnvio = 'enviado';
           novo.gruposEnviados = gruposNomes.map(function(nome) { return { grupo: nome, quando: Date.now() }; });
@@ -7123,24 +7107,25 @@
     // dedicado em Apexx-WhatsApp (Baileys). O estado ao vivo (qr, pairingCode,
     // status) fica em holder.waLive — nao e persistido, so a confirmacao final
     // (crmConectado/crmConexaoTipo) vai pro localStorage via persist().
-    function waLiveState(holder) {
-      holder.waLive = holder.waLive || { modo: 'qr', status: 'idle', qr: null, pairingCode: null, numero: null, erro: null, polling: false };
-      return holder.waLive;
+    function waLiveState(holder, campo) {
+      campo = campo || 'waLive';
+      holder[campo] = holder[campo] || { modo: 'qr', status: 'idle', qr: null, pairingCode: null, numero: null, erro: null, polling: false };
+      return holder[campo];
     }
-    function waIniciarSessao(sid, holder, phone, onRender, onConectado) {
-      var lv = waLiveState(holder);
+    function waIniciarSessao(sid, holder, phone, onRender, onConectado, campo) {
+      var lv = waLiveState(holder, campo);
       lv.status = 'gerando'; lv.erro = null; lv.qr = null; lv.pairingCode = null;
       onRender();
       fetch('/api/whatsapp-start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid, phone: phone }) })
         .then(function(r) { return r.json(); })
         .then(function(data) {
           if (!data.ok) { lv.status = 'erro'; lv.erro = data.error || 'Falha ao iniciar.'; onRender(); return; }
-          waPollStatus(sid, holder, onRender, onConectado);
+          waPollStatus(sid, holder, onRender, onConectado, campo);
         })
         .catch(function() { lv.status = 'erro'; lv.erro = 'Não foi possível falar com o servidor do WhatsApp.'; onRender(); });
     }
-    function waPollStatus(sid, holder, onRender, onConectado) {
-      var lv = waLiveState(holder);
+    function waPollStatus(sid, holder, onRender, onConectado, campo) {
+      var lv = waLiveState(holder, campo);
       if (lv.polling) return;
       lv.polling = true;
       (function tick() {
@@ -7156,14 +7141,14 @@
         }).catch(function() { setTimeout(tick, 4000); });
       })();
     }
-    function waDesconectar(sid, holder, onFeito) {
+    function waDesconectar(sid, holder, onFeito, campo) {
       fetch('/api/whatsapp-disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid }) }).then(function() {
-        holder.waLive = null;
+        holder[campo || 'waLive'] = null;
         onFeito();
       });
     }
-    function waQrPainelHtml(holder, prefixo) {
-      var lv = waLiveState(holder);
+    function waQrPainelHtml(holder, prefixo, campo) {
+      var lv = waLiveState(holder, campo);
       var gerando = lv.status === 'gerando' || lv.status === 'connecting';
       var modoToggle = '<div style="display:flex;gap:6px;margin-bottom:10px;">' +
         '<button type="button" class="lst-ic-btn' + (lv.modo !== 'tel' ? ' on' : '') + '" data-' + prefixo + 'wamodo="qr">QR Code</button>' +
@@ -9696,15 +9681,33 @@
         showToast('Busca feita', 'Conferi os canais agora pra ' + clienteBu.nome + '. Novidades caem em "Verificar".');
         return;
       }
-      if (ev.target.closest('[data-achirconectar]')) {
-        cl.view = 'comercial'; renderClient();
+      if (ev.target.closest('[data-achwamodo]')) {
+        waLiveState(cl, 'achWaLive').modo = ev.target.closest('[data-achwamodo]').getAttribute('data-achwamodo');
+        renderClient();
         return;
       }
-      if (ev.target.closest('[data-achconexaosave]')) {
-        var e2c = cl.emp, rextC = document.getElementById('achExtensaoId');
-        e2c.achExtensaoId = rextC ? rextC.value.trim() : '';
-        persist(); renderClient();
-        showToast('Conexão salva', 'A extensão já pode receber os envios da Apexx.');
+      if (ev.target.closest('[data-achwagerar]')) {
+        var lvAch = waLiveState(cl, 'achWaLive');
+        var phoneAch = null;
+        if (lvAch.modo === 'tel') {
+          var telInpAch = document.getElementById('achWaTelefone');
+          cl.waTelDraft = telInpAch ? telInpAch.value.trim() : '';
+          if (!cl.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; }
+          phoneAch = cl.waTelDraft;
+        }
+        waIniciarSessao('ach_' + cl.emp.id, cl, phoneAch, renderClient, function(numero) {
+          cl.emp.achWaConectado = true; cl.emp.achWaNumero = numero || null; cl.achWaLive = null;
+          persist(); renderClient();
+          showToast('WhatsApp do Achadinhos conectado', numero ? ('Número ' + numero + ' vinculado.') : 'Conexão direta ativa.');
+        }, 'achWaLive');
+        return;
+      }
+      if (ev.target.closest('[data-achwadesconectar]')) {
+        waDesconectar('ach_' + cl.emp.id, cl, function() {
+          cl.emp.achWaConectado = false; cl.emp.achWaNumero = null;
+          persist(); renderClient();
+          showToast('WhatsApp do Achadinhos desconectado', '');
+        }, 'achWaLive');
         return;
       }
       if (ev.target.closest('#achCanalAdd')) {
@@ -9740,16 +9743,6 @@
         eGpRm.whatsappGrupos = (eGpRm.whatsappGrupos || []).filter(function(x) { return x.id !== gpId; });
         (eGpRm.clientes || []).forEach(function(c) { if (c.achCfg) c.achCfg.destinos = (c.achCfg.destinos || []).filter(function(x) { return x !== gpId; }); });
         persist(); renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-achconexaotestar]')) {
-        var btnTst = ev.target.closest('[data-achconexaotestar]'), elStatus = document.getElementById('achConexaoStatus');
-        if (elStatus) elStatus.textContent = '○ Testando...';
-        apexxExtensaoEnviar(cl.emp, { type: 'apexx_ping' }).then(function() {
-          if (elStatus) { elStatus.textContent = '● Extensão respondeu — conectada'; elStatus.style.color = '#5FC97F'; }
-        }).catch(function(err) {
-          if (elStatus) { elStatus.textContent = '✕ ' + err.message; elStatus.style.color = ''; }
-        });
         return;
       }
       var achFilaEnv = ev.target.closest('[data-achfilaenviar]');
@@ -10218,7 +10211,7 @@
           if (!gruposNomesCup.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Conexão.'); }
           else {
             var textoCup = cuponsSel.map(function(c) { return '🎟️ ' + c.titulo + (c.loja ? ' · ' + c.loja : '') + '\nCupom: ' + c.cupom + (c.validade ? '\nVálido até ' + c.validade : ''); }).join('\n\n');
-            apexxExtensaoEnviar(emp, { numbers: gruposNomesCup, message: textoCup }).then(function() {
+            apexxWaEnviar(emp, { numbers: gruposNomesCup, message: textoCup }).then(function() {
               cuponsSel.forEach(function(c) { c.status = 'usado'; });
               persist(); renderClient();
               showToast('Mandado pra extensão', cupomSelIds.length + ' cupom(ns) entrou(aram) na fila de disparo do WhatsApp.');
@@ -10239,7 +10232,7 @@
           else {
             var respostasEnq = [enqRec2.resposta1, enqRec2.resposta2, enqRec2.resposta3, enqRec2.resposta4].filter(Boolean);
             var textoEnq = '📊 ' + enqRec2.pergunta + '\n' + respostasEnq.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
-            apexxExtensaoEnviar(emp, { numbers: gruposNomesEnq, message: textoEnq }).then(function() {
+            apexxWaEnviar(emp, { numbers: gruposNomesEnq, message: textoEnq }).then(function() {
               enqRec2.status = 'enviada'; enqRec2.enviadaEm = Date.now();
               persist(); renderClient();
               showToast('Mandada pra extensão', enqRec2.pergunta + ' entrou na fila de disparo do WhatsApp.');
@@ -12705,7 +12698,6 @@
         var enviados = items.filter(function(a) { return a.statusEnvio === 'enviado'; }).length;
         var cuponsAtivos = (e.achCupons || []).filter(function(cp) { return cp.status !== 'usado' && cp.status !== 'expirado'; }).length;
         var enquetesAtivas = (e.achEnquetes || []).length;
-        var extId = e.achExtensaoId || '';
         var metricas = kpis([
           ['Ofertas liberadas', items.length, ''],
           ['Já enviadas', enviados, ''],
@@ -12714,7 +12706,7 @@
         ]) +
           '<div class="conect-card" style="max-width:640px;margin-bottom:14px;">' +
           '<div class="ach-side-t">Conexão do WhatsApp</div>' +
-          '<div class="conect-meta-badge">' + (extId ? '● Conectado' : '○ Ainda não conectado') + '</div>' +
+          '<div class="conect-meta-badge">' + (e.achWaConectado ? '● Conectado' : '○ Ainda não conectado') + '</div>' +
           '<div class="cl-note" style="margin:6px 0 0;">Só a sua empresa configura essa conexão — aqui você só acompanha se está ativa.</div>' +
           '</div>';
         var galeria = !items.length ? '<div class="cl-empty">Nenhum achadinho liberado pra você ainda.</div>' : '<div class="ig-grid">' + items.map(function(a) {

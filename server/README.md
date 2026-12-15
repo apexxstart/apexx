@@ -12,11 +12,18 @@ Railway, Fly.io, Render (plano com processo persistente) ou uma VPS qualquer.
 - `GET /sessions/:id/status` — devolve `{ ok, status, qr, pairingCode, numero, error }`.
   `status` é `gerando` | `qr` | `connecting` | `connected` | `disconnected` | `erro`.
 - `POST /sessions/:id/disconnect` — desconecta e apaga a sessão salva desse id.
+- `POST /sessions/:id/send` — body `{ "numbers": ["Nome do grupo"], "message": "...", "file": {"mimeType","dataBase64"} }`.
+  Resolve o nome do grupo pro JID real (confere com os grupos que esse número participa)
+  e manda a mensagem — com imagem, se vier `file`.
 
-Esse é exatamente o contrato que `api/whatsapp-start.js`, `api/whatsapp-status.js`
-e `api/whatsapp-disconnect.js` (na Vercel) já chamam via `WA_SERVER_URL` — não
-precisa mudar nada no front nem nessas funções, só apontar pra onde esse servidor
-for implantado.
+Esse é exatamente o contrato que `api/whatsapp-start.js`, `api/whatsapp-status.js`,
+`api/whatsapp-disconnect.js` e `api/whatsapp-send.js` (na Vercel) já chamam via
+`WA_SERVER_URL` — não precisa mudar nada no front nem nessas funções, só apontar
+pra onde esse servidor for implantado.
+
+O Achadinhos usa uma sessão própria, com id `ach_<empresaId>` — separada da
+conexão de Comercial › Conversas (que usa `emp_<empresaId>` e, por enquanto,
+continua pela extensão/API da Meta, sem mexer).
 
 ## Rodar local
 

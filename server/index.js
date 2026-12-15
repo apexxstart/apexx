@@ -89,6 +89,30 @@ app.get('/sessions/:id/status', function (req, res) {
   res.json({ ok: true, status: s.status, qr: s.qr, pairingCode: s.pairingCode, numero: s.numero, error: s.error });
 });
 
+// Resolve nome de grupo (como cadastrado na Apexx) pro JID real do WhatsApp
+// consultando os grupos que esse número participa, e manda a mensagem (com
+// imagem opcional, em base64) pra cada um que bater o nome.
+app.post('/sessions/:id/send', function (req, res) {
+  var s = sessions[req.params.id];
+  if (!s || !s.sock || s.status !== 'connected') { res.status(409).json({ ok: false, error: 'Esse WhatsApp não está conectado.' }); return; }
+  var numbers = (req.body && req.body.numbers) || [];
+  var message = (req.body && req.body.message) || '';
+  var file = req.body && req.body.file;
+  if (!numbers.length) { res.status(400).json({ ok: false, error: 'Nenhum grupo de destino informado.' }); return; }
+  s.sock.groupFetchAllParticipating().then(function (grupos) {
+    var porNome = {};
+    Object.keys(grupos).forEach(function (jid) { porNome[(grupos[jid].subject || '').trim().toLowerCase()] = jid; });
+    var jids = numbers.map(function (nome) { return porNome[String(nome).trim().toLowerCase()]; }).filter(Boolean);
+    if (!jids.length) { res.status(404).json({ ok: false, error: 'Não achei nenhum desses grupos nesse WhatsApp (confira o nome exato do grupo).' }); return; }
+    var conteudo = file && file.dataBase64 ? { image: Buffer.from(file.dataBase64, 'base64'), caption: message } : { text: message };
+    Promise.all(jids.map(function (jid) { return s.sock.sendMessage(jid, conteudo); }))
+      .then(function () { res.json({ ok: true, enviados: jids.length }); })
+      .catch(function (e) { res.status(502).json({ ok: false, error: e.message || 'Falha ao enviar pro WhatsApp.' }); });
+  }).catch(function (e) {
+    res.status(502).json({ ok: false, error: e.message || 'Não consegui listar os grupos desse WhatsApp.' });
+  });
+});
+
 app.post('/sessions/:id/disconnect', function (req, res) {
   var id = req.params.id;
   var s = sessions[id];
