@@ -3193,8 +3193,10 @@
 
       <!-- ================= CANAIS DE REFERÊNCIA (Achadinhos) ================= -->
       <section class="admin-view" data-view="canaisref">
-        <div class="cl-note" style="margin:0 0 14px;max-width:640px;">Os canais/grupos do WhatsApp que o radar de Achadinhos de cada empresa lê sozinho pra achar ofertas — fica só aqui, a empresa não vê nem mexe nisso.</div>
-        <label style="display:block;max-width:360px;margin-bottom:16px;">Empresa<select id="admCanaisEmpresaSel"><option value="">Selecione…</option></select></label>
+        <div class="cl-note" style="margin:0 0 14px;max-width:640px;">Os canais de referência, e o texto/arte do disparo, de cada cliente de Achadinhos — fica só aqui, a empresa não vê nem mexe nisso.</div>
+        <div class="conect-card cf" style="max-width:420px;margin-bottom:18px;">
+          <label>Empresa<select id="admCanaisEmpresaSel"><option value="">Selecione…</option></select></label>
+        </div>
         <div id="admCanaisInline"></div>
       </section>
 
@@ -3595,13 +3597,56 @@
       sel.innerHTML = '<option value="">Selecione…</option>' + empresas.map(function(e) { return '<option value="' + e.id + '"' + (e.id === atual ? ' selected' : '') + '>' + esc(e.nome) + '</option>'; }).join('');
       renderAdminCanaisBody();
     }
+    var admCanaisClienteSel = null;
     function renderAdminCanaisBody() {
       var sel = document.getElementById('admCanaisEmpresaSel');
       var holder = document.getElementById('admCanaisInline');
       var emp = empresas.filter(function(x) { return x.id === sel.value; })[0];
-      holder.innerHTML = emp ? renderAchReferencias(emp) : '<div class="cl-empty">Escolha uma empresa pra ver/editar os canais dela.</div>';
+      if (!emp) { holder.innerHTML = '<div class="cl-empty">Escolha uma empresa pra ver/editar os canais e a personalização dela.</div>'; return; }
+      var elegiveis = achClientesElegiveis(emp);
+      if (!admCanaisClienteSel || !elegiveis.some(function(c) { return c.id === admCanaisClienteSel; })) admCanaisClienteSel = elegiveis.length ? elegiveis[0].id : null;
+      var clientePs = elegiveis.filter(function(c) { return c.id === admCanaisClienteSel; })[0];
+      var personalHtml;
+      if (!elegiveis.length) {
+        personalHtml = '<div class="cl-note" style="margin:0;">Nenhum cliente com "Achadinhos" liberado nessa empresa ainda.</div>';
+      } else {
+        clientePs.achPersonalidade = clientePs.achPersonalidade || achPersonalidadeDefaults();
+        var p = clientePs.achPersonalidade;
+        personalHtml = '<label>Cliente<select id="admPersCliSel">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === clientePs.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label>' +
+          '<label style="margin-top:10px;display:block;">Texto do disparo<textarea id="admPersTexto" rows="3" placeholder="{titulo} {preco} {cupom} {link}">' + esc(p.textoModelo) + '</textarea></label>' +
+          '<label style="margin-top:10px;display:block;">Arte base (opcional — varia a imagem do disparo sozinho)' +
+          '<div style="display:flex;align-items:center;gap:10px;margin-top:4px;">' +
+          '<div style="width:56px;height:56px;border-radius:8px;overflow:hidden;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (p.arteBase ? '<img src="' + p.arteBase + '" style="width:100%;height:100%;object-fit:cover;">' : '<span class="cl-note" style="margin:0;font-size:10px;">sem arte</span>') + '</div>' +
+          '<input type="file" accept="image/*" id="admPersArteInp"></div></label>' +
+          '<button type="button" class="btn btn-primary" style="margin-top:10px;" id="admPersSalvar">Salvar personalização</button>';
+      }
+      holder.innerHTML = '<div class="conect-card cf" style="max-width:640px;margin-bottom:18px;"><div class="ach-side-t">Texto e arte do disparo (por cliente)</div>' + personalHtml + '</div>' +
+        '<div class="conect-card cf" style="max-width:640px;">' + renderAchReferencias(emp) + '</div>';
     }
     document.getElementById('admCanaisEmpresaSel').addEventListener('change', renderAdminCanaisBody);
+    document.getElementById('admCanaisInline').addEventListener('change', function(ev) {
+      if (ev.target.closest('#admPersCliSel')) {
+        admCanaisClienteSel = ev.target.closest('#admPersCliSel').value;
+        renderAdminCanaisBody();
+        return;
+      }
+      var arteInp = ev.target.closest('#admPersArteInp');
+      if (arteInp) {
+        var sel0 = document.getElementById('admCanaisEmpresaSel');
+        var emp0 = empresas.filter(function(x) { return x.id === sel0.value; })[0]; if (!emp0) return;
+        var clientePa = achClientesElegiveis(emp0).filter(function(c) { return c.id === admCanaisClienteSel; })[0]; if (!clientePa) return;
+        var file = arteInp.files && arteInp.files[0]; if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function() {
+          clientePa.achPersonalidade = clientePa.achPersonalidade || achPersonalidadeDefaults();
+          clientePa.achPersonalidade.arteBase = reader.result;
+          saveEmpresas(empresas);
+          achArteVariacoesAtualizar(clientePa);
+          renderAdminCanaisBody();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
     document.getElementById('admCanaisInline').addEventListener('click', function(ev) {
       var sel = document.getElementById('admCanaisEmpresaSel');
       var emp = empresas.filter(function(x) { return x.id === sel.value; })[0]; if (!emp) return;
@@ -3620,6 +3665,16 @@
         emp.achCanais = (emp.achCanais || []).filter(function(x) { return x.id !== rm.getAttribute('data-achcanalrm'); });
         saveEmpresas(empresas);
         renderAdminCanaisBody();
+        return;
+      }
+      if (ev.target.closest('#admPersSalvar')) {
+        var clientePs2 = achClientesElegiveis(emp).filter(function(c) { return c.id === admCanaisClienteSel; })[0]; if (!clientePs2) return;
+        clientePs2.achPersonalidade = clientePs2.achPersonalidade || achPersonalidadeDefaults();
+        var txt = document.getElementById('admPersTexto');
+        clientePs2.achPersonalidade.textoModelo = txt ? txt.value : clientePs2.achPersonalidade.textoModelo;
+        saveEmpresas(empresas);
+        achTextoVariacoesAtualizar(clientePs2);
+        showToast('Personalização salva', clientePs2.nome);
         return;
       }
     });
@@ -5558,7 +5613,7 @@
           return (!cl.achCatFiltro || a.categoria === cl.achCatFiltro) && (!cl.achCatProdFiltro || a.categoriaProduto === cl.achCatProdFiltro);
         });
         var temFiltro = cl.achCatFiltro || cl.achCatProdFiltro;
-        rows = filtered.length ? ('<div class="cl-list">' + filtered.map(function(a) { return achadinhoRowHtml(a); }).join('') + '</div>') : ('<div class="cl-empty">Nenhum achadinho ' + (temFiltro ? 'com esse filtro' : 'publicado ainda') + '.</div>');
+        rows = filtered.length ? ('<div class="cl-list">' + filtered.map(function(a) { return achadinhoRowHtml(a, e); }).join('') + '</div>') : ('<div class="cl-empty">Nenhum achadinho ' + (temFiltro ? 'com esse filtro' : 'publicado ainda') + '.</div>');
       } else {
         var filaMostra = (cl.achSubTab === 'agendada' ? filaAgendada : filaAguardando).slice().sort(function(a, b) { return b.encontradoEm - a.encontradoEm; });
         rows = filaMostra.length ? ('<div class="cl-list">' + filaMostra.map(function(it) { return achFilaRowHtml(it); }).join('') + '</div>') : ('<div class="cl-empty">' + (cl.achSubTab === 'agendada' ? 'Nada agendado agora.' : 'Nenhuma oferta pra verificar agora.') + '</div>');
@@ -5567,13 +5622,14 @@
       var side = '<div class="ach-side">' + achSidePanelHtml(e) + '</div>';
       return toolbarTop + '<div class="ach-layout">' + main + side + '</div>';
     }
-    function achadinhoRowHtml(a) {
+    function achadinhoRowHtml(a, e) {
       var nCli = (a.clientesLiberados || []).length;
       var nGrp = (a.gruposEnviados || []).length;
       var st = ACH_LINK_STATUS[a.linkStatus] || null;
+      var cliNome = (nCli === 1 && e) ? ((e.clientes || []).filter(function(c) { return c.id === a.clientesLiberados[0]; })[0] || {}).nome : null;
       return '<div class="ach-row" style="border-left:3px solid ' + achLojaCor(a.categoria) + ';">' +
         (a.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + a.foto + '\');"></div>' : '<div class="ach-row-thumb">' + (a.categoria ? esc(a.categoria) : 'sem foto') + '</div>') +
-        '<div class="ach-row-body"><div class="m">' + esc(a.titulo) + (a.categoria ? ' <span class="crm-contact-dim">· ' + esc(a.categoria) + '</span>' : '') + '</div><div class="s">' + (a.preco ? esc(a.preco) + ' · ' : '') + (a.cupom ? 'Cupom ' + esc(a.cupom) + ' · ' : '') + (nGrp ? 'enviado a ' + nGrp + ' grupo(s)' : (nCli ? nCli + ' cliente(s) liberado(s)' : 'não enviado ainda')) + '</div></div>' +
+        '<div class="ach-row-body"><div class="m">' + esc(a.titulo) + (a.categoria ? ' <span class="crm-contact-dim">· ' + esc(a.categoria) + '</span>' : '') + '</div><div class="s">' + (a.preco ? esc(a.preco) + ' · ' : '') + (a.cupom ? 'Cupom ' + esc(a.cupom) + ' · ' : '') + (cliNome ? 'pra ' + esc(cliNome) + ' · ' : '') + (nGrp ? 'enviado a ' + nGrp + ' grupo(s)' : (nCli ? nCli + ' cliente(s) liberado(s)' : 'não enviado ainda')) + '</div></div>' +
         (st ? pill(st[0], st[1]) : '') +
         '<div class="ach-row-act">' +
         (a.link ? '<button type="button" class="cf-mini" data-achverificar="' + a.id + '" title="Verificar se o link ainda está ativo">Verificar link</button>' : '') +
@@ -5586,7 +5642,7 @@
       var badge = it.status === 'agendada' ? pill('ok', 'Agendada') : (it.atrasada ? pill('bad', 'Atrasada') : pill('warn', 'Aguardando'));
       return '<div class="ach-row" style="border-left:3px solid ' + achLojaCor(it.categoria) + ';">' +
         (it.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + it.foto + '\');"></div>' : '<div class="ach-row-thumb">sem foto</div>') +
-        '<div class="ach-row-body"><div class="m">' + esc(it.titulo) + (it.categoria ? ' <span class="crm-contact-dim">· ' + esc(it.categoria) + '</span>' : '') + '</div><div class="s">' + esc(it.textoCanal || '') + ' · desconto ' + it.desconto + '% · achada ' + fmtDataHora(it.encontradoEm) + '</div></div>' +
+        '<div class="ach-row-body"><div class="m">' + esc(it.titulo) + (it.categoria ? ' <span class="crm-contact-dim">· ' + esc(it.categoria) + '</span>' : '') + '</div><div class="s">' + (it.clienteNome ? 'pra ' + esc(it.clienteNome) + ' · ' : '') + esc(it.textoCanal || '') + ' · desconto ' + it.desconto + '% · achada ' + fmtDataHora(it.encontradoEm) + '</div></div>' +
         badge +
         '<div class="ach-row-act">' +
         (it.status === 'agendada' ? '' : '<button type="button" class="cf-mini" data-achfilaenviar="' + it.id + '">Verificar e agendar</button>') +
@@ -5611,8 +5667,18 @@
       return '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + (iconPath ? svgIc(iconPath, 12) : '') + label + '</div><div class="ach-ctrl-pills">' + pillsHtml + '</div></div>';
     }
     function achSidePanelHtml(e) {
-      e.achRadar = e.achRadar || achRadarDefaults();
-      var r = e.achRadar;
+      var elegiveis = achClientesElegiveis(e);
+      var novoBuscarBtns = '<div class="ach-side-sec" style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-primary" style="flex:1;" data-achnovo="1">' + svgIc('<path d="M12 5v14M5 12h14"/>', 12) + ' Nova oferta</button>' +
+        (elegiveis.length ? '<button type="button" class="btn-ghost" style="flex:1;" data-achradarbuscaragora="1">' + svgIc('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 12) + ' Buscar agora</button>' : '') +
+        '</div>';
+      if (!elegiveis.length) {
+        return novoBuscarBtns + '<div class="ach-side-sec cf"><div class="cl-note" style="margin:0;">Libere o acesso de "Achadinhos" pra pelo menos um cliente (em Clientes → Acessos) pra poder configurar o disparo automático — cada cliente tem sua própria configuração, com seu próprio desconto, horário e destino.</div></div>';
+      }
+      if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
+      var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      cliente.achCfg = cliente.achCfg || achCfgDefaults();
+      var r = cliente.achCfg;
       var grupos = e.whatsappGrupos || [];
       var enviarParaHtml = grupos.length ? grupos.map(function(g) {
         var checked = (r.destinos || []).indexOf(g.id) >= 0;
@@ -5630,11 +5696,12 @@
       }).join('');
       var horas = []; for (var h = 0; h <= 24; h++) horas.push(h);
       var horaOpts = function(sel) { return horas.map(function(h) { return '<option value="' + h + '"' + (h === sel ? ' selected' : '') + '>' + h + 'h</option>'; }).join(''); };
-      return '' +
-        '<div class="ach-side-sec" style="display:flex;gap:8px;">' +
-        '<button type="button" class="btn btn-primary" style="flex:1;" data-achnovo="1">' + svgIc('<path d="M12 5v14M5 12h14"/>', 12) + ' Nova oferta</button>' +
-        '<button type="button" class="btn-ghost" style="flex:1;" data-achradarbuscaragora="1">' + svgIc('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 12) + ' Buscar agora</button>' +
-        '</div>' +
+      var clienteSelHtml = '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">' + svgIc('<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>', 12) + 'Configurando para</div>' +
+        '<select id="achClienteSel" class="apexx-integ-inp" style="width:100%;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cliente.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select>' +
+        '<div class="cl-note" style="margin:6px 0 0;">Cada cliente tem seu próprio desconto, horário, intervalo e destino — ' + elegiveis.length + ' cliente(s) com Achadinhos liberado.</div>' +
+        '</div>';
+      return novoBuscarBtns + clienteSelHtml +
         '<div class="ach-side-sec cf">' +
         '<div class="ach-side-t">Radar automático</div>' +
         '<button type="button" class="' + (r.ativo ? 'btn btn-primary' : 'btn-ghost') + '" style="width:100%;margin-bottom:8px;" data-achradartoggleativo="1">' + (r.ativo ? '● Ligado — lendo os canais' : '○ Desligado') + '</button>' +
@@ -5651,22 +5718,15 @@
         achPillRow('Enviar a cada', intervaloHtml, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>') +
         '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', 12) + 'Horário de envio</div><div class="ach-hora-range">das <select id="achRadarHoraIni" class="apexx-integ-inp">' + horaOpts(r.horaIni) + '</select> às <select id="achRadarHoraFim" class="apexx-integ-inp">' + horaOpts(r.horaFim) + '</select></div></div>' +
         '</div>' +
-        '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">' + svgIc('<path d="M4 7h16M4 12h10M4 17h7"/>', 12) + 'Texto do disparo</div>' +
-        '<textarea id="achRadarTexto" rows="3" style="margin:0;" placeholder="{titulo} {preco} {cupom} {link}">' + esc(r.textoModelo) + '</textarea>' +
-        '</div>' +
         '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
     }
     function renderAchConexao(e) {
       var extId = e.achExtensaoId || '';
       e.whatsappGrupos = e.whatsappGrupos || [];
-      e.achRadar = e.achRadar || achRadarDefaults();
-      var r = e.achRadar;
       var grupos = e.whatsappGrupos;
       var gruposHtml = grupos.length ? '<div class="cl-list">' + grupos.map(function(g) {
-        var checked = (r.destinos || []).indexOf(g.id) >= 0;
         var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
-        return '<div class="cl-item"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + '><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (g.espelhoDe ? 'espelho' : checked ? 'destino das ofertas' : 'não é destino agora') + '</div></div></label>' +
+        return '<div class="cl-item"><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (g.espelhoDe ? 'espelho' : 'escolha em Ofertas qual cliente manda pra esse grupo') + '</div></div>' +
           '<div class="act" style="display:flex;gap:6px;align-items:center;"><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select><button type="button" class="kcard-del" data-achgruporm="' + g.id + '" title="Remover">&times;</button></div></div>';
       }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo desse WhatsApp cadastrado ainda.</div>';
       var conexaoIc = svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12);
@@ -5706,8 +5766,7 @@
     }
     function renderAchCupons(e) {
       var items = e.achCupons || [];
-      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achcupomnovo="1">' + svgIc('<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M9 7v10M15 7v10" stroke-dasharray="2 2"/>', 12) + ' Novo cupom</button>' +
-        (items.length ? '<button type="button" class="lst-ic-btn" data-achcupomenviarsel="1" style="margin-left:8px;">Enviar selecionados</button>' : '') + '</div>';
+      var toolbar = items.length ? '<div class="crm-wa-top"><button type="button" class="lst-ic-btn" data-achcupomenviarsel="1">Enviar selecionados</button></div>' : '<div class="cl-note" style="margin:0 0 10px;">Cupom nenhum ainda — assim que o radar achar um cupom num canal de referência, ele aparece aqui sozinho.</div>';
       var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(c) {
         var st = c.status === 'usado' ? pill('ok', 'Usado') : c.status === 'expirado' ? pill('bad', 'Expirado') : pill('warn', 'Ativo');
         return '<div class="cl-item" style="border-left:3px solid ' + achLojaCor(c.loja) + ';">' +
@@ -5722,7 +5781,7 @@
     }
     function renderAchEnquetes(e) {
       var items = e.achEnquetes || [];
-      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achenquetenovo="1">' + svgIc('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1v.5h6v-.5c0-.4.1-.8.5-1.1A6 6 0 0 0 12 3Z"/>', 12) + ' Nova enquete</button></div>';
+      var toolbar = items.length ? '' : '<div class="cl-note" style="margin:0 0 10px;">Enquete nenhuma ainda — toda virada de mês o sistema cria uma sozinho, com base nas categorias mais vistas nas ofertas.</div>';
       var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(q) {
         var respostas = [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean);
         var st = q.status === 'enviada' ? pill('ok', 'Enviada') : pill('warn', 'Rascunho');
@@ -5742,8 +5801,30 @@
     // são conferidos por uma pessoa antes de ir pros grupos/canais de destino
     // (com espelhamento) — é esse o papel hoje feito por fora com grupos espelho + planilha.
     var achRadarTimers = {};
+    var ACH_TEXTO_PADRAO = '🔥 {titulo}\n{preco}\n{cupom}\n{link}';
+    // Estado que ainda é da empresa como um todo (não de um cliente específico).
     function achRadarDefaults() {
-      return { ativo: false, descontoMin: 20, slaMin: 20, textoModelo: '🔥 {titulo}\n{preco}\n{cupom}\n{link}', destinos: [], intervaloMin: 30, horaIni: 0, horaFim: 24 };
+      return { ultimaEnqueteMes: null };
+    }
+    // Configuração do disparo automático — agora por CLIENTE: cada cliente de
+    // achadinhos pode ter desconto mínimo, horário, intervalo e destino diferentes.
+    function achCfgDefaults() {
+      return { ativo: false, descontoMin: 20, slaMin: 20, destinos: [], intervaloMin: 30, horaIni: 0, horaFim: 24, ultimaBusca: 0 };
+    }
+    // Texto e arte do disparo: só a Apexx (admin) configura — fica invisível pra
+    // empresa, como pedido ("deixa isso pra Apexx"). Também por cliente.
+    function achPersonalidadeDefaults() {
+      return { textoModelo: ACH_TEXTO_PADRAO, textosVariados: [], _textoVariadoDe: '', arteBase: '', artesVariadas: [], _arteVariadaDe: '' };
+    }
+    function achClientesElegiveis(e) {
+      return (e.clientes || []).filter(function(c) { return (c.acessos || []).indexOf('achadinhos') >= 0; });
+    }
+    // Cupom/enquete é conteúdo único mandado pra todo mundo — junta os destinos
+    // configurados em todos os clientes de achadinhos dessa empresa.
+    function achTodosDestinos(e) {
+      var set = {};
+      achClientesElegiveis(e).forEach(function(c) { ((c.achCfg && c.achCfg.destinos) || []).forEach(function(gid) { set[gid] = true; }); });
+      return Object.keys(set);
     }
     function achRadarResolveDestinos(e, ids) {
       var grupos = e.whatsappGrupos || [];
@@ -5755,36 +5836,58 @@
       return (tpl || '').replace(/\{titulo\}/g, item.titulo || '').replace(/\{preco\}/g, item.preco || '').replace(/\{cupom\}/g, item.cupom ? 'Cupom: ' + item.cupom : '').replace(/\{link\}/g, item.link || '');
     }
     // Gera variações do texto do disparo por IA de forma 100% interna: sem botão,
-    // sem loading, sem toast — só acontece quando o texto muda, e se falhar (sem
-    // GEMINI_API_KEY configurada, por exemplo) o envio simplesmente continua usando
+    // sem loading, sem toast — só acontece quando o texto muda (salvo pelo admin
+    // Apexx, não pela empresa), e se falhar o envio simplesmente continua usando
     // o texto fixo, sem ninguém perceber nada na tela.
-    function achTextoVariacoesAtualizar(e) {
-      var r = e.achRadar; if (!r || !r.textoModelo) return;
-      if (r._textoVariadoDe === r.textoModelo) return;
-      fetch('/api/ai-variacoes-texto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: r.textoModelo, n: 20 }) })
+    function achTextoVariacoesAtualizar(cliente) {
+      var p = cliente.achPersonalidade; if (!p || !p.textoModelo) return;
+      if (p._textoVariadoDe === p.textoModelo) return;
+      fetch('/api/ai-variacoes-texto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: p.textoModelo, n: 20 }) })
         .then(function(resp) { return resp.json(); })
         .then(function(data) {
-          if (!data.ok || !r) return;
-          r.textosVariados = data.variacoes;
-          r._textoVariadoDe = r.textoModelo;
-          persist();
+          if (!data.ok || !p) return;
+          p.textosVariados = data.variacoes;
+          p._textoVariadoDe = p.textoModelo;
+          saveEmpresas(empresas);
+        })
+        .catch(function() {});
+    }
+    // Mesma ideia, só que pra imagem: gera variações da arte base por IA, também
+    // silencioso — configurado pelo admin Apexx, nunca aparece botão pra empresa.
+    function achArteVariacoesAtualizar(cliente) {
+      var p = cliente.achPersonalidade; if (!p || !p.arteBase) return;
+      if (p._arteVariadaDe === p.arteBase) return;
+      var m = /^data:([^;]+);base64,([\s\S]*)$/.exec(p.arteBase); if (!m) return;
+      fetch('/api/ai-variacoes-imagem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagemBase64: m[2], mimeType: m[1], n: 3 }) })
+        .then(function(resp) { return resp.json(); })
+        .then(function(data) {
+          if (!data.ok || !p) return;
+          p.artesVariadas = data.imagens;
+          p._arteVariadaDe = p.arteBase;
+          saveEmpresas(empresas);
         })
         .catch(function() {});
     }
     // Escolhe uma variação diferente a cada vez (quando já geradas por IA) em vez de
     // sempre o mesmo texto fixo — é o "não parecer sempre a mesma mensagem" pedido.
-    function achRadarTextoVariado(r, item) {
-      var variacoes = (r && r.textosVariados) || [];
-      var tpl = variacoes.length ? variacoes[Math.floor(Math.random() * variacoes.length)] : (r && r.textoModelo);
+    function achRadarTextoVariado(cliente, item) {
+      var p = cliente && cliente.achPersonalidade;
+      var variacoes = (p && p.textosVariados) || [];
+      var tpl = variacoes.length ? variacoes[Math.floor(Math.random() * variacoes.length)] : ((p && p.textoModelo) || ACH_TEXTO_PADRAO);
       return achRadarTemplateFill(tpl, item);
     }
-    // Toda vez que um achadinho com cupom é publicado, vira automaticamente um
+    function achRadarFotoVariada(cliente) {
+      var p = cliente && cliente.achPersonalidade;
+      var artes = (p && p.artesVariadas) || [];
+      return artes.length ? artes[Math.floor(Math.random() * artes.length)] : '';
+    }
+    // Toda vez que um achadinho com cupom é encontrado, vira automaticamente um
     // cupom em "Hora do cupom" — mantém só os 5 mais recentes vindos de ofertas
     // (cupons criados manualmente não entram nessa conta e nunca são apagados aqui).
     function achCuponsAutoGerar(e, achadinho) {
       if (!achadinho.cupom) return;
       e.achCupons = e.achCupons || [];
-      e.achCupons.unshift({ id: 'cp' + Date.now(), titulo: achadinho.titulo, loja: achadinho.categoria, cupom: achadinho.cupom, validade: '', status: 'ativo', automatico: true, origemAchadinho: achadinho.id });
+      e.achCupons.unshift({ id: 'cp' + Date.now(), titulo: achadinho.titulo, loja: achadinho.categoria, cupom: achadinho.cupom, validade: '', status: 'ativo', automatico: true, origemAchadinho: achadinho.id, clienteAlvo: achadinho.clienteAlvo || null, clienteNome: achadinho.clienteNome || '' });
       var autos = e.achCupons.filter(function(c) { return c.automatico; });
       if (autos.length > 5) {
         var idsExcesso = autos.slice(5).map(function(c) { return c.id; });
@@ -5848,15 +5951,16 @@
       });
     }
     function achRadarEnviar(e, item, textoFinal, fotoFinal) {
-      var destinos = achRadarResolveDestinos(e, item.destinos || (e.achRadar && e.achRadar.destinos) || []);
+      var cliente = (e.clientes || []).filter(function(c) { return c.id === item.clienteAlvo; })[0] || null;
+      var destinos = achRadarResolveDestinos(e, item.destinos || (cliente && cliente.achCfg && cliente.achCfg.destinos) || []);
       var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
       e.achadinhos = e.achadinhos || [];
-      var textoMsg = textoFinal || achRadarTextoVariado(e.achRadar || achRadarDefaults(), item);
-      var fotoMsg = fotoFinal || item.foto || '';
+      var textoMsg = textoFinal || achRadarTextoVariado(cliente, item);
+      var fotoMsg = fotoFinal || item.foto || achRadarFotoVariada(cliente);
       var novo = {
         id: 'i' + Date.now(), titulo: item.titulo, preco: item.preco, categoria: item.categoria, link: item.link,
         descricao: textoMsg, foto: fotoMsg, cupom: item.cupom || '',
-        clientesLiberados: [], gruposEnviados: [],
+        clientesLiberados: cliente ? [cliente.id] : [], gruposEnviados: [],
         criadoEm: Date.now(), linkStatus: 'nao_verificado', origemRadar: true, statusEnvio: 'enviando'
       };
       e.achadinhos.unshift(novo);
@@ -5895,9 +5999,13 @@
       e.achFila = achPendentes.concat(achAgendados).sort(function(a, b) { return b.encontradoEm - a.encontradoEm; });
       return true;
     }
-    function achRadarTick(e, forcar) {
-      if (!e.achRadar || (!e.achRadar.ativo && !forcar)) return;
-      var r = e.achRadar;
+    // O radar roda por CLIENTE: cada cliente de achadinhos tem seu próprio desconto
+    // mínimo, horário, intervalo e destino — uma empresa com 300 clientes de
+    // achadinhos pode configurar cada um de um jeito diferente.
+    function achRadarTickCliente(e, cliente, forcar) {
+      cliente.achCfg = cliente.achCfg || achCfgDefaults();
+      var r = cliente.achCfg;
+      if (!r.ativo && !forcar) return;
       var horaAgora = new Date().getHours();
       var dentroDoHorario = (r.horaIni || 0) <= (r.horaFim || 24) ? (horaAgora >= (r.horaIni || 0) && horaAgora < (r.horaFim || 24)) : (horaAgora >= (r.horaIni || 0) || horaAgora < (r.horaFim || 24));
       if (!forcar && !dentroDoHorario) return;
@@ -5907,12 +6015,13 @@
       var lista = achCanalScanSimular(e);
       if (!lista.length) return;
       var pick = lista[0];
-      if (pick.desconto < (e.achRadar.descontoMin || 0)) return;
+      if (pick.desconto < (r.descontoMin || 0)) return;
       var item = {
         id: 'af' + Date.now() + Math.floor(Math.random() * 999), titulo: pick.titulo, categoria: pick.categoria,
         linkReferencia: pick.linkReferencia, textoCanal: pick.textoCanal, canal: pick.canal, desconto: pick.desconto,
         preco: '', link: '', cupom: pick.cupom || '', foto: '',
-        encontradoEm: Date.now(), prazoEnvio: Date.now() + (e.achRadar.slaMin || 20) * 60000, destinos: (e.achRadar.destinos || []).slice(), status: 'fila'
+        encontradoEm: Date.now(), prazoEnvio: Date.now() + (r.slaMin || 20) * 60000, destinos: (r.destinos || []).slice(),
+        clienteAlvo: cliente.id, clienteNome: cliente.nome, status: 'fila'
       };
       // Todo achado dos canais entra na fila pra verificação: o preço real e o link
       // de afiliado precisam ser conferidos e colados por uma pessoa antes de enviar —
@@ -5925,14 +6034,16 @@
       // referência — não espera a oferta ser verificada e enviada pra aparecer lá.
       achCuponsAutoGerar(e, item);
       persist();
-      showToast('Radar leu os canais', pick.titulo + ' · aguardando verificação');
+      showToast('Radar leu os canais', pick.titulo + ' · pra ' + cliente.nome + ' · aguardando verificação');
       if (cl.emp && cl.emp.id === e.id && cl.view === 'achadinhos') renderClient();
     }
     function achRadarStart(e) {
       achRadarStop(e);
       // 20s: rápido o bastante pra sentir o radar funcionando, sem acordar o
       // navegador com tanta frequência enquanto fica ligado em segundo plano.
-      achRadarTimers[e.id] = setInterval(function() { achRadarTick(e); }, 20000);
+      achRadarTimers[e.id] = setInterval(function() {
+        achClientesElegiveis(e).forEach(function(c) { achRadarTickCliente(e, c); });
+      }, 20000);
     }
     function achRadarStop(e) {
       if (achRadarTimers[e.id]) { clearInterval(achRadarTimers[e.id]); delete achRadarTimers[e.id]; }
@@ -5942,14 +6053,15 @@
     // manual que substitui a antiga tentativa de buscar oferta direto numa API de loja.
     function openAchFilaEnviarDialog(e, item) {
       var old = document.getElementById('appDialogOv'); if (old) old.remove();
-      e.achRadar = e.achRadar || achRadarDefaults();
+      var cliente = (e.clientes || []).filter(function(c) { return c.id === item.clienteAlvo; })[0] || null;
       var fotoAtual = item.foto || '';
-      var destinosSel = (item.destinos || e.achRadar.destinos || []).slice();
+      var destinosSel = (item.destinos || (cliente && cliente.achCfg && cliente.achCfg.destinos) || []).slice();
       var grupos = e.whatsappGrupos || [];
       var ov = document.createElement('div'); ov.id = 'appDialogOv'; ov.className = 'app-dialog-ov';
       ov.innerHTML = '<div class="app-dialog" style="max-width:420px;">' +
         '<button type="button" class="app-dialog-x" id="appDialogX" title="Fechar">&times;</button>' +
         '<div class="app-dialog-title">Verificar antes de enviar</div>' +
+        (item.clienteNome ? '<div class="cl-note" style="margin:0 0 6px;"><b>Pra:</b> ' + esc(item.clienteNome) + '</div>' : '') +
         '<div class="cl-note" style="margin:0 0 10px;">Visto no canal "' + esc(item.canal || '') + '": ' + esc(item.textoCanal || item.titulo) + '. Confira o preço real na loja e cole o SEU link de afiliado — o link do canal não pode ser usado direto.</div>' +
         '<label style="display:block;font-size:12px;color:var(--grafite);margin-bottom:4px;">Preço real que você viu na loja *</label>' +
         '<input type="text" class="app-dialog-input" id="achFilaPreco" placeholder="Ex.: R$ 149,90" value="' + esc(item.preco || '') + '">' +
@@ -5964,7 +6076,7 @@
         '<input type="file" accept="image/*" id="achFilaFotoInp">' +
         '</div>' +
         '<label style="display:block;font-size:12px;color:var(--grafite);margin-bottom:4px;">Texto do disparo</label>' +
-        '<textarea class="app-dialog-input" id="achFilaTexto" rows="4" style="resize:vertical;">' + esc(achRadarTextoVariado(e.achRadar, item)) + '</textarea>' +
+        '<textarea class="app-dialog-input" id="achFilaTexto" rows="4" style="resize:vertical;">' + esc(achRadarTextoVariado(cliente, item)) + '</textarea>' +
         '<label style="display:block;font-size:12px;color:var(--grafite);margin:10px 0 4px;">Enviar</label>' +
         '<select class="app-dialog-input" id="achFilaQuando"><option value="now">Agora</option><option value="5">Em 5 minutos</option><option value="15">Em 15 minutos</option><option value="30">Em 30 minutos</option></select>' +
         (grupos.length ? '<label style="display:block;font-size:12px;color:var(--grafite);margin:10px 0 4px;">Destinos</label><div class="td-mem-list" id="achFilaDestList">' + grupos.map(function(g) {
@@ -8953,7 +9065,7 @@
       document.getElementById('clBack').style.display = fromAdmin ? '' : 'none';
       achRadarRetomarAgendados(emp);
       renderClient();
-      if (emp.achRadar && emp.achRadar.ativo) achRadarStart(emp);
+      achRadarStart(emp);
       var hashTask = /^#tarefa=(.+)$/.exec(location.hash);
       if (hashTask) {
         var deepTask = taskById(emp, decodeURIComponent(hashTask[1]));
@@ -9037,12 +9149,19 @@
     document.getElementById('clMain').addEventListener('change', function(ev) {
       var achDestCb = ev.target.closest('[data-achraddest]');
       if (achDestCb) {
-        var eAd = cl.emp; eAd.achRadar = eAd.achRadar || achRadarDefaults();
+        var clienteDe = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteDe) return;
+        clienteDe.achCfg = clienteDe.achCfg || achCfgDefaults();
         var gidAd = achDestCb.getAttribute('data-achraddest');
-        eAd.achRadar.destinos = eAd.achRadar.destinos || [];
-        if (achDestCb.checked) { if (eAd.achRadar.destinos.indexOf(gidAd) < 0) eAd.achRadar.destinos.push(gidAd); }
-        else { eAd.achRadar.destinos = eAd.achRadar.destinos.filter(function(x) { return x !== gidAd; }); }
+        clienteDe.achCfg.destinos = clienteDe.achCfg.destinos || [];
+        if (achDestCb.checked) { if (clienteDe.achCfg.destinos.indexOf(gidAd) < 0) clienteDe.achCfg.destinos.push(gidAd); }
+        else { clienteDe.achCfg.destinos = clienteDe.achCfg.destinos.filter(function(x) { return x !== gidAd; }); }
         persist(); renderClient();
+        return;
+      }
+      if (ev.target.closest('#achClienteSel')) {
+        cl.achClienteSel = ev.target.closest('#achClienteSel').value;
+        renderClient();
         return;
       }
       var achEspelhoSel = ev.target.closest('[data-achradespelho]');
@@ -9462,37 +9581,42 @@
       if (ev.target.closest('[data-crmmetrics]')) { cl.crmMetricsOpen = !cl.crmMetricsOpen; renderClient(); return; }
       if (ev.target.closest('[data-achgoconectores]')) { var achNavIt = document.querySelector('#clNav [data-k="conectores"]'); if (achNavIt) achNavIt.click(); return; }
       if (ev.target.closest('[data-achradartoggleativo]')) {
-        cl.emp.achRadar = cl.emp.achRadar || achRadarDefaults();
-        cl.emp.achRadar.ativo = !cl.emp.achRadar.ativo;
-        if (cl.emp.achRadar.ativo) { achRadarStart(cl.emp); showToast('Radar ligado', 'Lendo os canais de referência automaticamente.'); }
-        else { achRadarStop(cl.emp); showToast('Radar desligado', ''); }
+        var clienteAt = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteAt) return;
+        clienteAt.achCfg = clienteAt.achCfg || achCfgDefaults();
+        clienteAt.achCfg.ativo = !clienteAt.achCfg.ativo;
+        showToast(clienteAt.achCfg.ativo ? 'Radar ligado' : 'Radar desligado', clienteAt.achCfg.ativo ? 'Lendo os canais de referência automaticamente pra ' + clienteAt.nome + '.' : '');
         persist(); renderClient();
         return;
       }
       if (ev.target.closest('[data-achradarsave]')) {
-        var e2 = cl.emp; e2.achRadar = e2.achRadar || achRadarDefaults();
-        var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla'), rx = document.getElementById('achRadarTexto');
+        var clienteSv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteSv) return;
+        clienteSv.achCfg = clienteSv.achCfg || achCfgDefaults();
+        var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla');
         var rhi = document.getElementById('achRadarHoraIni'), rhf = document.getElementById('achRadarHoraFim');
-        if (rd) e2.achRadar.descontoMin = parseInt(rd.value, 10) || 0;
-        if (rs) e2.achRadar.slaMin = Math.max(1, parseInt(rs.value, 10) || 20);
-        if (rx) e2.achRadar.textoModelo = rx.value;
-        if (rhi) e2.achRadar.horaIni = parseInt(rhi.value, 10) || 0;
-        if (rhf) e2.achRadar.horaFim = parseInt(rhf.value, 10) || 24;
+        if (rd) clienteSv.achCfg.descontoMin = parseInt(rd.value, 10) || 0;
+        if (rs) clienteSv.achCfg.slaMin = Math.max(1, parseInt(rs.value, 10) || 20);
+        if (rhi) clienteSv.achCfg.horaIni = parseInt(rhi.value, 10) || 0;
+        if (rhf) clienteSv.achCfg.horaFim = parseInt(rhf.value, 10) || 24;
         persist(); renderClient();
-        showToast('Configuração salva', 'O radar já usa essas regras no próximo ciclo.');
-        achTextoVariacoesAtualizar(e2);
+        showToast('Configuração salva', clienteSv.nome + ' já usa essas regras no próximo ciclo.');
         return;
       }
       if (ev.target.closest('[data-achradarintervalo]')) {
-        var e2i = cl.emp; e2i.achRadar = e2i.achRadar || achRadarDefaults();
-        e2i.achRadar.intervaloMin = parseInt(ev.target.closest('[data-achradarintervalo]').getAttribute('data-achradarintervalo'), 10);
+        var clienteIv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteIv) return;
+        clienteIv.achCfg = clienteIv.achCfg || achCfgDefaults();
+        clienteIv.achCfg.intervaloMin = parseInt(ev.target.closest('[data-achradarintervalo]').getAttribute('data-achradarintervalo'), 10);
         persist(); renderClient();
         return;
       }
       if (ev.target.closest('[data-achradarbuscaragora]')) {
-        achRadarTick(cl.emp, true);
+        var clienteBu = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteBu) return;
+        achRadarTickCliente(cl.emp, clienteBu, true);
         persist(); renderClient();
-        showToast('Busca feita', 'Conferi os canais agora. Novidades caem em "Verificar".');
+        showToast('Busca feita', 'Conferi os canais agora pra ' + clienteBu.nome + '. Novidades caem em "Verificar".');
         return;
       }
       if (ev.target.closest('[data-achirconectar]')) {
@@ -9537,7 +9661,7 @@
       if (achGrupoRm) {
         var eGpRm = cl.emp, gpId = achGrupoRm.getAttribute('data-achgruporm');
         eGpRm.whatsappGrupos = (eGpRm.whatsappGrupos || []).filter(function(x) { return x.id !== gpId; });
-        if (eGpRm.achRadar) eGpRm.achRadar.destinos = (eGpRm.achRadar.destinos || []).filter(function(x) { return x !== gpId; });
+        (eGpRm.clientes || []).forEach(function(c) { if (c.achCfg) c.achCfg.destinos = (c.achCfg.destinos || []).filter(function(x) { return x !== gpId; }); });
         persist(); renderClient();
         return;
       }
@@ -10004,7 +10128,6 @@
       else if (b.getAttribute('data-achsubtab')) { cl.achSubTab = b.getAttribute('data-achsubtab'); renderClient(); }
       else if (b.getAttribute('data-achtab')) { cl.achTab = b.getAttribute('data-achtab'); renderClient(); }
       else if (b.getAttribute('data-achnovo')) { openForm('achadinho'); }
-      else if (b.getAttribute('data-achcupomnovo')) { openForm('cupomAch'); }
       else if (b.getAttribute('data-achcupomedit')) {
         var cupomRec = (emp.achCupons || []).filter(function(x) { return x.id === b.getAttribute('data-achcupomedit'); })[0];
         if (cupomRec) openForm('cupomAch', cupomRec);
@@ -10014,7 +10137,7 @@
         if (!cupomSelIds.length) { showToast('Selecione ao menos um cupom', ''); }
         else {
           var cuponsSel = (emp.achCupons || []).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
-          var gruposNomesCup = achRadarResolveDestinos(emp, (emp.achRadar || achRadarDefaults()).destinos).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+          var gruposNomesCup = achRadarResolveDestinos(emp, achTodosDestinos(emp)).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
           if (!gruposNomesCup.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Conexão.'); }
           else {
             var textoCup = cuponsSel.map(function(c) { return '🎟️ ' + c.titulo + (c.loja ? ' · ' + c.loja : '') + '\nCupom: ' + c.cupom + (c.validade ? '\nVálido até ' + c.validade : ''); }).join('\n\n');
@@ -10034,7 +10157,7 @@
       else if (b.getAttribute('data-achenqueteenviar')) {
         var enqRec2 = (emp.achEnquetes || []).filter(function(x) { return x.id === b.getAttribute('data-achenqueteenviar'); })[0];
         if (enqRec2) {
-          var gruposNomesEnq = achRadarResolveDestinos(emp, (emp.achRadar || achRadarDefaults()).destinos).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+          var gruposNomesEnq = achRadarResolveDestinos(emp, achTodosDestinos(emp)).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
           if (!gruposNomesEnq.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Conexão.'); }
           else {
             var respostasEnq = [enqRec2.resposta1, enqRec2.resposta2, enqRec2.resposta3, enqRec2.resposta4].filter(Boolean);
