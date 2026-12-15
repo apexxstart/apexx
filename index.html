@@ -4180,7 +4180,6 @@
       crmAgenda: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
       crmPlanilha: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
       achadinhos: '<path d="M20.59 13.41 13 21l-9-9 7.59-7.59A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.41 1.41Z"/><circle cx="15.5" cy="8.5" r="1"/>',
-      achReferencias: '<path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a10 10 0 0 1 14 0"/>',
       relatoriosia: '<rect x="4" y="8" width="16" height="12" rx="2"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/><path d="M12 8V4M8 4h8"/>',
       conectores: '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/>',
       drive: '<path d="M8 2l8 0 6 11-4 7H6l-4-7z"/><path d="M8 2l-6 11h8m0-11l6 11"/>',
@@ -4188,7 +4187,7 @@
       suporte: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
       configuracoes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
     };
-    var TITLES = { dashboard: 'Dashboard', clientes: 'Clientes', projetos: 'Tarefas', conteudo: 'Conteúdo', comercial: 'Conversas', crmPipeline: 'Pipeline', crmAutom: 'Automações', crmAgenda: 'Agendamentos', crmPlanilha: 'Planilha', achadinhos: 'Achadinhos', achReferencias: 'Referências', drive: 'Drive', relatoriosia: 'Apresentações', conectores: 'Conectores', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Configurações' };
+    var TITLES = { dashboard: 'Dashboard', clientes: 'Clientes', projetos: 'Tarefas', conteudo: 'Conteúdo', comercial: 'Conversas', crmPipeline: 'Pipeline', crmAutom: 'Automações', crmAgenda: 'Agendamentos', crmPlanilha: 'Planilha', achadinhos: 'Achadinhos', drive: 'Drive', relatoriosia: 'Apresentações', conectores: 'Conectores', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Configurações' };
     var NAV_DOT = {};
     var NAV_LOCK = {};
     // migração: empresas cadastradas antes desta versão usavam outras chaves de módulo
@@ -5477,13 +5476,15 @@
       e.achFila = e.achFila || [];
       e.conectores = e.conectores || {};
       cl.achTab = cl.achTab || 'ofertas';
-      var achTabLabel = { ofertas: 'Ofertas', cupons: 'Cupons', enquetes: 'Enquetes' };
-      var achTabBar = '<div class="crm-filter-tabs" style="margin-bottom:12px;">' + ['ofertas', 'cupons', 'enquetes'].map(function(t) {
+      var achTabLabel = { ofertas: 'Ofertas', cupons: 'Hora do cupom', enquetes: 'Enquetes', referencias: 'Referências', conexao: 'Conexão' };
+      var achTabBar = '<div class="crm-filter-tabs" style="margin-bottom:12px;">' + ['ofertas', 'cupons', 'enquetes', 'referencias', 'conexao'].map(function(t) {
         return '<button type="button" class="crm-filter-tab' + (cl.achTab === t ? ' active' : '') + '" data-achtab="' + t + '">' + achTabLabel[t] + '</button>';
       }).join('') + '</div>';
       var topo = achTabBar;
       if (cl.achTab === 'cupons') return topo + renderAchCupons(e);
       if (cl.achTab === 'enquetes') return topo + renderAchEnquetes(e);
+      if (cl.achTab === 'referencias') return topo + renderAchReferencias(e);
+      if (cl.achTab === 'conexao') return topo + renderAchConexao(e);
       var toolbarTop = topo;
       cl.achSubTab = cl.achSubTab || 'verificar';
       var filaAguardando = e.achFila.filter(function(it) { return it.status === 'fila'; });
@@ -5582,12 +5583,16 @@
         '<div class="ach-side-t">Texto do disparo</div>' +
         '<textarea id="achRadarTexto" rows="3" style="margin:0;" placeholder="{titulo} {preco} {cupom} {link}">' + esc(r.textoModelo) + '</textarea>' +
         '</div>' +
-        '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">Extensão Apexx</div>' +
-        '<input type="text" id="achExtensaoId" value="' + esc(e.achExtensaoId || '') + '" placeholder="ID da extensão (chrome://extensions)">' +
-        '<div class="cl-note" style="margin:8px 0 0;">Envio de verdade pela extensão instalada no Chrome — sem servidor, sem custo.</div>' +
-        '</div>' +
         '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
+    }
+    function renderAchConexao(e) {
+      var extId = e.achExtensaoId || '';
+      return '<div class="conect-card cf" style="max-width:520px;">' +
+        '<div class="cl-note" style="margin:0 0 14px;">O envio de verdade (Ofertas, Hora do cupom e Enquetes) acontece pela extensão Apexx instalada no Chrome, usando o WhatsApp Web que você já tem aberto — sem servidor, sem custo. Precisa do Chrome aberto com a extensão e o WhatsApp Web logados.</div>' +
+        '<label>ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(extId) + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
+        '<div class="conect-meta-badge" style="margin-top:10px;">' + (extId ? '● Extensão configurada' : '○ Extensão não configurada ainda') + '</div>' +
+        '<button type="button" class="btn btn-primary" style="margin-top:10px;" data-achconexaosave="1">Salvar</button>' +
+        '</div>';
     }
     function renderAchCupons(e) {
       var items = e.achCupons || [];
@@ -7803,7 +7808,6 @@
       crmAgenda: function(e) { return renderComercial(e); },
       crmPlanilha: function(e) { return renderComercial(e); },
       achadinhos: function(e) { return renderAchadinhos(e); },
-      achReferencias: function(e) { return renderAchReferencias(e); },
       relatoriosia: function(e) { return renderRelatoriosIA(e); },
       conectores: function(e) { return renderConectores(e); },
       suporte: function(e) {
@@ -8508,7 +8512,7 @@
       }
     });
 
-    var SB_SECTION = { dashboard: 'Geral', clientes: 'Atendimento', projetos: 'Operação', conteudo: 'Operação', comercial: 'Comercial', crmPipeline: 'Comercial', crmAutom: 'Comercial', crmAgenda: 'Comercial', crmPlanilha: 'Comercial', achadinhos: 'Comercial', achReferencias: 'Comercial', drive: 'Operação', relatoriosia: 'Operação', conectores: 'Sistema', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Sistema' };
+    var SB_SECTION = { dashboard: 'Geral', clientes: 'Atendimento', projetos: 'Operação', conteudo: 'Operação', comercial: 'Comercial', crmPipeline: 'Comercial', crmAutom: 'Comercial', crmAgenda: 'Comercial', crmPlanilha: 'Comercial', achadinhos: 'Comercial', drive: 'Operação', relatoriosia: 'Operação', conectores: 'Sistema', equipe: 'Equipe', suporte: 'Suporte', configuracoes: 'Sistema' };
     function renderGroupedNav(keys, activeKey, sectionMap, iconMap, titleMap, lockMap, dotMap, collapsedState) {
       var groups = [], bySec = {};
       keys.forEach(function(k) {
@@ -8549,7 +8553,7 @@
         var relatoriosOn = isAdm() || (cl.user.acessos || []).indexOf('relatoriosia') >= 0;
         var achadinhosOn = isAdm() || (cl.user.acessos || []).indexOf('achadinhos') >= 0;
         var optMods = (e.mods || []).filter(function(m) { return m !== 'achadinhos'; });
-        var mods = alwaysOn.concat(driveOn ? ['drive'] : []).concat(isAdm() ? optMods : optMods.filter(function(m) { return (cl.user.acessos || []).indexOf(m) >= 0; })).concat(relatoriosOn ? ['relatoriosia'] : []).concat(achadinhosOn ? ['achadinhos', 'achReferencias'] : []);
+        var mods = alwaysOn.concat(driveOn ? ['drive'] : []).concat(isAdm() ? optMods : optMods.filter(function(m) { return (cl.user.acessos || []).indexOf(m) >= 0; })).concat(relatoriosOn ? ['relatoriosia'] : []).concat(achadinhosOn ? ['achadinhos'] : []);
         var modsExpanded = [];
         // Pipeline/Agendamentos/Planilha saem do menu lateral: já tem botão pra abrir
         // cada um de dentro de Conversas (pipBtn/agBtn/planBtn) — item repetido no menu.
@@ -9276,13 +9280,19 @@
       }
       if (ev.target.closest('[data-achradarsave]')) {
         var e2 = cl.emp; e2.achRadar = e2.achRadar || achRadarDefaults();
-        var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla'), rx = document.getElementById('achRadarTexto'), rext = document.getElementById('achExtensaoId');
+        var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla'), rx = document.getElementById('achRadarTexto');
         if (rd) e2.achRadar.descontoMin = parseInt(rd.value, 10) || 0;
         if (rs) e2.achRadar.slaMin = Math.max(1, parseInt(rs.value, 10) || 20);
         if (rx) e2.achRadar.textoModelo = rx.value;
-        if (rext) e2.achExtensaoId = rext.value.trim();
         persist(); renderClient();
         showToast('Configuração salva', 'O radar já usa essas regras no próximo ciclo.');
+        return;
+      }
+      if (ev.target.closest('[data-achconexaosave]')) {
+        var e2c = cl.emp, rextC = document.getElementById('achExtensaoId');
+        e2c.achExtensaoId = rextC ? rextC.value.trim() : '';
+        persist(); renderClient();
+        showToast('Conexão salva', 'A extensão já pode receber os envios da Apexx.');
         return;
       }
       if (ev.target.closest('#achCanalAdd')) {
