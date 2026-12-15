@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Apexx",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Disparo e agendamento de mensagens no WhatsApp, com agente de IA para atendimento, tags de conversa e followups automaticos.",
   "icons": {
     "16": "logo/apexx_small.png",

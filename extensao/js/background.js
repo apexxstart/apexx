@@ -434,6 +434,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // existia pro Disparo manual — nada novo pra disparar, só mais um jeito de
 // colocar uma campanha na fila.
 chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+    if (message && message.type === 'apexx_ping') { sendResponse({ ok: true, pong: true }); return; }
     if (!message || message.type !== 'apexx_criar_campanha') return;
     (async () => {
         try {

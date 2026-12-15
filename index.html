@@ -5485,6 +5485,7 @@
       e.achEnquetes = e.achEnquetes || [];
       e.achFila = e.achFila || [];
       e.conectores = e.conectores || {};
+      achEnqueteMensalCheck(e);
       cl.achTab = cl.achTab || 'ofertas';
       var achTabLabel = { ofertas: 'Ofertas', cupons: 'Hora do cupom', enquetes: 'Enquetes', referencias: 'Referências', conexao: 'Conexão' };
       var achTabBar = '<div class="crm-filter-tabs" style="margin-bottom:12px;">' + ['ofertas', 'cupons', 'enquetes', 'referencias', 'conexao'].map(function(t) {
@@ -5552,23 +5553,13 @@
       var canaisHtml = (canais.length ? '<div class="cl-list" style="margin-bottom:12px;">' + canais.map(function(cn) {
         return '<div class="cl-item"><div><div class="m">' + esc(cn.nome) + '</div><div class="s">' + esc(cn.link || 'sem link cadastrado') + '</div></div>' +
           '<button type="button" class="kcard-del" data-achcanalrm="' + cn.id + '" title="Remover">&times;</button></div>';
-      }).join('') + '</div>' : '<div class="cl-empty">Nenhum canal de referência cadastrado ainda. Adicione os perfis/canais do WhatsApp que já divulgam achadinhos — o radar lê as publicações deles pra montar a fila de Ofertas.</div>') +
+      }).join('') + '</div>' : '<div class="cl-empty">Nenhum canal de referência cadastrado ainda. Qualquer canal/grupo do WhatsApp que divulgue ofertas serve — cole o nome e o link dele abaixo. O radar lê as publicações de todos os canais cadastrados pra montar a fila de Ofertas.</div>') +
         '<div class="app-dialog-btns" style="justify-content:flex-start;margin:0 0 20px;">' +
         '<input type="text" class="app-dialog-input" id="achCanalNome" placeholder="Nome do canal" style="margin:0;flex:1 1 140px;">' +
-        '<input type="text" class="app-dialog-input" id="achCanalLink" placeholder="Link do canal no WhatsApp" style="margin:0;flex:1 1 180px;">' +
+        '<input type="text" class="app-dialog-input" id="achCanalLink" placeholder="Link do canal/grupo no WhatsApp" style="margin:0;flex:1 1 180px;">' +
         '<button type="button" class="btn-ghost" id="achCanalAdd">+ Canal</button></div>';
-      var grupos = e.whatsappGrupos || [];
-      e.achRadar = e.achRadar || achRadarDefaults();
-      var r = e.achRadar;
-      var gruposHtml = grupos.length ? grupos.map(function(g) {
-        var checked = (r.destinos || []).indexOf(g.id) >= 0;
-        var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
-        return '<div class="td-mem-row" style="display:flex;align-items:center;gap:8px;"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + '>' + esc(g.nome) + (g.espelhoDe ? ' <span class="crm-contact-dim">· espelho</span>' : '') + '</label><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select></div>';
-      }).join('') : '<div class="cl-note" style="margin:0;">Cadastre grupos do WhatsApp (botão "Compartilhar" de um achadinho → "+ Grupo") pra defini-los aqui como destino das Ofertas.</div>';
-      return '<div class="cl-note" style="margin:0 0 12px;max-width:640px;">O radar lê esses canais sozinho e joga tudo que achar na fila de "Verificar" (em Ofertas) — nada sai sem uma pessoa conferir preço e colar o link de afiliado antes.</div>' +
-        canaisHtml +
-        '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin:0 0 8px;text-transform:uppercase;">Grupos/canais de destino (com espelhamento)</div>' +
-        '<div class="cf">' + gruposHtml + '</div>';
+      return '<div class="cl-note" style="margin:0 0 12px;max-width:640px;">O radar lê esses canais sozinho e joga tudo que achar na fila de "Verificar" (em Ofertas) — nada sai sem uma pessoa conferir preço e colar o link de afiliado antes. Pode cadastrar qualquer canal ou grupo do WhatsApp aqui.</div>' +
+        canaisHtml;
     }
     function achPillRow(label, pillsHtml, iconPath) {
       return '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + (iconPath ? svgIc(iconPath, 12) : '') + label + '</div><div class="ach-ctrl-pills">' + pillsHtml + '</div></div>';
@@ -5632,11 +5623,33 @@
     }
     function renderAchConexao(e) {
       var extId = e.achExtensaoId || '';
-      return '<div class="conect-card cf" style="max-width:520px;">' +
-        '<div class="cl-note" style="margin:0 0 14px;">O envio de verdade (Ofertas, Hora do cupom e Enquetes) acontece pela extensão Apexx instalada no Chrome, usando o WhatsApp Web que você já tem aberto — sem servidor, sem custo. Precisa do Chrome aberto com a extensão e o WhatsApp Web logados.</div>' +
+      e.whatsappGrupos = e.whatsappGrupos || [];
+      e.achRadar = e.achRadar || achRadarDefaults();
+      var r = e.achRadar;
+      var grupos = e.whatsappGrupos;
+      var gruposHtml = grupos.length ? '<div class="cl-list">' + grupos.map(function(g) {
+        var checked = (r.destinos || []).indexOf(g.id) >= 0;
+        var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
+        return '<div class="cl-item"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + '><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (g.espelhoDe ? 'espelho' : checked ? 'destino das ofertas' : 'não é destino agora') + '</div></div></label>' +
+          '<div class="act" style="display:flex;gap:6px;align-items:center;"><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select><button type="button" class="kcard-del" data-achgruporm="' + g.id + '" title="Remover">&times;</button></div></div>';
+      }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo desse WhatsApp cadastrado ainda.</div>';
+      return '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
+        '<div class="ach-side-t">WhatsApp usado nos envios</div>' +
+        '<div class="cl-note" style="margin:0 0 14px;">O envio de verdade (Ofertas, Hora do cupom e Enquetes) acontece pela extensão Apexx instalada no Chrome, usando o WhatsApp Web que já está aberto nele — sem servidor, sem custo. Precisa do Chrome aberto com a extensão e o WhatsApp Web logados.</div>' +
         '<label>ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(extId) + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
-        '<div class="conect-meta-badge" style="margin-top:10px;">' + (extId ? '● Extensão configurada' : '○ Extensão não configurada ainda') + '</div>' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">' +
+        '<div class="conect-meta-badge" id="achConexaoStatus">' + (extId ? '○ Ainda não testada' : '○ Extensão não configurada') + '</div>' +
+        (extId ? '<button type="button" class="cf-mini" data-achconexaotestar="1">Testar conexão</button>' : '') +
+        '</div>' +
         '<button type="button" class="btn btn-primary" style="margin-top:10px;" data-achconexaosave="1">Salvar</button>' +
+        '</div>' +
+        '<div class="conect-card cf" style="max-width:640px;">' +
+        '<div class="ach-side-t">Grupos desse WhatsApp</div>' +
+        '<div class="cl-note" style="margin:0 0 10px;">Os grupos ligados a esse número — marque quais recebem as Ofertas/Cupons/Enquetes.</div>' +
+        gruposHtml +
+        '<div class="app-dialog-btns" style="justify-content:flex-start;margin:12px 0 0;">' +
+        '<input type="text" class="app-dialog-input" id="achGrupoNome" placeholder="Nome do grupo" style="margin:0;flex:1 1 200px;">' +
+        '<button type="button" class="btn-ghost" id="achGrupoAdd">+ Grupo</button></div>' +
         '</div>';
     }
     function renderAchCupons(e) {
@@ -5695,6 +5708,41 @@
       var tpl = variacoes.length ? variacoes[Math.floor(Math.random() * variacoes.length)] : (r && r.textoModelo);
       return achRadarTemplateFill(tpl, item);
     }
+    // Toda vez que um achadinho com cupom é publicado, vira automaticamente um
+    // cupom em "Hora do cupom" — mantém só os 5 mais recentes vindos de ofertas
+    // (cupons criados manualmente não entram nessa conta e nunca são apagados aqui).
+    function achCuponsAutoGerar(e, achadinho) {
+      if (!achadinho.cupom) return;
+      e.achCupons = e.achCupons || [];
+      e.achCupons.unshift({ id: 'cp' + Date.now(), titulo: achadinho.titulo, loja: achadinho.categoria, cupom: achadinho.cupom, validade: '', status: 'ativo', automatico: true, origemAchadinho: achadinho.id });
+      var autos = e.achCupons.filter(function(c) { return c.automatico; });
+      if (autos.length > 5) {
+        var idsExcesso = autos.slice(5).map(function(c) { return c.id; });
+        e.achCupons = e.achCupons.filter(function(c) { return idsExcesso.indexOf(c.id) < 0; });
+      }
+    }
+    // Uma vez por mês (quando a tela de Achadinhos abre), gera um rascunho de
+    // enquete nova a partir das categorias/lojas mais vistas nas últimas ofertas —
+    // nunca envia sozinha, fica como rascunho esperando revisão em Enquetes.
+    function achEnqueteMensalCheck(e) {
+      e.achRadar = e.achRadar || achRadarDefaults();
+      var mesAtual = new Date().toISOString().slice(0, 7);
+      if (e.achRadar.ultimaEnqueteMes === mesAtual) return;
+      e.achRadar.ultimaEnqueteMes = mesAtual;
+      var recentes = (e.achadinhos || []).slice(0, 20);
+      var opcoes = Array.from(new Set(recentes.map(function(a) { return a.categoriaProduto; }).filter(Boolean)));
+      if (opcoes.length < 2) opcoes = Array.from(new Set(recentes.map(function(a) { return a.categoria; }).filter(Boolean)));
+      if (opcoes.length < 2) return;
+      opcoes = opcoes.slice(0, 4);
+      e.achEnquetes = e.achEnquetes || [];
+      e.achEnquetes.unshift({
+        id: 'enq' + Date.now(),
+        pergunta: 'Esse mês, que tipo de oferta vocês mais querem ver por aqui?',
+        resposta1: opcoes[0] || '', resposta2: opcoes[1] || '', resposta3: opcoes[2] || '', resposta4: opcoes[3] || '',
+        status: 'rascunho', automatico: true
+      });
+      persist();
+    }
     // Ponte com a extensão Apexx (chrome.runtime.sendMessage externo — exige
     // "externally_connectable" no manifest dela liberando o domínio da Apexx).
     // Ela guarda a campanha em appex_campaigns e o próprio alarme dela (1/1 min)
@@ -5748,6 +5796,7 @@
         .then(function() {
           novo.statusEnvio = 'enviado';
           novo.gruposEnviados = gruposNomes.map(function(nome) { return { grupo: nome, quando: Date.now() }; });
+          achCuponsAutoGerar(e, novo);
           persist(); renderClient();
           showToast('Mandado pra extensão', item.titulo + ' entrou na fila de disparo do WhatsApp (via extensão).');
         })
@@ -9445,6 +9494,34 @@
         var eCnRm = cl.emp, cnId = achCanalRm.getAttribute('data-achcanalrm');
         eCnRm.achCanais = (eCnRm.achCanais || []).filter(function(x) { return x.id !== cnId; });
         persist(); renderClient();
+        return;
+      }
+      if (ev.target.closest('#achGrupoAdd')) {
+        var eGpAdd = cl.emp, gpInp = document.getElementById('achGrupoNome');
+        var gpNome = gpInp ? gpInp.value.trim() : '';
+        if (!gpNome) { if (gpInp) gpInp.focus(); return; }
+        eGpAdd.whatsappGrupos = eGpAdd.whatsappGrupos || [];
+        eGpAdd.whatsappGrupos.push({ id: 'wg' + Date.now(), nome: gpNome });
+        persist(); renderClient();
+        showToast('Grupo adicionado', gpNome);
+        return;
+      }
+      var achGrupoRm = ev.target.closest('[data-achgruporm]');
+      if (achGrupoRm) {
+        var eGpRm = cl.emp, gpId = achGrupoRm.getAttribute('data-achgruporm');
+        eGpRm.whatsappGrupos = (eGpRm.whatsappGrupos || []).filter(function(x) { return x.id !== gpId; });
+        if (eGpRm.achRadar) eGpRm.achRadar.destinos = (eGpRm.achRadar.destinos || []).filter(function(x) { return x !== gpId; });
+        persist(); renderClient();
+        return;
+      }
+      if (ev.target.closest('[data-achconexaotestar]')) {
+        var btnTst = ev.target.closest('[data-achconexaotestar]'), elStatus = document.getElementById('achConexaoStatus');
+        if (elStatus) elStatus.textContent = '○ Testando...';
+        apexxExtensaoEnviar(cl.emp, { type: 'apexx_ping' }).then(function() {
+          if (elStatus) { elStatus.textContent = '● Extensão respondeu — conectada'; elStatus.style.color = '#5FC97F'; }
+        }).catch(function(err) {
+          if (elStatus) { elStatus.textContent = '✕ ' + err.message; elStatus.style.color = ''; }
+        });
         return;
       }
       var achFilaEnv = ev.target.closest('[data-achfilaenviar]');
