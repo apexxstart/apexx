@@ -5507,10 +5507,7 @@
       }
       var main = '<div class="ach-main">' + subTabBar + rows + '</div>';
       var side = '<div class="ach-side">' + achSidePanelHtml(e) + '</div>';
-      var hojeIso = isoOf(new Date());
-      var hojeCount = e.achadinhos.filter(function(a) { return a.criadoEm && isoOf(new Date(a.criadoEm)) === hojeIso; }).length;
-      var acoes = '<div class="crm-wa-top">' + (hojeCount ? '<span class="cl-note" style="margin:0;"><b>+' + hojeCount + ' achadinho(s) hoje.</b></span>' : '') + '<button type="button" class="btn btn-primary" data-achnovo="1" style="margin-left:' + (hojeCount ? '8px' : '0') + ';">+ Novo achadinho</button></div>';
-      return toolbarTop + acoes + '<div class="ach-layout">' + main + side + '</div>';
+      return toolbarTop + '<div class="ach-layout">' + main + side + '</div>';
     }
     function achadinhoRowHtml(a) {
       var nCli = (a.clientesLiberados || []).length;
@@ -5570,6 +5567,10 @@
         return '<button type="button" class="lst-qf-pill' + (cl.achCatFiltro === c ? ' on' : '') + '" data-achcatfiltro="' + esc(c) + '">' + esc(c) + '</button>';
       }).join('') + '</div>' : '<div class="cl-note" style="margin:0;">Lojas aparecem aqui conforme você cadastra achadinhos.</div>';
       return '' +
+        '<div class="ach-side-sec" style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-primary" style="flex:1;" data-achnovo="1">+ Nova oferta</button>' +
+        '<button type="button" class="btn-ghost" style="flex:1;" data-achradarbuscaragora="1">Buscar agora</button>' +
+        '</div>' +
         '<div class="ach-side-sec cf">' +
         '<div class="ach-side-t">Radar automático</div>' +
         '<button type="button" class="' + (r.ativo ? 'btn btn-primary' : 'btn-ghost') + '" style="width:100%;margin-bottom:8px;" data-achradartoggleativo="1">' + (r.ativo ? '● Ligado — lendo os canais' : '○ Desligado') + '</button>' +
@@ -5718,8 +5719,8 @@
       e.achFila = achPendentes.concat(achAgendados).sort(function(a, b) { return b.encontradoEm - a.encontradoEm; });
       return true;
     }
-    function achRadarTick(e) {
-      if (!e.achRadar || !e.achRadar.ativo) return;
+    function achRadarTick(e, forcar) {
+      if (!e.achRadar || (!e.achRadar.ativo && !forcar)) return;
       var lista = achCanalScanSimular(e);
       if (!lista.length) return;
       var pick = lista[0];
@@ -9286,6 +9287,12 @@
         if (rx) e2.achRadar.textoModelo = rx.value;
         persist(); renderClient();
         showToast('Configuração salva', 'O radar já usa essas regras no próximo ciclo.');
+        return;
+      }
+      if (ev.target.closest('[data-achradarbuscaragora]')) {
+        achRadarTick(cl.emp, true);
+        persist(); renderClient();
+        showToast('Busca feita', 'Conferi os canais agora. Novidades caem em "Verificar".');
         return;
       }
       if (ev.target.closest('[data-achconexaosave]')) {
