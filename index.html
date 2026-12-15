@@ -5586,7 +5586,6 @@
       e.achEnquetes = e.achEnquetes || [];
       e.achFila = e.achFila || [];
       e.conectores = e.conectores || {};
-      achEnqueteMensalCheck(e);
       if (cl.achTab === 'referencias') cl.achTab = 'ofertas';
       cl.achTab = cl.achTab || 'ofertas';
       var achTabLabel = { ofertas: 'Ofertas', cupons: 'Hora do cupom', enquetes: 'Enquetes', conexao: 'Conexão' };
@@ -5680,8 +5679,6 @@
       var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
       cliente.achCfg = cliente.achCfg || achCfgDefaults();
       var r = cliente.achCfg;
-      cliente.achPersonalidade = cliente.achPersonalidade || achPersonalidadeDefaults();
-      var pers = cliente.achPersonalidade;
       var grupos = e.whatsappGrupos || [];
       var qtdEnviadoGrupo = function(gid) { return (e.achadinhos || []).reduce(function(acc, a) { return acc + (a.gruposEnviados || []).filter(function(x) { return x.grupo === ((grupos.filter(function(gg) { return gg.id === gid; })[0] || {}).nome); }).length; }, 0); };
       var enviarParaHtml = grupos.length ? grupos.map(function(g) {
@@ -5706,9 +5703,6 @@
         '<div class="cl-note" style="margin:6px 0 0;">Cada cliente tem seu próprio desconto, horário, intervalo e destino — ' + elegiveis.length + ' cliente(s) com Achadinhos liberado.</div>' +
         '</div>';
       var horaIs24 = (r.horaIni || 0) === 0 && (r.horaFim || 24) === 24;
-      var artesHtml = (pers.artesVariadas || []).concat(pers.arteBase ? [pers.arteBase] : []).slice(0, 8).map(function(src) {
-        return '<div style="width:40px;height:40px;border-radius:6px;overflow:hidden;background-image:url(\'' + src + '\');background-size:cover;background-position:center;"></div>';
-      }).join('');
       return novoBuscarBtns + clienteSelHtml +
         '<div class="ach-side-sec cf">' +
         '<div class="ach-side-t">Tamanho da busca</div>' +
@@ -5735,19 +5729,7 @@
         achPillRow('Enviar a cada', intervaloHtml, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>') +
         '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', 12) + 'Horário de envio</div><div class="ach-hora-range"><button type="button" class="lst-qf-pill' + (horaIs24 ? ' on' : '') + '" data-ach24h="1" style="margin-right:8px;">24 horas</button>das <select id="achRadarHoraIni" class="apexx-integ-inp">' + horaOpts(r.horaIni) + '</select> às <select id="achRadarHoraFim" class="apexx-integ-inp">' + horaOpts(r.horaFim) + '</select></div></div>' +
         '</div>' +
-        '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">' + svgIc('<path d="M4 7h16M4 12h10M4 17h7"/>', 12) + 'Texto do disparo</div>' +
-        '<textarea id="achRadarTexto" rows="3" style="margin:0;" placeholder="{titulo} {preco} {cupom} {link}">' + esc(pers.textoModelo) + '</textarea>' +
-        '</div>' +
-        '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">Arte da oferta</div>' +
-        '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
-        '<button type="button" class="btn-ghost" style="flex:1;" data-achartereveza="1">' + svgIc('<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>', 11) + ' Revezar todas</button>' +
-        '<input type="file" accept="image/*" id="achArteInp" style="display:none;">' +
-        '<button type="button" class="btn-ghost" style="flex:1;" data-achartenviar="1">' + svgIc('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>', 11) + ' Enviar minha arte</button>' +
-        '</div>' +
-        (artesHtml ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + artesHtml + '</div>' : '<div class="cl-note" style="margin:0;">Sem arte enviada ainda.</div>') +
-        '</div>' +
+        '<div class="cl-note" style="margin:0 0 4px;max-width:640px;">Texto e arte das mensagens são configurados pela Apexx — aqui a empresa só ajusta filtros e horários.</div>' +
         '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
     }
     function renderAchConexao(e) {
@@ -5801,7 +5783,7 @@
         var st = c.status === 'usado' ? pill('ok', 'Usado') : c.status === 'expirado' ? pill('bad', 'Expirado') : pill('warn', 'Ativo');
         return '<div class="cl-item" style="border-left:3px solid ' + achLojaCor(c.loja) + ';">' +
           '<label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;">' + svgIc('<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M9 7v10M15 7v10" stroke-dasharray="2 2"/>', 14) + '<input type="checkbox" data-achcupomsel="' + c.id + '">' +
-          '<div><div class="m">' + esc(c.titulo) + (c.automatico ? ' <span class="crm-contact-dim">· pego de uma oferta</span>' : '') + '</div><div class="s">' + (c.loja ? esc(c.loja) + ' · ' : '') + 'Cupom: <b>' + esc(c.cupom) + '</b>' + (c.validade ? ' · válido até ' + esc(c.validade) : '') + '</div></div></label>' +
+          '<div><div class="m">' + esc(c.titulo) + (c.automatico ? ' <span class="crm-contact-dim">· pego de uma oferta</span>' : '') + '</div><div class="s">' + (c.loja ? esc(c.loja) + ' · ' : '') + 'Cupom: <b>' + esc(c.cupom) + '</b>' + (c.validade ? ' · válido até ' + esc(c.validade) : '') + (c.clienteNome ? ' · pra ' + esc(c.clienteNome) : '') + (c.enviadoEm ? ' · já disparado' : '') + '</div></div></label>' +
           '<div class="act" style="display:flex;gap:6px;align-items:center;">' + st +
           '<button type="button" class="cf-mini" data-achcupomedit="' + c.id + '">Editar</button>' +
           '<button type="button" class="kcard-del" data-del="achCupons:' + c.id + '" title="Excluir">&times;</button>' +
@@ -5911,18 +5893,29 @@
       var artes = (p && p.artesVariadas) || [];
       return artes.length ? artes[Math.floor(Math.random() * artes.length)] : '';
     }
-    // Toda vez que um achadinho com cupom é encontrado, vira automaticamente um
-    // cupom em "Hora do cupom" — mantém só os 5 mais recentes vindos de ofertas
-    // (cupons criados manualmente não entram nessa conta e nunca são apagados aqui).
+    // Toda vez que um achadinho com cupom é encontrado nos canais de referência,
+    // vira automaticamente um cupom em "Hora do cupom" E JÁ DISPARA pro grupo do
+    // cliente — mantém só os 5 mais recentes vindos de ofertas (cupons criados
+    // manualmente não entram nessa conta e nunca são apagados aqui).
     function achCuponsAutoGerar(e, achadinho) {
       if (!achadinho.cupom) return;
       e.achCupons = e.achCupons || [];
-      e.achCupons.unshift({ id: 'cp' + Date.now(), titulo: achadinho.titulo, loja: achadinho.categoria, cupom: achadinho.cupom, validade: '', status: 'ativo', automatico: true, origemAchadinho: achadinho.id, clienteAlvo: achadinho.clienteAlvo || null, clienteNome: achadinho.clienteNome || '' });
+      var novoCupom = { id: 'cp' + Date.now(), titulo: achadinho.titulo, loja: achadinho.categoria, cupom: achadinho.cupom, validade: '', status: 'ativo', automatico: true, origemAchadinho: achadinho.id, clienteAlvo: achadinho.clienteAlvo || null, clienteNome: achadinho.clienteNome || '' };
+      e.achCupons.unshift(novoCupom);
       var autos = e.achCupons.filter(function(c) { return c.automatico; });
       if (autos.length > 5) {
         var idsExcesso = autos.slice(5).map(function(c) { return c.id; });
         e.achCupons = e.achCupons.filter(function(c) { return idsExcesso.indexOf(c.id) < 0; });
       }
+      var cliente = (e.clientes || []).filter(function(c) { return c.id === achadinho.clienteAlvo; })[0];
+      var destinos = achRadarResolveDestinos(e, (cliente && cliente.achCfg && cliente.achCfg.destinos) || []);
+      var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+      if (!gruposNomes.length) return;
+      var textoCup = '🎟️ ' + novoCupom.titulo + (novoCupom.loja ? ' · ' + novoCupom.loja : '') + '\nCupom: ' + novoCupom.cupom;
+      apexxExtensaoEnviar(e, { numbers: gruposNomes, message: textoCup }).then(function() {
+        novoCupom.enviadoEm = Date.now();
+        persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
+      }).catch(function() {});
     }
     // Uma vez por mês (quando a tela de Achadinhos abre), gera um rascunho de
     // enquete nova a partir das categorias/lojas mais vistas nas últimas ofertas —
@@ -5938,20 +5931,41 @@
     function achEnqueteMensalCheck(e) {
       e.achRadar = e.achRadar || achRadarDefaults();
       var mesAtual = new Date().toISOString().slice(0, 7);
-      if (e.achRadar.ultimaEnqueteMes === mesAtual) return;
+      if (e.achRadar.ultimaEnqueteMes === mesAtual) return null;
       var recentes = (e.achadinhos || []).slice(0, 40);
       var opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoriaProduto; }), 4);
       if (opcoes.length < 2) opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoria; }), 4);
-      if (opcoes.length < 2) return;
+      if (opcoes.length < 2) return null;
       e.achRadar.ultimaEnqueteMes = mesAtual;
       e.achEnquetes = e.achEnquetes || [];
-      e.achEnquetes.unshift({
+      var nova = {
         id: 'enq' + Date.now(),
         pergunta: 'Esse mês, que tipo de oferta vocês mais querem ver por aqui?',
         resposta1: opcoes[0] || '', resposta2: opcoes[1] || '', resposta3: opcoes[2] || '', resposta4: opcoes[3] || '',
         status: 'rascunho', automatico: true
-      });
+      };
+      e.achEnquetes.unshift(nova);
       persist();
+      return nova;
+    }
+    // Roda dentro do mesmo ciclo do radar: na hora configurada (achRadar.enqueteHora,
+    // 9h por padrão), cria a enquete do mês (se ainda não criou) e JÁ DISPARA pros
+    // grupos de todos os clientes — não fica esperando alguém clicar em "Enviar".
+    function achEnqueteMensalAutoTick(e) {
+      e.achRadar = e.achRadar || achRadarDefaults();
+      var horaAgora = new Date().getHours();
+      if (horaAgora !== (e.achRadar.enqueteHora != null ? e.achRadar.enqueteHora : 9)) return;
+      var nova = achEnqueteMensalCheck(e);
+      if (!nova) return;
+      var destinos = achRadarResolveDestinos(e, achTodosDestinos(e));
+      var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+      if (!gruposNomes.length) return;
+      var respostas = [nova.resposta1, nova.resposta2, nova.resposta3, nova.resposta4].filter(Boolean);
+      var textoEnq = '📊 ' + nova.pergunta + '\n' + respostas.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
+      apexxExtensaoEnviar(e, { numbers: gruposNomes, message: textoEnq }).then(function() {
+        nova.status = 'enviada'; nova.enviadaEm = Date.now();
+        persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
+      }).catch(function() {});
     }
     // Ponte com a extensão Apexx (chrome.runtime.sendMessage externo — exige
     // "externally_connectable" no manifest dela liberando o domínio da Apexx).
@@ -6076,6 +6090,7 @@
       // navegador com tanta frequência enquanto fica ligado em segundo plano.
       achRadarTimers[e.id] = setInterval(function() {
         achClientesElegiveis(e).forEach(function(c) { achRadarTickCliente(e, c); });
+        achEnqueteMensalAutoTick(e);
       }, 20000);
     }
     function achRadarStop(e) {
@@ -8063,10 +8078,14 @@
         var crmSemResp = crmLeadsAll.filter(function(l) { return !l.atribuido; });
         var contsRascunho = conts.filter(function(c) { return c.etapa === 'rascunho'; });
         var contsAprovado = conts.filter(function(c) { return c.etapa === 'aprovado'; });
+        var achEnviados = (e.achadinhos || []).filter(function(a) { return a.statusEnvio === 'enviado'; }).length;
+        var achCuponsDisp = (e.achCupons || []).filter(function(c) { return c.enviadoEm; }).length;
+        var achEnqEnviadas = (e.achEnquetes || []).filter(function(q) { return q.status === 'enviada'; }).length;
         var sectorRow = '<div class="panel-row sector-row">' +
           '<div class="panel"><div class="panel-head"><span class="t">Tarefas</span></div>' + kpiMiniRow([['Abertas', abertas.length], ['Atrasadas', atrasadas.length], ['Concluídas', entregues.length]]) + '</div>' +
           '<div class="panel"><div class="panel-head"><span class="t">Comercial</span></div>' + kpiMiniRow([['Contatos', crmLeadsAll.length], ['Sem resp.', crmSemResp.length], ['Em andamento', crmLeadsAll.length - crmSemResp.length]]) + '</div>' +
           '<div class="panel"><div class="panel-head"><span class="t">Conteúdo</span></div>' + kpiMiniRow([['Rascunho', contsRascunho.length], ['P/ aprovação', pendAprov.length], ['Aprovado', contsAprovado.length]]) + '</div>' +
+          '<div class="panel"><div class="panel-head"><span class="t">Achadinhos · disparos</span></div>' + kpiMiniRow([['Ofertas enviadas', achEnviados], ['Cupons disparados', achCuponsDisp], ['Enquetes enviadas', achEnqEnviadas]]) + '</div>' +
           '</div>';
         var semPrazo = abertas.filter(function(t) { return !t.prazo; }).length;
         var tempoTelaMs = tasks.reduce(function(sum, t) { return sum + (t.tempoLogs || []).reduce(function(s2, l) { return s2 + (l.ms || 0); }, 0); }, 0);
@@ -9205,21 +9224,6 @@
         renderClient();
         return;
       }
-      var arteInpCh = ev.target.closest('#achArteInp');
-      if (arteInpCh) {
-        var clienteAr = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!clienteAr) return;
-        var fileAr = arteInpCh.files && arteInpCh.files[0]; if (!fileAr) return;
-        var readerAr = new FileReader();
-        readerAr.onload = function() {
-          clienteAr.achPersonalidade = clienteAr.achPersonalidade || achPersonalidadeDefaults();
-          clienteAr.achPersonalidade.arteBase = readerAr.result;
-          persist(); renderClient();
-          achArteVariacoesAtualizar(clienteAr);
-          showToast('Arte enviada', 'Já entra na rotação de envio.');
-        };
-        readerAr.readAsDataURL(fileAr);
-        return;
-      }
       var achEspelhoSel = ev.target.closest('[data-achradespelho]');
       if (achEspelhoSel) {
         var eAe = cl.emp, gidAe = achEspelhoSel.getAttribute('data-achradespelho');
@@ -9649,18 +9653,14 @@
         var clienteSv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
         if (!clienteSv) return;
         clienteSv.achCfg = clienteSv.achCfg || achCfgDefaults();
-        clienteSv.achPersonalidade = clienteSv.achPersonalidade || achPersonalidadeDefaults();
         var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla');
         var rhi = document.getElementById('achRadarHoraIni'), rhf = document.getElementById('achRadarHoraFim');
-        var rx = document.getElementById('achRadarTexto');
         if (rd) clienteSv.achCfg.descontoMin = parseInt(rd.value, 10) || 0;
         if (rs) clienteSv.achCfg.slaMin = Math.max(1, parseInt(rs.value, 10) || 20);
         if (rhi) clienteSv.achCfg.horaIni = parseInt(rhi.value, 10) || 0;
         if (rhf) clienteSv.achCfg.horaFim = parseInt(rhf.value, 10) || 24;
-        if (rx) clienteSv.achPersonalidade.textoModelo = rx.value;
         persist(); renderClient();
         showToast('Configuração salva', clienteSv.nome + ' já usa essas regras no próximo ciclo.');
-        achTextoVariacoesAtualizar(clienteSv);
         return;
       }
       if (ev.target.closest('[data-achradarintervalo]')) {
@@ -9686,16 +9686,6 @@
         cliente24.achCfg = cliente24.achCfg || achCfgDefaults();
         cliente24.achCfg.horaIni = 0; cliente24.achCfg.horaFim = 24;
         persist(); renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-achartereveza]')) {
-        var clienteRv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteRv) return;
-        showToast('Revezando', 'Cada envio vai usar uma arte diferente das enviadas.');
-        return;
-      }
-      if (ev.target.closest('[data-achartenviar]')) {
-        var arteInpEl = document.getElementById('achArteInp'); if (arteInpEl) arteInpEl.click();
         return;
       }
       if (ev.target.closest('[data-achradarbuscaragora]')) {
@@ -12648,8 +12638,16 @@
           return fim && fim < today;
         });
         var filtroBar = '<div class="dash-filtros">' + dfilterBtn('exDashPeriodo', [['todos', 'Todo o período'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 90 dias']], pf) + '</div>';
+        var achBloco = '';
+        if (clienteTemAcesso(c, 'achadinhos')) {
+          var achItensC = (e.achadinhos || []).filter(function(a) { return (a.clientesLiberados || []).indexOf(c.id) >= 0; });
+          var achCuponsC = (e.achCupons || []).filter(function(x) { return x.clienteAlvo === c.id; });
+          achBloco = '<div class="panel-head" style="margin-top:18px;"><span class="t">Achadinhos</span></div>' +
+            kpis([['Ofertas enviadas', String(achItensC.length), ''], ['Cupons disparados', String(achCuponsC.filter(function(x) { return x.enviadoEm; }).length), ''], ['Enquetes do mês', String((e.achEnquetes || []).filter(function(q) { return q.status === 'enviada'; }).length), '']]);
+        }
         return filtroBar +
           kpis([['Em execução', String(ativos.length), 'contratados com ' + esc(e.nome)], ['Atrasados', String(atrasados.length), atrasados.length ? 'passaram do prazo previsto' : 'nenhum'], ['Novos no período', String(noPeriodo.length), pf === 'todos' ? 'desde o início' : 'nos últimos ' + pf + ' dias']]) +
+          achBloco +
           renderExternalProcessos(e, c);
       },
       postagens: function(e, c) {

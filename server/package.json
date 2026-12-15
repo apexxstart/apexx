@@ -1,0 +1,15 @@
+{
+  "name": "apexx-whatsapp-server",
+  "version": "1.0.0",
+  "description": "Servidor de conexão real com o WhatsApp (Baileys) usado pela Apexx — QR Code e código por telefone.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.9",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.3",
+    "dotenv": "^16.4.5"
+  }
+}
