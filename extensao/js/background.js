@@ -253,6 +253,35 @@ async function transcribeAudio(request) {
     return text.trim();
 }
 
+// "Perfil do cliente": campos pequenos e personalizados (ex: {{dor}} = a principal dor/
+// necessidade que o cliente menciona) que a Sexta-feira vai preenchendo sozinha, conversa
+// a conversa, pra depois serem usados como variável em Disparo e em sequências de tag —
+// igual {{nome}}, só que o valor vem do que ela "aprendeu" daquela pessoa em vez de ser
+// sempre o mesmo dado fixo. Roda numa chamada separada e pequena (não entra junto na
+// resposta normal pro cliente, pra nunca arriscar vazar instrução/JSON dentro da mensagem
+// que ele recebe) e só acontece quando existe pelo menos um campo configurado.
+async function extractProfileFields(request) {
+    const settings = await getSettings();
+    const fields = request.fields || [];
+    if (!fields.length) return {};
+    const fieldsDesc = fields.map(f => `- ${f.id}: ${f.description || f.label || f.id}`).join('\n');
+    const systemInstruction = `Você lê uma conversa de atendimento e preenche um pequeno perfil sobre o cliente, com base SÓ no que ele disse de verdade na conversa (nunca invente). Responda em JSON puro, sem markdown, sem comentário, só o objeto. Para cada campo abaixo, coloque o valor encontrado (curto, poucas palavras) ou string vazia "" se a conversa ainda não deixou isso claro:\n${fieldsDesc}`;
+    const historyText = (request.history || [])
+        .map(m => `${m.from === 'me' ? 'Atendente' : 'Cliente'}: ${m.text}`)
+        .join('\n');
+    const raw = await callGemini(settings, systemInstruction, [{ text: historyText || '(conversa vazia)' }], []);
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return {};
+    let parsed;
+    try { parsed = JSON.parse(jsonMatch[0]); } catch (e) { return {}; }
+    const result = {};
+    for (const f of fields) {
+        const v = parsed[f.id];
+        if (typeof v === 'string' && v.trim()) result[f.id] = v.trim().slice(0, 200);
+    }
+    return result;
+}
+
 async function suggestTags(request) {
     const settings = await getSettings();
     const { appex_tags } = await getLocal(['appex_tags']);
@@ -408,6 +437,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.type === 'appex_suggest_tags') {
         suggestTags(message)
             .then(tags => sendResponse({ ok: true, tags }))
+            .catch(err => sendResponse({ ok: false, error: err.message }));
+        return true;
+    }
+
+    if (message.type === 'appex_extract_profile_fields') {
+        extractProfileFields(message)
+            .then(fields => sendResponse({ ok: true, fields }))
             .catch(err => sendResponse({ ok: false, error: err.message }));
         return true;
     }

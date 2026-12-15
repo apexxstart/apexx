@@ -2900,6 +2900,10 @@
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="9" width="6" height="6" rx="1.5"/><path d="M8 12h8"/></svg></span>
           <span class="label">Integrações</span>
         </button>
+        <button class="sb-item" data-view="canaisref">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>
+          <span class="label">Canais</span>
+        </button>
       </nav>
       <div class="sb-foot">
 
@@ -3187,6 +3191,13 @@
         </div>
       </section>
 
+      <!-- ================= CANAIS DE REFERÊNCIA (Achadinhos) ================= -->
+      <section class="admin-view" data-view="canaisref">
+        <div class="cl-note" style="margin:0 0 14px;max-width:640px;">Os canais/grupos do WhatsApp que o radar de Achadinhos de cada empresa lê sozinho pra achar ofertas — fica só aqui, a empresa não vê nem mexe nisso.</div>
+        <label style="display:block;max-width:360px;margin-bottom:16px;">Empresa<select id="admCanaisEmpresaSel"><option value="">Selecione…</option></select></label>
+        <div id="admCanaisInline"></div>
+      </section>
+
       <!-- ================= EQUIPE (plataforma) ================= -->
       <section class="admin-view" data-view="equipe">
         <div class="table-wrap">
@@ -3453,7 +3464,7 @@
     var navItems = document.querySelectorAll('.sb-item[data-view]');
     var views = document.querySelectorAll('.admin-view[data-view]');
     var topbarTitle = document.getElementById('topbarTitle');
-    var titles = { dashboard: 'Dashboard', leads: 'Interessados', clientes: 'Empresas', equipe: 'Equipe', suporte: 'Suporte & feedback', integracoes: 'Integrações', config: 'Configurações' };
+    var titles = { dashboard: 'Dashboard', leads: 'Interessados', clientes: 'Empresas', canaisref: 'Canais de referência', equipe: 'Equipe', suporte: 'Suporte & feedback', integracoes: 'Integrações', config: 'Configurações' };
     function switchAdminView(target) {
       document.querySelectorAll('.sys-modal.open').forEach(function(m) { m.classList.remove('open'); });
       navItems.forEach(function(i) { i.classList.toggle('active', i.getAttribute('data-view') === target); });
@@ -3463,6 +3474,7 @@
       sidebar.classList.add('collapsed');
       if (target === 'integracoes') renderApexxIntegGrid();
       if (target === 'suporte') { renderSuporteList(); renderSuporteChat(); }
+      if (target === 'canaisref') renderAdminCanaisView();
     }
     navItems.forEach(function(item) {
       item.addEventListener('click', function() { switchAdminView(item.getAttribute('data-view')); });
@@ -3555,7 +3567,7 @@
           '<td>' + esc(e.resp) + '</td><td class="dim">' + esc(e.email) + '</td><td>' + esc(e.plano) + '<div class="cell-sub">' + esc(e.ciclo || '') + '</div></td>' +
           '<td class="dim">' + fmtDate(e.criado) + '</td>' +
           '<td><span class="pill ' + (pillOf[e.status] || 'gray') + '"><i></i>' + esc(e.status) + '</span></td>' +
-          '<td>' + (admAbaPerm('clientes') === 'visualizar' ? '<span class="dim">Só visualização</span>' : '<div class="row-act"><button type="button" data-act="edit">Editar</button><button type="button" data-act="canais">Canais (Achadinhos)</button><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div>') + '</td>';
+          '<td>' + (admAbaPerm('clientes') === 'visualizar' ? '<span class="dim">Só visualização</span>' : '<div class="row-act"><button type="button" data-act="edit">Editar</button><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div>') + '</td>';
         tbody.insertBefore(tr, tbody.firstChild);
       });
       // cabeçalho com coluna de ações
@@ -3573,49 +3585,44 @@
         saveEmpresas(empresas); renderEmpresas(); showToast('Empresa excluída', emp.nome);
       } else if (b.getAttribute('data-act') === 'edit') {
         openClientModal(emp);
-      } else if (b.getAttribute('data-act') === 'canais') {
-        openAdminCanaisDialog(emp);
       } else {
         openClientPortal(emp, true);
       }
     });
-    function openAdminCanaisDialog(emp) {
-      var old = document.getElementById('appDialogOv'); if (old) old.remove();
-      var ov = document.createElement('div'); ov.id = 'appDialogOv'; ov.className = 'app-dialog-ov';
-      function corpo() {
-        return '<div class="app-dialog" style="max-width:460px;">' +
-          '<div class="app-dialog-title">Canais de referência · ' + esc(emp.nome) + '</div>' +
-          '<div class="cl-note" style="margin:0 0 14px;">Fica oculto pra empresa — o radar dela lê esses canais sozinho e joga achadinhos na fila de "Verificar", sem a empresa precisar saber de onde vieram.</div>' +
-          '<div id="admCanaisBody">' + renderAchReferencias(emp) + '</div>' +
-          '<div class="app-dialog-btns"><button type="button" class="btn btn-primary" data-admcanaisfechar="1">Fechar</button></div>' +
-          '</div>';
-      }
-      ov.innerHTML = corpo();
-      document.body.appendChild(ov);
-      ov.addEventListener('click', function(ev) {
-        if (ev.target === ov || ev.target.closest('[data-admcanaisfechar]')) { ev.stopPropagation(); ov.remove(); renderEmpresas(); return; }
-        if (ev.target.closest('#achCanalAdd')) {
-          ev.stopPropagation();
-          var nomeInp = document.getElementById('achCanalNome'), linkInp = document.getElementById('achCanalLink');
-          var nomeV = nomeInp ? nomeInp.value.trim() : '', linkV = linkInp ? linkInp.value.trim() : '';
-          if (!nomeV) { if (nomeInp) nomeInp.focus(); return; }
-          emp.achCanais = emp.achCanais || [];
-          emp.achCanais.push({ id: 'cn' + Date.now(), nome: nomeV, link: linkV });
-          saveEmpresas(empresas);
-          document.getElementById('admCanaisBody').innerHTML = renderAchReferencias(emp);
-          return;
-        }
-        var rm = ev.target.closest('[data-achcanalrm]');
-        if (rm) {
-          ev.stopPropagation();
-          var cnId = rm.getAttribute('data-achcanalrm');
-          emp.achCanais = (emp.achCanais || []).filter(function(x) { return x.id !== cnId; });
-          saveEmpresas(empresas);
-          document.getElementById('admCanaisBody').innerHTML = renderAchReferencias(emp);
-          return;
-        }
-      });
+    function renderAdminCanaisView() {
+      var sel = document.getElementById('admCanaisEmpresaSel');
+      var atual = sel.value;
+      sel.innerHTML = '<option value="">Selecione…</option>' + empresas.map(function(e) { return '<option value="' + e.id + '"' + (e.id === atual ? ' selected' : '') + '>' + esc(e.nome) + '</option>'; }).join('');
+      renderAdminCanaisBody();
     }
+    function renderAdminCanaisBody() {
+      var sel = document.getElementById('admCanaisEmpresaSel');
+      var holder = document.getElementById('admCanaisInline');
+      var emp = empresas.filter(function(x) { return x.id === sel.value; })[0];
+      holder.innerHTML = emp ? renderAchReferencias(emp) : '<div class="cl-empty">Escolha uma empresa pra ver/editar os canais dela.</div>';
+    }
+    document.getElementById('admCanaisEmpresaSel').addEventListener('change', renderAdminCanaisBody);
+    document.getElementById('admCanaisInline').addEventListener('click', function(ev) {
+      var sel = document.getElementById('admCanaisEmpresaSel');
+      var emp = empresas.filter(function(x) { return x.id === sel.value; })[0]; if (!emp) return;
+      if (ev.target.closest('#achCanalAdd')) {
+        var nomeInp = document.getElementById('achCanalNome'), linkInp = document.getElementById('achCanalLink');
+        var nomeV = nomeInp ? nomeInp.value.trim() : '', linkV = linkInp ? linkInp.value.trim() : '';
+        if (!nomeV) { if (nomeInp) nomeInp.focus(); return; }
+        emp.achCanais = emp.achCanais || [];
+        emp.achCanais.push({ id: 'cn' + Date.now(), nome: nomeV, link: linkV });
+        saveEmpresas(empresas);
+        renderAdminCanaisBody();
+        return;
+      }
+      var rm = ev.target.closest('[data-achcanalrm]');
+      if (rm) {
+        emp.achCanais = (emp.achCanais || []).filter(function(x) { return x.id !== rm.getAttribute('data-achcanalrm'); });
+        saveEmpresas(empresas);
+        renderAdminCanaisBody();
+        return;
+      }
+    });
 
     // modal dentro do sistema
     var clientModal = document.getElementById('clientModal');
@@ -5645,18 +5652,8 @@
         '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', 12) + 'Horário de envio</div><div class="ach-hora-range">das <select id="achRadarHoraIni" class="apexx-integ-inp">' + horaOpts(r.horaIni) + '</select> às <select id="achRadarHoraFim" class="apexx-integ-inp">' + horaOpts(r.horaFim) + '</select></div></div>' +
         '</div>' +
         '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">Texto do disparo</div>' +
+        '<div class="ach-side-t">' + svgIc('<path d="M4 7h16M4 12h10M4 17h7"/>', 12) + 'Texto do disparo</div>' +
         '<textarea id="achRadarTexto" rows="3" style="margin:0;" placeholder="{titulo} {preco} {cupom} {link}">' + esc(r.textoModelo) + '</textarea>' +
-        '<button type="button" class="cf-mini" style="width:100%;margin-top:8px;" data-achgerarvariacoestexto="1">✨ Gerar 20 variações desse texto</button>' +
-        ((r.textosVariados || []).length ? '<div class="cl-note" style="margin:6px 0 0;">' + r.textosVariados.length + ' variação(ões) prontas — cada envio escolhe uma diferente, sempre trocando {titulo} {preco} {cupom} {link}. <button type="button" class="cf-mini" data-achlimparvariacoestexto="1" style="margin-left:4px;">Limpar</button></div>' : '<div class="cl-note" style="margin:6px 0 0;">Sem variações ainda — todo envio usa esse texto fixo.</div>') +
-        '</div>' +
-        '<div class="ach-side-sec cf">' +
-        '<div class="ach-side-t">Arte da oferta</div>' +
-        '<input type="file" id="achArteBase" accept="image/*" style="margin:0 0 8px;">' +
-        '<button type="button" class="cf-mini" style="width:100%;" data-achgerarvariacoesimg="1">✨ Gerar variações dessa imagem</button>' +
-        (((r.artesVariadas || []).length) ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + r.artesVariadas.map(function(src, i) {
-          return '<div style="position:relative;"><img src="' + src + '" style="width:48px;height:48px;object-fit:cover;border-radius:6px;"><button type="button" class="kcard-del" data-achrmartevariada="' + i + '" style="position:absolute;top:-6px;right:-6px;width:16px;height:16px;font-size:11px;">&times;</button></div>';
-        }).join('') + '</div>' : '<div class="cl-note" style="margin:8px 0 0;">Manda 1 imagem base e a IA cria variações pra revezar nos envios (gasta cota de imagem da sua chave Gemini — vale menos que a de texto).</div>') +
         '</div>' +
         '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
     }
@@ -5672,16 +5669,32 @@
         return '<div class="cl-item"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + '><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (g.espelhoDe ? 'espelho' : checked ? 'destino das ofertas' : 'não é destino agora') + '</div></div></label>' +
           '<div class="act" style="display:flex;gap:6px;align-items:center;"><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select><button type="button" class="kcard-del" data-achgruporm="' + g.id + '" title="Remover">&times;</button></div></div>';
       }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo desse WhatsApp cadastrado ainda.</div>';
-      return '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
-        '<div class="ach-side-t">WhatsApp usado nos envios</div>' +
-        '<div class="cl-note" style="margin:0 0 14px;">O envio de verdade (Ofertas, Hora do cupom e Enquetes) acontece pela extensão Apexx instalada no Chrome, usando o WhatsApp Web que já está aberto nele — sem servidor, sem custo. Precisa do Chrome aberto com a extensão e o WhatsApp Web logados.</div>' +
-        '<label>ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(extId) + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
-        '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">' +
-        '<div class="conect-meta-badge" id="achConexaoStatus">' + (extId ? '○ Ainda não testada' : '○ Extensão não configurada') + '</div>' +
-        (extId ? '<button type="button" class="cf-mini" data-achconexaotestar="1">' + svgIc('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>', 11) + ' Testar conexão</button>' : '') +
-        '</div>' +
-        '<button type="button" class="btn btn-primary" style="margin-top:10px;" data-achconexaosave="1">Salvar</button>' +
-        '</div>' +
+      var conexaoIc = svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12);
+      var conexaoHtml;
+      if (!e.crmConectado) {
+        conexaoHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
+          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp usado nos envios</div>' +
+          '<div class="conect-meta-badge">○ Nenhum WhatsApp conectado ainda</div>' +
+          '<div class="cl-note" style="margin:10px 0 14px;">Achadinhos usa o mesmo WhatsApp conectado em Comercial › Conversas (QR Code, API oficial da Meta ou extensão) — não existe uma conexão separada pra configurar aqui.</div>' +
+          '<button type="button" class="btn btn-primary" style="width:100%;" data-achirconectar="1">Conectar WhatsApp agora</button>' +
+          '</div>';
+      } else {
+        var tipoLabel = e.crmConexaoTipo === 'qr' ? 'QR Code direto' : e.crmConexaoTipo === 'api' ? 'API oficial da Meta' : 'Extensão Apexx';
+        conexaoHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
+          '<div class="ach-side-t">' + conexaoIc + 'WhatsApp usado nos envios</div>' +
+          '<div class="conect-meta-badge">' + svgIc('<path d="M20 6 9 17l-5-5"/>', 11) + ' Conectado — ' + tipoLabel + '</div>' +
+          '<div class="cl-note" style="margin:10px 0 0;">Mesmo número já conectado em Comercial › Conversas.</div>' +
+          (e.crmConexaoTipo === 'ext' ?
+            '<label style="margin-top:12px;display:block;">ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(extId) + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
+            '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">' +
+            '<div class="conect-meta-badge" id="achConexaoStatus">' + (extId ? '○ Ainda não testada' : '○ Cole o ID acima') + '</div>' +
+            (extId ? '<button type="button" class="cf-mini" data-achconexaotestar="1">' + svgIc('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>', 11) + ' Testar conexão</button>' : '') +
+            '</div>' +
+            '<button type="button" class="btn btn-primary" style="margin-top:10px;" data-achconexaosave="1">Salvar</button>'
+            : '<div class="cl-note" style="margin-top:8px;">O envio automático de Achadinhos funciona quando o método é "Pela extensão". Troque o método em Comercial › Conversas se quiser usar por aqui também.</div>') +
+          '</div>';
+      }
+      return conexaoHtml +
         '<div class="conect-card cf" style="max-width:640px;">' +
         '<div class="ach-side-t">Grupos desse WhatsApp</div>' +
         '<div class="cl-note" style="margin:0 0 10px;">Os grupos ligados a esse número — marque quais recebem as Ofertas/Cupons/Enquetes.</div>' +
@@ -5741,6 +5754,23 @@
     function achRadarTemplateFill(tpl, item) {
       return (tpl || '').replace(/\{titulo\}/g, item.titulo || '').replace(/\{preco\}/g, item.preco || '').replace(/\{cupom\}/g, item.cupom ? 'Cupom: ' + item.cupom : '').replace(/\{link\}/g, item.link || '');
     }
+    // Gera variações do texto do disparo por IA de forma 100% interna: sem botão,
+    // sem loading, sem toast — só acontece quando o texto muda, e se falhar (sem
+    // GEMINI_API_KEY configurada, por exemplo) o envio simplesmente continua usando
+    // o texto fixo, sem ninguém perceber nada na tela.
+    function achTextoVariacoesAtualizar(e) {
+      var r = e.achRadar; if (!r || !r.textoModelo) return;
+      if (r._textoVariadoDe === r.textoModelo) return;
+      fetch('/api/ai-variacoes-texto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: r.textoModelo, n: 20 }) })
+        .then(function(resp) { return resp.json(); })
+        .then(function(data) {
+          if (!data.ok || !r) return;
+          r.textosVariados = data.variacoes;
+          r._textoVariadoDe = r.textoModelo;
+          persist();
+        })
+        .catch(function() {});
+    }
     // Escolhe uma variação diferente a cada vez (quando já geradas por IA) em vez de
     // sempre o mesmo texto fixo — é o "não parecer sempre a mesma mensagem" pedido.
     function achRadarTextoVariado(r, item) {
@@ -5764,16 +5794,23 @@
     // Uma vez por mês (quando a tela de Achadinhos abre), gera um rascunho de
     // enquete nova a partir das categorias/lojas mais vistas nas últimas ofertas —
     // nunca envia sozinha, fica como rascunho esperando revisão em Enquetes.
+    // Conta quantas vezes cada valor apareceu e devolve os N mais frequentes
+    // (os "melhores temas" = os que mais saíram nas últimas ofertas, não os
+    // primeiros encontrados por acaso).
+    function achTopFrequentes(lista, n) {
+      var cont = {};
+      lista.forEach(function(v) { if (v) cont[v] = (cont[v] || 0) + 1; });
+      return Object.keys(cont).sort(function(a, b) { return cont[b] - cont[a]; }).slice(0, n);
+    }
     function achEnqueteMensalCheck(e) {
       e.achRadar = e.achRadar || achRadarDefaults();
       var mesAtual = new Date().toISOString().slice(0, 7);
       if (e.achRadar.ultimaEnqueteMes === mesAtual) return;
-      e.achRadar.ultimaEnqueteMes = mesAtual;
-      var recentes = (e.achadinhos || []).slice(0, 20);
-      var opcoes = Array.from(new Set(recentes.map(function(a) { return a.categoriaProduto; }).filter(Boolean)));
-      if (opcoes.length < 2) opcoes = Array.from(new Set(recentes.map(function(a) { return a.categoria; }).filter(Boolean)));
+      var recentes = (e.achadinhos || []).slice(0, 40);
+      var opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoriaProduto; }), 4);
+      if (opcoes.length < 2) opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoria; }), 4);
       if (opcoes.length < 2) return;
-      opcoes = opcoes.slice(0, 4);
+      e.achRadar.ultimaEnqueteMes = mesAtual;
       e.achEnquetes = e.achEnquetes || [];
       e.achEnquetes.unshift({
         id: 'enq' + Date.now(),
@@ -5815,8 +5852,7 @@
       var gruposNomes = destinos.map(function(gid) { var g = (e.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
       e.achadinhos = e.achadinhos || [];
       var textoMsg = textoFinal || achRadarTextoVariado(e.achRadar || achRadarDefaults(), item);
-      var radarArtes = (e.achRadar && e.achRadar.artesVariadas) || [];
-      var fotoMsg = fotoFinal || item.foto || (radarArtes.length ? radarArtes[Math.floor(Math.random() * radarArtes.length)] : '');
+      var fotoMsg = fotoFinal || item.foto || '';
       var novo = {
         id: 'i' + Date.now(), titulo: item.titulo, preco: item.preco, categoria: item.categoria, link: item.link,
         descricao: textoMsg, foto: fotoMsg, cupom: item.cupom || '',
@@ -5836,7 +5872,6 @@
         .then(function() {
           novo.statusEnvio = 'enviado';
           novo.gruposEnviados = gruposNomes.map(function(nome) { return { grupo: nome, quando: Date.now() }; });
-          achCuponsAutoGerar(e, novo);
           persist(); renderClient();
           showToast('Mandado pra extensão', item.titulo + ' entrou na fila de disparo do WhatsApp (via extensão).');
         })
@@ -5876,7 +5911,7 @@
       var item = {
         id: 'af' + Date.now() + Math.floor(Math.random() * 999), titulo: pick.titulo, categoria: pick.categoria,
         linkReferencia: pick.linkReferencia, textoCanal: pick.textoCanal, canal: pick.canal, desconto: pick.desconto,
-        preco: '', link: '', cupom: '', foto: '',
+        preco: '', link: '', cupom: pick.cupom || '', foto: '',
         encontradoEm: Date.now(), prazoEnvio: Date.now() + (e.achRadar.slaMin || 20) * 60000, destinos: (e.achRadar.destinos || []).slice(), status: 'fila'
       };
       // Todo achado dos canais entra na fila pra verificação: o preço real e o link
@@ -5886,6 +5921,9 @@
       e.achFila = e.achFila || [];
       e.achFila.unshift(item);
       achFilaAplicarLimite(e);
+      // O cupom já vira "Hora do cupom" assim que o radar acha, direto do canal de
+      // referência — não espera a oferta ser verificada e enviada pra aparecer lá.
+      achCuponsAutoGerar(e, item);
       persist();
       showToast('Radar leu os canais', pick.titulo + ' · aguardando verificação');
       if (cl.emp && cl.emp.id === e.id && cl.view === 'achadinhos') renderClient();
@@ -6007,11 +6045,13 @@
       var produto = produtos[Math.floor(Math.random() * produtos.length)];
       var precoBase = 30 + Math.floor(Math.random() * 300);
       var desconto = 10 + Math.floor(Math.random() * 50);
+      var temCupom = Math.random() < 0.35;
+      var cupom = temCupom ? loja.slice(0, 4).toUpperCase().replace(/\s/g, '') + (10 + Math.floor(Math.random() * 40)) : '';
       return [{
         titulo: produto, categoria: loja,
         linkReferencia: 'https://' + (canal.link || canal.nome || 'canal').replace(/^https?:\/\//, '').split('/')[0] + '/post' + Math.floor(Math.random() * 9999),
-        textoCanal: produto + ' por R$ ' + precoBase.toFixed(2).replace('.', ',') + ' na ' + loja + ' (visto no canal "' + canal.nome + '")',
-        desconto: desconto, canal: canal.nome
+        textoCanal: produto + ' por R$ ' + precoBase.toFixed(2).replace('.', ',') + ' na ' + loja + ' (visto no canal "' + canal.nome + '")' + (cupom ? ' — cupom ' + cupom : ''),
+        desconto: desconto, canal: canal.nome, cupom: cupom
       }];
     }
     function openAchadinhoShareDialog(a) {
@@ -9440,6 +9480,7 @@
         if (rhf) e2.achRadar.horaFim = parseInt(rhf.value, 10) || 24;
         persist(); renderClient();
         showToast('Configuração salva', 'O radar já usa essas regras no próximo ciclo.');
+        achTextoVariacoesAtualizar(e2);
         return;
       }
       if (ev.target.closest('[data-achradarintervalo]')) {
@@ -9454,62 +9495,8 @@
         showToast('Busca feita', 'Conferi os canais agora. Novidades caem em "Verificar".');
         return;
       }
-      if (ev.target.closest('[data-achgerarvariacoestexto]')) {
-        var e2t = cl.emp, txtEl = document.getElementById('achRadarTexto');
-        var textoAtual = txtEl ? txtEl.value.trim() : '';
-        if (!textoAtual) { showToast('Escreva o texto primeiro', 'Preciso de um modelo pra gerar as variações.'); return; }
-        var btnGv = ev.target.closest('[data-achgerarvariacoestexto]');
-        btnGv.disabled = true; btnGv.textContent = 'Gerando...';
-        fetch('/api/ai-variacoes-texto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: textoAtual, n: 20 }) })
-          .then(function(r) { return r.json(); })
-          .then(function(data) {
-            if (!data.ok) { showToast('Não consegui gerar', data.error || 'Tenta de novo.'); return; }
-            e2t.achRadar = e2t.achRadar || achRadarDefaults();
-            e2t.achRadar.textoModelo = textoAtual;
-            e2t.achRadar.textosVariados = data.variacoes;
-            persist(); renderClient();
-            showToast('Variações prontas', data.variacoes.length + ' versões geradas — os envios vão revezar entre elas.');
-          })
-          .catch(function() { showToast('Não consegui gerar', 'Falha ao falar com a IA.'); })
-          .finally(function() { if (btnGv.isConnected) { btnGv.disabled = false; btnGv.textContent = '✨ Gerar 20 variações desse texto'; } });
-        return;
-      }
-      if (ev.target.closest('[data-achlimparvariacoestexto]')) {
-        var e2lt = cl.emp; if (e2lt.achRadar) e2lt.achRadar.textosVariados = [];
-        persist(); renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-achgerarvariacoesimg]')) {
-        var fileElImg = document.getElementById('achArteBase');
-        var arqImg = fileElImg && fileElImg.files[0];
-        if (!arqImg) { showToast('Escolha uma imagem primeiro', ''); return; }
-        var e2i = cl.emp;
-        var btnGi = ev.target.closest('[data-achgerarvariacoesimg]');
-        btnGi.disabled = true; btnGi.textContent = 'Gerando...';
-        var readerImg = new FileReader();
-        readerImg.onload = function() {
-          var dataUrl = readerImg.result;
-          var m = /^data:([^;]+);base64,([\s\S]*)$/.exec(dataUrl);
-          fetch('/api/ai-variacoes-imagem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagemBase64: m ? m[2] : '', mimeType: m ? m[1] : 'image/jpeg', n: 3 }) })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-              if (!data.ok) { showToast('Não consegui gerar', data.error || 'Tenta de novo.'); return; }
-              e2i.achRadar = e2i.achRadar || achRadarDefaults();
-              e2i.achRadar.artesVariadas = (e2i.achRadar.artesVariadas || []).concat(data.imagens);
-              persist(); renderClient();
-              showToast('Variações prontas', data.imagens.length + ' imagem(ns) nova(s).');
-            })
-            .catch(function() { showToast('Não consegui gerar', 'Falha ao falar com a IA.'); })
-            .finally(function() { if (btnGi.isConnected) { btnGi.disabled = false; btnGi.textContent = '✨ Gerar variações dessa imagem'; } });
-        };
-        readerImg.readAsDataURL(arqImg);
-        return;
-      }
-      var rmArteV = ev.target.closest('[data-achrmartevariada]');
-      if (rmArteV) {
-        var e2ra = cl.emp, idxRa = parseInt(rmArteV.getAttribute('data-achrmartevariada'), 10);
-        if (e2ra.achRadar && e2ra.achRadar.artesVariadas) e2ra.achRadar.artesVariadas.splice(idxRa, 1);
-        persist(); renderClient();
+      if (ev.target.closest('[data-achirconectar]')) {
+        cl.view = 'comercial'; renderClient();
         return;
       }
       if (ev.target.closest('[data-achconexaosave]')) {
