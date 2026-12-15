@@ -5639,11 +5639,12 @@
         '</div></div>';
     }
     function achFilaRowHtml(it) {
-      var badge = it.status === 'agendada' ? pill('ok', 'Agendada') : (it.atrasada ? pill('bad', 'Atrasada') : pill('warn', 'Aguardando'));
+      var badge = it.status === 'agendada' ? pill('ok', 'Agendada') : (it.atrasada ? pill('bad', 'Atrasada') : null);
+      var linha = (it.cupom ? '<span style="color:var(--pico);">Cupom ' + esc(it.cupom) + '</span> · ' : '') + 'Canal: ' + esc(it.precoCanal || '') + (it.categoria ? ', ' + esc(it.categoria) : '') + (it.clienteNome ? ' · pra ' + esc(it.clienteNome) : '');
       return '<div class="ach-row" style="border-left:3px solid ' + achLojaCor(it.categoria) + ';">' +
-        (it.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + it.foto + '\');"></div>' : '<div class="ach-row-thumb">sem foto</div>') +
-        '<div class="ach-row-body"><div class="m">' + esc(it.titulo) + (it.categoria ? ' <span class="crm-contact-dim">· ' + esc(it.categoria) + '</span>' : '') + '</div><div class="s">' + (it.clienteNome ? 'pra ' + esc(it.clienteNome) + ' · ' : '') + esc(it.textoCanal || '') + ' · desconto ' + it.desconto + '% · achada ' + fmtDataHora(it.encontradoEm) + '</div></div>' +
-        badge +
+        (it.foto ? '<div class="ach-row-thumb" style="background-image:url(\'' + it.foto + '\');"></div>' : svgIc('<path d="m20.59 13.41-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/>', 16)) +
+        '<div class="ach-row-body"><div class="m">' + esc(it.titulo) + '</div><div class="s">' + linha + '</div></div>' +
+        (badge || '') +
         '<div class="ach-row-act">' +
         (it.status === 'agendada' ? '' : '<button type="button" class="cf-mini" data-achfilaenviar="' + it.id + '">Verificar e agendar</button>') +
         '<button type="button" class="cf-mini" data-achfiladescartar="' + it.id + '">Descartar</button>' +
@@ -5679,10 +5680,13 @@
       var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
       cliente.achCfg = cliente.achCfg || achCfgDefaults();
       var r = cliente.achCfg;
+      cliente.achPersonalidade = cliente.achPersonalidade || achPersonalidadeDefaults();
+      var pers = cliente.achPersonalidade;
       var grupos = e.whatsappGrupos || [];
+      var qtdEnviadoGrupo = function(gid) { return (e.achadinhos || []).reduce(function(acc, a) { return acc + (a.gruposEnviados || []).filter(function(x) { return x.grupo === ((grupos.filter(function(gg) { return gg.id === gid; })[0] || {}).nome); }).length; }, 0); };
       var enviarParaHtml = grupos.length ? grupos.map(function(g) {
         var checked = (r.destinos || []).indexOf(g.id) >= 0;
-        return '<label class="lst-qf-pill' + (checked ? ' on' : '') + '" style="cursor:pointer;">' + svgIc('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>', 10) + '<input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + ' style="display:none;">' + esc(g.nome) + '</label>';
+        return '<label class="lst-qf-pill' + (checked ? ' on' : '') + '" style="cursor:pointer;"><input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + ' style="display:none;">' + esc(g.nome) + ' <span style="opacity:.7;">[' + qtdEnviadoGrupo(g.id) + ']</span></label>';
       }).join('') : '<div class="cl-note" style="margin:0;">Cadastre grupos em Conexão pra aparecerem aqui como destino.</div>';
       var lojasHtml = ACH_LOJAS_NOMES.map(function(c) {
         return '<button type="button" class="lst-qf-pill' + (cl.achCatFiltro === c ? ' on' : '') + '" data-achcatfiltro="' + esc(c) + '">' + esc(c) + '</button>';
@@ -5701,7 +5705,20 @@
         '<select id="achClienteSel" class="apexx-integ-inp" style="width:100%;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cliente.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select>' +
         '<div class="cl-note" style="margin:6px 0 0;">Cada cliente tem seu próprio desconto, horário, intervalo e destino — ' + elegiveis.length + ' cliente(s) com Achadinhos liberado.</div>' +
         '</div>';
+      var horaIs24 = (r.horaIni || 0) === 0 && (r.horaFim || 24) === 24;
+      var artesHtml = (pers.artesVariadas || []).concat(pers.arteBase ? [pers.arteBase] : []).slice(0, 8).map(function(src) {
+        return '<div style="width:40px;height:40px;border-radius:6px;overflow:hidden;background-image:url(\'' + src + '\');background-size:cover;background-position:center;"></div>';
+      }).join('');
       return novoBuscarBtns + clienteSelHtml +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">Tamanho da busca</div>' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<button type="button" class="cf-mini" data-achtamanhobusca="-5">−</button>' +
+        '<div style="font-size:18px;font-weight:700;min-width:30px;text-align:center;">' + (r.tamanhoBusca || 30) + '</div>' +
+        '<button type="button" class="cf-mini" data-achtamanhobusca="5">+</button>' +
+        '</div>' +
+        '<div class="cl-note" style="margin:6px 0 0;">' + (r.achadosHojeData === new Date().toISOString().slice(0, 10) ? (r.achadosHoje || 0) : 0) + ' hoje · 1 a cada ' + (r.intervaloMin || 30) + ' min</div>' +
+        '</div>' +
         '<div class="ach-side-sec cf">' +
         '<div class="ach-side-t">Radar automático</div>' +
         '<button type="button" class="' + (r.ativo ? 'btn btn-primary' : 'btn-ghost') + '" style="width:100%;margin-bottom:8px;" data-achradartoggleativo="1">' + (r.ativo ? '● Ligado — lendo os canais' : '○ Desligado') + '</button>' +
@@ -5714,9 +5731,22 @@
         '<div class="ach-side-t">Controles das ofertas</div>' +
         achPillRow('Lojas', lojasHtml, '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9h16v10H4z"/><path d="M9 13a2 2 0 0 1-4 0M19 13a2 2 0 0 1-4 0"/>') +
         achPillRow('Categorias', categoriasHtml, '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>') +
-        '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + svgIc('<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', 12) + 'Desconto mínimo</div><input type="range" id="achRadarDesconto" min="0" max="90" value="' + r.descontoMin + '" style="width:100%;"><div class="cl-note" style="margin:4px 0 0;">' + (r.descontoMin > 0 ? r.descontoMin + '% ou mais' : 'Qualquer desconto') + '</div></div>' +
+        '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + svgIc('<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', 12) + 'Desconto mínimo</div><input type="range" id="achRadarDesconto" min="0" max="90" value="' + r.descontoMin + '" style="width:100%;"><div class="cl-note" style="margin:4px 0 0;">' + (r.descontoMin > 0 ? r.descontoMin + '% ou mais' : 'Qualquer') + '</div></div>' +
         achPillRow('Enviar a cada', intervaloHtml, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>') +
-        '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', 12) + 'Horário de envio</div><div class="ach-hora-range">das <select id="achRadarHoraIni" class="apexx-integ-inp">' + horaOpts(r.horaIni) + '</select> às <select id="achRadarHoraFim" class="apexx-integ-inp">' + horaOpts(r.horaFim) + '</select></div></div>' +
+        '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', 12) + 'Horário de envio</div><div class="ach-hora-range"><button type="button" class="lst-qf-pill' + (horaIs24 ? ' on' : '') + '" data-ach24h="1" style="margin-right:8px;">24 horas</button>das <select id="achRadarHoraIni" class="apexx-integ-inp">' + horaOpts(r.horaIni) + '</select> às <select id="achRadarHoraFim" class="apexx-integ-inp">' + horaOpts(r.horaFim) + '</select></div></div>' +
+        '</div>' +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">' + svgIc('<path d="M4 7h16M4 12h10M4 17h7"/>', 12) + 'Texto do disparo</div>' +
+        '<textarea id="achRadarTexto" rows="3" style="margin:0;" placeholder="{titulo} {preco} {cupom} {link}">' + esc(pers.textoModelo) + '</textarea>' +
+        '</div>' +
+        '<div class="ach-side-sec cf">' +
+        '<div class="ach-side-t">Arte da oferta</div>' +
+        '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
+        '<button type="button" class="btn-ghost" style="flex:1;" data-achartereveza="1">' + svgIc('<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>', 11) + ' Revezar todas</button>' +
+        '<input type="file" accept="image/*" id="achArteInp" style="display:none;">' +
+        '<button type="button" class="btn-ghost" style="flex:1;" data-achartenviar="1">' + svgIc('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>', 11) + ' Enviar minha arte</button>' +
+        '</div>' +
+        (artesHtml ? '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + artesHtml + '</div>' : '<div class="cl-note" style="margin:0;">Sem arte enviada ainda.</div>') +
         '</div>' +
         '<button type="button" class="btn btn-primary" style="width:100%;" data-achradarsave="1">Salvar configuração</button>';
     }
@@ -5809,7 +5839,7 @@
     // Configuração do disparo automático — agora por CLIENTE: cada cliente de
     // achadinhos pode ter desconto mínimo, horário, intervalo e destino diferentes.
     function achCfgDefaults() {
-      return { ativo: false, descontoMin: 20, slaMin: 20, destinos: [], intervaloMin: 30, horaIni: 0, horaFim: 24, ultimaBusca: 0 };
+      return { ativo: false, descontoMin: 20, slaMin: 20, destinos: [], intervaloMin: 30, horaIni: 0, horaFim: 24, ultimaBusca: 0, tamanhoBusca: 30, achadosHoje: 0, achadosHojeData: null };
     }
     // Texto e arte do disparo: só a Apexx (admin) configura — fica invisível pra
     // empresa, como pedido ("deixa isso pra Apexx"). Também por cliente.
@@ -6012,14 +6042,17 @@
       var intervaloMs = (r.intervaloMin || 30) * 60000;
       if (!forcar && r.ultimaBusca && (Date.now() - r.ultimaBusca) < intervaloMs) return;
       r.ultimaBusca = Date.now();
-      var lista = achCanalScanSimular(e);
+      var lista = achCanalScanSimular(e, r.tamanhoBusca || 30);
       if (!lista.length) return;
-      var pick = lista[0];
-      if (pick.desconto < (r.descontoMin || 0)) return;
+      var pick = lista.filter(function(x) { return x.desconto >= (r.descontoMin || 0); })[0];
+      if (!pick) return;
+      var hoje = new Date().toISOString().slice(0, 10);
+      if (r.achadosHojeData !== hoje) { r.achadosHojeData = hoje; r.achadosHoje = 0; }
+      r.achadosHoje = (r.achadosHoje || 0) + 1;
       var item = {
         id: 'af' + Date.now() + Math.floor(Math.random() * 999), titulo: pick.titulo, categoria: pick.categoria,
         linkReferencia: pick.linkReferencia, textoCanal: pick.textoCanal, canal: pick.canal, desconto: pick.desconto,
-        preco: '', link: '', cupom: pick.cupom || '', foto: '',
+        preco: '', precoCanal: pick.preco || '', link: '', cupom: pick.cupom || '', foto: '',
         encontradoEm: Date.now(), prazoEnvio: Date.now() + (r.slaMin || 20) * 60000, destinos: (r.destinos || []).slice(),
         clienteAlvo: cliente.id, clienteNome: cliente.nome, status: 'fila'
       };
@@ -6148,23 +6181,31 @@
     // link que vão pro cliente são sempre os que o dono digita na verificação, nunca
     // inventados aqui — é essa a correção em relação ao modelo antigo de "conectar
     // plataforma e buscar oferta direto" (nenhuma loja libera isso sem contrato de afiliado).
-    function achCanalScanSimular(e) {
+    // "Tamanho da busca" (n): quantos posts simulados o radar considera por ciclo —
+    // quanto maior, mais chance de achar algo que passe no desconto mínimo do cliente.
+    function achCanalScanSimular(e, n) {
       var canais = e.achCanais || [];
       if (!canais.length) return [];
-      var canal = canais[Math.floor(Math.random() * canais.length)];
-      var loja = ACH_LOJAS_NOMES[Math.floor(Math.random() * (ACH_LOJAS_NOMES.length - 1))];
+      n = Math.max(1, n || 1);
       var produtos = ['Fone bluetooth', 'Panela de pressão elétrica', 'Tênis esportivo', 'Smartwatch', 'Air fryer', 'Caixa de som portátil', 'Cafeteira elétrica', 'Mouse sem fio'];
-      var produto = produtos[Math.floor(Math.random() * produtos.length)];
-      var precoBase = 30 + Math.floor(Math.random() * 300);
-      var desconto = 10 + Math.floor(Math.random() * 50);
-      var temCupom = Math.random() < 0.35;
-      var cupom = temCupom ? loja.slice(0, 4).toUpperCase().replace(/\s/g, '') + (10 + Math.floor(Math.random() * 40)) : '';
-      return [{
-        titulo: produto, categoria: loja,
-        linkReferencia: 'https://' + (canal.link || canal.nome || 'canal').replace(/^https?:\/\//, '').split('/')[0] + '/post' + Math.floor(Math.random() * 9999),
-        textoCanal: produto + ' por R$ ' + precoBase.toFixed(2).replace('.', ',') + ' na ' + loja + ' (visto no canal "' + canal.nome + '")' + (cupom ? ' — cupom ' + cupom : ''),
-        desconto: desconto, canal: canal.nome, cupom: cupom
-      }];
+      var out = [];
+      for (var i = 0; i < n; i++) {
+        var canal = canais[Math.floor(Math.random() * canais.length)];
+        var loja = ACH_LOJAS_NOMES[Math.floor(Math.random() * (ACH_LOJAS_NOMES.length - 1))];
+        var produto = produtos[Math.floor(Math.random() * produtos.length)];
+        var precoBase = 30 + Math.floor(Math.random() * 300);
+        var desconto = 10 + Math.floor(Math.random() * 50);
+        var temCupom = Math.random() < 0.35;
+        var cupom = temCupom ? loja.slice(0, 4).toUpperCase().replace(/\s/g, '') + (10 + Math.floor(Math.random() * 40)) : '';
+        out.push({
+          titulo: produto, categoria: loja,
+          linkReferencia: 'https://' + (canal.link || canal.nome || 'canal').replace(/^https?:\/\//, '').split('/')[0] + '/post' + Math.floor(Math.random() * 9999),
+          textoCanal: produto + ' por R$ ' + precoBase.toFixed(2).replace('.', ',') + ' na ' + loja + ' (visto no canal "' + canal.nome + '")' + (cupom ? ' — cupom ' + cupom : ''),
+          preco: 'R$ ' + precoBase.toFixed(2).replace('.', ','),
+          desconto: desconto, canal: canal.nome, cupom: cupom
+        });
+      }
+      return out;
     }
     function openAchadinhoShareDialog(a) {
       var old = document.getElementById('appDialogOv'); if (old) old.remove();
@@ -9164,6 +9205,21 @@
         renderClient();
         return;
       }
+      var arteInpCh = ev.target.closest('#achArteInp');
+      if (arteInpCh) {
+        var clienteAr = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!clienteAr) return;
+        var fileAr = arteInpCh.files && arteInpCh.files[0]; if (!fileAr) return;
+        var readerAr = new FileReader();
+        readerAr.onload = function() {
+          clienteAr.achPersonalidade = clienteAr.achPersonalidade || achPersonalidadeDefaults();
+          clienteAr.achPersonalidade.arteBase = readerAr.result;
+          persist(); renderClient();
+          achArteVariacoesAtualizar(clienteAr);
+          showToast('Arte enviada', 'Já entra na rotação de envio.');
+        };
+        readerAr.readAsDataURL(fileAr);
+        return;
+      }
       var achEspelhoSel = ev.target.closest('[data-achradespelho]');
       if (achEspelhoSel) {
         var eAe = cl.emp, gidAe = achEspelhoSel.getAttribute('data-achradespelho');
@@ -9593,14 +9649,18 @@
         var clienteSv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
         if (!clienteSv) return;
         clienteSv.achCfg = clienteSv.achCfg || achCfgDefaults();
+        clienteSv.achPersonalidade = clienteSv.achPersonalidade || achPersonalidadeDefaults();
         var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla');
         var rhi = document.getElementById('achRadarHoraIni'), rhf = document.getElementById('achRadarHoraFim');
+        var rx = document.getElementById('achRadarTexto');
         if (rd) clienteSv.achCfg.descontoMin = parseInt(rd.value, 10) || 0;
         if (rs) clienteSv.achCfg.slaMin = Math.max(1, parseInt(rs.value, 10) || 20);
         if (rhi) clienteSv.achCfg.horaIni = parseInt(rhi.value, 10) || 0;
         if (rhf) clienteSv.achCfg.horaFim = parseInt(rhf.value, 10) || 24;
+        if (rx) clienteSv.achPersonalidade.textoModelo = rx.value;
         persist(); renderClient();
         showToast('Configuração salva', clienteSv.nome + ' já usa essas regras no próximo ciclo.');
+        achTextoVariacoesAtualizar(clienteSv);
         return;
       }
       if (ev.target.closest('[data-achradarintervalo]')) {
@@ -9609,6 +9669,33 @@
         clienteIv.achCfg = clienteIv.achCfg || achCfgDefaults();
         clienteIv.achCfg.intervaloMin = parseInt(ev.target.closest('[data-achradarintervalo]').getAttribute('data-achradarintervalo'), 10);
         persist(); renderClient();
+        return;
+      }
+      if (ev.target.closest('[data-achtamanhobusca]')) {
+        var clienteTb = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteTb) return;
+        clienteTb.achCfg = clienteTb.achCfg || achCfgDefaults();
+        var delta = parseInt(ev.target.closest('[data-achtamanhobusca]').getAttribute('data-achtamanhobusca'), 10);
+        clienteTb.achCfg.tamanhoBusca = Math.max(5, Math.min(200, (clienteTb.achCfg.tamanhoBusca || 30) + delta));
+        persist(); renderClient();
+        return;
+      }
+      if (ev.target.closest('[data-ach24h]')) {
+        var cliente24 = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!cliente24) return;
+        cliente24.achCfg = cliente24.achCfg || achCfgDefaults();
+        cliente24.achCfg.horaIni = 0; cliente24.achCfg.horaFim = 24;
+        persist(); renderClient();
+        return;
+      }
+      if (ev.target.closest('[data-achartereveza]')) {
+        var clienteRv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteRv) return;
+        showToast('Revezando', 'Cada envio vai usar uma arte diferente das enviadas.');
+        return;
+      }
+      if (ev.target.closest('[data-achartenviar]')) {
+        var arteInpEl = document.getElementById('achArteInp'); if (arteInpEl) arteInpEl.click();
         return;
       }
       if (ev.target.closest('[data-achradarbuscaragora]')) {
