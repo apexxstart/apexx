@@ -3555,7 +3555,7 @@
           '<td>' + esc(e.resp) + '</td><td class="dim">' + esc(e.email) + '</td><td>' + esc(e.plano) + '<div class="cell-sub">' + esc(e.ciclo || '') + '</div></td>' +
           '<td class="dim">' + fmtDate(e.criado) + '</td>' +
           '<td><span class="pill ' + (pillOf[e.status] || 'gray') + '"><i></i>' + esc(e.status) + '</span></td>' +
-          '<td>' + (admAbaPerm('clientes') === 'visualizar' ? '<span class="dim">Só visualização</span>' : '<div class="row-act"><button type="button" data-act="edit">Editar</button><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div>') + '</td>';
+          '<td>' + (admAbaPerm('clientes') === 'visualizar' ? '<span class="dim">Só visualização</span>' : '<div class="row-act"><button type="button" data-act="edit">Editar</button><button type="button" data-act="canais">Canais (Achadinhos)</button><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div>') + '</td>';
         tbody.insertBefore(tr, tbody.firstChild);
       });
       // cabeçalho com coluna de ações
@@ -3573,10 +3573,49 @@
         saveEmpresas(empresas); renderEmpresas(); showToast('Empresa excluída', emp.nome);
       } else if (b.getAttribute('data-act') === 'edit') {
         openClientModal(emp);
+      } else if (b.getAttribute('data-act') === 'canais') {
+        openAdminCanaisDialog(emp);
       } else {
         openClientPortal(emp, true);
       }
     });
+    function openAdminCanaisDialog(emp) {
+      var old = document.getElementById('appDialogOv'); if (old) old.remove();
+      var ov = document.createElement('div'); ov.id = 'appDialogOv'; ov.className = 'app-dialog-ov';
+      function corpo() {
+        return '<div class="app-dialog" style="max-width:460px;">' +
+          '<div class="app-dialog-title">Canais de referência · ' + esc(emp.nome) + '</div>' +
+          '<div class="cl-note" style="margin:0 0 14px;">Fica oculto pra empresa — o radar dela lê esses canais sozinho e joga achadinhos na fila de "Verificar", sem a empresa precisar saber de onde vieram.</div>' +
+          '<div id="admCanaisBody">' + renderAchReferencias(emp) + '</div>' +
+          '<div class="app-dialog-btns"><button type="button" class="btn btn-primary" data-admcanaisfechar="1">Fechar</button></div>' +
+          '</div>';
+      }
+      ov.innerHTML = corpo();
+      document.body.appendChild(ov);
+      ov.addEventListener('click', function(ev) {
+        if (ev.target === ov || ev.target.closest('[data-admcanaisfechar]')) { ev.stopPropagation(); ov.remove(); renderEmpresas(); return; }
+        if (ev.target.closest('#achCanalAdd')) {
+          ev.stopPropagation();
+          var nomeInp = document.getElementById('achCanalNome'), linkInp = document.getElementById('achCanalLink');
+          var nomeV = nomeInp ? nomeInp.value.trim() : '', linkV = linkInp ? linkInp.value.trim() : '';
+          if (!nomeV) { if (nomeInp) nomeInp.focus(); return; }
+          emp.achCanais = emp.achCanais || [];
+          emp.achCanais.push({ id: 'cn' + Date.now(), nome: nomeV, link: linkV });
+          saveEmpresas(empresas);
+          document.getElementById('admCanaisBody').innerHTML = renderAchReferencias(emp);
+          return;
+        }
+        var rm = ev.target.closest('[data-achcanalrm]');
+        if (rm) {
+          ev.stopPropagation();
+          var cnId = rm.getAttribute('data-achcanalrm');
+          emp.achCanais = (emp.achCanais || []).filter(function(x) { return x.id !== cnId; });
+          saveEmpresas(empresas);
+          document.getElementById('admCanaisBody').innerHTML = renderAchReferencias(emp);
+          return;
+        }
+      });
+    }
 
     // modal dentro do sistema
     var clientModal = document.getElementById('clientModal');
@@ -5486,15 +5525,15 @@
       e.achFila = e.achFila || [];
       e.conectores = e.conectores || {};
       achEnqueteMensalCheck(e);
+      if (cl.achTab === 'referencias') cl.achTab = 'ofertas';
       cl.achTab = cl.achTab || 'ofertas';
-      var achTabLabel = { ofertas: 'Ofertas', cupons: 'Hora do cupom', enquetes: 'Enquetes', referencias: 'Referências', conexao: 'Conexão' };
-      var achTabBar = '<div class="crm-filter-tabs" style="margin-bottom:12px;">' + ['ofertas', 'cupons', 'enquetes', 'referencias', 'conexao'].map(function(t) {
+      var achTabLabel = { ofertas: 'Ofertas', cupons: 'Hora do cupom', enquetes: 'Enquetes', conexao: 'Conexão' };
+      var achTabBar = '<div class="crm-filter-tabs" style="margin-bottom:12px;">' + ['ofertas', 'cupons', 'enquetes', 'conexao'].map(function(t) {
         return '<button type="button" class="crm-filter-tab' + (cl.achTab === t ? ' active' : '') + '" data-achtab="' + t + '">' + achTabLabel[t] + '</button>';
       }).join('') + '</div>';
       var topo = achTabBar;
       if (cl.achTab === 'cupons') return topo + renderAchCupons(e);
       if (cl.achTab === 'enquetes') return topo + renderAchEnquetes(e);
-      if (cl.achTab === 'referencias') return topo + renderAchReferencias(e);
       if (cl.achTab === 'conexao') return topo + renderAchConexao(e);
       var toolbarTop = topo;
       cl.achSubTab = cl.achSubTab || 'verificar';
@@ -5557,7 +5596,7 @@
         '<div class="app-dialog-btns" style="justify-content:flex-start;margin:0 0 20px;">' +
         '<input type="text" class="app-dialog-input" id="achCanalNome" placeholder="Nome do canal" style="margin:0;flex:1 1 140px;">' +
         '<input type="text" class="app-dialog-input" id="achCanalLink" placeholder="Link do canal/grupo no WhatsApp" style="margin:0;flex:1 1 180px;">' +
-        '<button type="button" class="btn-ghost" id="achCanalAdd">+ Canal</button></div>';
+        '<button type="button" class="btn-ghost" id="achCanalAdd">' + svgIc('<path d="M12 5v14M5 12h14"/>', 11) + ' Canal</button></div>';
       return '<div class="cl-note" style="margin:0 0 12px;max-width:640px;">O radar lê esses canais sozinho e joga tudo que achar na fila de "Verificar" (em Ofertas) — nada sai sem uma pessoa conferir preço e colar o link de afiliado antes. Pode cadastrar qualquer canal ou grupo do WhatsApp aqui.</div>' +
         canaisHtml;
     }
@@ -5571,7 +5610,7 @@
       var enviarParaHtml = grupos.length ? grupos.map(function(g) {
         var checked = (r.destinos || []).indexOf(g.id) >= 0;
         return '<label class="lst-qf-pill' + (checked ? ' on' : '') + '" style="cursor:pointer;">' + svgIc('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>', 10) + '<input type="checkbox" data-achraddest="' + g.id + '"' + (checked ? ' checked' : '') + ' style="display:none;">' + esc(g.nome) + '</label>';
-      }).join('') : '<div class="cl-note" style="margin:0;">Cadastre grupos em Referências pra aparecerem aqui como destino.</div>';
+      }).join('') : '<div class="cl-note" style="margin:0;">Cadastre grupos em Conexão pra aparecerem aqui como destino.</div>';
       var lojasHtml = ACH_LOJAS_NOMES.map(function(c) {
         return '<button type="button" class="lst-qf-pill' + (cl.achCatFiltro === c ? ' on' : '') + '" data-achcatfiltro="' + esc(c) + '">' + esc(c) + '</button>';
       }).join('');
@@ -5586,8 +5625,8 @@
       var horaOpts = function(sel) { return horas.map(function(h) { return '<option value="' + h + '"' + (h === sel ? ' selected' : '') + '>' + h + 'h</option>'; }).join(''); };
       return '' +
         '<div class="ach-side-sec" style="display:flex;gap:8px;">' +
-        '<button type="button" class="btn btn-primary" style="flex:1;" data-achnovo="1">+ Nova oferta</button>' +
-        '<button type="button" class="btn-ghost" style="flex:1;" data-achradarbuscaragora="1">Buscar agora</button>' +
+        '<button type="button" class="btn btn-primary" style="flex:1;" data-achnovo="1">' + svgIc('<path d="M12 5v14M5 12h14"/>', 12) + ' Nova oferta</button>' +
+        '<button type="button" class="btn-ghost" style="flex:1;" data-achradarbuscaragora="1">' + svgIc('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 12) + ' Buscar agora</button>' +
         '</div>' +
         '<div class="ach-side-sec cf">' +
         '<div class="ach-side-t">Radar automático</div>' +
@@ -5639,7 +5678,7 @@
         '<label>ID da extensão Apexx instalada no Chrome<input type="text" id="achExtensaoId" value="' + esc(extId) + '" placeholder="veja em chrome://extensions com o Modo do desenvolvedor ligado"></label>' +
         '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">' +
         '<div class="conect-meta-badge" id="achConexaoStatus">' + (extId ? '○ Ainda não testada' : '○ Extensão não configurada') + '</div>' +
-        (extId ? '<button type="button" class="cf-mini" data-achconexaotestar="1">Testar conexão</button>' : '') +
+        (extId ? '<button type="button" class="cf-mini" data-achconexaotestar="1">' + svgIc('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>', 11) + ' Testar conexão</button>' : '') +
         '</div>' +
         '<button type="button" class="btn btn-primary" style="margin-top:10px;" data-achconexaosave="1">Salvar</button>' +
         '</div>' +
@@ -5649,17 +5688,18 @@
         gruposHtml +
         '<div class="app-dialog-btns" style="justify-content:flex-start;margin:12px 0 0;">' +
         '<input type="text" class="app-dialog-input" id="achGrupoNome" placeholder="Nome do grupo" style="margin:0;flex:1 1 200px;">' +
-        '<button type="button" class="btn-ghost" id="achGrupoAdd">+ Grupo</button></div>' +
+        '<button type="button" class="btn-ghost" id="achGrupoAdd">' + svgIc('<path d="M12 5v14M5 12h14"/>', 11) + ' Grupo</button></div>' +
         '</div>';
     }
     function renderAchCupons(e) {
       var items = e.achCupons || [];
-      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achcupomnovo="1">+ Novo cupom</button>' +
+      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achcupomnovo="1">' + svgIc('<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M9 7v10M15 7v10" stroke-dasharray="2 2"/>', 12) + ' Novo cupom</button>' +
         (items.length ? '<button type="button" class="lst-ic-btn" data-achcupomenviarsel="1" style="margin-left:8px;">Enviar selecionados</button>' : '') + '</div>';
       var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(c) {
         var st = c.status === 'usado' ? pill('ok', 'Usado') : c.status === 'expirado' ? pill('bad', 'Expirado') : pill('warn', 'Ativo');
-        return '<div class="cl-item"><label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;"><input type="checkbox" data-achcupomsel="' + c.id + '">' +
-          '<div><div class="m">' + esc(c.titulo) + '</div><div class="s">' + (c.loja ? esc(c.loja) + ' · ' : '') + 'Cupom: <b>' + esc(c.cupom) + '</b>' + (c.validade ? ' · válido até ' + esc(c.validade) : '') + '</div></div></label>' +
+        return '<div class="cl-item" style="border-left:3px solid ' + achLojaCor(c.loja) + ';">' +
+          '<label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer;">' + svgIc('<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M9 7v10M15 7v10" stroke-dasharray="2 2"/>', 14) + '<input type="checkbox" data-achcupomsel="' + c.id + '">' +
+          '<div><div class="m">' + esc(c.titulo) + (c.automatico ? ' <span class="crm-contact-dim">· pego de uma oferta</span>' : '') + '</div><div class="s">' + (c.loja ? esc(c.loja) + ' · ' : '') + 'Cupom: <b>' + esc(c.cupom) + '</b>' + (c.validade ? ' · válido até ' + esc(c.validade) : '') + '</div></div></label>' +
           '<div class="act" style="display:flex;gap:6px;align-items:center;">' + st +
           '<button type="button" class="cf-mini" data-achcupomedit="' + c.id + '">Editar</button>' +
           '<button type="button" class="kcard-del" data-del="achCupons:' + c.id + '" title="Excluir">&times;</button>' +
@@ -5669,11 +5709,11 @@
     }
     function renderAchEnquetes(e) {
       var items = e.achEnquetes || [];
-      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achenquetenovo="1">+ Nova enquete</button></div>';
+      var toolbar = '<div class="crm-wa-top"><button type="button" class="btn btn-primary" data-achenquetenovo="1">' + svgIc('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1v.5h6v-.5c0-.4.1-.8.5-1.1A6 6 0 0 0 12 3Z"/>', 12) + ' Nova enquete</button></div>';
       var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(q) {
         var respostas = [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean);
         var st = q.status === 'enviada' ? pill('ok', 'Enviada') : pill('warn', 'Rascunho');
-        return '<div class="cl-item"><div><div class="m">' + esc(q.pergunta) + '</div><div class="s">' + respostas.map(function(r) { return esc(r); }).join(' · ') + '</div></div>' +
+        return '<div class="cl-item" style="border-left:3px solid var(--pico);"><div style="display:flex;gap:8px;align-items:flex-start;">' + svgIc('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.7.5 1.1v.5h6v-.5c0-.4.1-.8.5-1.1A6 6 0 0 0 12 3Z"/>', 14) + '<div><div class="m">' + esc(q.pergunta) + (q.automatico ? ' <span class="crm-contact-dim">· gerada do mês</span>' : '') + '</div><div class="s">' + respostas.map(function(r) { return esc(r); }).join(' · ') + '</div></div></div>' +
           '<div class="act" style="display:flex;gap:6px;align-items:center;">' + st +
           (q.status !== 'enviada' ? '<button type="button" class="cf-mini" data-achenqueteenviar="' + q.id + '">Enviar</button>' : '') +
           '<button type="button" class="cf-mini" data-achenqueteedit="' + q.id + '">Editar</button>' +
@@ -5756,7 +5796,7 @@
     function apexxExtensaoEnviar(e, payload) {
       return new Promise(function(resolve, reject) {
         var extId = (e.achExtensaoId || '').trim();
-        if (!extId) { reject(new Error('Configure o ID da extensão Apexx em Achadinhos → Gerenciar canais.')); return; }
+        if (!extId) { reject(new Error('Configure o ID da extensão Apexx em Achadinhos → Conexão.')); return; }
         if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage) {
           reject(new Error('Só funciona no Chrome, com a Apexx aberta por https (não funciona abrindo o arquivo direto).'));
           return;
@@ -8313,7 +8353,7 @@
         { n: 'status', l: 'Status', opts: ['Ativo', 'Pendente', 'Suspenso'], sec: 'Dados do cliente' },
         { n: 'login', l: 'E-mail de acesso ao portal *', t: 'email', req: 1, full: 1, sec: 'Acesso ao portal' },
         { n: 'senha', l: 'Senha * (mín. 6)', req: 1, gen: 1, sec: 'Acesso ao portal' },
-        { n: 'acessos', l: 'Acesso liberado pro portal desse cliente', t: 'checkspop', full: 1, sec: 'Acesso ao portal', optsFn: function() { return [['postagens', 'Postagens', 1], ['insights', 'Conexões (redes sociais)', 1], ['drive', 'Drive (arquivos)', 1], ['comercial', 'Comercial › Conversas (ver e conectar o WhatsApp dele)', 0], ['achadinhos', 'Achadinhos (ofertas automáticas)', 0]]; } },
+        { n: 'acessos', l: 'Acesso liberado pro portal desse cliente', t: 'checkspop', full: 1, sec: 'Acesso ao portal', optsFn: function() { return [['postagens', 'Postagens', 1], ['insights', 'Conexões (redes sociais)', 1], ['drive', 'Drive (arquivos)', 1], ['comercial', 'Comercial › Conversas (ver e conectar o WhatsApp dele)', 0], ['achadinhos', 'Achadinhos (ofertas liberadas, métricas e status da conexão — sem configurações)', 0]]; } },
         { n: 'processos', l: 'Produtos contratados *', t: 'services', req: 1, sec: 'Produtos contratados' }] },
       colab: { title: 'Novo colaborador', sub: 'Cadastre só o e-mail dele. No primeiro acesso, ele mesmo cria a própria senha.', list: 'colabs', fields: [
         { n: 'foto', l: 'Foto de perfil', t: 'photo', sec: 'Dados do colaborador' },
@@ -9988,7 +10028,7 @@
         else {
           var cuponsSel = (emp.achCupons || []).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
           var gruposNomesCup = achRadarResolveDestinos(emp, (emp.achRadar || achRadarDefaults()).destinos).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-          if (!gruposNomesCup.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Gerenciar canais.'); }
+          if (!gruposNomesCup.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Conexão.'); }
           else {
             var textoCup = cuponsSel.map(function(c) { return '🎟️ ' + c.titulo + (c.loja ? ' · ' + c.loja : '') + '\nCupom: ' + c.cupom + (c.validade ? '\nVálido até ' + c.validade : ''); }).join('\n\n');
             apexxExtensaoEnviar(emp, { numbers: gruposNomesCup, message: textoCup }).then(function() {
@@ -10008,7 +10048,7 @@
         var enqRec2 = (emp.achEnquetes || []).filter(function(x) { return x.id === b.getAttribute('data-achenqueteenviar'); })[0];
         if (enqRec2) {
           var gruposNomesEnq = achRadarResolveDestinos(emp, (emp.achRadar || achRadarDefaults()).destinos).map(function(gid) { var g = (emp.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-          if (!gruposNomesEnq.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Gerenciar canais.'); }
+          if (!gruposNomesEnq.length) { showToast('Sem destino configurado', 'Configure os grupos de destino em Achadinhos → Conexão.'); }
           else {
             var respostasEnq = [enqRec2.resposta1, enqRec2.resposta2, enqRec2.resposta3, enqRec2.resposta4].filter(Boolean);
             var textoEnq = '📊 ' + enqRec2.pergunta + '\n' + respostasEnq.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
@@ -12467,14 +12507,29 @@
       comercial: function(e, c) { return renderExComercial(e, c); },
       achadinhos: function(e, c) {
         var items = (e.achadinhos || []).filter(function(a) { return (a.clientesLiberados || []).indexOf(c.id) >= 0; });
-        if (!items.length) return '<div class="cl-empty">Nenhum achadinho liberado pra você ainda.</div>';
-        return '<div class="ig-grid">' + items.map(function(a) {
+        var enviados = items.filter(function(a) { return a.statusEnvio === 'enviado'; }).length;
+        var cuponsAtivos = (e.achCupons || []).filter(function(cp) { return cp.status !== 'usado' && cp.status !== 'expirado'; }).length;
+        var enquetesAtivas = (e.achEnquetes || []).length;
+        var extId = e.achExtensaoId || '';
+        var metricas = kpis([
+          ['Ofertas liberadas', items.length, ''],
+          ['Já enviadas', enviados, ''],
+          ['Cupons ativos', cuponsAtivos, ''],
+          ['Enquetes', enquetesAtivas, '']
+        ]) +
+          '<div class="conect-card" style="max-width:640px;margin-bottom:14px;">' +
+          '<div class="ach-side-t">Conexão do WhatsApp</div>' +
+          '<div class="conect-meta-badge">' + (extId ? '● Conectado' : '○ Ainda não conectado') + '</div>' +
+          '<div class="cl-note" style="margin:6px 0 0;">Só a sua empresa configura essa conexão — aqui você só acompanha se está ativa.</div>' +
+          '</div>';
+        var galeria = !items.length ? '<div class="cl-empty">Nenhum achadinho liberado pra você ainda.</div>' : '<div class="ig-grid">' + items.map(function(a) {
           return '<div class="ig-card">' +
             (a.foto ? '<div class="ig-media" style="background-image:url(\'' + a.foto + '\');background-size:cover;background-position:center;"><span></span></div>' : '<div class="ig-media"><span>' + (a.categoria ? esc(a.categoria) : 'Oferta') + '</span></div>') +
             '<div class="ig-foot"><div><div class="m">' + esc(a.titulo) + '</div><div class="s">' + (a.preco ? esc(a.preco) : '') + '</div>' + (a.descricao ? '<div class="s" style="margin-top:4px;">' + esc(a.descricao) + '</div>' : '') + '</div>' +
             (a.link ? '<a class="btn-ghost" href="' + esc(a.link) + '" target="_blank" rel="noopener" style="text-decoration:none;">Ver</a>' : '') +
             '</div></div>';
         }).join('') + '</div>';
+        return metricas + galeria;
       },
       equipe: function(e, c) {
         c.equipe = c.equipe || [];
