@@ -104,6 +104,21 @@ function startSession(id, phone) {
       }
     });
     sock.ev.on('groups.upsert', function () { buscarGrupos(s); });
+    // Grupo não tem "puxar histórico" como canal — só dá pra ler o que chegar
+    // dali pra frente, então guarda um buffer das últimas mensagens de cada
+    // grupo enquanto o número fica conectado.
+    s.mensagensGrupo = s.mensagensGrupo || {};
+    sock.ev.on('messages.upsert', function (up) {
+      (up.messages || []).forEach(function (m) {
+        var jid = m.key && m.key.remoteJid;
+        if (!jid || !jid.endsWith('@g.us') || !m.message) return;
+        var texto = textoDe(m.message);
+        if (!texto) return;
+        var buf = s.mensagensGrupo[jid] = s.mensagensGrupo[jid] || [];
+        buf.push({ texto: texto, quando: Number(m.messageTimestamp) || Math.floor(Date.now() / 1000) });
+        if (buf.length > 200) buf.splice(0, buf.length - 200);
+      });
+    });
     if (phone) {
       s.status = 'connecting';
       return sock.requestPairingCode(String(phone).replace(/\D/g, '')).then(function (pairCode) {
@@ -140,8 +155,10 @@ app.get('/sessions/:id/destinos', function (req, res) {
   res.json({ ok: true, grupos: s.grupos || [], canais: canais });
 });
 
-// Passa a seguir um canal (achadinhos leem só canal, nunca grupo) a partir do
-// link whatsapp.com/channel/<codigo> ou do código já isolado.
+// Passa a seguir um canal a partir do link whatsapp.com/channel/<codigo> ou do
+// código já isolado (sem uso no painel hoje — ele lê de grupo/comunidade/canal
+// já descoberto em /destinos, mas fica disponível se precisar seguir um canal
+// que esse número ainda não segue).
 app.post('/sessions/:id/canal/seguir', function (req, res) {
   var s = sessions[req.params.id];
   if (!s || !s.sock || s.status !== 'connected') { res.status(409).json({ ok: false, error: 'Esse WhatsApp não está conectado.' }); return; }
@@ -158,8 +175,10 @@ app.post('/sessions/:id/canal/seguir', function (req, res) {
   }).catch(function (e) { res.status(502).json({ ok: false, error: e.message || 'Não consegui seguir esse canal.' }); });
 });
 
-// Lê as últimas publicações de um canal já seguido (texto só — a foto da
-// oferta vem da loja, não do canal). Preço/cupom são extraídos no front.
+// Lê as últimas publicações de um grupo, comunidade ou canal (texto só — a
+// foto da oferta vem da loja). Canal puxa histórico sob demanda; grupo não
+// tem isso no WhatsApp, então devolve o que foi capturado ao vivo desde que
+// esse número ficou conectado. Preço/cupom são extraídos no front.
 function filhos(no) { return Array.isArray(no && no.content) ? no.content : []; }
 function acharPublicacoes(no, saida) {
   saida = saida || [];
@@ -175,13 +194,20 @@ app.post('/sessions/:id/canal/ler', function (req, res) {
   var s = sessions[req.params.id];
   if (!s || !s.sock || s.status !== 'connected') { res.status(409).json({ ok: false, error: 'Esse WhatsApp não está conectado.' }); return; }
   var jid = String((req.body && req.body.jid) || '');
-  if (!jid.endsWith('@newsletter')) { res.status(400).json({ ok: false, error: 'Só dá pra ler canal.' }); return; }
+  if (jid.endsWith('@g.us')) {
+    // Grupo não tem busca retroativa: devolve o que já foi capturado ao vivo
+    // desde que esse número ficou conectado (ver messages.upsert acima).
+    var posts = ((s.mensagensGrupo && s.mensagensGrupo[jid]) || []).map(function (p) { return { texto: p.texto.slice(0, 3000), quando: p.quando }; });
+    res.json({ ok: true, posts: posts });
+    return;
+  }
+  if (!jid.endsWith('@newsletter')) { res.status(400).json({ ok: false, error: 'Só dá pra ler grupo ou canal.' }); return; }
   var pedir = function () { return s.sock.query({ tag: 'iq', attrs: { id: s.sock.generateMessageTag(), type: 'get', xmlns: 'newsletter', to: '@s.whatsapp.net' }, content: [{ tag: 'messages', attrs: { type: 'jid', jid: jid, count: '40' } }] }); };
   pedir().then(function (resposta) { return acharPublicacoes(resposta); }).catch(function () {
     return s.sock.newsletterFetchMessages(jid, 40).then(function (resposta) { return acharPublicacoes(resposta); });
   }).then(function (achadas) {
-    var posts = achadas.map(function (p) { return { texto: textoDe(p.mensagem).slice(0, 3000), quando: p.quando }; }).filter(function (p) { return p.texto; });
-    res.json({ ok: true, posts: posts });
+    var posts2 = achadas.map(function (p) { return { texto: textoDe(p.mensagem).slice(0, 3000), quando: p.quando }; }).filter(function (p) { return p.texto; });
+    res.json({ ok: true, posts: posts2 });
   }).catch(function (e) { res.status(502).json({ ok: false, error: e.message || 'Não consegui ler esse canal.' }); });
 });
 

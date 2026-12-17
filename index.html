@@ -3651,17 +3651,12 @@
       var sel = document.getElementById('admCanaisEmpresaSel');
       var emp = empresas.filter(function(x) { return x.id === sel.value; })[0]; if (!emp) return;
       var clientePsCn = achClientesElegiveis(emp).filter(function(c) { return c.id === admCanaisClienteSel; })[0];
-      if (ev.target.closest('#achCanalAdd')) {
-        var linkInp = document.getElementById('achCanalLink');
-        var linkV = linkInp ? linkInp.value.trim() : '';
-        if (!clientePsCn || !clientePsCn.achWaConectado || !linkV) { if (linkInp) linkInp.focus(); return; }
-        achSeguirCanal(clientePsCn, linkV, function() { saveEmpresas(empresas); renderAdminCanaisBody(); });
-        return;
-      }
-      var rm = ev.target.closest('[data-achcanalrm]');
-      if (rm) {
+      var refOn = ev.target.closest('[data-achrefon]');
+      if (refOn) {
         if (!clientePsCn) return;
-        clientePsCn.achCanais = (clientePsCn.achCanais || []).filter(function(x) { return x.jid !== rm.getAttribute('data-achcanalrm'); });
+        var gid = refOn.getAttribute('data-achrefon');
+        var g = (clientePsCn.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0];
+        if (g) g.referencia = refOn.checked;
         saveEmpresas(empresas);
         renderAdminCanaisBody();
         return;
@@ -5657,7 +5652,7 @@
     function renderAchReferencias(e, clienteFixo) {
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) {
-        return '<div class="cl-note" style="margin:0;max-width:640px;">Libere o acesso de "Achadinhos" pra pelo menos um cliente (em Clientes → Acessos) pra cadastrar canais de referência pra ele.</div>';
+        return '<div class="cl-note" style="margin:0;max-width:640px;">Libere o acesso de "Achadinhos" pra pelo menos um cliente (em Clientes → Acessos) pra escolher de onde ele lê ofertas.</div>';
       }
       var clienteSelHtml = '';
       var cliente = clienteFixo;
@@ -5666,18 +5661,18 @@
         cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
         clienteSelHtml = '<div class="cl-note" style="margin:0 0 10px;max-width:640px;"><label>Cliente<select id="achClienteSel" class="apexx-integ-inp" style="width:100%;margin-top:4px;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cliente.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label></div>';
       }
-      cliente.achCanais = cliente.achCanais || [];
-      var canais = cliente.achCanais;
-      var canaisHtml = (canais.length ? '<div class="cl-list" style="margin-bottom:12px;">' + canais.map(function(cn) {
-        return '<div class="cl-item"><div><div class="m">' + esc(cn.nome) + '</div><div class="s">canal do WhatsApp</div></div>' +
-          '<button type="button" class="kcard-del" data-achcanalrm="' + esc(cn.jid) + '" title="Remover">&times;</button></div>';
-      }).join('') + '</div>' : '<div class="cl-empty">Nenhum canal de referência seguido ainda.</div>') +
-        (cliente.achWaConectado ? '<div class="app-dialog-btns" style="justify-content:flex-start;margin:0 0 20px;">' +
-          '<input type="text" class="app-dialog-input" id="achCanalLink" placeholder="Link do canal (whatsapp.com/channel/...)" style="margin:0;flex:1 1 260px;">' +
-          '<button type="button" class="btn-ghost" id="achCanalAdd">' + svgIc('<path d="M12 5v14M5 12h14"/>', 11) + ' Seguir canal</button></div>'
-          : '<div class="cl-note" style="margin:0 0 16px;">Conecte o WhatsApp de ' + esc(cliente.nome) + ' em Achadinhos → Conexão antes de seguir um canal.</div>');
-      return clienteSelHtml + '<div class="cl-note" style="margin:0 0 12px;max-width:640px;">O radar lê só CANAIS (não grupo nem comunidade) e joga tudo que achar na fila de "Verificar" (em Ofertas) — nada sai sem uma pessoa conferir preço e colar o link de afiliado antes. Cole aqui o link do canal (whatsapp.com/channel/...).</div>' +
-        canaisHtml;
+      if (!cliente.achWaConectado) {
+        return clienteSelHtml + '<div class="cl-note" style="margin:0;">Conecte o WhatsApp de ' + esc(cliente.nome) + ' em Achadinhos → Conexão pra escolher de onde ele lê ofertas.</div>';
+      }
+      cliente.whatsappGrupos = cliente.whatsappGrupos || [];
+      var grupos = cliente.whatsappGrupos;
+      var ACH_TIPO_NOME = { grupo: 'grupo', comunidade: 'comunidade', canal: 'canal' };
+      var rows = grupos.length ? '<div class="cl-list">' + grupos.map(function(g) {
+        return '<label class="cl-item" style="cursor:pointer;"><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (ACH_TIPO_NOME[g.tipo] || 'grupo') + '</div></div>' +
+          '<input type="checkbox" data-achrefon="' + esc(g.id) + '"' + (g.referencia ? ' checked' : '') + '></label>';
+      }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo, comunidade ou canal encontrado ainda — vá em Conexão e clique em "Atualizar lista".</div>';
+      return clienteSelHtml + '<div class="cl-note" style="margin:0 0 12px;max-width:640px;">Marque de onde o radar lê ofertas (grupo, comunidade ou canal). Tudo que achar cai na fila de "Verificar" (em Ofertas) — nada sai sem uma pessoa conferir preço e colar o link de afiliado antes.</div>' +
+        rows;
     }
     function achPillRow(label, pillsHtml, iconPath) {
       return '<div class="ach-ctrl-row"><div class="ach-ctrl-lbl">' + (iconPath ? svgIc(iconPath, 12) : '') + label + '</div><div class="ach-ctrl-pills">' + pillsHtml + '</div></div>';
@@ -6013,20 +6008,6 @@
         return data;
       });
     }
-    // Só CANAL pode ser referência — segue de verdade pelo WhatsApp já conectado
-    // desse cliente (exige a conta ter acesso ao canal) e guarda o jid real.
-    function achSeguirCanal(cliente, link, aoSalvar) {
-      showToast('Seguindo canal...', '');
-      fetch('/api/whatsapp-canal-seguir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: 'ach_' + cliente.id, link: link }) })
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          if (!data.ok) { showToast('Não consegui seguir', data.error || ''); return; }
-          cliente.achCanais = cliente.achCanais || [];
-          if (!cliente.achCanais.some(function(x) { return x.jid === data.jid; })) cliente.achCanais.push({ jid: data.jid, nome: data.nome });
-          if (aoSalvar) aoSalvar(); else { persist(); renderClient(); }
-          showToast('Canal seguido', data.nome);
-        }).catch(function() { showToast('Não consegui seguir', 'Falha ao falar com o servidor do WhatsApp.'); });
-    }
     // Lista real (nunca digitada à mão): busca no servidor os grupos, as
     // comunidades e os canais que o número desse cliente já enxerga, e funde
     // com o que já estava salvo pra não perder o espelho configurado.
@@ -6036,8 +6017,8 @@
         .then(function(data) {
           if (!data.ok) { showToast('Não consegui atualizar', data.error || ''); return; }
           var antigos = {}; (cliente.whatsappGrupos || []).forEach(function(g) { antigos[g.id] = g; });
-          var novos = (data.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: g.comunidade === 'avisos' ? 'comunidade' : 'grupo', semEnvio: !!g.semEnvio, espelhoDe: (antigos[g.jid] && antigos[g.jid].espelhoDe) || null }; })
-            .concat((data.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'canal', espelhoDe: null }; }));
+          var novos = (data.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: g.comunidade === 'avisos' ? 'comunidade' : 'grupo', semEnvio: !!g.semEnvio, espelhoDe: (antigos[g.jid] && antigos[g.jid].espelhoDe) || null, referencia: !!(antigos[g.jid] && antigos[g.jid].referencia) }; })
+            .concat((data.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'canal', espelhoDe: null, referencia: !!(antigos[c.jid] && antigos[c.jid].referencia) }; }));
           cliente.whatsappGrupos = novos;
           if (cliente.achCfg) cliente.achCfg.destinos = (cliente.achCfg.destinos || []).filter(function(id) { return novos.some(function(g) { return g.id === id; }); });
           if (aoSalvar) aoSalvar(); else { persist(); renderClient(); }
@@ -6326,12 +6307,12 @@
     // Transforma as publicações dos canais seguidos em candidatos a oferta,
     // já filtrados pela loja/categoria/desconto configurados pra esse cliente.
     function achCanalLerOfertas(cliente, r) {
-      var canais = cliente.achCanais || [];
-      if (!canais.length) return Promise.resolve([]);
+      var fontes = (cliente.whatsappGrupos || []).filter(function(g) { return g.referencia; });
+      if (!fontes.length) return Promise.resolve([]);
       cliente.achVistos = cliente.achVistos || [];
       var vistos = cliente.achVistos;
-      return Promise.all(canais.map(function(cn) {
-        return fetch('/api/whatsapp-canal-ler', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: 'ach_' + cliente.id, jid: cn.jid }) })
+      return Promise.all(fontes.map(function(cn) {
+        return fetch('/api/whatsapp-canal-ler', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: 'ach_' + cliente.id, jid: cn.id }) })
           .then(function(resp) { return resp.json(); })
           .then(function(data) { return (data.ok ? data.posts : []).map(function(p) { return { texto: p.texto, canal: cn.nome }; }); })
           .catch(function() { return []; });
@@ -9874,20 +9855,12 @@
         }, 'achWaLive');
         return;
       }
-      if (ev.target.closest('#achCanalAdd')) {
-        var clienteCnAdd = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        var linkInp = document.getElementById('achCanalLink');
-        var linkV = linkInp ? linkInp.value.trim() : '';
-        if (!clienteCnAdd || !clienteCnAdd.achWaConectado || !linkV) { if (linkInp) linkInp.focus(); return; }
-        achSeguirCanal(clienteCnAdd, linkV);
-        return;
-      }
-      var achCanalRm = ev.target.closest('[data-achcanalrm]');
-      if (achCanalRm) {
-        var clienteCnRm = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteCnRm) return;
-        var jidRm = achCanalRm.getAttribute('data-achcanalrm');
-        clienteCnRm.achCanais = (clienteCnRm.achCanais || []).filter(function(x) { return x.jid !== jidRm; });
+      var achRefOn = ev.target.closest('[data-achrefon]');
+      if (achRefOn) {
+        var clienteRefOn = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        if (!clienteRefOn) return;
+        var gRefOn = (clienteRefOn.whatsappGrupos || []).filter(function(x) { return x.id === achRefOn.getAttribute('data-achrefon'); })[0];
+        if (gRefOn) gRefOn.referencia = achRefOn.checked;
         persist(); renderClient();
         return;
       }
