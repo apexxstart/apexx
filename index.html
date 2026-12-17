@@ -3508,8 +3508,30 @@
     var STORE_KEY = 'apexx_empresas_v1';
     var COLORS = ['#5B9BF5', '#5FC97F', '#F0906B', '#E3A83B', '#B48AF0', '#4FC3C9'];
     function loadEmpresas() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; } }
-    function saveEmpresas(list) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {} }
+    var SUPA_STORE_TABLE = 'appexx_store';
+    function saveEmpresas(list) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {}
+      // Além do navegador: joga no Supabase pra não sumir ao trocar de navegador/aparelho.
+      try { supa.from(SUPA_STORE_TABLE).upsert({ id: 'empresas', payload: list, atualizado_em: new Date().toISOString() }).then(function() {}, function() {}); } catch (e) {}
+    }
     var empresas = loadEmpresas();
+    // Ao abrir, busca a versão mais recente no Supabase (pode ter sido salva em outro
+    // navegador/aparelho); se for diferente da local, atualiza e recarrega uma vez.
+    (function supaSincronizarEmpresas() {
+      try {
+        supa.from(SUPA_STORE_TABLE).select('payload').eq('id', 'empresas').maybeSingle().then(function(res) {
+          if (!res || res.error || !res.data || !Array.isArray(res.data.payload)) return;
+          var remoto = res.data.payload;
+          if (JSON.stringify(remoto) === JSON.stringify(empresas)) return;
+          var ja = false;
+          try { ja = sessionStorage.getItem('apexxSyncPendente') === '1'; } catch (e) {}
+          if (ja) { try { sessionStorage.removeItem('apexxSyncPendente'); } catch (e) {} return; }
+          try { sessionStorage.setItem('apexxSyncPendente', '1'); } catch (e) {}
+          localStorage.setItem(STORE_KEY, JSON.stringify(remoto));
+          location.reload();
+        }, function() {});
+      } catch (e) {}
+    })();
     // Sessão de login: quem entrou uma vez fica entrado pra sempre nesse navegador, sem prazo
     // nem expiração — só sai de verdade clicando em "Sair". Guarda só o necessário pra achar de
     // novo o registro (empresa/colaborador/cliente) na próxima vez que a página abrir; nunca a senha.
