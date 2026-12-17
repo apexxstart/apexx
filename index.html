@@ -5674,7 +5674,7 @@
     function renderAchReferencias(e, clienteFixo) {
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) {
-        return '<div class="cl-note" style="margin:0;max-width:640px;">Libere o acesso de "Achadinhos" pra pelo menos um cliente (em Clientes → Acessos) pra escolher de onde ele lê ofertas.</div>';
+        return '';
       }
       var clienteSelHtml = '';
       var cliente = clienteFixo;
@@ -5769,7 +5769,7 @@
     function renderAchConexao(e) {
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) {
-        return '<div class="cl-note" style="margin:0;max-width:640px;">Libere o acesso de "Achadinhos" pra pelo menos um cliente (em Clientes → Acessos) pra conectar o WhatsApp dele aqui.</div>';
+        return '';
       }
       if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
       var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
@@ -5825,8 +5825,12 @@
       return toolbar + list;
     }
     function renderAchEnquetes(e) {
-      var items = e.achEnquetes || [];
-      var toolbar = items.length ? '' : '<div class="cl-note" style="margin:0 0 10px;">Enquete nenhuma ainda — toda virada de mês o sistema cria uma sozinho, com base nas categorias mais vistas nas ofertas.</div>';
+      var elegiveis = achClientesElegiveis(e);
+      if (!elegiveis.length) return '';
+      if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
+      var clienteSelHtml = '<div class="cl-note" style="margin:0 0 10px;max-width:640px;"><label>Cliente<select id="achClienteSel" class="apexx-integ-inp" style="width:100%;margin-top:4px;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cl.achClienteSel ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label></div>';
+      var items = (e.achEnquetes || []).filter(function(q) { return q.clienteAlvo === cl.achClienteSel; });
+      var toolbar = '';
       var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(q) {
         var respostas = [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean);
         var st = q.status === 'enviada' ? pill('ok', 'Enviada') : pill('warn', 'Rascunho');
@@ -5837,7 +5841,7 @@
           '<button type="button" class="kcard-del" data-del="achEnquetes:' + q.id + '" title="Excluir">&times;</button>' +
           '</div></div>';
       }).join('') + '</div>' : '<div class="cl-empty">Nenhuma enquete criada ainda.</div>';
-      return toolbar + list;
+      return clienteSelHtml + toolbar + list;
     }
     // ===================== RADAR AUTOMÁTICO DE ACHADINHOS =====================
     // Lê os canais de referência seguidos (achCanalLerOfertas) em intervalos
@@ -5955,43 +5959,55 @@
       lista.forEach(function(v) { if (v) cont[v] = (cont[v] || 0) + 1; });
       return Object.keys(cont).sort(function(a, b) { return cont[b] - cont[a]; }).slice(0, n);
     }
+    // Cada cliente tem seu próprio assunto/nicho (cliente.segmento) e seus próprios
+    // achadinhos minerados (achadinhos.clientesLiberados) — a enquete do mês é por
+    // CLIENTE, com base no que foi minerado/enviado pra esse cliente específico,
+    // não numa mistura de categorias de todo mundo.
     function achEnqueteMensalCheck(e) {
-      e.achRadar = e.achRadar || achRadarDefaults();
       var mesAtual = new Date().toISOString().slice(0, 7);
-      if (e.achRadar.ultimaEnqueteMes === mesAtual) return null;
-      var recentes = (e.achadinhos || []).slice(0, 40);
-      var opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoriaProduto; }), 4);
-      if (opcoes.length < 2) opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoria; }), 4);
-      if (opcoes.length < 2) return null;
-      e.achRadar.ultimaEnqueteMes = mesAtual;
-      e.achEnquetes = e.achEnquetes || [];
-      var nova = {
-        id: 'enq' + Date.now(),
-        pergunta: 'Esse mês, que tipo de oferta vocês mais querem ver por aqui?',
-        resposta1: opcoes[0] || '', resposta2: opcoes[1] || '', resposta3: opcoes[2] || '', resposta4: opcoes[3] || '',
-        status: 'rascunho', automatico: true
-      };
-      e.achEnquetes.unshift(nova);
-      persist();
-      return nova;
+      var novas = [];
+      achClientesElegiveis(e).forEach(function(cliente) {
+        if (cliente.achUltimaEnqueteMes === mesAtual) return;
+        cliente.achUltimaEnqueteMes = mesAtual;
+        var recentes = (e.achadinhos || []).filter(function(a) { return (a.clientesLiberados || []).indexOf(cliente.id) >= 0; }).slice(0, 40);
+        var opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoria; }), 4);
+        if (opcoes.length < 2) return;
+        e.achEnquetes = e.achEnquetes || [];
+        var nova = {
+          id: 'enq' + Date.now() + Math.floor(Math.random() * 999),
+          clienteAlvo: cliente.id, clienteNome: cliente.nome,
+          pergunta: 'Esse mês, que tipo de oferta de ' + (cliente.segmento || cliente.nome) + ' vocês mais querem ver por aqui?',
+          resposta1: opcoes[0] || '', resposta2: opcoes[1] || '', resposta3: opcoes[2] || '', resposta4: opcoes[3] || '',
+          status: 'rascunho', automatico: true
+        };
+        e.achEnquetes.unshift(nova);
+        novas.push(nova);
+      });
+      if (novas.length) persist();
+      return novas;
     }
     // Roda dentro do mesmo ciclo do radar: na hora configurada (achRadar.enqueteHora,
-    // 9h por padrão), cria a enquete do mês (se ainda não criou) e JÁ DISPARA pros
-    // grupos de todos os clientes — não fica esperando alguém clicar em "Enviar".
+    // 9h por padrão), cria a enquete do mês de cada cliente (se ainda não criou) e
+    // JÁ DISPARA pros grupos DESSE cliente — não fica esperando alguém clicar em "Enviar".
     function achEnqueteMensalAutoTick(e) {
       e.achRadar = e.achRadar || achRadarDefaults();
       var horaAgora = new Date().getHours();
       if (horaAgora !== (e.achRadar.enqueteHora != null ? e.achRadar.enqueteHora : 9)) return;
-      var nova = achEnqueteMensalCheck(e);
-      if (!nova) return;
+      achEnqueteMensalCheck(e).forEach(function(nova) { achEnqueteEnviarParaCliente(e, nova); });
+    }
+    function achEnqueteEnviarParaCliente(e, nova) {
+      var cliente = (e.clientes || []).filter(function(c) { return c.id === nova.clienteAlvo; })[0];
+      if (!cliente) return Promise.resolve(false);
+      var destinos = achRadarResolveDestinos(cliente, (cliente.achCfg && cliente.achCfg.destinos) || []);
+      var gruposNomes = destinos.map(function(gid) { var g = (cliente.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
+      if (!gruposNomes.length) return Promise.resolve(false);
       var respostas = [nova.resposta1, nova.resposta2, nova.resposta3, nova.resposta4].filter(Boolean);
       var textoEnq = '📊 ' + nova.pergunta + '\n' + respostas.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
-      achDispararParaTodosClientes(e, textoEnq, null).then(function(resultados) {
-        if (resultados.some(function(r) { return r.enviado; })) {
-          nova.status = 'enviada'; nova.enviadaEm = Date.now();
-          persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
-        }
-      });
+      return apexxWaEnviar(cliente, { numbers: gruposNomes, message: textoEnq }).then(function() {
+        nova.status = 'enviada'; nova.enviadaEm = Date.now();
+        persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
+        return true;
+      }).catch(function() { return false; });
     }
     // Cada cliente de achadinhos tem seu próprio WhatsApp conectado e seus próprios
     // grupos de destino — cupom/enquete (que são a mesma mensagem pra todo mundo)
@@ -10370,14 +10386,10 @@
       else if (b.getAttribute('data-achenqueteenviar')) {
         var enqRec2 = (emp.achEnquetes || []).filter(function(x) { return x.id === b.getAttribute('data-achenqueteenviar'); })[0];
         if (enqRec2) {
-          var respostasEnq = [enqRec2.resposta1, enqRec2.resposta2, enqRec2.resposta3, enqRec2.resposta4].filter(Boolean);
-          var textoEnq = '📊 ' + enqRec2.pergunta + '\n' + respostasEnq.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
-          achDispararParaTodosClientes(emp, textoEnq, null).then(function(resultados) {
-            var n = resultados.filter(function(r) { return r.enviado; }).length;
-            if (!n) { showToast('Sem destino configurado', 'Configure o WhatsApp e os grupos de destino de cada cliente em Achadinhos → Conexão.'); return; }
-            enqRec2.status = 'enviada'; enqRec2.enviadaEm = Date.now();
-            persist(); renderClient();
-            showToast('Enviada', enqRec2.pergunta + ' disparada pra ' + n + ' cliente(s).');
+          achEnqueteEnviarParaCliente(emp, enqRec2).then(function(ok) {
+            if (!ok) { showToast('Sem destino configurado', 'Configure o WhatsApp e os grupos de destino de ' + (enqRec2.clienteNome || 'esse cliente') + ' em Achadinhos → Conexão.'); return; }
+            renderClient();
+            showToast('Enviada', enqRec2.pergunta + ' disparada pra ' + (enqRec2.clienteNome || 'o cliente') + '.');
           });
         }
       }
