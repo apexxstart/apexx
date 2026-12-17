@@ -5781,7 +5781,7 @@
         var espelhoOpts = '<option value="">— não é espelho —</option>' + grupos.filter(function(x) { return x.id !== g.id && x.tipo !== 'canal'; }).map(function(x) { return '<option value="' + x.id + '"' + (g.espelhoDe === x.id ? ' selected' : '') + '>Espelho de ' + esc(x.nome) + '</option>'; }).join('');
         return '<div class="cl-item"><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (ACH_TIPO_NOME[g.tipo] || 'grupo') + (g.espelhoDe ? ' · espelho' : '') + (g.semEnvio ? ' · sem permissão pra postar' : '') + '</div></div>' +
           (g.tipo === 'canal' ? '' : '<div class="act" style="display:flex;gap:6px;align-items:center;"><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select></div>') + '</div>';
-      }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo, comunidade ou canal encontrado ainda nesse WhatsApp — clique em "Atualizar lista".</div>';
+      }).join('') + '</div>' : ('<div class="cl-empty">' + (cliente.achWaConectado ? 'Nenhum grupo, comunidade ou canal encontrado ainda nesse WhatsApp — clique em "Atualizar lista".' : 'Conecte o WhatsApp de ' + esc(cliente.nome) + ' acima pra ver os grupos, comunidades e canais dele.') + '</div>');
       var conexaoIc = svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12);
       var clienteSelHtml = '<div class="conect-card cf" style="max-width:640px;margin-bottom:14px;">' +
         '<div class="ach-side-t">Conectando para</div>' +
