@@ -5701,12 +5701,11 @@
     }
     function achSidePanelHtml(e) {
       var elegiveis = achClientesElegiveis(e);
-      var novoBuscarBtns = '<div class="ach-side-sec" style="display:flex;gap:8px;">' +
-        '<button type="button" class="btn btn-primary" style="flex:1;" data-achnovo="1">' + svgIc('<path d="M12 5v14M5 12h14"/>', 12) + ' Nova oferta</button>' +
-        (elegiveis.length ? '<button type="button" class="btn-ghost" style="flex:1;" data-achradarbuscaragora="1">' + svgIc('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 12) + ' Buscar agora</button>' : '') +
-        '</div>';
+      var novoBuscarBtns = elegiveis.length ? '<div class="ach-side-sec" style="display:flex;gap:8px;">' +
+        '<button type="button" class="btn btn-primary" style="flex:1;" data-achradarbuscaragora="1">' + svgIc('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', 12) + ' Buscar agora</button>' +
+        '</div>' : '';
       if (!elegiveis.length) {
-        return novoBuscarBtns + '<div class="ach-side-sec cf"><div class="cl-note" style="margin:0;">Libere o acesso de "Achadinhos" pra pelo menos um cliente (em Clientes → Acessos) pra poder configurar o disparo automático — cada cliente tem sua própria configuração, com seu próprio desconto, horário e destino.</div></div>';
+        return '<div class="ach-side-sec cf"><div class="cl-note" style="margin:0;">Libere o acesso de "Achadinhos" em Clientes → Acessos.</div></div>';
       }
       if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
       var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
@@ -5812,7 +5811,7 @@
     }
     function renderAchCupons(e) {
       var items = e.achCupons || [];
-      var toolbar = items.length ? '<div class="crm-wa-top"><button type="button" class="lst-ic-btn" data-achcupomenviarsel="1">Enviar selecionados</button></div>' : '<div class="cl-note" style="margin:0 0 10px;">Cupom nenhum ainda — assim que o radar achar um cupom num canal de referência, ele aparece aqui sozinho.</div>';
+      var toolbar = items.length ? '<div class="crm-wa-top"><button type="button" class="lst-ic-btn" data-achcupomenviarsel="1">Enviar selecionados</button></div>' : '';
       var list = items.length ? '<div class="cl-list" style="margin-top:8px;">' + items.map(function(c) {
         var st = c.status === 'usado' ? pill('ok', 'Usado') : c.status === 'expirado' ? pill('bad', 'Expirado') : pill('warn', 'Ativo');
         return '<div class="cl-item" style="border-left:3px solid ' + achLojaCor(c.loja) + ';">' +
@@ -5855,7 +5854,7 @@
     // Configuração do disparo automático — agora por CLIENTE: cada cliente de
     // achadinhos pode ter desconto mínimo, horário, intervalo e destino diferentes.
     function achCfgDefaults() {
-      return { ativo: false, descontoMin: 20, slaMin: 20, destinos: [], intervaloMin: 30, horaIni: 0, horaFim: 24, ultimaBusca: 0, tamanhoBusca: 30, achadosHoje: 0, achadosHojeData: null };
+      return { ativo: true, descontoMin: 20, slaMin: 20, destinos: [], intervaloMin: 60, horaIni: 0, horaFim: 24, ultimaBusca: 0, tamanhoBusca: 30, achadosHoje: 0, achadosHojeData: null };
     }
     // Texto e arte do disparo: só a Apexx (admin) configura — fica invisível pra
     // empresa, como pedido ("deixa isso pra Apexx"). Também por cliente.
@@ -10344,7 +10343,6 @@
       else if (b.getAttribute('data-achcatprodfiltro') !== null) { cl.achCatProdFiltro = cl.achCatProdFiltro === b.getAttribute('data-achcatprodfiltro') ? '' : b.getAttribute('data-achcatprodfiltro'); renderClient(); }
       else if (b.getAttribute('data-achsubtab')) { cl.achSubTab = b.getAttribute('data-achsubtab'); renderClient(); }
       else if (b.getAttribute('data-achtab')) { cl.achTab = b.getAttribute('data-achtab'); renderClient(); }
-      else if (b.getAttribute('data-achnovo')) { openForm('achadinho'); }
       else if (b.getAttribute('data-achcupomedit')) {
         var cupomRec = (emp.achCupons || []).filter(function(x) { return x.id === b.getAttribute('data-achcupomedit'); })[0];
         if (cupomRec) openForm('cupomAch', cupomRec);
