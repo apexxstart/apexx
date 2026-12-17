@@ -6021,7 +6021,7 @@
     // "ach_<clienteId>" — CADA CLIENTE tem o próprio número conectado,
     // separado tanto da extensão quanto da conexão de Comercial › Conversas.
     function apexxWaEnviar(cliente, payload) {
-      return fetch('/api/whatsapp-send', {
+      return fetch('/api/whatsapp?action=send', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({ empresaId: 'ach_' + cliente.id }, payload))
       }).then(function(r) { return r.json(); }).then(function(data) {
@@ -6033,7 +6033,7 @@
     // comunidades e os canais que o número desse cliente já enxerga, e funde
     // com o que já estava salvo pra não perder o espelho configurado.
     function achAtualizarDestinos(cliente, aoSalvar) {
-      fetch('/api/whatsapp-destinos?empresaId=' + encodeURIComponent('ach_' + cliente.id))
+      fetch('/api/whatsapp?action=destinos&empresaId=' + encodeURIComponent('ach_' + cliente.id))
         .then(function(r) { return r.json(); })
         .then(function(data) {
           if (!data.ok) { showToast('Não consegui atualizar', data.error || ''); return; }
@@ -6333,7 +6333,7 @@
       cliente.achVistos = cliente.achVistos || [];
       var vistos = cliente.achVistos;
       return Promise.all(fontes.map(function(cn) {
-        return fetch('/api/whatsapp-canal-ler', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: 'ach_' + cliente.id, jid: cn.id }) })
+        return fetch('/api/whatsapp?action=canal-ler', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: 'ach_' + cliente.id, jid: cn.id }) })
           .then(function(resp) { return resp.json(); })
           .then(function(data) { return (data.ok ? data.posts : []).map(function(p) { return { texto: p.texto, canal: cn.nome }; }); })
           .catch(function() { return []; });
@@ -7276,7 +7276,7 @@
       var lv = waLiveState(holder, campo);
       lv.status = 'gerando'; lv.erro = null; lv.qr = null; lv.pairingCode = null;
       onRender();
-      fetch('/api/whatsapp-start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid, phone: phone }) })
+      fetch('/api/whatsapp?action=start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid, phone: phone }) })
         .then(function(r) { return r.json(); })
         .then(function(data) {
           if (!data.ok) { lv.status = 'erro'; lv.erro = data.error || 'Falha ao iniciar.'; onRender(); return; }
@@ -7289,7 +7289,7 @@
       if (lv.polling) return;
       lv.polling = true;
       (function tick() {
-        fetch('/api/whatsapp-status?empresaId=' + encodeURIComponent(sid)).then(function(r) { return r.json(); }).then(function(data) {
+        fetch('/api/whatsapp?action=status&empresaId=' + encodeURIComponent(sid)).then(function(r) { return r.json(); }).then(function(data) {
           if (!data.ok) { lv.polling = false; lv.status = 'erro'; lv.erro = data.error || 'Falha ao consultar status.'; onRender(); return; }
           lv.status = data.status;
           if (data.qr) lv.qr = data.qr;
@@ -7302,7 +7302,7 @@
       })();
     }
     function waDesconectar(sid, holder, onFeito, campo) {
-      fetch('/api/whatsapp-disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid }) }).then(function() {
+      fetch('/api/whatsapp?action=disconnect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: sid }) }).then(function() {
         holder[campo || 'waLive'] = null;
         onFeito();
       });
