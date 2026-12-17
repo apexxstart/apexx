@@ -9010,7 +9010,7 @@
       }
       if (curForm.list === '__chamado') {
         var nt = { id: (tickets.reduce(function(m, x) { return Math.max(m, x.id); }, 100) + 1), cliente: emp.nome, assunto: data.assunto, cat: data.cat, prio: data.prio, status: 'Aberto', data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }), msgs: [{ de: 'cliente', nome: cl.user.nome || emp.resp, txt: data.msg, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) }] };
-        tickets.push(nt); saveTickets(); renderTickets(); closeForm(); renderClient(); showToast('Chamado aberto', '#' + nt.id + ' · a equipe Apexx vai responder por aqui.'); return;
+        tickets.push(nt); saveTickets(); closeForm(); renderClient(); showToast('Chamado aberto', '#' + nt.id + ' · a equipe Apexx vai responder por aqui.'); return;
       }
       if (curEditRecord) {
         Object.keys(data).forEach(function(k) { curEditRecord[k] = data[k]; });
