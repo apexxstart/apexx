@@ -9,7 +9,7 @@ module.exports = async function (req, res) {
     var r = await fetch(base.replace(/\/$/, '') + '/sessions/' + encodeURIComponent(empresaId) + '/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': key },
-      body: JSON.stringify({ numbers: body.numbers || [], message: body.message || '', file: body.file || null })
+      body: JSON.stringify({ jids: body.jids || body.numbers || [], message: body.message || '', file: body.file || null, poll: body.poll || null })
     });
     var data = await r.json();
     res.status(r.status).json(data);

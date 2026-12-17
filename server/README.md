@@ -12,14 +12,21 @@ Railway, Fly.io, Render (plano com processo persistente) ou uma VPS qualquer.
 - `GET /sessions/:id/status` — devolve `{ ok, status, qr, pairingCode, numero, error }`.
   `status` é `gerando` | `qr` | `connecting` | `connected` | `disconnected` | `erro`.
 - `POST /sessions/:id/disconnect` — desconecta e apaga a sessão salva desse id.
-- `POST /sessions/:id/send` — body `{ "numbers": ["Nome do grupo"], "message": "...", "file": {"mimeType","dataBase64"} }`.
-  Resolve o nome do grupo pro JID real (confere com os grupos que esse número participa)
-  e manda a mensagem — com imagem, se vier `file`.
+- `GET /sessions/:id/destinos` — devolve `{ ok, grupos: [{jid,nome,membros,comunidade,semEnvio}], canais: [{jid,nome,membros}] }`,
+  a lista REAL (nunca digitada à mão) de grupos, comunidades e canais que esse número já enxerga.
+- `POST /sessions/:id/canal/seguir` — body `{ "link": "https://whatsapp.com/channel/..." }`. Passa a seguir
+  o canal (só canal pode ser referência de leitura) e devolve `{ ok, jid, nome }`.
+- `POST /sessions/:id/canal/ler` — body `{ "jid": "...@newsletter" }`. Lê as últimas publicações desse canal
+  e devolve `{ ok, posts: [{texto, quando}] }` — o front extrai preço/título/cupom do texto puro.
+- `POST /sessions/:id/send` — body `{ "jids": ["...@g.us", "...@newsletter"], "message": "...", "file": {"mimeType","dataBase64"}, "poll": {"pergunta","opcoes"} }`.
+  Manda pro destino certo — grupo e comunidade por envio normal, canal pelo protocolo especial de
+  foto/enquete que o WhatsApp exige pra canal (aceita `numbers` com nome em vez de jid, por compatibilidade).
 
 Esse é exatamente o contrato que `api/whatsapp-start.js`, `api/whatsapp-status.js`,
-`api/whatsapp-disconnect.js` e `api/whatsapp-send.js` (na Vercel) já chamam via
-`WA_SERVER_URL` — não precisa mudar nada no front nem nessas funções, só apontar
-pra onde esse servidor for implantado.
+`api/whatsapp-disconnect.js`, `api/whatsapp-send.js`, `api/whatsapp-destinos.js`,
+`api/whatsapp-canal-seguir.js` e `api/whatsapp-canal-ler.js` (na Vercel) já chamam
+via `WA_SERVER_URL` — não precisa mudar nada no front nem nessas funções, só
+apontar pra onde esse servidor for implantado.
 
 No Achadinhos, CADA CLIENTE tem a própria sessão, com id `ach_<clienteId>` —
 números e grupos de um cliente não se misturam com os de outro, e nenhum dos
