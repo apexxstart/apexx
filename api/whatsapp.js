@@ -47,6 +47,20 @@ module.exports = async function (req, res) {
   var empresaId = String(body.empresaId || (req.query && req.query.empresaId) || '');
   if (!empresaId) { res.status(400).json({ ok: false, error: 'Faltou empresaId.' }); return; }
   try {
+    if (action === 'debug') {
+      var rw = await fetch(SUPA_URL + '/rest/v1/' + TABLE, {
+        method: 'POST',
+        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify([{ id: 'wa_debug', payload: { x: Date.now() }, atualizado_em: new Date().toISOString() }])
+      });
+      var wTxt = await rw.text();
+      var rr = await fetch(SUPA_URL + '/rest/v1/' + TABLE + '?id=eq.wa_debug&select=payload', {
+        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY }
+      });
+      var rTxt = await rr.text();
+      res.status(200).json({ writeStatus: rw.status, writeBody: wTxt, readStatus: rr.status, readBody: rTxt });
+      return;
+    }
     if (action === 'status') {
       var statusMap = await supaLer('wa_status', {});
       res.status(200).json(Object.assign({ ok: true, status: 'disconnected' }, statusMap[empresaId] || {}));
