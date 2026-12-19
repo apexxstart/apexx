@@ -48,17 +48,11 @@ module.exports = async function (req, res) {
   if (!empresaId) { res.status(400).json({ ok: false, error: 'Faltou empresaId.' }); return; }
   try {
     if (action === 'debug') {
-      var rw = await fetch(SUPA_URL + '/rest/v1/' + TABLE, {
-        method: 'POST',
-        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify([{ id: 'wa_debug', payload: { x: Date.now() }, atualizado_em: new Date().toISOString() }])
-      });
-      var wTxt = await rw.text();
-      var rr = await fetch(SUPA_URL + '/rest/v1/' + TABLE + '?id=eq.wa_debug&select=payload', {
-        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY }
-      });
-      var rTxt = await rr.text();
-      res.status(200).json({ writeStatus: rw.status, writeBody: wTxt, readStatus: rr.status, readBody: rTxt });
+      var saida = {};
+      try { var d1 = await fetch('https://dns.google/resolve?name=avfoowmhgaphojbpdkr.supabase.co&type=A'); saida.dnsGoogle = await d1.text(); } catch (e1) { saida.dnsGoogleErro = e1.message; }
+      try { var d2 = await fetch('https://supabase.co'); saida.apexStatus = d2.status; } catch (e2) { saida.apexErro = e2.message; }
+      try { var d3 = await fetch(SUPA_URL + '/rest/v1/'); saida.projetoStatus = d3.status; saida.projetoBody = (await d3.text()).slice(0, 300); } catch (e3) { saida.projetoErro = e3.message; }
+      res.status(200).json(saida);
       return;
     }
     if (action === 'status') {
