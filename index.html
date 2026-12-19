@@ -3509,8 +3509,14 @@
     var COLORS = ['#5B9BF5', '#5FC97F', '#F0906B', '#E3A83B', '#B48AF0', '#4FC3C9'];
     function loadEmpresas() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; } }
     var SUPA_STORE_TABLE = 'appexx_store';
+    // Só libera o upload de uma lista vazia pro Supabase depois que a leitura inicial
+    // (abaixo) já confirmou o que existe lá — sem isso, fechar/recarregar a aba rápido
+    // (antes dessa leitura assíncrona terminar) manda um "payload:[]" que apaga pra
+    // sempre os dados reais de outro navegador/aparelho que já tinham sido salvos.
+    var syncInicialOk = false;
     function saveEmpresas(list) {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {}
+      if (list.length === 0 && !syncInicialOk) return;
       // Além do navegador: joga no Supabase pra não sumir ao trocar de navegador/aparelho.
       try { supa.from(SUPA_STORE_TABLE).upsert({ id: 'empresas', payload: list, atualizado_em: new Date().toISOString() }).then(function() {}, function() {}); } catch (e) {}
     }
@@ -3520,17 +3526,22 @@
     (function supaSincronizarEmpresas() {
       try {
         supa.from(SUPA_STORE_TABLE).select('payload').eq('id', 'empresas').maybeSingle().then(function(res) {
+          syncInicialOk = true;
           if (!res || res.error || !res.data || !Array.isArray(res.data.payload)) return;
           var remoto = res.data.payload;
           if (JSON.stringify(remoto) === JSON.stringify(empresas)) return;
+          // Trava de segurança: um payload remoto vazio nunca pode apagar dados locais
+          // reais — evita que uma leitura do Supabase ainda não sincronizada (ou uma
+          // falha silenciosa de upsert em outra aba/sessão) zere a empresa do usuário.
+          if (remoto.length === 0 && empresas.length > 0) return;
           var ja = false;
           try { ja = sessionStorage.getItem('apexxSyncPendente') === '1'; } catch (e) {}
           if (ja) { try { sessionStorage.removeItem('apexxSyncPendente'); } catch (e) {} return; }
           try { sessionStorage.setItem('apexxSyncPendente', '1'); } catch (e) {}
           localStorage.setItem(STORE_KEY, JSON.stringify(remoto));
           location.reload();
-        }, function() {});
-      } catch (e) {}
+        }, function() { syncInicialOk = true; });
+      } catch (e) { syncInicialOk = true; }
     })();
     // Sessão de login: quem entrou uma vez fica entrado pra sempre nesse navegador, sem prazo
     // nem expiração — só sai de verdade clicando em "Sair". Guarda só o necessário pra achar de
@@ -9553,6 +9564,8 @@
       }
       if (ev.target.id === 'lstSearchInput') { lstSearchRender(ev.target.value); return; }
       if (ev.target.id === 'cdMsgSearchInput') { cdMsgSearchRender(ev.target.value); return; }
+      if (ev.target.id === 'achWaTelefone') { cl.waTelDraft = ev.target.value; return; }
+      if (ev.target.id === 'crmWaTelefone') { cl.waTelDraft = ev.target.value; return; }
       if (ev.target.id === 'cdMsgInput') { cl.cdMsgDraft = ev.target.value; return; }
       if (ev.target.id === 'crmChatInput') { cl.crmChatDraft = ev.target.value; return; }
       if (ev.target.id === 'clCrmChatInput') { cl.crmChatDraftOwn = ev.target.value; return; }
@@ -12946,6 +12959,7 @@
     });
     document.getElementById('exMain').addEventListener('input', function(ev) {
       if (ev.target.id === 'exCrmChatInput') { ex.crmChatDraft = ev.target.value; }
+      if (ev.target.id === 'exWaTelefone') { ex.waTelDraft = ev.target.value; }
     });
     document.getElementById('exMain').addEventListener('click', function(ev) {
       var edf = ev.target.closest('[data-dfilter]');
