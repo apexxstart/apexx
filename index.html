@@ -3514,30 +3514,39 @@
     // (antes dessa leitura assíncrona terminar) manda um "payload:[]" que apaga pra
     // sempre os dados reais de outro navegador/aparelho que já tinham sido salvos.
     var syncInicialOk = false;
+    // Teste em localhost não pode gravar nem ler os dados de produção.
+    var AMBIENTE_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    // Quando outra aba grava, a memória desta fica velha: em segundo plano ela não
+    // grava mais por cima, e recarrega ao voltar a ser vista.
+    var STORE_TS_KEY = 'apexx_empresas_ts';
+    var memoriaVelha = false;
+    window.addEventListener('storage', function(ev) { if (ev.key === STORE_KEY && document.hidden) memoriaVelha = true; });
+    document.addEventListener('visibilitychange', function() { if (!document.hidden && memoriaVelha) location.reload(); });
     function saveEmpresas(list) {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {}
+      if (memoriaVelha) return;
+      var agora = new Date().toISOString();
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); localStorage.setItem(STORE_TS_KEY, agora); } catch (e) {}
+      if (AMBIENTE_LOCAL) return;
       if (list.length === 0 && !syncInicialOk) return;
       // Além do navegador: joga no Supabase pra não sumir ao trocar de navegador/aparelho.
-      try { supa.from(SUPA_STORE_TABLE).upsert({ id: 'empresas', payload: list, atualizado_em: new Date().toISOString() }).then(function() {}, function() {}); } catch (e) {}
+      try { supa.from(SUPA_STORE_TABLE).upsert({ id: 'empresas', payload: list, atualizado_em: agora }).then(function() {}, function() {}); } catch (e) {}
     }
     var empresas = loadEmpresas();
     // Ao abrir, busca a versão mais recente no Supabase (pode ter sido salva em outro
     // navegador/aparelho); se for diferente da local, atualiza e recarrega uma vez.
     (function supaSincronizarEmpresas() {
+      if (AMBIENTE_LOCAL) return;
       try {
-        supa.from(SUPA_STORE_TABLE).select('payload').eq('id', 'empresas').maybeSingle().then(function(res) {
+        supa.from(SUPA_STORE_TABLE).select('payload,atualizado_em').eq('id', 'empresas').maybeSingle().then(function(res) {
           syncInicialOk = true;
           if (!res || res.error || !res.data || !Array.isArray(res.data.payload)) return;
           var remoto = res.data.payload;
-          if (JSON.stringify(remoto) === JSON.stringify(empresas)) return;
-          // Trava de segurança: um payload remoto vazio nunca pode apagar dados locais
-          // reais — evita que uma leitura do Supabase ainda não sincronizada (ou uma
-          // falha silenciosa de upsert em outra aba/sessão) zere a empresa do usuário.
-          if (remoto.length === 0 && empresas.length > 0) return;
-          var ja = false;
-          try { ja = sessionStorage.getItem('apexxSyncPendente') === '1'; } catch (e) {}
-          if (ja) { try { sessionStorage.removeItem('apexxSyncPendente'); } catch (e) {} return; }
-          try { sessionStorage.setItem('apexxSyncPendente', '1'); } catch (e) {}
+          if (!remoto.length) return;
+          // A nuvem só vence se aqui não há nada ou se ela é comprovadamente mais nova.
+          var tsLocal = Date.parse(localStorage.getItem(STORE_TS_KEY) || ''), tsRemoto = Date.parse(res.data.atualizado_em);
+          if (empresas.length && !(tsRemoto > tsLocal)) return;
+          if (persistWriteTimer) { clearTimeout(persistWriteTimer); persistWriteTimer = null; }
+          localStorage.setItem(STORE_TS_KEY, res.data.atualizado_em);
           localStorage.setItem(STORE_KEY, JSON.stringify(remoto));
           location.reload();
         }, function() { syncInicialOk = true; });
@@ -4426,7 +4435,8 @@
       if (persistWriteTimer) clearTimeout(persistWriteTimer);
       persistWriteTimer = setTimeout(function() { persistWriteTimer = null; saveEmpresas(empresas); }, 350);
     }
-    function persistFlush() { if (persistWriteTimer) { clearTimeout(persistWriteTimer); persistWriteTimer = null; } saveEmpresas(empresas); }
+    // Só grava ao sair se houver alteração pendente: regravar sempre fazia uma aba antiga apagar os dados da outra.
+    function persistFlush() { if (!persistWriteTimer) return; clearTimeout(persistWriteTimer); persistWriteTimer = null; saveEmpresas(empresas); }
     window.addEventListener('beforeunload', persistFlush);
     window.addEventListener('pagehide', persistFlush);
     // Evita reconstruir a tela inteira (inclusive o menu lateral) a cada tecla digitada
@@ -5777,6 +5787,20 @@
     }
     // Cada cliente de Achadinhos conecta o PRÓPRIO WhatsApp (número e grupos
     // dele) — sem nenhuma ligação com a conexão de Comercial › Conversas.
+    // Confere uma vez por carregamento o estado real: o pareamento pode ter terminado
+    // com a página fechada, ou o aparelho ter sido desconectado pelo celular.
+    var waConferidos = {};
+    function waConferirCliente(cliente) {
+      if (waConferidos[cliente.id]) return;
+      waConferidos[cliente.id] = true;
+      fetch('/api/whatsapp?action=status&empresaId=' + encodeURIComponent('ach_' + cliente.id)).then(function(r) { return r.json(); }).then(function(data) {
+        var conectado = data.ok && data.status === 'connected';
+        if (!data.ok || conectado === !!cliente.achWaConectado || (!conectado && data.status !== 'disconnected')) return;
+        cliente.achWaConectado = conectado; cliente.achWaNumero = conectado ? (data.numero || null) : null;
+        persist(); renderClient();
+        if (conectado) achAtualizarDestinos(cliente);
+      }).catch(function() {});
+    }
     function renderAchConexao(e) {
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) {
@@ -5793,6 +5817,7 @@
           (g.tipo === 'canal' ? '' : '<div class="act" style="display:flex;gap:6px;align-items:center;"><select class="apexx-integ-inp" data-achradespelho="' + g.id + '" style="width:auto;">' + espelhoOpts + '</select></div>') + '</div>';
       }).join('') + '</div>' : ('<div class="cl-empty">' + (cliente.achWaConectado ? 'Nenhum grupo, comunidade ou canal encontrado ainda nesse WhatsApp — clique em "Atualizar lista".' : 'Conecte o WhatsApp de ' + esc(cliente.nome) + ' acima pra ver os grupos, comunidades e canais dele.') + '</div>');
       var conexaoIc = svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12);
+      waConferirCliente(cliente);
       var headerHtml = '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">' +
         '<div class="ach-side-t" style="margin:0;">' + conexaoIc + 'WhatsApp de</div>' +
         '<select id="achClienteSel" class="apexx-integ-inp" style="width:auto;min-width:160px;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cliente.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select>' +
@@ -6040,11 +6065,24 @@
     // Disparo real do Achadinhos: usa a conexão PRÓPRIA (Baileys, sessão
     // "ach_<clienteId>" — CADA CLIENTE tem o próprio número conectado,
     // separado tanto da extensão quanto da conexão de Comercial › Conversas.
-    function apexxWaEnviar(cliente, payload) {
-      return fetch('/api/whatsapp?action=send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ empresaId: 'ach_' + cliente.id }, payload))
+    // O runner responde depois de ligar (~40s): espera o resultado real do job
+    // em vez de tratar "pendente" como enviado.
+    function waPedir(action, body) {
+      return fetch('/api/whatsapp?action=' + action, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       }).then(function(r) { return r.json(); }).then(function(data) {
+        if (!data.pendente) return data;
+        var limite = Date.now() + 4 * 60 * 1000;
+        return (function ver() {
+          if (Date.now() > limite) return { ok: false, error: 'O WhatsApp não respondeu a tempo.' };
+          return new Promise(function(r) { setTimeout(r, 4000); }).then(function() {
+            return fetch('/api/whatsapp?action=resultado&empresaId=' + encodeURIComponent(body.empresaId) + '&jobId=' + encodeURIComponent(data.jobId));
+          }).then(function(r) { return r.json(); }).then(function(res) { return res.pendente ? ver() : res; });
+        })();
+      });
+    }
+    function apexxWaEnviar(cliente, payload) {
+      return waPedir('send', Object.assign({ empresaId: 'ach_' + cliente.id }, payload)).then(function(data) {
         if (!data.ok) throw new Error(data.error || 'Não consegui enviar.');
         return data;
       });
@@ -6353,9 +6391,8 @@
       cliente.achVistos = cliente.achVistos || [];
       var vistos = cliente.achVistos;
       return Promise.all(fontes.map(function(cn) {
-        return fetch('/api/whatsapp?action=canal-ler', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ empresaId: 'ach_' + cliente.id, jid: cn.id }) })
-          .then(function(resp) { return resp.json(); })
-          .then(function(data) { return (data.ok ? data.posts : []).map(function(p) { return { texto: p.texto, canal: cn.nome }; }); })
+        return waPedir('canal-ler', { empresaId: 'ach_' + cliente.id, jid: cn.id })
+          .then(function(data) { return ((data.ok && data.posts) || []).map(function(p) { return { texto: p.texto, canal: cn.nome }; }); })
           .catch(function() { return []; });
       })).then(function(porCanal) {
         var out = [];
@@ -7293,6 +7330,10 @@
       return holder[campo];
     }
     function waIniciarSessao(sid, holder, phone, onRender, onConectado, campo) {
+      if (phone) {
+        phone = phone.replace(/[\s()+.-]/g, '');
+        if (!/^\d{11,15}$/.test(phone)) { showToast('Número inválido', 'Use DDI + DDD + número. Ex.: 5511999999999.'); return; }
+      }
       var lv = waLiveState(holder, campo);
       lv.status = 'gerando'; lv.erro = null; lv.qr = null; lv.pairingCode = null;
       onRender();
@@ -7308,15 +7349,18 @@
       var lv = waLiveState(holder, campo);
       if (lv.polling) return;
       lv.polling = true;
+      var limite = Date.now() + 6 * 60 * 1000;
+      var parar = function(erro) { lv.polling = false; lv.status = 'erro'; lv.erro = erro; lv.qr = null; lv.pairingCode = null; onRender(); };
       (function tick() {
+        if (holder[campo || 'waLive'] !== lv) return;
+        if (Date.now() > limite) { parar('Demorou demais. Gere de novo.'); return; }
         fetch('/api/whatsapp?action=status&empresaId=' + encodeURIComponent(sid)).then(function(r) { return r.json(); }).then(function(data) {
-          if (!data.ok) { lv.polling = false; lv.status = 'erro'; lv.erro = data.error || 'Falha ao consultar status.'; onRender(); return; }
-          lv.status = data.status;
-          if (data.qr) lv.qr = data.qr;
-          if (data.pairingCode) lv.pairingCode = data.pairingCode;
-          lv.numero = data.numero; lv.erro = data.error || null;
-          if (data.status === 'connected') { lv.polling = false; onRender(); if (onConectado) onConectado(data.numero); return; }
-          onRender();
+          if (holder[campo || 'waLive'] !== lv) return;
+          if (!data.ok || data.status === 'erro' || data.status === 'disconnected') { parar(data.error || 'A conexão caiu. Gere de novo.'); return; }
+          if (data.status === 'connected') { lv.polling = false; lv.status = 'connected'; if (onConectado) onConectado(data.numero); return; }
+          var mudou = lv.status !== data.status || lv.qr !== (data.qr || null) || lv.pairingCode !== (data.pairingCode || null);
+          lv.status = data.status; lv.qr = data.qr || null; lv.pairingCode = data.pairingCode || null; lv.erro = null;
+          if (mudou) onRender();
           setTimeout(tick, 2500);
         }).catch(function() { setTimeout(tick, 4000); });
       })();
@@ -7336,7 +7380,7 @@
         '</div>';
       var corpo;
       if (lv.modo === 'tel') {
-        corpo = '<label class="conect-field" style="text-align:left;"><span>Número com DDI e DDD</span><input type="text" id="' + prefixo + 'WaTelefone" placeholder="5511999999999" value="' + esc(holder.waTelDraft || '') + '"></label>' +
+        corpo = '<label class="conect-field" style="text-align:left;"><span>Número com DDI e DDD</span><input type="tel" id="' + prefixo + 'WaTelefone" placeholder="5511999999999" value="' + esc(holder.waTelDraft || '') + '"></label>' +
           (lv.pairingCode ? '<div style="font:700 22px/1 \'IBM Plex Mono\',monospace;letter-spacing:3px;margin:14px 0;">' + esc(lv.pairingCode) + '</div><div class="cl-note">WhatsApp → Aparelhos conectados → Conectar com número de telefone. Digite esse código.</div>' :
             (gerando ? '<div class="cl-note" style="margin-top:8px;">Gerando código…</div>' : '')) +
           (lv.erro ? '<div class="cl-note" style="color:#D33;">' + esc(lv.erro) + '</div>' : '') +
@@ -9064,6 +9108,18 @@
         return head + items;
       }).join('');
     }
+    // Redesenhar troca os campos do DOM; devolve foco e cursor a quem estava digitando.
+    function trocarHtmlMantendoFoco(el, html) {
+      var at = document.activeElement;
+      var id = at && at.id && el.contains(at) && /^(INPUT|TEXTAREA)$/.test(at.tagName) ? at.id : null;
+      var ini = null, fim = null;
+      if (id) { try { ini = at.selectionStart; fim = at.selectionEnd; } catch (e) {} }
+      el.innerHTML = html;
+      var novo = id && document.getElementById(id);
+      if (!novo) return;
+      novo.focus({ preventScroll: true });
+      if (ini !== null) { try { novo.setSelectionRange(ini, fim); } catch (e) {} }
+    }
     function renderClient() {
       var e = cl.emp;
       var head1 = ['dashboard'];
@@ -9096,7 +9152,7 @@
       document.getElementById('clNav').innerHTML = renderGroupedNav(navKeys, cl.view, SB_SECTION, IC, TITLES, NAV_LOCK, NAV_DOT, cl.collapsedSec || (cl.collapsedSec = {}));
       document.getElementById('clTitle').textContent = TITLES[cl.view];
       if (cl.view === 'conteudo' && cl._lastView !== 'conteudo') cl.contFiltro = { cliente: null };
-      document.getElementById('clMain').innerHTML = CV[cl.view](e);
+      trocarHtmlMantendoFoco(document.getElementById('clMain'), CV[cl.view](e));
       document.getElementById('clTopbarActions').innerHTML = clTopbarActionHtml(e, cl.view);
       var isDriveView = cl.view === 'drive' || (cl.view === 'clientes' && cl.cliDet && cl.cdTab === 'drive');
       document.getElementById('clTitleCrumb').innerHTML = isDriveView ? driveBreadcrumb(e, cl.driveFolder, cl.view === 'clientes') : '';
@@ -9385,7 +9441,7 @@
         return;
       }
       if (ev.target.closest('#achClienteSel')) {
-        cl.achClienteSel = ev.target.closest('#achClienteSel').value;
+        cl.achClienteSel = ev.target.closest('#achClienteSel').value; cl.achWaLive = null;
         renderClient();
         return;
       }
@@ -9884,7 +9940,7 @@
           clienteWaGe.achWaConectado = true; clienteWaGe.achWaNumero = numero || null; cl.achWaLive = null;
           persist(); renderClient();
           showToast('WhatsApp conectado', (numero ? ('Número ' + numero + ' vinculado a ') : ('Conexão direta ativa pra ')) + clienteWaGe.nome + '.');
-          setTimeout(function() { achAtualizarDestinos(clienteWaGe); }, 3000);
+          setTimeout(function() { achAtualizarDestinos(clienteWaGe); }, 10000);
         }, 'achWaLive');
         return;
       }
@@ -12912,7 +12968,7 @@
       document.getElementById('exNav').innerHTML = renderGroupedNav(exNavKeys, ex.view, EX_SECTION, EX_IC, EX_TITLES, EX_LOCK, EX_DOT, ex.collapsedSec || (ex.collapsedSec = {}));
       document.getElementById('exTitle').textContent = EX_TITLES[ex.view];
       document.getElementById('exTopAction').innerHTML = ex.view === 'equipe' ? '<button type="button" class="btn btn-primary" data-exequipeadd="1" title="Adicionar membro">+</button>' : '';
-      document.getElementById('exMain').innerHTML = EX_CV[ex.view](ex.emp, ex.cli);
+      trocarHtmlMantendoFoco(document.getElementById('exMain'), EX_CV[ex.view](ex.emp, ex.cli));
     }
     window.openExternalPortal = function(emp, cli, fromCompany) {
       ex.emp = emp; ex.cli = cli; ex.fromCompany = !!fromCompany; ex.view = null; ex.procFiltro = ''; ex.postCanal = null; ex.postView = null; ex.ceMode = null; ex.ceRef = null;

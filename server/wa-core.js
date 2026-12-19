@@ -7,6 +7,8 @@ var fs = require('fs');
 var path = require('path');
 var QRCode = require('qrcode');
 var baileys = require('@whiskeysockets/baileys');
+// Os logs do Actions são públicos neste repositório: a biblioteca não pode registrar nada.
+var pino = require('pino');
 var makeWASocket = baileys.default;
 var useMultiFileAuthState = baileys.useMultiFileAuthState;
 var DisconnectReason = baileys.DisconnectReason;
@@ -65,35 +67,66 @@ function buscarCanais(s) {
 }
 function textoDe(m) { return (m && (m.conversation || (m.extendedTextMessage && m.extendedTextMessage.text) || (m.imageMessage && m.imageMessage.caption) || (m.videoMessage && m.videoMessage.caption))) || ''; }
 
+function estaPareado(id) {
+  try { return !!JSON.parse(fs.readFileSync(path.join(authDir(id), 'creds.json'), 'utf8')).account; } catch (e) { return false; }
+}
+function apagarCredenciais(id) { fs.rmSync(authDir(id), { recursive: true, force: true }); }
+
 function startSession(id, phone) {
   var dir = authDir(id);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  sessions[id] = sessions[id] || {};
-  var s = sessions[id];
-  s.status = 'gerando'; s.error = null; s.qr = null; s.pairingCode = null; s.grupos = s.grupos || []; s.canais = s.canais || {};
-  return Promise.all([useMultiFileAuthState(dir), versaoAtual()]).then(function (res) {
-    var authState = res[0], versao = res[1];
-    var state = authState.state, saveCreds = authState.saveCreds;
-    var sock = makeWASocket({ auth: state, printQRInTerminal: false, version: versao });
+  fs.mkdirSync(dir, { recursive: true });
+  var s = sessions[id] = sessions[id] || {};
+  s.status = phone ? 'connecting' : 'gerando'; s.error = null; s.qr = null; s.pairingCode = null; s.grupos = s.grupos || []; s.canais = s.canais || {};
+  s.tentativas = 0;
+  return abrirSocket(id, s, phone);
+}
+
+function abrirSocket(id, s, phone) {
+  return Promise.all([useMultiFileAuthState(authDir(id)), versaoAtual()]).then(function (res) {
+    var state = res[0].state, saveCreds = res[0].saveCreds;
+    var sock = makeWASocket({ auth: state, logger: pino({ level: 'silent' }), version: res[1], browser: baileys.Browsers.ubuntu('Chrome') });
+    var codigoPedido = false;
     s.sock = sock;
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', function (update) {
+      if (s.sock !== sock) return;
       var connection = update.connection, qr = update.qr, lastDisconnect = update.lastDisconnect;
-      if (qr) {
-        QRCode.toDataURL(qr).then(function (dataUrl) { s.qr = dataUrl; s.status = 'qr'; }).catch(function () {});
+      if (qr && phone) {
+        // O primeiro evento de QR é o sinal de que o WhatsApp já aceita pedir o código.
+        if (codigoPedido) return;
+        codigoPedido = true;
+        sock.requestPairingCode(phone).then(function (codigo) { s.pairingCode = codigo; }).catch(function (e) {
+          s.status = 'erro'; s.error = 'O WhatsApp não gerou o código: ' + (e.message || 'falha');
+        });
+      } else if (qr) {
+        QRCode.toDataURL(qr).then(function (dataUrl) { if (s.sock === sock && s.status !== 'connected') { s.qr = dataUrl; s.status = 'qr'; } }).catch(function () {});
       }
       if (connection === 'open') {
-        s.status = 'connected';
-        s.numero = (sock.user && sock.user.id) ? sock.user.id.split(':')[0] : null;
+        s.status = 'connected'; s.tentativas = 0;
+        s.numero = (sock.user && sock.user.id) ? sock.user.id.split(/[:@]/)[0] : null;
         s.qr = null; s.pairingCode = null; s.error = null;
         buscarGrupos(s).then(function () { return buscarCanais(s); });
       }
       if (connection === 'close') {
-        var code = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output && lastDisconnect.error.output.statusCode;
-        var deslogado = code === DisconnectReason.loggedOut;
-        s.status = deslogado ? 'disconnected' : 'erro';
-        if (deslogado) s.numero = null;
-        else s.error = (lastDisconnect && lastDisconnect.error && lastDisconnect.error.message) || 'Falha na conexão.';
+        var erro = lastDisconnect && lastDisconnect.error;
+        var code = erro && erro.output && erro.output.statusCode;
+        if (code === DisconnectReason.loggedOut) {
+          s.status = 'disconnected'; s.numero = null; s.qr = null; s.pairingCode = null; s.sock = null;
+          apagarCredenciais(id);
+          return;
+        }
+        // Logo após o pareamento o WhatsApp sempre derruba a conexão (515) e espera que ela volte.
+        var pareado = !!(state.creds && state.creds.account);
+        if ((code === DisconnectReason.restartRequired || pareado) && s.tentativas < 5) {
+          s.tentativas++; s.status = 'connecting'; s.qr = null; s.pairingCode = null;
+          setTimeout(function () {
+            if (s.sock !== sock) return;
+            abrirSocket(id, s).catch(function (e) { s.status = 'erro'; s.error = e.message; });
+          }, 1000);
+          return;
+        }
+        if (!pareado) { expirar(id); return; }
+        s.status = 'erro'; s.error = (erro && erro.message) || 'Falha na conexão.';
       }
     });
     sock.ev.on('groups.upsert', function () { buscarGrupos(s); });
@@ -109,14 +142,43 @@ function startSession(id, phone) {
         if (buf.length > 200) buf.splice(0, buf.length - 200);
       });
     });
-    if (phone) {
-      s.status = 'connecting';
-      return sock.requestPairingCode(String(phone).replace(/\D/g, '')).then(function (pairCode) {
-        s.pairingCode = pairCode;
-      }).catch(function (e) {
-        s.status = 'erro'; s.error = e.message || 'Não consegui gerar o código.';
-      });
-    }
+  });
+}
+
+function fecharSocket(s) {
+  var sock = s && s.sock;
+  if (!sock) return;
+  s.sock = null;
+  try { sock.end(undefined); } catch (e) { /* já fechado */ }
+}
+function expirar(id) {
+  var s = sessions[id];
+  if (!s) return;
+  fecharSocket(s);
+  s.status = 'erro'; s.error = 'Expirou sem leitura. Gere de novo.'; s.qr = null; s.pairingCode = null;
+  if (!estaPareado(id)) apagarCredenciais(id);
+}
+function encerrarTudo() { Object.keys(sessions).forEach(function (id) { fecharSocket(sessions[id]); }); }
+
+function esperarConectar(id, ms) {
+  var limite = Date.now() + ms;
+  return new Promise(function (resolve) {
+    (function ver() {
+      var s = sessions[id];
+      if (!s || s.status === 'connected' || s.status === 'erro' || s.status === 'disconnected' || Date.now() > limite) return resolve(!!(s && s.status === 'connected'));
+      setTimeout(ver, 500);
+    })();
+  });
+}
+
+function iniciarPareamento(id, phone) {
+  var numero = phone ? String(phone).replace(/\D/g, '') : '';
+  return (estaPareado(id) ? esperarConectar(id, 15000) : Promise.resolve(false)).then(function (conectado) {
+    if (conectado) return;
+    fecharSocket(sessions[id]);
+    delete sessions[id];
+    apagarCredenciais(id);
+    return startSession(id, numero || null);
   });
 }
 
@@ -134,11 +196,12 @@ function getDestinos(id) {
 function disconnectSession(id) {
   var s = sessions[id];
   var done = function () {
+    fecharSocket(s);
     delete sessions[id];
     fs.rmSync(authDir(id), { recursive: true, force: true });
     return { ok: true };
   };
-  if (s && s.sock) { return s.sock.logout().then(done).catch(done); }
+  if (s && s.sock && s.status === 'connected') { return s.sock.logout().then(done).catch(done); }
   return Promise.resolve(done());
 }
 
@@ -232,6 +295,8 @@ function lerCanal(id, jid) {
 
 module.exports = {
   sessions: sessions, SESSIONS_DIR: SESSIONS_DIR,
+  authDir: authDir, estaPareado: estaPareado, iniciarPareamento: iniciarPareamento, esperarConectar: esperarConectar,
+  expirar: expirar, encerrarTudo: encerrarTudo,
   startSession: startSession, getStatus: getStatus, getDestinos: getDestinos,
   disconnectSession: disconnectSession, sendTo: sendTo, lerCanal: lerCanal
 };

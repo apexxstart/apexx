@@ -58,6 +58,11 @@ module.exports = async function (req, res) {
       res.status(200).json({ ok: true, grupos: st.grupos || [], canais: st.canais || [] });
       return;
     }
+    if (action === 'resultado') {
+      var pronto = (await supaLer('wa_results', {}))[String(req.query.jobId || '')];
+      res.status(200).json(pronto || { ok: true, pendente: true });
+      return;
+    }
     if (action === 'start' || action === 'disconnect') {
       if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'Método não permitido.' }); return; }
       var jobsSD = await supaLer('wa_jobs', []);
@@ -81,7 +86,7 @@ module.exports = async function (req, res) {
       await acordarWorkflow();
       var resultado = await esperarResultado(jobId, 3);
       if (resultado) { res.status(200).json(resultado); return; }
-      res.status(200).json({ ok: true, pendente: true, posts: [] });
+      res.status(200).json({ ok: true, pendente: true, jobId: jobId });
       return;
     }
     res.status(400).json({ ok: false, error: 'Ação inválida.' });

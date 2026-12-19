@@ -7,10 +7,15 @@ on:
   repository_dispatch:
     types: [wa-wake]
 
+# Uma execução por vez: duas com a mesma sessão derrubam o WhatsApp uma da outra.
+concurrency:
+  group: whatsapp-sessoes
+  cancel-in-progress: false
+
 jobs:
   rodar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
