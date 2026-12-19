@@ -4,7 +4,7 @@
 // a Vercel e o runner é pela mesma tabela appexx_store já usada pra sincronizar
 // as empresas -- ids wa_jobs (fila), wa_status (status por empresa) e
 // wa_results (resultado de send/canal-ler por job).
-var SUPA_URL = 'https://avfoowmhgaphojbpdkr.supabase.co';
+var SUPA_URL = 'https://avfoowmhgaphopjbpdkr.supabase.co';
 var SUPA_KEY = 'sb_publishable_S8ZOFVHNjmI4j6r-nddY0g_1bpXXzhE';
 var TABLE = 'appexx_store';
 var GH_REPO = 'apexxstart/apexx';

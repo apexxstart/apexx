@@ -1,7 +1,7 @@
 // Mesma tabela appexx_store já usada pelo index.html (payload jsonb por id) --
 // aqui só pra troca de recados entre a Vercel (api/whatsapp.js) e este runner
 // (GitHub Actions), sem precisar de servidor nenhum no meio.
-var SUPA_URL = process.env.SUPA_URL || 'https://avfoowmhgaphojbpdkr.supabase.co';
+var SUPA_URL = process.env.SUPA_URL || 'https://avfoowmhgaphopjbpdkr.supabase.co';
 var SUPA_KEY = process.env.SUPA_ANON_KEY || 'sb_publishable_S8ZOFVHNjmI4j6r-nddY0g_1bpXXzhE';
 var TABLE = 'appexx_store';
 
