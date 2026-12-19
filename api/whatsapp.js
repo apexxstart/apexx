@@ -47,14 +47,6 @@ module.exports = async function (req, res) {
   var empresaId = String(body.empresaId || (req.query && req.query.empresaId) || '');
   if (!empresaId) { res.status(400).json({ ok: false, error: 'Faltou empresaId.' }); return; }
   try {
-    if (action === 'debug') {
-      var saida = {};
-      try { var d1 = await fetch('https://dns.google/resolve?name=avfoowmhgaphojbpdkr.supabase.co&type=A'); saida.dnsGoogle = await d1.text(); } catch (e1) { saida.dnsGoogleErro = e1.message; }
-      try { var d2 = await fetch('https://supabase.co'); saida.apexStatus = d2.status; } catch (e2) { saida.apexErro = e2.message; }
-      try { var d3 = await fetch(SUPA_URL + '/rest/v1/'); saida.projetoStatus = d3.status; saida.projetoBody = (await d3.text()).slice(0, 300); } catch (e3) { saida.projetoErro = e3.message; }
-      res.status(200).json(saida);
-      return;
-    }
     if (action === 'status') {
       var statusMap = await supaLer('wa_status', {});
       res.status(200).json(Object.assign({ ok: true, status: 'disconnected' }, statusMap[empresaId] || {}));
