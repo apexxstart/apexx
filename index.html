@@ -5674,7 +5674,7 @@
     function renderAchReferencias(e, clienteFixo) {
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) {
-        return '';
+        return '<div class="cl-empty">Libere "Achadinhos" pra um cliente em Clientes → Acessos.</div>';
       }
       var clienteSelHtml = '';
       var cliente = clienteFixo;
@@ -5769,7 +5769,7 @@
     function renderAchConexao(e) {
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) {
-        return '';
+        return '<div class="cl-empty">Libere "Achadinhos" pra um cliente em Clientes → Acessos.</div>';
       }
       if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
       var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
@@ -5826,7 +5826,7 @@
     }
     function renderAchEnquetes(e) {
       var elegiveis = achClientesElegiveis(e);
-      if (!elegiveis.length) return '';
+      if (!elegiveis.length) return '<div class="cl-empty">Libere "Achadinhos" pra um cliente em Clientes → Acessos.</div>';
       if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
       var clienteSelHtml = '<div class="cl-note" style="margin:0 0 10px;max-width:640px;"><label>Cliente<select id="achClienteSel" class="apexx-integ-inp" style="width:100%;margin-top:4px;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cl.achClienteSel ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label></div>';
       var items = (e.achEnquetes || []).filter(function(q) { return q.clienteAlvo === cl.achClienteSel; });
