@@ -10,7 +10,16 @@ var baileys = require('@whiskeysockets/baileys');
 var makeWASocket = baileys.default;
 var useMultiFileAuthState = baileys.useMultiFileAuthState;
 var DisconnectReason = baileys.DisconnectReason;
+var fetchLatestBaileysVersion = baileys.fetchLatestBaileysVersion;
 var proto = baileys.proto;
+// Sem isso o WhatsApp recusa a conexão na hora (versão do protocolo
+// desatualizada) -- guarda em memória pelo tempo do processo, já que ele
+// roda uma vez e termina (ver run-once.js).
+var versaoCache = null;
+function versaoAtual() {
+  if (versaoCache) return Promise.resolve(versaoCache);
+  return fetchLatestBaileysVersion().then(function (r) { versaoCache = r.version; return versaoCache; }).catch(function () { return undefined; });
+}
 
 var SESSIONS_DIR = path.join(__dirname, 'sessions');
 if (!fs.existsSync(SESSIONS_DIR)) fs.mkdirSync(SESSIONS_DIR);
@@ -62,9 +71,10 @@ function startSession(id, phone) {
   sessions[id] = sessions[id] || {};
   var s = sessions[id];
   s.status = 'gerando'; s.error = null; s.qr = null; s.pairingCode = null; s.grupos = s.grupos || []; s.canais = s.canais || {};
-  return useMultiFileAuthState(dir).then(function (authState) {
+  return Promise.all([useMultiFileAuthState(dir), versaoAtual()]).then(function (res) {
+    var authState = res[0], versao = res[1];
     var state = authState.state, saveCreds = authState.saveCreds;
-    var sock = makeWASocket({ auth: state, printQRInTerminal: false });
+    var sock = makeWASocket({ auth: state, printQRInTerminal: false, version: versao });
     s.sock = sock;
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', function (update) {
@@ -83,6 +93,7 @@ function startSession(id, phone) {
         var deslogado = code === DisconnectReason.loggedOut;
         s.status = deslogado ? 'disconnected' : 'erro';
         if (deslogado) s.numero = null;
+        else s.error = (lastDisconnect && lastDisconnect.error && lastDisconnect.error.message) || 'Falha na conexão.';
       }
     });
     sock.ev.on('groups.upsert', function () { buscarGrupos(s); });
