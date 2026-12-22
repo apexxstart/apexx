@@ -1489,6 +1489,9 @@
   .ax-num span { font-size: 11.5px; letter-spacing: .01em; }
   .ax-num.on { background: rgba(247,245,241,.07); }
   .ax-sonar { top: auto; bottom: 14px; right: 14px; gap: 14px; align-items: center; flex-wrap: nowrap; padding: 10px 14px 6px 10px; border-radius: 12px; background: rgba(11,11,13,.82); border: 1px solid rgba(247,245,241,.08); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .ax-buscar { width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: #3DDC84; color: #062B16; box-shadow: 0 0 0 4px rgba(61,220,132,.16), 0 4px 14px rgba(61,220,132,.3); transition: transform .16s ease; }
+  .ax-buscar:hover { transform: scale(1.06); }
+  .ax-buscar.fim { background: rgba(247,245,241,.1); color: rgba(247,245,241,.5); box-shadow: none; }
   .ax-ritmo { display: flex; padding: 3px; border-radius: 999px; background: rgba(247,245,241,.07); }
   .ax-ritmo button { border: 0; background: transparent; cursor: pointer; width: 30px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 999px; color: rgba(247,245,241,.45); }
   .ax-ritmo button:hover { color: #F7F5F1; }
@@ -6326,13 +6329,26 @@
       return {
         visiveis: visiveis, faltam: faltam.length, cotaCheia: !!pref.cota && m.n >= pref.cota,
         pontos: visiveis.slice(0, 60).map(function(o) { return { nasce: m.nasc[o.id] || 0 }; }),
-        controles: todos ? '' : '<div class="ax-sonar">' +
+        controles: todos ? '' : '<div class="ax-sonar"><button type="button" class="ax-buscar' + (faltam.length ? '' : ' fim') + '" data-axsonbuscar="1" title="' + (faltam.length ? 'Buscar ofertas agora' : 'Tudo entregue nesta mineração') + '" aria-label="Buscar ofertas agora">' + svgIc(AX_IC.busca, 16) + '</button>' +
           '<div class="ax-ritmo" role="group" aria-label="Ritmo do radar"><button type="button" class="' + (pref.ritmo === 1 ? 'on' : '') + '" data-axsonritmo="1" title="Uma oferta por vez" aria-label="Uma oferta por vez">' + ic('<circle cx="8" cy="8" r="3"/>') + '</button>' +
           '<button type="button" class="' + (pref.ritmo === 10 ? 'on' : '') + '" data-axsonritmo="10" title="Dez ofertas por vez" aria-label="Dez ofertas por vez">' + ic('<circle cx="3.5" cy="3.5" r="1.7"/><circle cx="8" cy="3.5" r="1.7"/><circle cx="12.5" cy="3.5" r="1.7"/><circle cx="3.5" cy="8" r="1.7"/><circle cx="8" cy="8" r="1.7"/><circle cx="12.5" cy="8" r="1.7"/><circle cx="3.5" cy="12.5" r="1.7"/><circle cx="8" cy="12.5" r="1.7"/><circle cx="12.5" cy="12.5" r="1.7"/>') + '</button></div>' +
           '<label class="ax-cota" title="Arraste para escolher quantas ofertas o radar entrega"><span class="t"><b id="axSonN">' + m.n + '</b><span id="axSonAlvo"> de ' + alvo + ' achadas</span></span>' +
           '<span class="trilho"><span class="res" style="transform:scaleX(' + ((nivel + 1) / 4) + ');"></span><i id="axSonFill" style="transform:scaleX(' + (pct * (nivel + 1) / 4).toFixed(3) + ');" data-res="' + ((nivel + 1) / 4) + '"></i>' + AX_COTAS.map(function(c, k) { return '<em style="left:' + ((k + 1) / 4 * 100) + '%;"' + (k === nivel ? ' class="on"' : '') + '>' + (c || 'Tudo') + '</em>'; }).join('') +
           '<input type="range" min="0" max="3" step="1" value="' + nivel + '" data-axsoncota="1" aria-label="Cota de ofertas"></span></label></div>'
       };
+    }
+    function axSonarBuscar(btn) {
+      var a = axSonar.atual; if (!a) return;
+      axRadarEstado.pulso = performance.now(); axRadarRetomar();
+      if (btn) btn.animate([{ transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.6,.6,1)' });
+      if (!a.faltam.length) {
+        var prox = new Date(); prox.setMinutes(0, 0, 0); prox.setHours(prox.getHours() + 1);
+        showToast(a.cota && a.m.n >= a.cota ? 'Cota completa' : 'Tudo entregue', 'Próxima mineração às ' + achHora(prox.getTime()) + '.');
+        return;
+      }
+      clearTimeout(axSonar.timer); axSonar.timer = 0;
+      var ritmo = a.ritmo; a.ritmo = a.faltam.length;
+      setTimeout(function() { axSonarPasso(); a.ritmo = ritmo; if (btn && btn.isConnected) { btn.classList.add('fim'); btn.title = 'Tudo entregue nesta mineração'; } }, 260);
     }
     function axSonarPasso() {
       axSonar.timer = 0;
@@ -6403,6 +6419,11 @@
           cx.fillStyle = 'rgba(247,229,190,' + (.12 + brilho * .6) + ')'; cx.fillRect(X + Math.cos(p.a) * p.d * R, Y + Math.sin(p.a) * p.d * R, p.s, p.s);
         });
         var agora = performance.now();
+        if (st.pulso && agora - st.pulso < 1400) {
+          var pf = (agora - st.pulso) / 1400; cx.strokeStyle = '#3DDC84'; cx.lineWidth = 2;
+          for (var q = 0; q < 2; q++) { var pq = pf - q * .18; if (pq > 0) { cx.globalAlpha = (1 - pq) * .7; cx.beginPath(); cx.arc(X, Y, pq * R, 0, 6.283); cx.stroke(); } }
+          cx.globalAlpha = 1; cx.lineWidth = 1;
+        }
         cx.fillStyle = cx.strokeStyle = '#3DDC84';
         st.itens.forEach(function(p, n) {
           var a = (n * 2.39996) % 6.283, d = (.24 + (n * .137) % .66) * R, x = X + Math.cos(a) * d, y = Y + Math.sin(a) * d;
@@ -10830,6 +10851,8 @@
         return;
       }
       if (ev.target.closest('[data-axcupnovo]')) { openForm('cupomAch'); return; }
+      var axBusca = ev.target.closest('[data-axsonbuscar]');
+      if (axBusca) { axSonarBuscar(axBusca); return; }
       var axSon = ev.target.closest('[data-axsonritmo]');
       if (axSon) {
         var cliSo = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliSo) return;
