@@ -70,26 +70,45 @@ function achLerCupons(texto) {
 function achHashTexto(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; } return String(h); }
 
 // Categoria pelo título (mesma lista do Achadinhos da Nexxus, com os nomes do Apexx).
-var CATEGORIAS = [
-  ['Bebê', /\b(bebe|fralda|mamadeira|chupeta|berco)/],
-  ['Pet', /\b(pet|cachorro|gato|racao)\b/],
-  ['Eletrodomésticos', /(geladeira|refrigerador|freezer|fogao|cooktop|micro-?ondas|lava-?loucas|lavadora|maquina de lavar|lava e seca|secadora|aspirador|robo aspirador|ventilador|ar.condicionado|climatizador|purificador|umidificador|ferro de passar|vaporizador)/],
-  ['Limpeza', /(sabao|detergente|amaciante|desinfetante|agua sanitaria|alvejante|vassoura|rodo|mop|esponja|limpador|multiuso|lava.roupas|papel higienico|pano de chao)/],
-  ['Cozinha', /\b(panela|fritadeira|air ?fryer|liquidificador|cafeteira|batedeira|sanduicheira|faqueiro|frigideira|mixer|chaleira|jogo de panelas|pote|talher|garrafa termica|forno|processador de alimentos)/],
-  ['Tecnologia', /\b(celular|smartphone|iphone|galaxy|capinha|carregador|power ?bank|xiaomi|motorola|cabo usb|notebook|monitor|teclado|mouse|ssd|roteador|impressora|tablet|pen ?drive|computador|webcam|memoria|placa de video|cartao de memoria|hd externo|tv|televisao|televisor|fone|headset|caixa de som|soundbar|smartwatch|camera|projetor|alexa|echo|lampada inteligente|tomada inteligente|bluetooth|microfone)\b/],
-  ['Jogos', /\b(ps5|ps4|playstation|xbox|nintendo|game|console|gamer|controle sem fio)/],
-  ['Beleza', /\b(perfume|maquiagem|secador de cabelo|chapinha|barbeador|shampoo|hidratante|protetor solar|creme|depilador)/],
-  ['Esporte', /\b(bicicleta|bike|esteira|halter|whey|creatina|academia|suplemento|bola|barraca)\b/],
-  ['Ferramentas', /\b(furadeira|parafusadeira|ferramentas?|serra|compressor|lavadora de alta|solda)\b/],
-  ['Automotivo', /\b(pneu|automotivo|carro|moto|capacete|veicular)\b/],
-  ['Casa e decoração', /\b(sofa|cama|colchao|lencol|toalha|travesseiro|cadeira|mesa|luminaria|guarda.roupa|organizador|cortina|tapete|edredom|cobertor|estante|armario|rack|prateleira|espelho|varal|lixeira|banheiro|chuveiro)/],
-  ['Moda', /\b(tenis|camiseta|camisa|calca|bolsa|mochila|relogio|oculos|sandalia|chinelo|vestido|jaqueta|bota)\b/],
-  ['Mercado', /\b(cafe|cerveja|chocolate|azeite|leite)\b/]
+// Nicho de cada oferta, sem chute: palavras inteiras, expressões valem mais que palavras soltas,
+// e as expressões ambíguas são resolvidas antes ("creme de leite" é Mercado, não Beleza).
+var EXPRESSOES = [
+  ['Mercado', /\b(creme de leite|leite condensado|leite em po|cafe em (po|graos|capsula)|capsulas? de cafe|caixa de (cerveja|leite)|papel toalha)\b/],
+  ['Ferramentas', /\b(lavadora de alta pressao|lavadora alta pressao|wap|kit de (ferramentas|brocas|chaves)|jogo de chaves|maleta de ferramentas)\b/],
+  ['Pet', /\b(bebedouro (pet|para (caes|gatos|cachorro|gato))|fonte para gatos|cama pet|caixa de areia|areia (higienica|sanitaria)|tapete higienico|arranhador|coleira|peitoral|petisco)\b/],
+  ['Jogos', /\b(cadeira gamer|mouse gamer|teclado gamer|headset gamer|controle (ps5|ps4|xbox|dualsense|sem fio)|jogo (ps5|ps4|xbox|nintendo|switch)|gift ?card (playstation|xbox|nintendo|steam))\b/],
+  ['Cozinha', /\b(air ?fryer|fritadeira eletrica|jogo de panelas|panela de pressao|garrafa termica|potes? hermeticos?|kit de potes|processador de alimentos|forno eletrico)\b/],
+  ['Eletrodomésticos', /\b(robo aspirador|aspirador de po|maquina de lavar|lava e seca|ar[ -]condicionado|micro-?ondas|ferro de passar|lava-?loucas)\b/],
+  ['Beleza', /\b(secador de cabelo|protetor solar|kit de maquiagem|base liquida|creme (facial|hidratante|para (pele|maos|o rosto))|escova secadora|prancha alisadora)\b/],
+  ['Casa e decoração', /\b(jogo de (cama|lencol|toalhas)|organizador de (gaveta|armario)|cortina blackout|guarda-?roupa)\b/],
+  ['Automotivo', /\b(suporte veicular|carregador veicular|aspirador (automotivo|veicular)|camera veicular|som automotivo|tapete automotivo)\b/],
+  ['Bebê', /\b(fralda descartavel|carrinho de bebe|cadeirinha (para carro|auto)|baba eletronica|lenco umedecido)\b/]
 ];
+var PALAVRAS = {
+  'Bebê': 'bebe bebes fralda fraldas mamadeira chupeta berco enxoval pampers huggies mamypoko',
+  'Pet': 'pet pets cachorro cachorros caes gato gatos racao golden whiskas pedigree',
+  'Eletrodomésticos': 'geladeira refrigerador freezer fogao cooktop microondas lavadora secadora aspirador ventilador climatizador purificador umidificador vaporizador adega frigobar',
+  'Limpeza': 'sabao detergente amaciante desinfetante sanitaria alvejante vassoura rodo mop esponja limpador multiuso lava-roupas omo ype veja',
+  'Cozinha': 'panela panelas fritadeira liquidificador cafeteira batedeira sanduicheira faqueiro frigideira mixer chaleira talher talheres forno torradeira espremedor',
+  'Tecnologia': 'celular smartphone iphone galaxy capinha carregador powerbank notebook monitor teclado mouse ssd roteador impressora tablet pendrive computador webcam tv televisao televisor fone fones headset soundbar smartwatch camera projetor alexa echo kindle microfone airpods',
+  'Jogos': 'ps5 ps4 playstation xbox nintendo switch console gamer games dualsense',
+  'Beleza': 'perfume perfumes maquiagem chapinha barbeador shampoo condicionador hidratante batom rimel esmalte depilador skincare serum',
+  'Esporte': 'bicicleta bike esteira halter halteres whey creatina academia suplemento bola barraca patins skate',
+  'Ferramentas': 'furadeira parafusadeira ferramenta ferramentas serra esmerilhadeira compressor solda trena alicate',
+  'Automotivo': 'pneu pneus automotivo carro moto capacete veicular calota',
+  'Casa e decoração': 'sofa cama colchao lencol toalha toalhas travesseiro cadeira mesa luminaria organizador cortina tapete edredom cobertor estante armario rack prateleira espelho varal lixeira chuveiro abajur',
+  'Moda': 'tenis camiseta camisa calca bolsa mochila relogio oculos sandalia chinelo vestido jaqueta bota bermuda moletom',
+  'Mercado': 'cafe cerveja chocolate azeite leite arroz feijao refrigerante biscoito'
+};
+var PALAVRA = {}; Object.keys(PALAVRAS).forEach(function (c) { PALAVRAS[c].split(' ').forEach(function (p) { PALAVRA[p] = c; }); });
 function categoriaDe(titulo) {
-  var t = String(titulo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  for (var i = 0; i < CATEGORIAS.length; i++) if (CATEGORIAS[i][1].test(t)) return CATEGORIAS[i][0];
-  return 'Outros';
+  var t = String(titulo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/micro-ondas/g, 'microondas');
+  var pontos = {};
+  EXPRESSOES.forEach(function (e) { if (e[1].test(t)) pontos[e[0]] = (pontos[e[0]] || 0) + 3; });
+  (t.match(/[a-z0-9-]+/g) || []).forEach(function (p) { var c = PALAVRA[p]; if (c) pontos[c] = (pontos[c] || 0) + 1; });
+  var melhor = 'Outros', max = 0, empate = false;
+  Object.keys(pontos).forEach(function (c) { if (pontos[c] > max) { max = pontos[c]; melhor = c; empate = false; } else if (pontos[c] === max) empate = true; });
+  return empate ? 'Outros' : melhor; // na dúvida não arrisca: "Outros" não entra em nicho nenhum
 }
 function precoBr(v) { return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 
@@ -113,7 +132,7 @@ function lerPublicacao(post) {
       cupom: cupons[0] || '', linkReferencia: link, texto: texto.slice(0, 400), fonte: post.fonte || '', quando: post.quando || 0
     };
   }
-  var soltos = oferta ? [] : cupons.map(function (c) { return { id: achHashTexto('cupom|' + c), codigo: c, loja: loja || achLojaDoLink('', texto), texto: texto.slice(0, 300), fonte: post.fonte || '', quando: post.quando || 0 }; });
+  var soltos = oferta ? [] : cupons.map(function (c) { return { id: achHashTexto('cupom|' + c), codigo: c, loja: loja || achLojaDoLink('', texto), categoria: categoriaDe(texto), texto: texto.slice(0, 300), fonte: post.fonte || '', quando: post.quando || 0 }; });
   return { oferta: oferta, cupons: soltos };
 }
 

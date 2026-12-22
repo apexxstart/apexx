@@ -136,6 +136,16 @@
       ['Presente favorito pra dar? 🎀', ['Perfume', 'Eletrônico', 'Roupa', 'Experiência']]
     ]
   };
+  var NOME = { 'Tecnologia': 'tecnologia', 'Jogos': 'games', 'Cozinha': 'cozinha', 'Eletrodomésticos': 'eletrodomésticos', 'Casa e decoração': 'casa e decoração', 'Limpeza': 'limpeza', 'Ferramentas': 'ferramentas', 'Beleza': 'beleza', 'Moda': 'moda', 'Mercado': 'mercado', 'Bebê': 'itens de bebê', 'Pet': 'pet', 'Esporte': 'esporte', 'Automotivo': 'automotivo', 'Outros': 'achadinhos' };
+  var MODELOS = [
+    ['Em {n}, o que pesa mais na hora de comprar? 🤔', ['Preço', 'Marca', 'Avaliações', 'Frete grátis']],
+    ['Onde você prefere comprar {n}? 🏬', ['Mercado Livre', 'Shopee', 'Amazon', 'Magalu']],
+    ['Quanto você costuma gastar com {n}? 💸', ['Até R$ 50', 'R$ 50 a 150', 'R$ 150 a 500', 'Mais de R$ 500']],
+    ['Com que frequência você compra {n}? 🔁', ['Toda semana', 'Todo mês', 'Só em promoção', 'Raramente']],
+    ['Em {n}: cupom ou desconto direto? 🎟️', ['Cupom', 'Desconto direto', 'Tanto faz']],
+    ['Quer mais ofertas de {n} por aqui? 🔥', ['Sim, muitas!', 'Só as melhores', 'Do jeito que está']]
+  ];
+  function doNicho(c) { return NICHO[c].concat(MODELOS.map(function (m) { return [m[0].replace('{n}', NOME[c] || c.toLowerCase()), m[1]]; })); }
   var DIAS_SEMANA = { dia: [0, 1, 2, 3, 4, 5, 6], '3x': [1, 3, 5], '1x': [5] };
 
   function semente(txt) { var h = 2166136261; for (var i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 16777619); return h >>> 0; }
@@ -146,10 +156,12 @@
   // sem repetir dentro do mês, sempre do nicho escolhido em Envio + perguntas gerais.
   function planoEnquetes(cfg, ym, clienteId) {
     cfg = cfg || {};
-    var cats = (cfg.categorias || []).filter(function (c) { return NICHO[c]; });
-    if (!cats.length) cats = Object.keys(NICHO);
-    var banco = GERAIS.slice();
-    cats.forEach(function (c) { banco = banco.concat(NICHO[c], NICHO[c]); }); // nicho pesa o dobro
+    // Nicho escolhido = só perguntas daquele nicho. Sem nicho (Todas) = gerais + todos os nichos.
+    var escolhidos = (cfg.categorias || []).filter(function (c) { return NICHO[c]; });
+    var banco = [];
+    if (escolhidos.length) escolhidos.forEach(function (c) { banco = banco.concat(doNicho(c)); });
+    else { banco = GERAIS.slice(); Object.keys(NICHO).forEach(function (c) { banco = banco.concat(NICHO[c]); }); }
+    var cats = escolhidos;
     var vistos = {}, unico = banco.filter(function (q) { if (vistos[q[0]]) return false; vistos[q[0]] = 1; return true; });
     var r = sorteador(semente(clienteId + '|' + ym + '|' + cats.join(',')));
     for (var i = unico.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = unico[i]; unico[i] = unico[j]; unico[j] = t; }

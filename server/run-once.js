@@ -97,7 +97,7 @@ async function minerar(motivo) {
       if (lido.oferta && p.f.ofertas && !vistos[lido.oferta.id] && passaNasRegras(lido.oferta, r) && !ofertas.some(function (o) { return o.id === lido.oferta.id; })) ofertas.push(lido.oferta);
       if (p.f.cupons) {
         var novos = lido.cupons.slice();
-        if (lido.oferta && lido.oferta.cupom) novos.push({ id: 'c' + lido.oferta.id, codigo: lido.oferta.cupom, loja: lido.oferta.loja, texto: lido.oferta.texto, fonte: p.fonte, quando: p.quando });
+        if (lido.oferta && lido.oferta.cupom) novos.push({ id: 'c' + lido.oferta.id, codigo: lido.oferta.cupom, loja: lido.oferta.loja, categoria: lido.oferta.categoria, texto: lido.oferta.texto, fonte: p.fonte, quando: p.quando });
         // O mesmo código em vários grupos/canais = cupom mais confiável (conta cada fonte uma vez).
         novos.forEach(function (c) {
           var k = chaveCupom(c.codigo), ja = porCodigo[k];
@@ -119,6 +119,8 @@ async function minerar(motivo) {
 }
 
 function chaveCupom(cod) { return String(cod || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+// Cupom de um nicho só vai para cliente desse nicho; cupom geral da loja (sem nicho) vale para todos.
+function cupomNoNicho(c, nichos) { var cat = c.categoria || achados.categoriaDe(c.texto); return !nichos.length || !cat || cat === 'Outros' || nichos.indexOf(cat) >= 0; }
 function hojeBr(t) { return new Date(t + BRASILIA).toISOString().slice(0, 10); }
 function textoCupom(c) {
   var linha = String(c.texto || '').split('\n').map(function (l) { return l.replace(/https?:\/\/\S+|@\w+/g, '').replace(/\s+/g, ' ').trim(); })
@@ -139,10 +141,11 @@ async function autoCupons(cupons) {
   var novos = 0;
   for (var a of alvosAuto()) {
     if (a.cfg.cupomAuto === false) continue;
-    var min = a.cfg.cupomMin || 2, max = a.cfg.cupomDia || 4, lojas = a.cfg.lojas || [];
+    var min = a.cfg.cupomMin || 2, max = a.cfg.cupomDia || 4, lojas = a.cfg.lojas || [], nichos = a.cfg.categorias || [];
     for (var c of cupons) {
       if ((noDia[a.k] || 0) >= max) break;
       if ((c.fontes || []).length < min || (lojas.length && c.loja && lojas.indexOf(c.loja) < 0)) continue;
+      if (!cupomNoNicho(c, nichos)) continue;
       var ref = 'ca_' + chaveCupom(c.codigo), id = 'ach_item:' + a.k + ':' + ref;
       if (ja[id]) continue;
       ja[id] = 1; noDia[a.k] = (noDia[a.k] || 0) + 1; novos++;
