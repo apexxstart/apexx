@@ -1581,7 +1581,7 @@
   .cv-item .l3 u { text-decoration: none; font-size: 10.5px; color: var(--grafite); } .cv-item .l3 u.sem { color: var(--pico); }
   .cv-item .l3 strong { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--ok); color: #fff; font: 500 10.5px/18px 'Space Grotesk', sans-serif; text-align: center; }
   /* chat */
-  .cv-chat { padding: 0; border-bottom: 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--zenite-2); }
+  .cv-chat { position: relative; padding: 0; border-bottom: 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--zenite-2); }
   .cv-chat-vazio { align-items: center; justify-content: center; color: var(--grafite); } .cv-chat-vazio div { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; opacity: .7; }
   .cv-chat-h { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--zenite); }
   .cv-chat-h .cv-av { width: 34px; height: 34px; font-size: 12px; }
@@ -1697,6 +1697,8 @@
   .cv-stl input[type="color"] { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; } .cv-stl .cv-inp { width: 140px; height: 28px; border: 0; background: transparent; }
   .cv-tagx { gap: 4px; } .cv-tagx button { border: 0; background: none; color: inherit; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 0 0 2px; }
   .cv-coll { display: grid; grid-template-columns: 180px 1fr 32px; gap: 6px; }
+  .cv-chat.cv-solta { outline: 2px dashed var(--pico); outline-offset: -6px; background: color-mix(in srgb, var(--pico) 6%, var(--zenite-2)); }
+  .cv-chat.cv-solta::after { content: 'Solte para enviar'; position: absolute; inset: 0; display: grid; place-items: center; font: 500 15px 'Space Grotesk', sans-serif; color: var(--pico); pointer-events: none; }
   .cv-addinp { height: 28px; width: 150px; border-radius: 999px; border: 1px solid var(--pico); background: var(--zenite); color: var(--papel); padding: 0 12px; font: 12px 'IBM Plex Sans', sans-serif; outline: none; }
   button.armado { background: var(--bad) !important; border-color: var(--bad) !important; color: #fff !important; opacity: 1 !important; width: auto !important; padding: 0 10px !important; font-size: 12px; white-space: nowrap; }
   .cv-ver { z-index: 90; background: rgba(0,0,0,.82); } .cv-ver img, .cv-ver video { max-width: min(92vw, 1100px); max-height: 86vh; border-radius: 10px; }
@@ -8878,7 +8880,7 @@
           : '<button type="button" class="cv-ic" data-cvanexo="1" title="Foto, vídeo ou arquivo">' + svgIc(CV_IC.clipe, 17) + '</button><button type="button" class="cv-ic" data-cvrapbtn="1" title="Respostas rápidas">' + svgIc(CV_IC.raio, 16) + '</button>' +
             '<textarea id="cvTxt" rows="1" placeholder="Mensagem" autocomplete="off">' + esc(cl.cvRasc || '') + '</textarea>' +
             '<button type="button" class="cv-ic" data-cvrec="iniciar" title="Gravar áudio">' + svgIc(CV_IC.mic, 17) + '</button><button type="submit" class="cv-env" title="Enviar">' + svgIc(CV_IC.env, 16) + '</button>') +
-        '<input type="file" id="cvArq" hidden accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"></form></section>';
+        '<input type="file" id="cvArq" hidden multiple accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"></form></section>';
     }
     // Conversa aberta: busca a linha inteira quando muda (a lista avisa pelo horário da última mensagem).
     var cvAbertos = {};
@@ -9354,12 +9356,34 @@
       if (t.hasAttribute('data-cvstcor')) { v.status[+t.getAttribute('data-cvstcor')].cor = t.value; persist(); return; }
       if (t.hasAttribute('data-cvcolnome')) { v.colunas[+t.getAttribute('data-cvcolnome')].nome = t.value.trim() || 'Coluna'; persist(); return; }
       if (t.hasAttribute('data-cvcolops')) { v.colunas[+t.getAttribute('data-cvcolops')].opcoes = t.value.split(',').map(function(s) { return s.trim(); }).filter(Boolean); persist(); return; }
-      if (t.id === 'cvArq' && t.files && t.files[0]) {
-        var ch = cvChatAtual(e, c), file = t.files[0]; t.value = ''; if (!ch) return;
-        var leg = (document.getElementById('cvTxt') || {}).value || '';
-        cvLerArquivo(file).then(function(a) { cl.cvRasc = ''; cvEnviar(e, c, ch.num, ch.jid, a.tipo === 'audio' ? '' : leg, a); }).catch(function(err) { showToast('Não enviou', err.message); });
-      }
+      if (t.id === 'cvArq' && t.files && t.files.length) { var fs0 = [].slice.call(t.files); t.value = ''; cvEnviarArquivos(fs0); }
     }
+    // Envia arquivos direto na conversa aberta (anexo, arrastar ou colar). O texto digitado vira legenda do 1º.
+    function cvEnviarArquivos(files) {
+      var e = cl.emp, c = e && cvCliente(e), ch = c && cvChatAtual(e, c); if (!ch || !files.length) return;
+      var ta = document.getElementById('cvTxt'), leg = (ta && ta.value) || '';
+      files.slice(0, 10).reduce(function(p, file, i) {
+        return p.then(function() { return cvLerArquivo(file); }).then(function(a) {
+          if (i === 0) { cl.cvRasc = ''; if (ta) ta.value = ''; }
+          cvEnviar(e, c, ch.num, ch.jid, i === 0 && a.tipo !== 'audio' ? leg : '', a);
+        }).catch(function(err) { showToast('Não enviou ' + file.name, err.message); });
+      }, Promise.resolve());
+    }
+    (function() {
+      var naConversa = function(t) { return cl.emp && cl.view === 'comercial' && t && t.closest && t.closest('.cv-chat'); };
+      var temArquivo = function(ev) { return ev.dataTransfer && [].indexOf.call(ev.dataTransfer.types || [], 'Files') >= 0; };
+      document.addEventListener('dragover', function(ev) { var z = naConversa(ev.target); if (!z || !temArquivo(ev)) return; ev.preventDefault(); z.classList.add('cv-solta'); });
+      document.addEventListener('dragleave', function(ev) { var z = naConversa(ev.target); if (z && !z.contains(ev.relatedTarget)) z.classList.remove('cv-solta'); });
+      document.addEventListener('drop', function(ev) {
+        var z = naConversa(ev.target); if (!z || !temArquivo(ev)) return;
+        ev.preventDefault(); z.classList.remove('cv-solta'); cvEnviarArquivos([].slice.call(ev.dataTransfer.files));
+      });
+      document.addEventListener('paste', function(ev) {
+        if (!ev.target || ev.target.id !== 'cvTxt') return;
+        var fs1 = [].slice.call((ev.clipboardData && ev.clipboardData.files) || []);
+        if (fs1.length) { ev.preventDefault(); cvEnviarArquivos(fs1); }
+      });
+    })();
     function cvRedesenharForcado() { var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; renderClient(); if (id) { var n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } }
     function cvAddOpSalvar(inp, salvar) {
       var e = cl.emp, c = cvCliente(e); if (!c) return;
