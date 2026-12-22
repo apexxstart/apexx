@@ -11,6 +11,9 @@ var telegram = require('./telegram');
 var achados = require('./achados');
 var enquetes = require('./enquetes');
 var conversas = require('./conversas');
+// Erro solto dentro da biblioteca do WhatsApp (ex.: pedido de reenvio recusado) não pode derrubar o robô inteiro.
+process.on('unhandledRejection', function (e) { console.log(new Date().toISOString().slice(11, 19), 'erro ignorado:', (e && e.message) || e); });
+process.on('uncaughtException', function (e) { console.log(new Date().toISOString().slice(11, 19), 'exceção ignorada:', (e && e.message) || e); });
 
 var MINA = 'apexx_mina';                       // WhatsApp da própria Apexx, só lê
 var DURACAO = Number(process.env.ROBO_DURACAO_MS) || 340 * 60 * 1000;                // sai sozinho antes do limite de 6h do GitHub
