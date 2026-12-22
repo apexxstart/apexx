@@ -111,7 +111,11 @@ async function minerar(motivo) {
 
 // ---------------- fila de envio de cada cliente ----------------
 function horaBrasilia(t) { var d = new Date(t + BRASILIA); return d.getUTCHours() + d.getUTCMinutes() / 60; }
+// Mesma regra do painel: dias travados no calendário e grade semanal 7x24 (horário de Brasília).
 function dentroDoHorario(cfg, t) {
+  var d = new Date(t + BRASILIA);
+  if ((cfg.datasOff || []).indexOf(d.toISOString().slice(0, 10)) >= 0) return false;
+  if (cfg.grade && cfg.grade.length === 7) return String(cfg.grade[d.getUTCDay()]).charAt(d.getUTCHours()) === '1';
   var ini = cfg.horaIni || 0, fim = cfg.horaFim == null ? 24 : cfg.horaFim, h = horaBrasilia(t);
   if (ini === fim || (ini === 0 && fim === 24)) return true;
   return ini < fim ? (h >= ini && h < fim) : (h >= ini || h < fim);
@@ -120,8 +124,8 @@ function dentroDoHorario(cfg, t) {
 function proximoHorario(cfg, ultimo, agora) {
   var iv = Math.max(5, cfg.intervaloMin || 30) * 60000;
   var t = ultimo ? (Math.floor(ultimo / iv) + 1) * iv : Math.floor(agora / iv) * iv;
-  for (var n = 0; n < 400 && !dentroDoHorario(cfg, t); n++) t += iv;
-  return t;
+  for (var n = 0; n < 6000 && !dentroDoHorario(cfg, t); n++) t += iv;
+  return dentroDoHorario(cfg, t) ? t : Infinity; // tudo travado: não envia
 }
 async function lerFila() {
   var cfgs = await supa.listar('id=like.ach_envio:*');

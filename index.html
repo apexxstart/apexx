@@ -1345,7 +1345,8 @@
   .ax-on i { width: 12px; height: 12px; border-radius: 50%; background: #5FC97F; }
   .ax-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
   .ax-grupo { border-radius: 14px; border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .ax-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ax-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .ax-linha > div { min-width: 0; flex: 1 1 180px; }
   .ax-sw { position: relative; width: 42px; height: 24px; flex-shrink: 0; cursor: pointer; }
   .ax-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
   .ax-sw span { position: absolute; inset: 0; border-radius: 12px; background: var(--grafite-dim); } .ax-sw span::after { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform .22s cubic-bezier(.3,1.5,.6,1); }
@@ -1373,19 +1374,59 @@
   .ax-horas div { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--zenite-2); font-size: 14px; }
   .ax-horas b { font: 600 15px 'IBM Plex Mono', monospace; color: var(--papel); }
   .ax-fonte { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; }
-  .ax-fonte .ax-sw { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--grafite); }
+  .ax-fonte .ax-sw { display: flex; justify-content: center; width: 44px; }
   .ax-add { display: flex; gap: 8px; }
   .ax-add input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--papel); padding: 0 14px; font: inherit; }
   .ax-conta { display: flex; flex-wrap: wrap; gap: 8px; }
   .ax-conta span { padding: 6px 12px; border-radius: 999px; background: var(--zenite-2); font-size: 13px; color: var(--grafite); }
   .ax-conta b { color: var(--papel); font-weight: 600; margin-left: 4px; }
   @media (max-width: 900px) { .ax-env { grid-template-columns: minmax(0, 1fr); } .ax-env > * { min-width: 0; } .ax-acts { flex-wrap: wrap; } }
+  .ax-fontes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .ax-col, .ax-col > * { min-width: 0; } .ax-col .ax-add input { min-width: 0; flex: 1 1 auto; width: 100%; } .ax-col .ax-add .ax-btn { flex: 0 0 auto; }
+  .ax-col { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; min-width: 0; }
+  .ax-col-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 22px; }
+  .ax-col-h .ax-sub { margin: 0; }
+  .ax-col-h small { font-size: 12px; color: var(--grafite); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ax-col-lista { display: flex; flex-direction: column; gap: 8px; min-height: 150px; max-height: 440px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .ax-col-lista > .ax-vazio { flex: 1; min-height: 0; }
+  .ax-col .ax-add { height: 40px; }
+  .ax-fonte-h { padding: 0 16px; font-size: 11px; font-weight: 600; color: var(--grafite); text-transform: uppercase; letter-spacing: .04em; }
+  .ax-fonte-h span:not(:first-child) { width: 44px; text-align: center; }
+  .ax-bloco { display: flex; flex-direction: column; gap: 12px; }
+  .ax-cal { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
+  .ax-grade { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 3px; user-select: none; touch-action: none; }
+  .ax-grade span { font-size: 10px; color: var(--grafite); text-align: center; line-height: 16px; white-space: nowrap; }
+  .ax-grade b { font-size: 11px; font-weight: 600; color: var(--grafite); line-height: 22px; }
+  .ax-grade i { height: 22px; border-radius: 5px; background: var(--zenite-3); cursor: pointer; transition: transform .1s; }
+  .ax-grade i.on { background: var(--pico); }
+  .ax-grade i:hover { transform: scale(1.12); }
+  .ax-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--grafite); align-items: center; }
+  .ax-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; background: var(--zenite-3); }
+  .ax-leg i.on { background: var(--pico); }
+  .ax-leg i.x { background: repeating-linear-gradient(45deg, #E5484D 0 3px, transparent 3px 6px); }
+  .ax-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .ax-mes span { font-size: 11px; color: var(--grafite); text-align: center; }
+  .ax-mes button { height: 36px; border: 0; border-radius: 9px; background: var(--zenite-2); color: var(--papel); font: 500 13px Inter, sans-serif; cursor: pointer; }
+  .ax-mes button.hoje { box-shadow: inset 0 0 0 1.5px var(--pico); }
+  .ax-mes button.x { background: repeating-linear-gradient(45deg, rgba(229,72,77,.28) 0 4px, rgba(229,72,77,.1) 4px 8px); color: #E5484D; text-decoration: line-through; }
+  .ax-mes button:disabled { opacity: .3; cursor: default; }
+  .ax-mes-h { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+  .ax-vars { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  .ax-var { display: grid; grid-template-columns: 26px minmax(0, 1fr) 32px; gap: 8px; align-items: start; }
+  .ax-var > b { font: 600 12px 'IBM Plex Mono', monospace; color: var(--grafite); line-height: 32px; text-align: center; }
+  .ax-var textarea { min-height: 108px; resize: vertical; line-height: 1.45; }
+  .ax-artes { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+  .ax-artes img, .ax-artes div { width: 100%; aspect-ratio: 1; border-radius: 10px; object-fit: cover; display: block; background: var(--zenite-3); }
+  @media (max-width: 900px) { .ax-fontes, .ax-cal { grid-template-columns: minmax(0, 1fr); } .ax-col-lista { max-height: 420px; min-height: 0; } .ax-grade { grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 2px; } .ax-grade i { height: 18px; border-radius: 3px; } }
   .ax-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
   .ax-kpi { border-radius: 16px; background: var(--zenite-2); padding: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--grafite); font-size: 13px; }
   .ax-kpi b { font: 600 34px/1 'Space Grotesk', sans-serif; letter-spacing: -.02em; color: var(--papel); font-variant-numeric: tabular-nums; }
   .ax-sub { font-size: 13px; font-weight: 600; color: var(--grafite); margin: 0 0 10px; }
   .ax-painel { padding: 20px; gap: 20px; }
-  .ax-min { grid-template-columns: minmax(300px, 400px) 1fr; }
+  .ax-min { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  #admMinera .ax-min, #admMinera .ax-fontes, #admMinera .ax-kpis { gap: 12px; }
+  #admMinera .ax-min > .ax-par { justify-content: center; }
+  #admMinera .ax-min > div > .ax-painel { height: 100%; box-sizing: border-box; }
   .ax-pers { grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); }
   .ax-area { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--papel); font: 400 14px/1.5 inherit; padding: 12px; resize: vertical; min-height: 160px; }
   .ax-arte { width: 64px; height: 64px; border-radius: 12px; background: var(--zenite-3); overflow: hidden; flex-shrink: 0; }
@@ -1408,7 +1449,7 @@
   .ax-verif .app-dialog-title { margin: 0; padding-right: 26px; }
   .ax-verif a { color: var(--pico); }
   .ax-verif .ax-chip input { display: none; }
-  @media (max-width: 760px) { .app-dialog.ax-verif { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; } .ax-min, .ax-pers { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .app-dialog.ax-verif { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; } .ax-min, .ax-pers { grid-template-columns: minmax(0, 1fr); } .ax-pers > * { min-width: 0; } }
   @media (max-width: 600px) { .ax-bar > .ax-tabs { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; gap: 4px; } .ax-bar > .ax-tabs .ax-ind { display: none; } .ax-bar > .ax-tabs button { height: 34px; border-radius: 9px; } .ax-bar > .ax-tabs button.on { background: var(--zenite); box-shadow: 0 1px 3px rgba(0,0,0,.14); } }
   @media (max-width: 900px) { .ax-con { grid-template-columns: 1fr; } .ax-acts { margin-left: 0; width: 100%; } .ax-acts .cta { flex: 1; } .ax-tabs { width: 100%; } .ax-tabs button { padding: 0 6px; } .ax-num { min-width: 0; padding: 10px 12px; } .ax-num b { font-size: 34px; } .ax-cli { max-width: 100%; } }
   .ach-plat-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; }
@@ -3829,29 +3870,39 @@
         '<button type="button" class="ax-btn cta full" data-admminregras="1">Salvar regras</button></div>';
       var linhaFonte = function(f, nome, meta) {
         return '<div class="ax-grupo"><div class="ax-fonte"><div style="min-width:0;"><div class="ax-tit">' + esc(nome) + '</div><div class="ax-meta' + (f && (f.ofertas || f.cupons) ? ' ok' : '') + '">' + esc(meta) + '</div></div>' +
-          ['ofertas', 'cupons'].map(function(k) { return '<label class="ax-sw"><input type="checkbox" data-admminfonte="' + k + '" aria-label="' + (k === 'ofertas' ? 'Ofertas' : 'Cupons') + ' de ' + esc(nome) + '"' + (f && f[k] ? ' checked' : '') + '><span></span>' + (k === 'ofertas' ? 'Ofertas' : 'Cupons') + '</label>'; }).join('') + '</div></div>';
+          ['ofertas', 'cupons'].map(function(k) { return '<label class="ax-sw"><input type="checkbox" data-admminfonte="' + k + '" aria-label="' + (k === 'ofertas' ? 'Ofertas' : 'Cupons') + ' de ' + esc(nome) + '"' + (f && f[k] ? ' checked' : '') + '><span></span></label>'; }).join('') + '</div></div>';
       };
       var tg = cfg.fontes.filter(function(f) { return f.tipo === 'tg'; });
-      var tgHtml = '<div class="ax-add"><input type="text" id="admMinTg" placeholder="@canal ou t.me/canal" aria-label="Canal do Telegram"><button type="button" class="ax-btn cta" data-admminaddtg="1">Adicionar</button></div>' +
-        '<div class="ax-grupos">' + (tg.length ? tg.map(function(f) { return '<div data-fonte="tg|' + esc(f.id) + '">' + linhaFonte(f, f.nome || '@' + f.id, 'Telegram · @' + f.id) + '</div>'; }).join('') : axVazio('Nenhum canal do Telegram ainda. Só canais públicos.')) + '</div>';
-      var zapLista = (wa.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: 'Grupo' }; }).concat((wa.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'Canal' }; }));
+      var tgHtml = '<div class="ax-col"><div class="ax-col-h"><div class="ax-sub">Telegram</div><small>' + tg.length + (tg.length === 1 ? ' canal' : ' canais') + ' · ' + tg.filter(function(f) { return f.ofertas || f.cupons; }).length + ' ligados</small></div>' +
+        '<div class="ax-add"><input type="text" id="admMinTg" placeholder="@canal ou t.me/canal" aria-label="Canal do Telegram"><button type="button" class="ax-btn cta" data-admminaddtg="1">Adicionar</button></div>' +
+        '<div class="ax-col-lista">' + (tg.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + tg.map(function(f) { return '<div data-fonte="tg|' + esc(f.id) + '" data-nome="' + esc(f.nome || f.id) + '">' + linhaFonte(f, f.nome || '@' + f.id, 'Canal público · @' + f.id) + '</div>'; }).join('') : axVazio('Cole o @ de um canal público do Telegram.<br><small>Grupo do Telegram não abre sem login: só canais.</small>')) + '</div></div>';
+      var tipoZap = function(g) { return g.comunidade === 'avisos' ? 'Comunidade · avisos' : g.comunidade === 'grupo' ? 'Grupo da comunidade' : 'Grupo'; };
+      var zapLista = (wa.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: tipoZap(g), membros: g.membros }; }).concat((wa.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'Canal', membros: c.membros }; }));
       cfg.fontes.filter(function(f) { return f.tipo === 'wa' && !zapLista.some(function(z) { return z.id === f.id; }); }).forEach(function(f) { zapLista.push({ id: f.id, nome: f.nome, tipo: 'Salvo' }); });
-      var zapHtml = zapLista.length ? '<div class="ax-grupos">' + zapLista.map(function(z) { return '<div data-fonte="wa|' + esc(z.id) + '" data-nome="' + esc(z.nome) + '">' + linhaFonte(admMinFonte('wa', z.id), z.nome, 'WhatsApp · ' + z.tipo) + '</div>'; }).join('') + '</div>' :
-        axVazio(conectado ? 'Nenhum grupo ou canal nesse número. Entre nos canais de ofertas pelo celular e clique em Atualizar lista.' : 'Conecte o WhatsApp da Apexx para escolher grupos e canais.');
+      var contaTipo = function(re) { return zapLista.filter(function(z) { return re.test(z.tipo); }).length; };
+      var zapHtml = '<div class="ax-col"><div class="ax-col-h"><div class="ax-sub">WhatsApp da Apexx</div><small>' + contaTipo(/^Grupo/) + ' grupos · ' + contaTipo(/^Comunidade/) + ' comunidades · ' + contaTipo(/^Canal/) + ' canais</small></div>' +
+        '<div class="ax-add"><input type="search" id="admMinBusca" placeholder="Buscar grupo, comunidade ou canal" aria-label="Buscar fonte do WhatsApp" value="' + esc(admMin.busca || '') + '"' + (zapLista.length ? '' : ' disabled') + '><button type="button" class="ax-btn" data-admminatualizar="1"' + (conectado ? '' : ' disabled') + '>' + svgIc(AX_IC.troca, 14) + 'Atualizar</button></div>' +
+        '<div class="ax-col-lista" id="admMinZap">' + (zapLista.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + zapLista.map(function(z) { return '<div data-fonte="wa|' + esc(z.id) + '" data-nome="' + esc(z.nome) + '">' + linhaFonte(admMinFonte('wa', z.id), z.nome, z.tipo + (z.membros ? ' · ' + z.membros + ' membros' : '')) + '</div>'; }).join('') :
+        axVazio(conectado ? 'Nenhum grupo, comunidade ou canal nesse número.<br><small>Entre neles pelo celular e clique em Atualizar.</small>' : 'Conecte o WhatsApp da Apexx para listar grupos, comunidades e canais.')) + '</div></div>';
       var conta = function(campo) { var m = {}; (est.ofertas || []).forEach(function(o) { m[o[campo]] = (m[o[campo]] || 0) + 1; }); return Object.keys(m).sort(function(a, b) { return m[b] - m[a]; }).map(function(k) { return '<span>' + esc(k) + '<b>' + m[k] + '</b></span>'; }).join(''); };
       var relatorio = (est.fontes || []).map(function(f) { return '<span' + (f.erro ? ' style="color:#E5484D;" title="' + esc(f.erro) + '"' : '') + '>' + esc(f.nome) + '<b>' + (f.erro ? 'erro' : f.lidas) + '</b></span>'; }).join('');
-      var estoque = '<div class="ax-sub">Estoque da última mineração' + (est.geradoEm ? ' · ' + achHaQuanto(est.geradoEm) : '') + '</div>' +
+      var estoque = '<div class="ax-sub" style="margin:8px 0 0;">Estoque da última mineração' + (est.geradoEm ? ' · ' + achHaQuanto(est.geradoEm) : '') + '</div>' +
         ((est.ofertas || []).length ? '<div class="ax-grupo ax-painel"><div class="ax-meta">Por loja</div><div class="ax-conta">' + conta('loja') + '</div><div class="ax-meta">Por categoria</div><div class="ax-conta">' + conta('categoria') + '</div>' + (relatorio ? '<div class="ax-meta">Publicações lidas por fonte</div><div class="ax-conta">' + relatorio + '</div>' : '') + '</div>' +
           '<div class="ax-grid">' + est.ofertas.slice(0, 24).map(function(o) {
             return '<article class="ax-card" style="--loja:' + achLojaCor(o.loja) + ';">' + axFoto({ categoria: o.categoria }, o.desconto ? '<span class="ax-tag off">-' + o.desconto + '%</span>' : '') + '<div class="ax-txt"><div class="ax-tit">' + esc(o.titulo) + '</div><div class="ax-preco">' + esc(o.precoTxt) + '</div>' + (o.cupom ? '<div class="ax-cup">' + esc(o.cupom) + '</div>' : '') + '<div class="ax-meta">' + esc([o.loja, o.fonte].filter(Boolean).join(' · ')) + '</div></div></article>';
           }).join('') + '</div>' : axVazio(relatorio ? 'Nenhuma oferta passou nas regras.<div class="ax-conta" style="justify-content:center;">' + relatorio + '</div>' : 'Nada minerado ainda. Ligue as fontes e clique em Minerar agora.'));
       holder.innerHTML = barra + kpis + '<div class="ax-con ax-min">' + con + '<div>' + regras + '</div></div>' +
-        '<div class="ax-env"><div><div class="ax-sub">Telegram</div>' + tgHtml + '</div><div><div class="ax-sub">WhatsApp da Apexx</div>' + zapHtml + '</div></div>' + estoque;
+        '<div class="ax-fontes">' + tgHtml + zapHtml + '</div>' + estoque;
+      admMinFiltrar();
       if (holder.getAttribute('data-chave') !== 'ok') { holder.setAttribute('data-chave', 'ok'); entrarEmCascata(holder.querySelectorAll('.ax-kpi, .ax-par, .ax-painel, .ax-grupos > *')); }
     }
     function admMinRender() { renderAdminCanaisView(); }
+    function admMinFiltrar() {
+      var q = (admMin.busca || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      document.querySelectorAll('#admMinZap [data-nome]').forEach(function(el) { el.hidden = !!q && el.getAttribute('data-nome').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) < 0; });
+    }
     var admMinEl = document.getElementById('admMinera');
-    admMinEl.addEventListener('input', function(ev) { if (ev.target.id === 'admMinDesc') document.getElementById('axDescOut').textContent = ev.target.value + '%'; });
+    admMinEl.addEventListener('input', function(ev) { if (ev.target.id === 'admMinBusca') { admMin.busca = ev.target.value; admMinFiltrar(); return; } if (ev.target.id === 'admMinDesc') document.getElementById('axDescOut').textContent = ev.target.value + '%'; });
     admMinEl.addEventListener('change', function(ev) {
       var sw = ev.target.closest('[data-admminfonte]');
       if (!sw || !admMin.cfg) return;
@@ -5839,7 +5890,7 @@
       var barra = '<div class="ax-bar">' +
         '<button type="button" class="ax-cli" data-axcli="1" aria-haspopup="listbox"><span class="ax-av">' + (todos ? elegiveis.length : esc(initials(cliente.nome))) + '</span><span class="nm">' + (todos ? 'Todos os clientes' : esc(cliente.nome)) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
         '<div class="ax-tabs" style="--i:' + i + ';--n:' + abas.length + ';"><span class="ax-ind"></span>' + abas.map(function(a) { return '<button type="button" class="' + (cl.achTab === a[0] ? 'on' : '') + '" data-achtab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' +
-        (todos ? '' : '<div class="ax-acts"><button type="button" class="ax-status' + (enviando ? ' lig' : '') + '" data-achtab="envio" style="border:0;cursor:pointer;"><span class="led"></span>' + (enviando ? 'Envio a cada ' + axIntervaloEnvioTxt(env.intervaloMin) + ' · ' + achJanelaTxt(env) : 'Envio pausado') + '</button></div>') +
+        (todos ? '' : '<div class="ax-acts"><button type="button" class="ax-status' + (enviando ? ' lig' : '') + '" data-achtab="envio" style="border:0;cursor:pointer;" title="' + esc(enviando ? 'Envio a cada ' + axIntervaloEnvioTxt(env.intervaloMin) + ' · ' + achJanelaTxt(env) : 'Envio pausado') + '"><span class="led"></span>' + (enviando ? 'A cada ' + axIntervaloEnvioTxt(env.intervaloMin) : 'Pausado') + '</button></div>') +
         '</div>';
       var corpo = cl.achTab === 'envio' ? axEnvio(e, cliente) : cl.achTab === 'personalidade' ? axPersonalidade(cliente) : cl.achTab === 'cupons' ? renderAchCupons(e) : cl.achTab === 'enquetes' ? renderAchEnquetes(e) : cl.achTab === 'conexao' ? renderAchConexao(e) : axOfertas(e, cliente, todos);
       return '<div class="ax" data-k="' + (achCentral.estoque ? 1 : 0) + '">' + barra + corpo + '</div>';
@@ -5933,25 +5984,122 @@
       return '<div class="ax-env"><div class="ax-grupo ax-painel">' +
         '<div class="ax-linha"><div><div class="ax-tit" style="font-size:16px;">Envio automático</div><div class="ax-meta' + (c.pausado ? '' : ' ok') + '">' + (c.pausado ? 'Pausado: nada sai da fila' : 'Ligado') + '</div></div><label class="ax-sw"><input type="checkbox" data-axenvligado="1" aria-label="Envio automático"' + (c.pausado ? '' : ' checked') + '><span></span></label></div>' +
         '<div class="ax-campo">Uma oferta a cada<div class="ax-filtros">' + [10, 15, 20, 30, 45, 60, 90, 120].map(function(m) { return '<button type="button" class="ax-chip' + ((c.intervaloMin || 30) === m ? ' on' : '') + '" data-axenviv="' + m + '">' + axIntervaloEnvioTxt(m) + '</button>'; }).join('') + '</div></div>' +
-        '<div class="ax-campo">Horário de envio<div class="ax-linha"><select id="axEnvIni" aria-label="Começa">' + op(c.horaIni || 0) + '</select>às<select id="axEnvFim" aria-label="Termina">' + op(c.horaFim == null ? 24 : c.horaFim) + '</select><button type="button" class="ax-chip' + (!c.horaIni && (c.horaFim == null || c.horaFim === 24) ? ' on' : '') + '" data-axenv24="1">24h</button></div></div>' +
+        '<div class="ax-campo">Horário de envio<div class="ax-meta" style="white-space:normal;">' + esc(achJanelaTxt(c)) + '. Ajuste dia e hora no calendário abaixo.</div></div>' +
         '<div class="ax-campo">Nicho das ofertas' + chips(ACH_CATEGORIAS_NOMES, c.categorias, 'axenvcat') + '</div>' +
         '<div class="ax-campo">Lojas' + chips(ACH_LOJAS_NOMES.filter(function(l) { return l !== 'Outras'; }), c.lojas, 'axenvloja') + '</div>' +
         '<small class="ax-meta" style="white-space:normal;">Recomendado: uma oferta a cada 30 min, 24h. Cupom e enquete furam a fila e a oferta espera a próxima vez.</small></div>' +
         '<div class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0;">Próximos envios de ' + esc(cliente.nome) + '</div>' +
         (c.pausado ? axVazio('Envio pausado.') : '<div class="ax-horas">' + prox.map(function(t, i) { return '<div><span>' + (i < naFila ? 'Oferta ' + (i + 1) + ' da fila' : 'Horário livre') + '</span><b>' + achHora(t) + '</b></div>'; }).join('') + '</div>') +
-        '<div class="ax-meta">' + naFila + (naFila === 1 ? ' oferta' : ' ofertas') + ' na fila</div></div></div>';
+        '<div class="ax-meta">' + naFila + (naFila === 1 ? ' oferta' : ' ofertas') + ' na fila</div></div></div>' + axCalendario(c);
+    }
+    var AX_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    function axCalendario(c) {
+      var g = achGrade(c), cab = '<span></span>';
+      for (var h = 0; h < 24; h++) cab += '<span>' + (h % 3 === 0 ? h + 'h' : '') + '</span>';
+      var linhas = AX_DIAS.map(function(nome, d) {
+        var cel = ''; for (var h = 0; h < 24; h++) cel += '<i data-d="' + d + '" data-h="' + h + '"' + (g[d].charAt(h) === '1' ? ' class="on"' : '') + ' title="' + nome + ' ' + h + 'h"></i>';
+        return '<b>' + nome + '</b>' + cel;
+      }).join('');
+      var base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + (cl.achCalMes || 0));
+      var ano = base.getFullYear(), mes = base.getMonth(), hoje = new Date().toISOString().slice(0, 10);
+      var dias = AX_DIAS.map(function(d) { return '<span>' + d.charAt(0) + '</span>'; }).join('');
+      for (var v = 0; v < new Date(ano, mes, 1).getDay(); v++) dias += '<span></span>';
+      for (var dia = 1; dia <= new Date(ano, mes + 1, 0).getDate(); dia++) {
+        var ymd = ano + '-' + String(mes + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0'), off = (c.datasOff || []).indexOf(ymd) >= 0;
+        dias += '<button type="button" data-axdia="' + ymd + '" class="' + (off ? 'x' : '') + (ymd === hoje ? ' hoje' : '') + '"' + (ymd < hoje ? ' disabled' : '') + ' aria-pressed="' + off + '" title="' + (off ? 'Travado: clique para liberar' : 'Clique para travar este dia') + '">' + dia + '</button>';
+      }
+      return '<section class="ax-grupo ax-painel"><div class="ax-linha" style="flex-wrap:wrap;"><div><div class="ax-tit" style="font-size:16px;">Calendário de envio</div><div class="ax-meta" style="white-space:normal;">Arraste na grade para ligar ou desligar horas. Clique num dia do mês para travar.</div></div>' +
+        '<div class="ax-filtros" style="margin:0;">' + [['24h', '24h todo dia'], ['comercial', '8h às 22h'], ['uteis', 'Só dias úteis'], ['nada', 'Desligar tudo']].map(function(p) { return '<button type="button" class="ax-chip" data-axgrade="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ax-cal"><div class="ax-bloco"><div class="ax-grade" id="axGrade">' + cab + linhas + '</div><div class="ax-leg"><span><i class="on"></i>Envia</span><span><i></i>Não envia</span><span><i class="x"></i>Dia travado</span></div></div>' +
+        '<div class="ax-bloco"><div class="ax-mes-h"><button type="button" class="ax-btn ico" data-axmes="-1" aria-label="Mês anterior"' + ((cl.achCalMes || 0) <= 0 ? ' disabled' : '') + '>‹</button>' + (function(t) { return t.charAt(0).toUpperCase() + t.slice(1); })(base.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })) + '<button type="button" class="ax-btn ico" data-axmes="1" aria-label="Próximo mês"' + ((cl.achCalMes || 0) >= 11 ? ' disabled' : '') + '>›</button></div><div class="ax-mes">' + dias + '</div></div></div></section>';
     }
     var AX_EXEMPLO = { titulo: 'Air Fryer Mondial 4L', preco: 'R$ 289,90', cupom: 'APEX10', link: 'https://seu.link/oferta' };
     function axPersonalidade(cliente) {
       var p = cliente.achPersonalidade = cliente.achPersonalidade || achPersonalidadeDefaults();
+      var vars = p.textosVariados || [], k = cl.achPersVer || 0;
+      var todosTextos = [p.textoModelo || ACH_TEXTO_PADRAO].concat(vars), tx = todosTextos[k % todosTextos.length];
       return '<div class="ax-con ax-pers"><div class="ax-grupo ax-painel">' +
-        '<label class="ax-campo">Texto do disparo<textarea class="ax-area" id="axPersTexto" rows="7">' + esc(p.textoModelo || ACH_TEXTO_PADRAO) + '</textarea></label>' +
+        '<label class="ax-campo">Texto principal<textarea class="ax-area" id="axPersTexto" rows="6">' + esc(p.textoModelo || ACH_TEXTO_PADRAO) + '</textarea></label>' +
         '<div class="ax-filtros">' + [['{titulo}', 'Produto'], ['{preco}', 'Preço'], ['{cupom}', 'Cupom'], ['{link}', 'Link']].map(function(t) { return '<button type="button" class="ax-chip" data-axtoken="' + t[0] + '">+ ' + t[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="ax-linha"><div><div class="ax-tit">Variações do texto</div><div class="ax-meta">' + (vars.length ? vars.length + ' variações: cada envio sorteia uma' : 'Escreva o principal e peça as sugestões') + '</div></div><button type="button" class="ax-btn cta" data-axpersvariar="1">' + svgIc(AX_IC.gira, 14) + (vars.length ? 'Sugerir de novo' : 'Sugerir 20') + '</button></div>' +
+        (vars.length ? '<div class="ax-vars">' + vars.map(function(v, i) { return '<div class="ax-var"><b>' + (i + 1) + '</b><textarea class="ax-area" data-axvar="' + i + '" aria-label="Variação ' + (i + 1) + '">' + esc(v) + '</textarea><button type="button" class="ax-btn ico" style="width:32px;height:32px;" data-axvardel="' + i + '" aria-label="Apagar variação ' + (i + 1) + '">' + svgIc(AX_IC.lixo, 13) + '</button></div>'; }).join('') + '</div>' : '') +
         '<div class="ax-campo">Arte base<div class="ax-linha" style="justify-content:flex-start;"><div class="ax-arte">' + (p.arteBase ? '<img src="' + esc(p.arteBase) + '" alt="">' : '') + '</div>' +
-        '<label class="ax-btn">Escolher imagem<input type="file" accept="image/*" id="axPersArte" hidden></label>' +
+        '<label class="ax-btn">' + (p.arteBase ? 'Trocar imagem' : 'Anexar imagem') + '<input type="file" accept="image/*" id="axPersArte" hidden></label>' +
         (p.arteBase ? '<button type="button" class="ax-btn ico" data-axpersartedel="1" aria-label="Remover arte" title="Remover">' + svgIc(AX_IC.lixo, 15) + '</button>' : '') + '</div></div>' +
+        (p.arteBase ? '<div class="ax-campo">' + AX_ARTES + ' versões para envio<div class="ax-meta" style="white-space:normal;">Cada envio sai com uma delas: fundo, moldura e enquadramento diferentes, pra não repetir a mesma imagem.</div><div class="ax-artes" id="axArtes" data-base="' + achArteChave(p.arteBase) + '">' + new Array(AX_ARTES + 1).join('<div></div>') + '</div></div>' : '') +
         '<button type="button" class="ax-btn cta full" data-axperssalvar="1">Salvar personalidade</button></div>' +
-        '<div class="ax-zap"><div class="ax-bolha">' + (p.arteBase ? '<img src="' + esc(p.arteBase) + '" alt="">' : '') + '<div class="tx" id="axPersPrev">' + esc(achRadarTemplateFill(p.textoModelo || ACH_TEXTO_PADRAO, AX_EXEMPLO)) + '</div></div></div></div>';
+        '<div class="ax-zap"><div class="ax-bolha"><div id="axPersArtePrev">' + (p.arteBase ? '<img src="' + esc(p.arteBase) + '" alt="">' : '') + '</div><div class="tx" id="axPersPrev">' + esc(achRadarTemplateFill(tx, AX_EXEMPLO)) + '</div></div>' +
+        '<button type="button" class="ax-btn" style="margin-top:12px;align-self:center;background:rgba(247,245,241,.08);color:#E9EDEF;border-color:rgba(247,245,241,.2);" data-axpersver="1">' + svgIc(AX_IC.troca, 14) + 'Ver outra versão (' + ((k % todosTextos.length) + 1) + '/' + todosTextos.length + ')</button></div></div>';
+    }
+    // ----- variações de texto: geradas aqui mesmo, sem servidor nem chave de IA -----
+    var AX_V = {
+      titulo: [['🔥', ''], ['⚡', 'OFERTA: '], ['😱', 'Olha esse preço: '], ['💥', 'BAIXOU! '], ['🛒', 'Achadinho: '], ['✨', ''], ['🚨', 'Promoção relâmpago: '], ['👀', 'Corre ver: '], ['💎', 'Achado do dia: '], ['🤑', 'Preço de outro mundo: ']],
+      preco: ['💰 Por apenas {preco}', '🔥 Só hoje: {preco}', '✅ Saindo por {preco}', '💸 Agora: {preco}', '👉 Fica {preco}', '🏷️ Preço: {preco}', '⚡ Por {preco}', '🤑 Apenas {preco}', '💵 Sai por {preco}', '📉 Caiu pra {preco}'],
+      cupom: ['🎟️ {cupom}', '🏷️ {cupom}', '✂️ {cupom}', '🎁 {cupom}', '💳 {cupom}'],
+      link: ['👉 {link}', '🛒 Compre aqui: {link}', '🔗 {link}', '➡️ Garanta o seu: {link}', '📲 Link: {link}', '🛍️ Pegue aqui: {link}', '👇 Clique e aproveite\n{link}', '✅ Comprar: {link}'],
+      cta: ['', '⏳ Estoque limitado!', '🏃 Corre que acaba!', '', '⚠️ Pode acabar a qualquer momento', '', '💬 Manda pra quem precisa!', '', '🔁 Preço pode mudar sem aviso', '']
+    };
+    function achGerarVariacoes(base, n) {
+      var linhas = String(base || '').split('\n'), out = [], vistos = {};
+      vistos[base] = 1;
+      for (var i = 0; out.length < n && i < n * 12; i++) {
+        var a = i, b = Math.floor(i / 10) + i * 3, cta = AX_V.cta[(i * 7 + Math.floor(i / 5)) % AX_V.cta.length];
+        var nova = linhas.map(function(l) {
+          var toks = (l.match(/\{(titulo|preco|cupom|link)\}/g) || []);
+          if (toks.length !== 1) return l;
+          var t = toks[0].slice(1, -1);
+          if (t === 'titulo') { var x = AX_V.titulo[a % AX_V.titulo.length]; return x[0] + ' ' + x[1] + '{titulo}'; }
+          return AX_V[t][(t === 'preco' ? b : t === 'link' ? a + b : a) % AX_V[t].length];
+        }).join('\n');
+        if (cta) nova += '\n' + cta;
+        if (!vistos[nova]) { vistos[nova] = 1; out.push(nova); }
+      }
+      return out;
+    }
+    // ----- 20 versões da arte: desenhadas no navegador (canvas), nunca guardadas -----
+    var AX_ARTES = 20, axArteCache = {};
+    var AX_FUNDOS = [['#FFE600', '#FF9F00'], ['#EE4D2D', '#FF7A45'], ['#2299DD', '#5EC8FF'], ['#111111', '#3A3A3A'], ['#7B2FF7', '#F107A3'], ['#00B37E', '#2BE0A5'], ['#FFFFFF', '#F1EDE4'], ['#0B2545', '#13315C'], ['#FF5E62', '#FF9966'], ['#E9C46A', '#F4A261']];
+    function achArteChave(url) { return String((url || '').length) + (url || '').slice(-24).replace(/[^a-z0-9]/gi, ''); }
+    function achArteCarregar(url, pronto) {
+      var k = achArteChave(url);
+      if (axArteCache[k] && axArteCache[k].img) return pronto(axArteCache[k].img);
+      var img = new Image(); img.onload = function() { axArteCache[k] = { img: img, thumbs: [] }; pronto(img); }; img.src = url;
+    }
+    function achArteDesenhar(img, i, lado) {
+      var cv = document.createElement('canvas'); cv.width = cv.height = lado;
+      var g = cv.getContext('2d'), f = AX_FUNDOS[(i * 3) % AX_FUNDOS.length], layout = i % 5, u = lado / 100;
+      var gr = g.createLinearGradient(0, 0, lado * ((i % 2) ? 1 : 0.3), lado); gr.addColorStop(0, f[0]); gr.addColorStop(1, f[1]);
+      g.fillStyle = gr; g.fillRect(0, 0, lado, lado);
+      if (i % 4 === 1) { g.fillStyle = 'rgba(255,255,255,.12)'; for (var k = -lado; k < lado * 2; k += 14 * u) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + lado, lado); g.lineTo(k + lado + 5 * u, lado); g.lineTo(k + 5 * u, 0); g.fill(); } }
+      if (i % 4 === 3) { g.fillStyle = 'rgba(255,255,255,.16)'; for (var y = 6 * u; y < lado; y += 12 * u) for (var x = 6 * u; x < lado; x += 12 * u) { g.beginPath(); g.arc(x, y, 1.6 * u, 0, 7); g.fill(); } }
+      var esc0 = [1, 0.86, 0.8, 0.84, 0.9][layout], w = img.width, h = img.height, r = Math.min(lado * esc0 / w, lado * esc0 / h);
+      if (layout === 0) r = Math.max(lado / w, lado / h) * (1.04 + (i % 3) * 0.04);
+      var dw = w * r, dh = h * r;
+      g.save(); g.translate(lado / 2 + (layout === 0 ? ((i % 3) - 1) * 3 * u : 0), lado / 2);
+      if (layout === 2) g.rotate((i % 2 ? 1 : -1) * 0.05);
+      g.filter = ['none', 'saturate(1.18)', 'contrast(1.06) brightness(1.04)', 'saturate(.92) brightness(1.06)'][i % 4];
+      if (layout === 3) { g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 4 * u; g.fillStyle = '#fff'; g.fillRect(-dw / 2 - 3 * u, -dh / 2 - 3 * u, dw + 6 * u, dh + 12 * u); g.shadowBlur = 0; }
+      if (layout === 1 || layout === 4) { g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 5 * u; g.beginPath(); if (g.roundRect) g.roundRect(-dw / 2, -dh / 2, dw, dh, (layout === 4 ? 8 : 3) * u); else g.rect(-dw / 2, -dh / 2, dw, dh); g.fillStyle = '#fff'; g.fill(); g.shadowBlur = 0; g.clip(); }
+      g.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      g.restore();
+      if (layout === 4) { g.strokeStyle = f[0] === '#FFFFFF' ? '#111' : '#fff'; g.lineWidth = 1.4 * u; g.strokeRect(3 * u, 3 * u, lado - 6 * u, lado - 6 * u); }
+      return cv;
+    }
+    function achArteVariante(url, i, lado, pronto) { achArteCarregar(url, function(img) { pronto(achArteDesenhar(img, i, lado).toDataURL('image/jpeg', 0.86)); }); }
+    function axArtesPreencher() {
+      var box = document.getElementById('axArtes'); if (!box || box.getAttribute('data-feito')) return;
+      var cliente = cl.emp && achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      var p = cliente && cliente.achPersonalidade; if (!p || !p.arteBase) return;
+      box.setAttribute('data-feito', '1');
+      achArteCarregar(p.arteBase, function(img) {
+        var cache = axArteCache[achArteChave(p.arteBase)];
+        if (!cache.thumbs.length) for (var i = 0; i < AX_ARTES; i++) cache.thumbs.push(achArteDesenhar(img, i, 180).toDataURL('image/jpeg', 0.8));
+        if (!document.body.contains(box)) return;
+        box.innerHTML = cache.thumbs.map(function(t, i) { return '<img src="' + t + '" alt="Versão ' + (i + 1) + '" loading="lazy">'; }).join('');
+        entrarEmCascata(box.children);
+        var prev = document.getElementById('axPersArtePrev'), k = (cl.achPersVer || 0) % AX_ARTES;
+        if (prev) prev.innerHTML = '<img src="' + cache.thumbs[k] + '" alt="">';
+      });
     }
     // Reduz a imagem antes de guardar: foto de celular crua pesava MB em cada gravação.
     function axReduzirImagem(file, lado, pronto) {
@@ -6019,6 +6167,7 @@
       if (gav && !axGavetaAntes) gav.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' });
       axGavetaAntes = !!gav;
       axRadarLigar();
+      axArtesPreencher();
     }
     var axRadarEstado = { itens: [], ligado: true, ang: 0, quadro: 0, cv: null, visivel: true, pts: null };
     function axRadarLigar() {
@@ -6168,64 +6317,10 @@
       return Object.keys(set);
     }
     function achRadarTemplateFill(tpl, item) {
+      // Linha só de cupom some quando a oferta não tem cupom (não sobra emoji solto).
+      tpl = (tpl || '').split('\n').filter(function(l) { return item.cupom || l.indexOf('{cupom}') < 0 || l.replace(/\{cupom\}/g, '').replace(/[^\p{L}\p{N}{}]/gu, '').length > 0; }).join('\n');
       return (tpl || '').replace(/\{titulo\}/g, item.titulo || '').replace(/\{preco\}/g, item.preco || '').replace(/\{cupom\}/g, item.cupom ? 'Cupom: ' + item.cupom : '').replace(/\{link\}/g, item.link || '');
     }
-    // Gera variações do texto do disparo por IA de forma 100% interna: sem botão,
-    // sem loading, sem toast — só acontece quando o texto muda (salvo pelo admin
-    // Apexx, não pela empresa), e se falhar o envio simplesmente continua usando
-    // o texto fixo, sem ninguém perceber nada na tela.
-    function achTextoVariacoesAtualizar(cliente) {
-      var p = cliente.achPersonalidade; if (!p || !p.textoModelo) return;
-      if (p._textoVariadoDe === p.textoModelo) return;
-      fetch('/api/ai-variacoes-texto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: p.textoModelo, n: 20 }) })
-        .then(function(resp) { return resp.json(); })
-        .then(function(data) {
-          if (!data.ok || !p) return;
-          p.textosVariados = data.variacoes;
-          p._textoVariadoDe = p.textoModelo;
-          saveEmpresas(empresas);
-        })
-        .catch(function() {});
-    }
-    // Mesma ideia, só que pra imagem: gera variações da arte base por IA, também
-    // silencioso — configurado pelo admin Apexx, nunca aparece botão pra empresa.
-    function achArteVariacoesAtualizar(cliente) {
-      var p = cliente.achPersonalidade; if (!p || !p.arteBase) return;
-      if (p._arteVariadaDe === p.arteBase) return;
-      var m = /^data:([^;]+);base64,([\s\S]*)$/.exec(p.arteBase); if (!m) return;
-      fetch('/api/ai-variacoes-imagem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imagemBase64: m[2], mimeType: m[1], n: 3 }) })
-        .then(function(resp) { return resp.json(); })
-        .then(function(data) {
-          if (!data.ok || !p) return;
-          p.artesVariadas = data.imagens;
-          p._arteVariadaDe = p.arteBase;
-          saveEmpresas(empresas);
-        })
-        .catch(function() {});
-    }
-    // Escolhe uma variação diferente a cada vez (quando já geradas por IA) em vez de
-    // sempre o mesmo texto fixo — é o "não parecer sempre a mesma mensagem" pedido.
-    function achRadarTextoVariado(cliente, item) {
-      var p = cliente && cliente.achPersonalidade;
-      var variacoes = (p && p.textosVariados) || [];
-      var tpl = variacoes.length ? variacoes[Math.floor(Math.random() * variacoes.length)] : ((p && p.textoModelo) || ACH_TEXTO_PADRAO);
-      return achRadarTemplateFill(tpl, item);
-    }
-    function achRadarFotoVariada(cliente) {
-      var p = cliente && cliente.achPersonalidade;
-      var artes = (p && p.artesVariadas) || [];
-      return artes.length ? artes[Math.floor(Math.random() * artes.length)] : '';
-    }
-    // Toda vez que um achadinho com cupom é encontrado nos canais de referência,
-    // vira automaticamente um cupom em "Hora do cupom" E JÁ DISPARA pro grupo do
-    // cliente — mantém só os 5 mais recentes vindos de ofertas (cupons criados
-    // manualmente não entram nessa conta e nunca são apagados aqui).
-    // Uma vez por mês (quando a tela de Achadinhos abre), gera um rascunho de
-    // enquete nova a partir das categorias/lojas mais vistas nas últimas ofertas —
-    // nunca envia sozinha, fica como rascunho esperando revisão em Enquetes.
-    // Conta quantas vezes cada valor apareceu e devolve os N mais frequentes
-    // (os "melhores temas" = os que mais saíram nas últimas ofertas, não os
-    // primeiros encontrados por acaso).
     function achTopFrequentes(lista, n) {
       var cont = {};
       lista.forEach(function(v) { if (v) cont[v] = (cont[v] || 0) + 1; });
@@ -6411,7 +6506,10 @@
       c.achEnvio.categorias = c.achEnvio.categorias || []; c.achEnvio.lojas = c.achEnvio.lojas || [];
       return c.achEnvio;
     }
-    function achJanelaTxt(c) { return !c.horaIni && (c.horaFim == null || c.horaFim === 24) ? '24h' : (c.horaIni || 0) + 'h às ' + c.horaFim + 'h'; }
+    function achJanelaTxt(c) {
+      var g = achGrade(c).join(''), travas = (c.datasOff || []).filter(function(d) { return d >= new Date().toISOString().slice(0, 10); }).length;
+      return (g.indexOf('0') < 0 ? '24h' : 'horário personalizado') + (travas ? ' · ' + travas + (travas > 1 ? ' dias travados' : ' dia travado') : '');
+    }
     // O robô lê esta configuração direto do banco (ach_envio:<empresa>:<cliente>).
     var achEnvioGravados = {};
     function achEnvioSalvar(e, cliente) {
@@ -6420,16 +6518,26 @@
       waGravar(id, cfg).then(function() { achEnvioGravados[id] = txt; }).catch(function(err) { showToast('Configuração de envio não salva', err.message); });
     }
     // Mesma conta do robô: horários fixos a partir do último envio, só dentro da janela (horário de Brasília).
+    // Grade semanal (7 dias x 24h, horário de Brasília) + dias travados no calendário.
     function achDentroJanela(c, t) {
-      var ini = c.horaIni || 0, fim = c.horaFim == null ? 24 : c.horaFim, d = new Date(t - 3 * 3600e3), h = d.getUTCHours() + d.getUTCMinutes() / 60;
+      var d = new Date(t - 3 * 3600e3);
+      if ((c.datasOff || []).indexOf(d.toISOString().slice(0, 10)) >= 0) return false;
+      if (c.grade && c.grade.length === 7) return c.grade[d.getUTCDay()].charAt(d.getUTCHours()) === '1';
+      var ini = c.horaIni || 0, fim = c.horaFim == null ? 24 : c.horaFim, h = d.getUTCHours() + d.getUTCMinutes() / 60;
       if (ini === fim || (ini === 0 && fim === 24)) return true;
       return ini < fim ? (h >= ini && h < fim) : (h >= ini || h < fim);
+    }
+    function achGrade(c) {
+      if (c.grade && c.grade.length === 7) return c.grade;
+      var linha = ''; for (var h = 0; h < 24; h++) linha += achDentroJanela({ horaIni: c.horaIni, horaFim: c.horaFim }, Date.UTC(2026, 0, 4, h + 3)) ? '1' : '0';
+      return [linha, linha, linha, linha, linha, linha, linha];
     }
     function achPrevisoes(c, ultimo, n) {
       var iv = Math.max(5, c.intervaloMin || 30) * 60000, agora = Date.now(), out = [];
       var t = ultimo ? (Math.floor(ultimo / iv) + 1) * iv : Math.floor(agora / iv) * iv;
       for (var i = 0; i < n; i++) {
-        for (var g = 0; g < 400 && !achDentroJanela(c, t); g++) t += iv;
+        for (var g = 0; g < 6000 && !achDentroJanela(c, t); g++) t += iv;
+        if (!achDentroJanela(c, t)) break;
         var sai = Math.max(t, agora); out.push(sai);
         t = (Math.floor(sai / iv) + 1) * iv;
       }
@@ -6519,9 +6627,12 @@
       var $ = function(id) { return document.getElementById(id); };
       var montar = function() { if (!textoEditado) $('achFilaTexto').value = achRadarTemplateFill(tpl, { titulo: oferta.titulo, preco: $('achFilaPreco').value.trim(), cupom: $('achFilaCupom').value.trim(), link: $('achFilaLink').value.trim() }); };
       var trocarCliente = function() {
-        var p = cliente.achPersonalidade, variacoes = (p && p.textosVariados) || [];
-        tpl = variacoes.length ? variacoes[Math.floor(Math.random() * variacoes.length)] : ((p && p.textoModelo) || ACH_TEXTO_PADRAO);
-        if (!fotoAtual || fotoAtual === trocarCliente.arte) { fotoAtual = achRadarFotoVariada(cliente) || (p && p.arteBase) || ''; trocarCliente.arte = fotoAtual; $('achFilaFotoPrev').innerHTML = fotoHtml(); }
+        var p = cliente.achPersonalidade, opcoes = [(p && p.textoModelo) || ACH_TEXTO_PADRAO].concat((p && p.textosVariados) || []);
+        tpl = opcoes[Math.floor(Math.random() * opcoes.length)];
+        if (!fotoAtual || fotoAtual === trocarCliente.arte) {
+          fotoAtual = ''; trocarCliente.arte = ''; $('achFilaFotoPrev').innerHTML = '';
+          if (p && p.arteBase) { var deQuem = cliente; achArteVariante(p.arteBase, Math.floor(Math.random() * AX_ARTES), 1080, function(url) { if (cliente !== deQuem || (fotoAtual && fotoAtual !== trocarCliente.arte)) return; fotoAtual = url; trocarCliente.arte = url; $('achFilaFotoPrev').innerHTML = fotoHtml(); }); }
+        }
         var grupos = (cliente.whatsappGrupos || []).filter(function(g) { return !g.semEnvio; });
         destinosSel = ((cliente.achCfg && cliente.achCfg.destinos) || []).filter(function(id) { return grupos.some(function(g) { return g.id === id; }); });
         $('achFilaDest').innerHTML = grupos.length ? '<div class="ax-filtros">' + grupos.map(function(g) { var on = destinosSel.indexOf(g.id) >= 0; return '<label class="ax-chip' + (on ? ' on' : '') + '"><input type="checkbox" data-achfiladestcb="' + esc(g.id) + '"' + (on ? ' checked' : '') + '>' + esc(g.nome) + '</label>'; }).join('') + '</div>' :
@@ -9654,6 +9765,42 @@
       else if (id === 'dfContCliente') { cl.contFiltro = cl.contFiltro || {}; cl.contFiltro.cliente = val; }
       renderClient();
     }
+    // Arrastar na grade pinta o retângulo entre a primeira célula e a atual (como seleção de planilha).
+    var axArrasto = null;
+    function axGradeCelula(x, y) { var el = document.elementFromPoint(x, y); return el && el.matches && el.matches('#axGrade i[data-h]') ? el : null; }
+    function axGradePintar(cel) {
+      if (!cel || !axArrasto) return;
+      var d0 = axArrasto.d, h0 = axArrasto.h, d1 = +cel.getAttribute('data-d'), h1 = +cel.getAttribute('data-h');
+      var dMin = Math.min(d0, d1), dMax = Math.max(d0, d1), hMin = Math.min(h0, h1), hMax = Math.max(h0, h1);
+      axArrasto.cels.forEach(function(c, i) {
+        var d = +c.getAttribute('data-d'), h = +c.getAttribute('data-h');
+        c.classList.toggle('on', d >= dMin && d <= dMax && h >= hMin && h <= hMax ? axArrasto.liga : axArrasto.antes[i]);
+      });
+    }
+    document.getElementById('clMain').addEventListener('pointerdown', function(ev) {
+      var cel = ev.target.closest && ev.target.closest('#axGrade i[data-h]'); if (!cel) return;
+      ev.preventDefault();
+      var cels = Array.prototype.slice.call(document.querySelectorAll('#axGrade i[data-h]'));
+      axArrasto = { liga: !cel.classList.contains('on'), d: +cel.getAttribute('data-d'), h: +cel.getAttribute('data-h'), cels: cels, antes: cels.map(function(c) { return c.classList.contains('on'); }), x: ev.clientX, y: ev.clientY, pedido: 0 };
+      axGradePintar(cel);
+    });
+    document.getElementById('clMain').addEventListener('pointermove', function(ev) {
+      if (!axArrasto) return;
+      axArrasto.x = ev.clientX; axArrasto.y = ev.clientY;
+      if (axArrasto.pedido) return;
+      axArrasto.pedido = requestAnimationFrame(function() { if (!axArrasto) return; axArrasto.pedido = 0; axGradePintar(axGradeCelula(axArrasto.x, axArrasto.y)); });
+    });
+    window.addEventListener('pointerup', function(ev) {
+      if (!axArrasto) return;
+      axGradePintar(axGradeCelula(ev.clientX, ev.clientY));
+      axArrasto = null;
+      var grade = document.getElementById('axGrade'), cliA = cl.emp && achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      if (!grade || !cliA) return;
+      var cfgA = achEnvioCfg(cliA), linhas = ['', '', '', '', '', '', ''];
+      grade.querySelectorAll('i[data-h]').forEach(function(i) { linhas[+i.getAttribute('data-d')] += i.classList.contains('on') ? '1' : '0'; });
+      cfgA.grade = linhas; cfgA.horaIni = 0; cfgA.horaFim = 24;
+      persist(); achEnvioSalvar(cl.emp, cliA); renderClient();
+    });
     document.getElementById('clMain').addEventListener('change', function(ev) {
       var achDestCb = ev.target.closest('[data-achraddest]');
       if (achDestCb) {
@@ -9683,7 +9830,8 @@
         axReduzirImagem(arq, 1080, function(url) {
           cliAr.achPersonalidade = cliAr.achPersonalidade || achPersonalidadeDefaults();
           cliAr.achPersonalidade.arteBase = url;
-          persist(); achArteVariacoesAtualizar(cliAr); renderClient();
+          cliAr.achPersonalidade.artesVariadas = [];
+          persist(); renderClient(); showToast('Arte anexada', AX_ARTES + ' versões prontas para envio.');
         });
         return;
       }
@@ -9862,7 +10010,8 @@
       }
       if (ev.target.id === 'lstSearchInput') { lstSearchRender(ev.target.value); return; }
       if (ev.target.id === 'cdMsgSearchInput') { cdMsgSearchRender(ev.target.value); return; }
-      if (ev.target.id === 'axPersTexto') { document.getElementById('axPersPrev').textContent = achRadarTemplateFill(ev.target.value, AX_EXEMPLO); return; }
+      if (ev.target.id === 'axPersTexto') { cl.achPersVer = 0; document.getElementById('axPersPrev').textContent = achRadarTemplateFill(ev.target.value, AX_EXEMPLO); return; }
+      if (ev.target.hasAttribute && ev.target.hasAttribute('data-axvar')) { document.getElementById('axPersPrev').textContent = achRadarTemplateFill(ev.target.value, AX_EXEMPLO); return; }
       if (ev.target.id === 'achWaTelefone') { cl.waTelDraft = ev.target.value; return; }
       if (ev.target.id === 'crmWaTelefone') { cl.waTelDraft = ev.target.value; return; }
       if (ev.target.id === 'cdMsgInput') { cl.cdMsgDraft = ev.target.value; return; }
@@ -10129,7 +10278,9 @@
         var cliPs = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliPs) return;
         cliPs.achPersonalidade = cliPs.achPersonalidade || achPersonalidadeDefaults();
         cliPs.achPersonalidade.textoModelo = document.getElementById('axPersTexto').value;
-        persist(); achTextoVariacoesAtualizar(cliPs);
+        document.querySelectorAll('#clMain [data-axvar]').forEach(function(ta) { cliPs.achPersonalidade.textosVariados[+ta.getAttribute('data-axvar')] = ta.value; });
+        cliPs.achPersonalidade.textosVariados = (cliPs.achPersonalidade.textosVariados || []).filter(function(v) { return String(v || '').trim(); });
+        persist();
         showToast('Personalidade salva', cliPs.nome);
         return;
       }
@@ -10137,6 +10288,39 @@
         var cliAd = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliAd) return;
         var pAd = cliAd.achPersonalidade || {}; pAd.arteBase = ''; pAd.artesVariadas = []; pAd._arteVariadaDe = '';
         persist(); renderClient();
+        return;
+      }
+      if (ev.target.closest('[data-axpersvariar]') || ev.target.closest('[data-axvardel]') || ev.target.closest('[data-axpersver]')) {
+        var cliPv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliPv) return;
+        var pPv = cliPv.achPersonalidade = cliPv.achPersonalidade || achPersonalidadeDefaults();
+        var taPv = document.getElementById('axPersTexto'); if (taPv) pPv.textoModelo = taPv.value;
+        document.querySelectorAll('#clMain [data-axvar]').forEach(function(ta) { pPv.textosVariados[+ta.getAttribute('data-axvar')] = ta.value; });
+        if (ev.target.closest('[data-axpersvariar]')) {
+          if (!/\{(titulo|preco|link)\}/.test(pPv.textoModelo)) { showToast('Falta o principal', 'Use pelo menos {titulo}, {preco} ou {link} no texto.'); return; }
+          pPv.textosVariados = achGerarVariacoes(pPv.textoModelo, 20); cl.achPersVer = 1;
+          showToast(pPv.textosVariados.length + ' variações sugeridas', 'Edite ou apague as que não gostar.');
+        } else if (ev.target.closest('[data-axvardel]')) {
+          pPv.textosVariados.splice(+ev.target.closest('[data-axvardel]').getAttribute('data-axvardel'), 1);
+        } else cl.achPersVer = (cl.achPersVer || 0) + 1;
+        persist(); renderClient();
+        return;
+      }
+      var axGr = ev.target.closest('[data-axgrade]') || ev.target.closest('[data-axdia]') || ev.target.closest('[data-axmes]');
+      if (axGr) {
+        if (axGr.hasAttribute('data-axmes')) { cl.achCalMes = Math.max(0, Math.min(11, (cl.achCalMes || 0) + parseInt(axGr.getAttribute('data-axmes'), 10))); renderClient(); return; }
+        var cliG = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliG) return;
+        var cfgG = achEnvioCfg(cliG);
+        if (axGr.hasAttribute('data-axdia')) {
+          var ymd = axGr.getAttribute('data-axdia'), hojeG = new Date().toISOString().slice(0, 10);
+          cfgG.datasOff = (cfgG.datasOff || []).filter(function(d) { return d >= hojeG; });
+          cfgG.datasOff = cfgG.datasOff.indexOf(ymd) >= 0 ? cfgG.datasOff.filter(function(d) { return d !== ymd; }) : cfgG.datasOff.concat(ymd).sort();
+          showToast(cfgG.datasOff.indexOf(ymd) >= 0 ? 'Dia travado' : 'Dia liberado', new Date(ymd + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }));
+        } else {
+          var tipoG = axGr.getAttribute('data-axgrade'), cheio = new Array(25).join('1'), vazio = new Array(25).join('0'), com = '00000000' + new Array(15).join('1') + '00';
+          cfgG.grade = [0, 1, 2, 3, 4, 5, 6].map(function(d) { return tipoG === '24h' ? cheio : tipoG === 'comercial' ? com : tipoG === 'uteis' ? (d === 0 || d === 6 ? vazio : cheio) : vazio; });
+          cfgG.horaIni = 0; cfgG.horaFim = 24;
+        }
+        persist(); achEnvioSalvar(cl.emp, cliG); renderClient();
         return;
       }
       var axCfg = ev.target.closest('[data-axcfg]');
