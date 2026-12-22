@@ -105,7 +105,7 @@ function abrirSocket(id, s, phone) {
         s.status = 'connected'; s.tentativas = 0;
         s.numero = (sock.user && sock.user.id) ? sock.user.id.split(/[:@]/)[0] : null;
         s.qr = null; s.pairingCode = null; s.error = null;
-        buscarGrupos(s).then(function () { return buscarCanais(s); });
+        buscarGrupos(s).then(function () { return buscarCanais(s); }).then(function () { s.gruposLidos = true; });
       }
       if (connection === 'close') {
         var erro = lastDisconnect && lastDisconnect.error;
@@ -158,7 +158,17 @@ function expirar(id) {
   s.status = 'erro'; s.error = 'Expirou sem leitura. Gere de novo.'; s.qr = null; s.pairingCode = null;
   if (!estaPareado(id)) apagarCredenciais(id);
 }
-function encerrarTudo() { Object.keys(sessions).forEach(function (id) { fecharSocket(sessions[id]); }); }
+function encerrar(id) { fecharSocket(sessions[id]); delete sessions[id]; }
+function esperarGrupos(id, ms) {
+  var limite = Date.now() + ms;
+  return new Promise(function (resolve) {
+    (function ver() {
+      var s = sessions[id];
+      if (!s || s.gruposLidos || Date.now() > limite) return resolve();
+      setTimeout(ver, 300);
+    })();
+  });
+}
 
 function esperarConectar(id, ms) {
   var limite = Date.now() + ms;
@@ -296,7 +306,7 @@ function lerCanal(id, jid) {
 module.exports = {
   sessions: sessions, SESSIONS_DIR: SESSIONS_DIR,
   authDir: authDir, estaPareado: estaPareado, iniciarPareamento: iniciarPareamento, esperarConectar: esperarConectar,
-  expirar: expirar, encerrarTudo: encerrarTudo,
+  expirar: expirar, encerrar: encerrar, esperarGrupos: esperarGrupos,
   startSession: startSession, getStatus: getStatus, getDestinos: getDestinos,
   disconnectSession: disconnectSession, sendTo: sendTo, lerCanal: lerCanal
 };

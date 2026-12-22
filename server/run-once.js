@@ -1,18 +1,22 @@
-// Rodado pelo GitHub Actions (agendado + acordado a cada clique no painel).
-// Fica vivo enquanto houver QR/código esperando leitura: o QR só vale com a
-// conexão que o gerou aberta. A pasta sessions/ persiste pelo cache do workflow.
+// Rodado pelo GitHub Actions: de hora em hora varre as fontes de todos os
+// clientes; acordado por um clique, atende só o pedido. Fica vivo enquanto houver
+// QR/código esperando leitura: o QR só vale com a conexão que o gerou aberta.
 var fs = require('fs');
 var wa = require('./wa-core');
 var supa = require('./supa');
 
 var JANELA_PAREAMENTO = 3 * 60 * 1000;
-var LIMITE_TOTAL = 8 * 60 * 1000;
+var LIMITE_TOTAL = 25 * 60 * 1000;
 var OCIOSO = 12 * 1000;
+var LOTE = 15;
+var MAX_POSTS = 120;
 
 var inicio = Date.now();
 var ultimaAtividade = Date.now();
 var pareando = {};
 var publicado = {};
+var emUso = {};
+var varrendo = false;
 
 function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -25,29 +29,45 @@ function statusDeSessao(id) {
   };
 }
 
-async function publicar(ids) {
-  var mudou = ids.filter(function (id) { return JSON.stringify(statusDeSessao(id)) !== publicado[id]; });
-  if (!mudou.length) return;
-  // Relê antes de gravar: a Vercel também escreve nesse mapa. Sem leitura boa, não grava.
-  var mapa = await supa.ler('wa_status', null);
-  if (!mapa) return;
-  mudou.forEach(function (id) {
-    var st = statusDeSessao(id);
-    publicado[id] = JSON.stringify(st);
-    mapa[id] = Object.assign(st, { atualizadoEm: Date.now() });
-  });
-  await supa.escrever('wa_status', mapa);
+async function publicar(id) {
+  var st = statusDeSessao(id), txt = JSON.stringify(st);
+  // Cliente já pareado só reconectando não é novidade: evita piscar "desconectado" na tela.
+  if (!emUso[id] && st.status !== 'connected' && st.status !== 'disconnected') return;
+  if (txt === publicado[id]) return;
+  await supa.escrever('wa_s:' + id, Object.assign(st, { atualizadoEm: Date.now() }));
+  publicado[id] = txt;
 }
 
-async function pegarJobs() {
-  var jobs = await supa.ler('wa_jobs', []);
-  if (!jobs.length) return [];
-  await supa.escrever('wa_jobs', []);
-  return jobs.filter(function (j) { return j.status !== 'feito'; });
+async function conectar(id, ms) {
+  if (!wa.sessions[id] && wa.estaPareado(id)) await wa.startSession(id);
+  return wa.esperarConectar(id, ms);
+}
+
+async function lerFontes(id) {
+  var cfg = await supa.ler('wa_c:' + id);
+  var fontes = (cfg && cfg.fontes) || [];
+  if (!fontes.length) return 0;
+  var posts = ((await supa.ler('wa_p:' + id)) || {}).posts || [];
+  var vistos = {}, novos = 0;
+  posts.forEach(function (p) { vistos[p.jid + p.texto] = true; });
+  for (var i = 0; i < fontes.length; i++) {
+    try {
+      (await wa.lerCanal(id, fontes[i].jid)).posts.forEach(function (p) {
+        var chave = fontes[i].jid + p.texto;
+        if (vistos[chave]) return;
+        vistos[chave] = true; novos++;
+        posts.push({ jid: fontes[i].jid, canal: fontes[i].nome, texto: p.texto, quando: p.quando });
+      });
+    } catch (e) { console.error('fonte não lida:', e.message); }
+  }
+  posts.sort(function (a, b) { return b.quando - a.quando; });
+  await supa.escrever('wa_p:' + id, { posts: posts.slice(0, MAX_POSTS), lidoEm: Date.now() });
+  return novos;
 }
 
 async function executar(job) {
   var id = job.empresaId, body = job.body || {};
+  emUso[id] = true;
   if (job.tipo === 'start') {
     delete publicado[id];
     await wa.iniciarPareamento(id, body.phone);
@@ -56,56 +76,75 @@ async function executar(job) {
   }
   if (job.tipo === 'disconnect') {
     delete pareando[id]; delete publicado[id];
-    await wa.esperarConectar(id, 15000);
+    await conectar(id, 15000);
     return wa.disconnectSession(id);
   }
-  if (job.tipo === 'send' || job.tipo === 'canal-ler') {
-    await wa.esperarConectar(id, 20000);
-    return job.tipo === 'send' ? wa.sendTo(id, body) : wa.lerCanal(id, body.jid);
+  if (!(await conectar(id, 25000))) throw new Error('Esse WhatsApp não está conectado.');
+  // Os nomes dos grupos só existem depois da primeira busca.
+  await wa.esperarGrupos(id, 10000);
+  if (job.tipo === 'send') return wa.sendTo(id, body);
+  if (job.tipo === 'varrer') { await esperar(6000); return { ok: true, novos: await lerFontes(id) }; }
+  throw new Error('Tipo de pedido desconhecido.');
+}
+
+async function atenderPedidos() {
+  var linhas = await supa.listar('id=like.wa_j:*&payload->>status=eq.pendente&order=atualizado_em.asc&limit=40');
+  for (var i = 0; i < linhas.length; i++) {
+    var job = linhas[i].payload, resultado;
+    // Marca antes de executar: se o robô cair no meio, a mensagem não sai duas vezes.
+    await supa.escrever(linhas[i].id, { tipo: job.tipo, empresaId: job.empresaId, status: 'rodando' });
+    if (Date.now() - (job.criadoEm || 0) > 60 * 60 * 1000) resultado = { ok: false, error: 'O pedido venceu antes de ser atendido.' };
+    else { try { resultado = Object.assign({ ok: true }, await executar(job)); } catch (e) { resultado = { ok: false, error: e.message || 'Falha ao processar.' }; } }
+    await supa.escrever(linhas[i].id, { tipo: job.tipo, empresaId: job.empresaId, status: 'feito', resultado: resultado });
+    console.log('pedido', job.tipo, resultado.ok ? 'ok' : 'falhou: ' + resultado.error);
   }
-  return { ok: false, error: 'tipo de job desconhecido' };
+  if (linhas.length) ultimaAtividade = Date.now();
+}
+
+// Em lotes: com muitos clientes, abrir todas as conexões de uma vez estoura a máquina.
+async function varrerTodos(ids) {
+  varrendo = true;
+  for (var i = 0; i < ids.length; i += LOTE) {
+    await Promise.all(ids.slice(i, i + LOTE).map(async function (id) {
+      try {
+        var ok = await conectar(id, 30000);
+        if (ok) { await wa.esperarGrupos(id, 10000); await esperar(6000); await lerFontes(id); }
+        await publicar(id);
+      } catch (e) { console.error('varredura:', e.message); }
+      if (!emUso[id]) wa.encerrar(id);
+    }));
+  }
+  varrendo = false; ultimaAtividade = Date.now();
 }
 
 async function main() {
-  var ids = {};
-  fs.readdirSync(wa.SESSIONS_DIR).forEach(function (id) {
-    if (wa.estaPareado(id)) ids[id] = true;
-    else fs.rmSync(wa.authDir(id), { recursive: true, force: true });
+  var pareados = fs.readdirSync(wa.SESSIONS_DIR).filter(function (id) {
+    if (wa.estaPareado(id)) return true;
+    fs.rmSync(wa.authDir(id), { recursive: true, force: true });
+    return false;
   });
-  await Promise.all(Object.keys(ids).map(function (id) { return wa.startSession(id).catch(function (e) { console.error('reconectar', e.message); }); }));
+  console.log('clientes pareados:', pareados.length);
+  if (process.env.GITHUB_EVENT_NAME !== 'repository_dispatch') varrerTodos(pareados);
 
   while (Date.now() - inicio < LIMITE_TOTAL) {
-    var jobs = await pegarJobs();
-    var novos = {};
-    for (var i = 0; i < jobs.length; i++) {
-      var job = jobs[i];
-      ids[job.empresaId] = true;
-      try { novos[job.id] = Object.assign({ ok: true }, await executar(job)); }
-      catch (e) { novos[job.id] = { ok: false, error: e.message || 'Falha ao processar.' }; }
-      console.log('job', job.tipo, novos[job.id].ok ? 'ok' : 'falhou: ' + novos[job.id].error);
-    }
-    if (jobs.length) {
-      var resultados = Object.assign(await supa.ler('wa_results', {}), novos);
-      var chaves = Object.keys(resultados);
-      chaves.slice(0, Math.max(0, chaves.length - 300)).forEach(function (k) { delete resultados[k]; });
-      await supa.escrever('wa_results', resultados);
-      ultimaAtividade = Date.now();
-    }
-    Object.keys(pareando).forEach(function (id) {
-      var s = wa.sessions[id];
-      if (s && s.status === 'connected') { delete pareando[id]; ultimaAtividade = Date.now(); console.log('pareado com sucesso'); }
-      else if (!s || s.status === 'erro' || s.status === 'disconnected') delete pareando[id];
-      else if (Date.now() > pareando[id]) { wa.expirar(id); delete pareando[id]; }
-    });
-    await publicar(Object.keys(ids));
-    if (!Object.keys(pareando).length && Date.now() - ultimaAtividade > OCIOSO) break;
+    try {
+      await atenderPedidos();
+      Object.keys(pareando).forEach(function (id) {
+        var s = wa.sessions[id];
+        if (s && s.status === 'connected') { delete pareando[id]; ultimaAtividade = Date.now(); console.log('pareado com sucesso'); }
+        else if (!s || s.status === 'erro' || s.status === 'disconnected') delete pareando[id];
+        else if (Date.now() > pareando[id]) { wa.expirar(id); delete pareando[id]; }
+      });
+      await Promise.all(Object.keys(emUso).map(publicar));
+    } catch (e) { console.error('ciclo:', e.message); }
+    if (!varrendo && !Object.keys(pareando).length && Date.now() - ultimaAtividade > OCIOSO) break;
     await esperar(2000);
   }
   Object.keys(pareando).forEach(function (id) { wa.expirar(id); });
-  await publicar(Object.keys(ids));
-  wa.encerrarTudo();
+  await Promise.all(Object.keys(emUso).map(publicar));
+  Object.keys(wa.sessions).forEach(wa.encerrar);
   await esperar(2000);
 }
 
-main().then(function () { console.log('wa run-once: ok'); process.exit(0); })
-  .catch(function (e) { console.error('wa run-once: erro', e); process.exit(1); });
+main().then(function () { console.log('robô: ok'); process.exit(0); })
+  .catch(function (e) { console.error('robô: erro', e); process.exit(1); });
