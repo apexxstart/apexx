@@ -1277,9 +1277,6 @@
   .ax-av.foto { background: var(--zenite-2); }
   .ax-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ax-sonar { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; z-index: 1; }
-  .ax-sonar .seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(247,245,241,.08); }
-  .ax-sonar button { border: 0; background: transparent; color: rgba(247,245,241,.6); font: 600 11px Inter, sans-serif; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-  .ax-sonar button.on { background: #F7F5F1; color: #0E0E10; }
   .ax-busca { display: inline-flex; align-items: center; gap: 8px; }
   .ax-busca i { width: 8px; height: 8px; border-radius: 50%; background: #3DDC84; animation: axPing 1.2s ease-out infinite; }
   @keyframes axPing { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
@@ -1289,11 +1286,11 @@
   .ax-auto .ax-campo b { color: var(--papel); font-size: 14px; }
   .ax-auto .ax-filtros { margin: 0; }
   .ax-auto .ax-sel { margin: 0; width: auto; min-width: 84px; }
-  .ax-ticket .n { flex-shrink: 0; align-self: center; margin-right: 10px; font: 600 11px Inter, sans-serif; padding: 4px 8px; border-radius: 999px; background: rgba(247,245,241,.08); color: var(--grafite); white-space: nowrap; }
+  .ax-ticket .n { flex-shrink: 0; align-self: center; margin-right: 10px; font: 500 11px 'IBM Plex Sans', sans-serif; padding: 4px 8px; border-radius: 999px; background: rgba(247,245,241,.08); color: var(--grafite); white-space: nowrap; }
   .ax-ticket .n.top { background: rgba(61,220,132,.16); color: #3DDC84; }
-  .ax-enq-dia { font: 600 12px Inter, sans-serif; color: var(--pico); text-transform: capitalize; }
+  .ax-enq-dia { font: 500 11.5px 'IBM Plex Sans', sans-serif; color: var(--pico); text-transform: capitalize; }
   .ax-card.pulada { opacity: .5; }
-  @media (max-width: 600px) { .ax-sonar { position: relative; top: 0; right: 0; justify-content: flex-start; padding: 14px 18px 0; } .ax-hero { flex-direction: column; align-items: stretch; } }
+  @media (max-width: 600px) { .ax-sonar { position: relative; top: 0; bottom: auto; right: 0; margin: 14px 14px 0; justify-content: space-between; } .ax-cota { flex: 1; width: auto; } .ax-hero { flex-direction: column-reverse; align-items: stretch; } }
   .ax-tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 42px; padding: 4px; box-sizing: border-box; border-radius: 12px; background: var(--zenite-3); }
   .ax-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 4)); border-radius: 9px; background: var(--zenite); box-shadow: 0 1px 3px rgba(0,0,0,.14); transform: translateX(calc(var(--i) * 100%)); will-change: transform; }
   .ax-tabs button { position: relative; border: 0; background: none; color: var(--grafite); font-size: 13px; font-weight: 500; padding: 0 18px; cursor: pointer; white-space: nowrap; }
@@ -1426,7 +1423,7 @@
   .ax-leg i.x { background: repeating-linear-gradient(45deg, #E5484D 0 3px, transparent 3px 6px); }
   .ax-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
   .ax-mes span { font-size: 11px; color: var(--grafite); text-align: center; }
-  .ax-mes button { height: 36px; border: 0; border-radius: 9px; background: var(--zenite-2); color: var(--papel); font: 500 13px Inter, sans-serif; cursor: pointer; }
+  .ax-mes button { height: 36px; border: 0; border-radius: 9px; background: var(--zenite-2); color: var(--papel); font: 400 12.5px 'IBM Plex Sans', sans-serif; cursor: pointer; }
   .ax-mes button.hoje { box-shadow: inset 0 0 0 1.5px var(--pico); }
   .ax-mes button.x { background: repeating-linear-gradient(45deg, rgba(229,72,77,.28) 0 4px, rgba(229,72,77,.1) 4px 8px); color: #E5484D; text-decoration: line-through; }
   .ax-mes button:disabled { opacity: .3; cursor: default; }
@@ -1468,6 +1465,125 @@
   .ax-verif-l, .ax-verif-r { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .ax-verif .app-dialog-title { margin: 0; padding-right: 26px; }
   .ax-verif a { color: var(--pico); }
+  /* ---------- Achadinhos na escala tipográfica do Apexx (IBM Plex Sans 12-14px, Space Grotesk 500 nos números) ---------- */
+  .ax { gap: 14px; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 13px; }
+  .ax-pop, .ax-gaveta, .ax-verif { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+  .ax-bar { gap: 10px; }
+  .ax-cli { height: 36px; padding: 0 12px 0 5px; border-radius: 10px; font-size: 13px; font-weight: 500; gap: 9px; }
+  .ax-av { width: 26px; height: 26px; border-radius: 7px; font-size: 10.5px; font-weight: 600; }
+  .ax-tabs { height: 36px; padding: 3px; border-radius: 10px; }
+  .ax-ind { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 4)); border-radius: 7px; }
+  .ax-tabs button { font-size: 12.5px; padding: 0 14px; }
+  .ax-tabs button.on { font-weight: 500; }
+  .ax-par .ax-ind { width: calc((100% - 6px) / 2); }
+  .ax-btn { height: 34px; padding: 0 14px; border-radius: 8px; font-size: 12.5px; font-weight: 500; gap: 7px; }
+  .ax-btn.ico { width: 34px; }
+  .ax-btn.cta { background: linear-gradient(135deg, #F2C873, var(--pico)); border-color: transparent; color: #241804; box-shadow: 0 2px 10px rgba(227,168,59,.2); }
+  .ax-btn.cta:hover { filter: brightness(1.06); }
+  .ax-status { height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12px; gap: 7px; }
+  .ax-status .led { width: 7px; height: 7px; }
+  .ax-hero { min-height: 148px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(165deg, #121215, #0B0B0D); }
+  .ax-nums { gap: 4px; padding: 14px; }
+  .ax-num { padding: 10px 18px 10px 14px; border-radius: 10px; min-width: 104px; }
+  .ax-num b { font: 500 28px/1 'Space Grotesk', sans-serif; letter-spacing: -.02em; margin-bottom: 6px; }
+  .ax-num span { font-size: 11.5px; letter-spacing: .01em; }
+  .ax-num.on { background: rgba(247,245,241,.07); }
+  .ax-sonar { top: auto; bottom: 14px; right: 14px; gap: 14px; align-items: center; flex-wrap: nowrap; padding: 10px 14px 6px 10px; border-radius: 12px; background: rgba(11,11,13,.82); border: 1px solid rgba(247,245,241,.08); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .ax-ritmo { display: flex; padding: 3px; border-radius: 999px; background: rgba(247,245,241,.07); }
+  .ax-ritmo button { border: 0; background: transparent; cursor: pointer; width: 30px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 999px; color: rgba(247,245,241,.45); }
+  .ax-ritmo button:hover { color: #F7F5F1; }
+  .ax-ritmo button.on { background: rgba(61,220,132,.16); color: #3DDC84; }
+  .ax-cota { display: flex; flex-direction: column; gap: 8px; width: 184px; cursor: pointer; }
+  .ax-cota .t { font-size: 11px; color: rgba(247,245,241,.55); }
+  .ax-cota .t b { font: 500 13px 'Space Grotesk', sans-serif; color: #3DDC84; margin-right: 2px; }
+  .ax-cota .trilho { position: relative; height: 4px; border-radius: 4px; background: rgba(247,245,241,.07); margin: 0 10px 14px 4px; }
+  .ax-cota .trilho .res { position: absolute; inset: 0; border-radius: inherit; background: rgba(247,245,241,.2); transform-origin: 0 50%; transition: transform .3s ease; }
+  .ax-cota .trilho i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #2FB872, #3DDC84); transform-origin: 0 50%; transition: transform .5s cubic-bezier(.16,1,.3,1); will-change: transform; box-shadow: 0 0 10px rgba(61,220,132,.45); }
+  .ax-cota .trilho em { position: absolute; top: 9px; transform: translateX(-50%); font: 500 9.5px 'IBM Plex Sans', sans-serif; font-style: normal; color: rgba(247,245,241,.35); }
+  .ax-cota .trilho em.on { color: #F7F5F1; }
+  .ax-cota .trilho em::before { content: ''; position: absolute; left: 50%; top: -11px; width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: rgba(247,245,241,.25); }
+  .ax-cota input { position: absolute; left: calc(25% - 7px); top: -8px; width: calc(75% + 14px); height: 20px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+  .ax-cota input::-webkit-slider-runnable-track { height: 20px; background: transparent; }
+  .ax-cota input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; background: #F7F5F1; box-shadow: 0 0 0 4px rgba(247,245,241,.12), 0 2px 6px rgba(0,0,0,.4); }
+  .ax-cota input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #F7F5F1; box-shadow: 0 0 0 4px rgba(247,245,241,.12); }
+  .ax-cota input::-moz-range-track { background: transparent; }
+  .ax-filtros { gap: 5px; }
+  .ax-chip { height: 28px; padding: 0 11px; border-radius: 999px; font-size: 12px; font-weight: 400; gap: 6px; }
+  .ax-chip i { width: 6px; height: 6px; }
+  .ax-chip.on { font-weight: 500; }
+  .ax-sel { height: 28px; border-radius: 8px; font-size: 12px; padding: 0 10px; }
+  .ax-grid { grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 12px; }
+  .ax-card { border-radius: 12px; contain-intrinsic-size: 214px 290px; }
+  .ax-card:hover { transform: translateY(-2px); }
+  .ax-foto { height: 116px; padding: 10px; }
+  .ax-tag { font-size: 10.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; gap: 5px; }
+  .ax-tag i { width: 6px; height: 6px; }
+  .ax-txt { padding: 12px; gap: 4px; }
+  .ax-tit { font-size: 13px; font-weight: 500; line-height: 1.4; }
+  .ax-h { font-size: 14px; }
+  .ax-preco { font: 500 17px/1.25 'Space Grotesk', sans-serif; }
+  .ax-meta { font-size: 11.5px; }
+  .ax-cup { font-size: 11px; font-weight: 500; }
+  .ax-pe { gap: 5px; padding-top: 8px; }
+  .ax-pe .ax-btn { height: 30px; border-radius: 7px; font-size: 12px; padding: 0 10px; } .ax-pe .ax-btn.ico { width: 30px; }
+  .ax-vazio { min-height: 150px; border-radius: 12px; gap: 12px; font-size: 13px; border: 1px dashed var(--line); background: transparent; }
+  .ax-ticket { border-radius: 12px; border: 1px solid var(--line); }
+  .ax-ticket > label { padding: 12px 13px; gap: 4px; }
+  .ax-ticket .cod { font: 600 14.5px 'IBM Plex Mono', monospace; letter-spacing: .02em; }
+  .ax-ticket .pe { border-left-width: 1px; padding: 9px; }
+  .ax-ticket input { width: 16px; height: 16px; }
+  .ax-ticket .n { font-size: 10.5px; padding: 3px 7px; }
+  .ax-ops { gap: 5px; margin: 4px 0; }
+  .ax-ops div { font-size: 12.5px; padding: 7px 10px; border-radius: 7px; }
+  .ax-enq-dia { font-size: 11px; letter-spacing: .02em; }
+  .ax-con { gap: 14px; }
+  .ax-par { border-radius: 14px; padding: 18px; gap: 14px; border: 1px solid var(--line); background: linear-gradient(165deg, #121215, #0B0B0D); }
+  .ax-qr { border-radius: 12px; width: min(100%, 236px); }
+  .ax-tel { height: 42px; border-radius: 8px; font-size: 14px; }
+  .ax-cod { font-size: 24px; padding: 10px 0; }
+  .ax-par small { font-size: 11.5px; }
+  .ax-on { font: 500 17px/1.2 'Space Grotesk', sans-serif; gap: 10px; }
+  .ax-on i { width: 9px; height: 9px; box-shadow: 0 0 0 4px rgba(95,201,127,.18); }
+  .ax-grupos { gap: 8px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .ax-grupo { border-radius: 12px; padding: 12px 13px; gap: 8px; }
+  .ax-painel { padding: 16px 18px; gap: 16px; }
+  .ax-sw { width: 34px; height: 20px; }
+  .ax-sw span { border-radius: 10px; } .ax-sw span::after { width: 14px; height: 14px; }
+  .ax-sw input:checked + span::after { transform: translateX(14px); }
+  .ax-campo { gap: 8px; font-size: 12px; font-weight: 500; color: var(--grafite); }
+  .ax-campo output { font: 500 16px 'Space Grotesk', sans-serif; }
+  .ax-campo input[type="number"], .ax-campo select { height: 34px; border-radius: 8px; font-size: 13px; }
+  .ax-gaveta h3 { font: 500 17px 'Space Grotesk', sans-serif; }
+  .ax-pop { border-radius: 12px; }
+  .ax-pop input { height: 34px; border-radius: 8px; font-size: 13px; }
+  .ax-pop .lst button { font-size: 13px; padding: 7px 8px; border-radius: 8px; }
+  .ax-aviso { padding: 8px 8px 8px 14px; border-radius: 12px; font-size: 12.5px; border: 1px solid var(--line); background: transparent; }
+  .ax-aviso b { font-weight: 500; }
+  .ax-env { gap: 14px; }
+  .ax-horas { gap: 6px; }
+  .ax-horas div { padding: 8px 12px; border-radius: 8px; font-size: 12.5px; color: var(--grafite); }
+  .ax-horas b { font: 500 13px 'IBM Plex Mono', monospace; }
+  .ax-add input { height: 34px; border-radius: 8px; font-size: 13px; padding: 0 12px; }
+  .ax-col .ax-add { height: 34px; }
+  .ax-conta span { font-size: 12px; padding: 5px 10px; }
+  .ax-conta b { font-weight: 500; }
+  .ax-col-h small { font-size: 11.5px; }
+  .ax-fonte-h { font-size: 10px; font-weight: 500; letter-spacing: .06em; }
+  .ax-grade b { font-weight: 500; }
+  .ax-grade i { height: 20px; border-radius: 4px; }
+  .ax-mes button { height: 32px; border-radius: 7px; }
+  .ax-mes-h { font-weight: 500; font-size: 13px; }
+  .ax-kpi { border-radius: 14px; padding: 15px 16px; font-size: 12px; gap: 6px; border: 1px solid var(--line); background: linear-gradient(160deg, var(--zenite-2), var(--zenite-3)); }
+  .ax-kpi b { font: 500 25px/1 'Space Grotesk', sans-serif; letter-spacing: -.01em; }
+  .ax-sub { font-size: 12px; font-weight: 500; margin: 0 0 8px; }
+  .ax-area { border-radius: 10px; font-size: 13px; min-height: 140px; }
+  .ax-zap { border-radius: 14px; }
+  .ax-bolha .tx, .ax-bolha textarea { font-size: 13px; }
+  .ax-barra b { font: 500 13px 'Space Grotesk', sans-serif; }
+  .ax-grupo.ax-auto { padding: 12px 16px; gap: 10px 18px; }
+  .ax-auto .ax-campo { font-size: 12px; font-weight: 400; }
+  .ax-auto .ax-campo b { font-size: 13px; font-weight: 500; color: var(--papel); }
+  @media (max-width: 600px) { .ax-num { min-width: 0; flex: 1 1 40%; } .ax-num b { font-size: 24px; } .ax-sonar { position: relative; inset: auto; margin: 0 12px 12px; padding: 10px 12px 6px 10px; } .ax-cota { flex: 1; width: auto; min-width: 0; } .ax-hero { flex-direction: column-reverse; align-items: stretch; } }
   .ax-verif .ax-chip input { display: none; }
   @media (max-width: 760px) { .app-dialog.ax-verif { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; } .ax-min, .ax-pers { grid-template-columns: minmax(0, 1fr); } .ax-pers > * { min-width: 0; } }
   @media (max-width: 600px) { .ax-bar > .ax-tabs { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; gap: 4px; } .ax-bar > .ax-tabs .ax-ind { display: none; } .ax-bar > .ax-tabs button { height: 34px; border-radius: 9px; } .ax-bar > .ax-tabs button.on { background: var(--zenite); box-shadow: 0 1px 3px rgba(0,0,0,.14); } }
@@ -3879,10 +3995,10 @@
       var barra = '<div class="ax-bar"><div class="ax-tit" style="font-size:18px;">Mineração central</div><div class="ax-acts"><span class="ax-status' + (conectado ? ' lig' : '') + '"><span class="led"></span>' + (conectado ? 'WhatsApp da Apexx conectado' : 'WhatsApp da Apexx desconectado') + '</span>' +
         '<button type="button" class="ax-btn cta" data-admminbuscar="1"' + (admMin.buscando ? ' disabled' : '') + '>' + (admMin.buscando ? '<span class="ax-gira" style="display:flex;">' + svgIc(AX_IC.gira, 15) + '</span>Minerando' : svgIc(AX_IC.busca, 15) + 'Minerar agora') + '</button></div></div>';
       var kpis = '<div class="ax-kpis">' + [[ativas.length, 'Fontes ativas'], [(est.ofertas || []).length, 'Ofertas no estoque'], [(est.cupons || []).length, 'Cupons (24h)'], [est.geradoEm ? achHora(est.geradoEm) : '—', 'Última mineração']].map(function(k) { return '<div class="ax-kpi"><b>' + k[0] + '</b>' + k[1] + '</div>'; }).join('') + '</div>';
-      var con = '<div class="ax-par">' + (conectado ? '<div class="ax-on"><i></i>Conectado</div>' + (wa.numero ? '<div style="font:500 16px \'IBM Plex Mono\',monospace;">+' + esc(wa.numero) + '</div>' : '') +
+      var con = '<div class="ax-par">' + (conectado ? '<div class="ax-on"><i></i>Conectado</div>' + (wa.numero ? '<div style="font:500 14px \'IBM Plex Mono\',monospace;opacity:.8;">+' + esc(wa.numero) + '</div>' : '') +
         '<button type="button" class="ax-btn cta full" data-admminatualizar="1">' + svgIc(AX_IC.troca, 14) + 'Atualizar lista</button><button type="button" class="ax-btn full" style="background:transparent;color:#F7F5F1;border-color:rgba(247,245,241,.25);" data-admminsair="1">Desconectar</button>' : axPareamento(admMin, 'waLive')) + '</div>';
       var num = function(id, rot, v, ph) { return '<label class="ax-campo"><span class="ax-linha">' + rot + '<input type="number" id="' + id + '" value="' + (v || '') + '" placeholder="' + ph + '" min="0" style="flex:none;width:110px;"></span></label>'; };
-      var regras = '<div class="ax-grupo ax-painel"><div class="ax-tit" style="font-size:16px;">Regras da mineração</div>' +
+      var regras = '<div class="ax-grupo ax-painel"><div class="ax-tit ax-h">Regras da mineração</div>' +
         '<label class="ax-campo"><span class="ax-linha">Desconto mínimo<output id="axDescOut">' + (r.descontoMin || 0) + '%</output></span><input type="range" id="admMinDesc" min="0" max="90" value="' + (r.descontoMin || 0) + '"></label>' +
         num('admMinPrecoMin', 'Preço mínimo (R$)', r.precoMin, 'sem mínimo') + num('admMinPrecoMax', 'Preço máximo (R$)', r.precoMax, 'sem máximo') +
         '<div class="ax-campo"><div class="ax-linha">Ofertas por mineração<div class="ax-linha"><button type="button" class="ax-btn ico" data-admminqtd="-10" aria-label="Menos">−</button><output>' + (r.quantidade || 60) + '</output><button type="button" class="ax-btn ico" data-admminqtd="10" aria-label="Mais">+</button></div></div></div>' +
@@ -5976,7 +6092,7 @@
     function achHora(t) { return new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
     function achEstoqueCardHtml(o, todos) {
       return '<article class="ax-card" style="--loja:' + achLojaCor(o.loja) + ';">' + axFoto({ categoria: o.categoria }, o.desconto ? '<span class="ax-tag off">-' + o.desconto + '%</span>' : '') + '<div class="ax-txt"><div class="ax-tit">' + esc(o.titulo) + '</div>' +
-        '<div class="ax-preco">' + esc(o.precoTxt) + '<small style="font:500 12px Inter,sans-serif;color:var(--grafite);margin-left:6px;">no canal</small></div>' + (o.cupom ? '<div class="ax-cup">' + esc(o.cupom) + '</div>' : '') +
+        '<div class="ax-preco">' + esc(o.precoTxt) + '<small style="font-size:11px;font-weight:400;color:var(--grafite);margin-left:6px;">no canal</small></div>' + (o.cupom ? '<div class="ax-cup">' + esc(o.cupom) + '</div>' : '') +
         '<div class="ax-meta">' + esc([o.loja, o.fonte, achHaQuanto(o.quando || achCentral.estoque.geradoEm)].filter(Boolean).join(' · ')) + (todos ? ' · ' + o.cands.length + (o.cands.length > 1 ? ' clientes' : ' cliente') : '') + '</div>' +
         '<div class="ax-pe"><button type="button" class="ax-btn cta" data-axverif="' + esc(o.id) + '">Verificar</button>' +
         '<button type="button" class="ax-btn ico" data-axdesc="' + esc(o.id) + '" title="Descartar" aria-label="Descartar">' + svgIc(AX_IC.lixo, 14) + '</button></div></div></article>';
@@ -5984,7 +6100,7 @@
     function achItemCardHtml(it, quando, dono) {
       var tipo = { cupom: 'Cupom', enquete: 'Enquete' }[it.tipo];
       var st = it.st === 'enviado' ? ['ok', 'Enviada ' + new Date(it.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + achHora(it.em)] :
-        it.st === 'erro' ? ['bad', it.erro || 'Não saiu'] : it.st === 'enviando' ? ['', 'Enviando agora'] : ['', quando && quando - Date.now() > 60000 ? 'Sai às ' + achHora(quando) : 'Sai em instantes'];
+        it.st === 'erro' ? ['bad', it.erro || 'Não saiu'] : it.st === 'enviando' ? ['', 'Enviando agora'] : ['', quando === 0 || (quando === undefined && it.st === 'fila' && cl.achSubTab === 'fila') ? 'Fora do calendário' : quando && quando - Date.now() > 60000 ? (achHojeBr(quando) === achHojeBr() ? 'Sai às ' : new Date(quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ') + achHora(quando) : 'Sai em instantes'];
       return '<article class="ax-card" style="--loja:' + achLojaCor(it.loja) + ';">' + axFoto({ categoria: tipo || it.categoria || 'Oferta' }) + '<div class="ax-txt"><div class="ax-tit">' + esc(it.titulo || tipo || 'Oferta') + '</div>' +
         (it.preco ? '<div class="ax-preco">' + esc(it.preco) + '</div>' : '') +
         '<div class="ax-meta ' + st[0] + '" title="' + esc(st[1]) + '">' + esc(st[1]) + (dono ? ' · ' + esc(dono.nome) : '') + '</div>' +
@@ -6004,7 +6120,7 @@
       var ult = deles.filter(function(it) { return it.st === 'enviado'; }).reduce(function(m, it) { return Math.max(m, it.em || 0); }, 0);
       var prox = c.pausado ? [] : achPrevisoes(c, ult, 6);
       return '<div class="ax-env"><div class="ax-grupo ax-painel">' +
-        '<div class="ax-linha"><div><div class="ax-tit" style="font-size:16px;">Envio automático</div><div class="ax-meta' + (c.pausado ? '' : ' ok') + '">' + (c.pausado ? 'Pausado: nada sai da fila' : 'Ligado') + '</div></div><label class="ax-sw"><input type="checkbox" data-axenvligado="1" aria-label="Envio automático"' + (c.pausado ? '' : ' checked') + '><span></span></label></div>' +
+        '<div class="ax-linha"><div><div class="ax-tit ax-h">Envio automático</div><div class="ax-meta' + (c.pausado ? '' : ' ok') + '">' + (c.pausado ? 'Pausado: nada sai da fila' : 'Ligado') + '</div></div><label class="ax-sw"><input type="checkbox" data-axenvligado="1" aria-label="Envio automático"' + (c.pausado ? '' : ' checked') + '><span></span></label></div>' +
         '<div class="ax-campo">Uma oferta a cada<div class="ax-filtros">' + [10, 15, 20, 30, 45, 60, 90, 120].map(function(m) { return '<button type="button" class="ax-chip' + ((c.intervaloMin || 30) === m ? ' on' : '') + '" data-axenviv="' + m + '">' + axIntervaloEnvioTxt(m) + '</button>'; }).join('') + '</div></div>' +
         '<div class="ax-campo">Horário de envio<div class="ax-meta" style="white-space:normal;">' + esc(achJanelaTxt(c)) + '</div></div>' +
         '<div class="ax-campo">Nicho das ofertas' + chips(ACH_CATEGORIAS_NOMES, c.categorias, 'axenvcat') + '</div>' +
@@ -6029,7 +6145,7 @@
         var ymd = ano + '-' + String(mes + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0'), off = (c.datasOff || []).indexOf(ymd) >= 0;
         dias += '<button type="button" data-axdia="' + ymd + '" class="' + (off ? 'x' : '') + (ymd === hoje ? ' hoje' : '') + '"' + (ymd < hoje ? ' disabled' : '') + ' aria-pressed="' + off + '" title="' + (off ? 'Travado: clique para liberar' : 'Clique para travar este dia') + '">' + dia + '</button>';
       }
-      return '<section class="ax-grupo ax-painel"><div class="ax-linha" style="flex-wrap:wrap;"><div><div class="ax-tit" style="font-size:16px;">Calendário de envio</div><div class="ax-meta" style="white-space:normal;">Arraste na grade · clique no dia para travar</div></div>' +
+      return '<section class="ax-grupo ax-painel"><div class="ax-linha" style="flex-wrap:wrap;"><div><div class="ax-tit ax-h">Calendário de envio</div><div class="ax-meta" style="white-space:normal;">Arraste na grade · clique no dia para travar</div></div>' +
         '<div class="ax-filtros" style="margin:0;">' + [['24h', '24h todo dia'], ['comercial', '8h às 22h'], ['uteis', 'Só dias úteis'], ['nada', 'Desligar tudo']].map(function(p) { return '<button type="button" class="ax-chip" data-axgrade="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
         '<div class="ax-cal"><div class="ax-bloco"><div class="ax-grade" id="axGrade">' + cab + linhas + '</div><div class="ax-leg"><span><i class="on"></i>Envia</span><span><i></i>Não envia</span><span><i class="x"></i>Dia travado</span></div></div>' +
         '<div class="ax-bloco"><div class="ax-mes-h"><button type="button" class="ax-btn ico" data-axmes="-1" aria-label="Mês anterior"' + ((cl.achCalMes || 0) <= 0 ? ' disabled' : '') + '>‹</button>' + (function(t) { return t.charAt(0).toUpperCase() + t.slice(1); })(base.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })) + '<button type="button" class="ax-btn ico" data-axmes="1" aria-label="Próximo mês"' + ((cl.achCalMes || 0) >= 11 ? ' disabled' : '') + '>›</button></div><div class="ax-mes">' + dias + '</div></div></div></section>';
@@ -6192,7 +6308,9 @@
     }
     // Sonar: o estoque minerado entra na lista "Para verificar" aos poucos (1 a 1 ou 10 a 10) até
     // a cota, e cada oferta achada vira um ponto verde que pulsa no radar.
-    var axSonar = { mapa: {}, atual: null, timer: 0 };
+    var axSonar = { mapa: {}, atual: null, timer: 0, chave: '' };
+    var AX_COTAS = [10, 20, 40, 0]; // 0 = tudo
+    function axSonarAlvo(a) { var tot = a.m.n + a.faltam.length; return a.cota ? Math.min(a.cota, tot) : tot; }
     function axSonarPreparar(e, cliente, todos, est, lista, sub) {
       var pref = todos ? { ritmo: 10, cota: 0 } : (cliente.achSonar = cliente.achSonar || { ritmo: 1, cota: 0 });
       var chave = e.id + '|' + (todos ? '*' : cliente.id) + '|' + ((est && est.geradoEm) || 0);
@@ -6200,34 +6318,48 @@
       var visiveis = lista.filter(function(o) { return m.vistos[o.id]; });
       var cabe = pref.cota ? Math.max(0, pref.cota - m.n) : Infinity;
       var faltam = lista.filter(function(o) { return !m.vistos[o.id]; }).slice(0, cabe);
-      axSonar.atual = { chave: chave, m: m, faltam: faltam, ritmo: pref.ritmo, todos: todos, sub: sub };
-      clearTimeout(axSonar.timer); if (faltam.length) axSonar.timer = setTimeout(axSonarPasso, m.n ? 900 : 1600);
-      var seg = function(attr, ops, atual) { return '<div class="seg">' + ops.map(function(o) { return '<button type="button" class="' + (o[0] === atual ? 'on' : '') + '" data-' + attr + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+      var a = axSonar.atual = { chave: chave, m: m, faltam: faltam, ritmo: pref.ritmo, cota: pref.cota, todos: todos, sub: sub };
+      // Redesenhar a tela (atualização a cada 20s) não reinicia a contagem: o sonar segue no mesmo passo.
+      if (axSonar.chave !== chave || !axSonar.timer) { clearTimeout(axSonar.timer); axSonar.timer = 0; axSonar.chave = chave; if (faltam.length) axSonar.timer = setTimeout(axSonarPasso, m.n ? 700 : 1400); }
+      var alvo = axSonarAlvo(a), pct = alvo ? Math.min(1, m.n / alvo) : 0, ic = function(d) { return '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">' + d + '</svg>'; };
+      var nivel = Math.max(0, AX_COTAS.indexOf(pref.cota));
       return {
         visiveis: visiveis, faltam: faltam.length, cotaCheia: !!pref.cota && m.n >= pref.cota,
         pontos: visiveis.slice(0, 60).map(function(o) { return { nasce: m.nasc[o.id] || 0 }; }),
-        controles: todos ? '' : '<div class="ax-sonar">' + seg('axsonritmo', [[1, '1 a 1'], [10, '10 a 10']], pref.ritmo) + seg('axsoncota', [[10, '10'], [20, '20'], [40, '40'], [0, 'Tudo']], pref.cota) + '</div>'
+        controles: todos ? '' : '<div class="ax-sonar">' +
+          '<div class="ax-ritmo" role="group" aria-label="Ritmo do radar"><button type="button" class="' + (pref.ritmo === 1 ? 'on' : '') + '" data-axsonritmo="1" title="Uma oferta por vez" aria-label="Uma oferta por vez">' + ic('<circle cx="8" cy="8" r="3"/>') + '</button>' +
+          '<button type="button" class="' + (pref.ritmo === 10 ? 'on' : '') + '" data-axsonritmo="10" title="Dez ofertas por vez" aria-label="Dez ofertas por vez">' + ic('<circle cx="3.5" cy="3.5" r="1.7"/><circle cx="8" cy="3.5" r="1.7"/><circle cx="12.5" cy="3.5" r="1.7"/><circle cx="3.5" cy="8" r="1.7"/><circle cx="8" cy="8" r="1.7"/><circle cx="12.5" cy="8" r="1.7"/><circle cx="3.5" cy="12.5" r="1.7"/><circle cx="8" cy="12.5" r="1.7"/><circle cx="12.5" cy="12.5" r="1.7"/>') + '</button></div>' +
+          '<label class="ax-cota" title="Arraste para escolher quantas ofertas o radar entrega"><span class="t"><b id="axSonN">' + m.n + '</b><span id="axSonAlvo"> de ' + alvo + ' achadas</span></span>' +
+          '<span class="trilho"><span class="res" style="transform:scaleX(' + ((nivel + 1) / 4) + ');"></span><i id="axSonFill" style="transform:scaleX(' + (pct * (nivel + 1) / 4).toFixed(3) + ');" data-res="' + ((nivel + 1) / 4) + '"></i>' + AX_COTAS.map(function(c, k) { return '<em style="left:' + ((k + 1) / 4 * 100) + '%;"' + (k === nivel ? ' class="on"' : '') + '>' + (c || 'Tudo') + '</em>'; }).join('') +
+          '<input type="range" min="0" max="3" step="1" value="' + nivel + '" data-axsoncota="1" aria-label="Cota de ofertas"></span></label></div>'
       };
     }
     function axSonarPasso() {
+      axSonar.timer = 0;
       var a = axSonar.atual, hero = document.querySelector('#clMain .ax-hero');
-      if (!a || !hero || cl.view !== 'achadinhos' || cl.achTab !== 'ofertas') return;
+      if (!a || !hero || cl.view !== 'achadinhos' || cl.achTab !== 'ofertas' || a.chave !== axSonar.chave) return;
       if (document.hidden || document.getElementById('appDialogOv')) { axSonar.timer = setTimeout(axSonarPasso, 1500); return; }
       var lote = a.faltam.splice(0, a.ritmo), agora = performance.now();
-      var grid = a.sub === 'verificar' ? document.querySelector('#clMain .ax-grid') : null;
-      if (grid && grid.querySelector('.ax-vazio')) grid.innerHTML = '';
-      lote.forEach(function(o, i) {
-        a.m.vistos[o.id] = 1; a.m.nasc[o.id] = agora + i * 90; a.m.n++;
-        axRadarEstado.itens.push({ nasce: agora + i * 90 });
-        if (grid && grid.children.length < (cl.achLimite || AX_PAGINA)) {
-          grid.insertAdjacentHTML('beforeend', achEstoqueCardHtml(o, a.todos));
-          grid.lastElementChild.animate([{ opacity: 0, transform: 'translate3d(0,14px,0) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 60, easing: AX_MOLA, fill: 'backwards' });
+      var grid = a.sub === 'verificar' ? document.querySelector('#clMain .ax-grid') : null, limite = cl.achLimite || AX_PAGINA;
+      lote.forEach(function(o, i) { a.m.vistos[o.id] = 1; a.m.nasc[o.id] = agora + i * 120; a.m.n++; axRadarEstado.itens.push({ nasce: agora + i * 120 }); });
+      // Escreve no DOM num único quadro: um só cálculo de layout por lote.
+      requestAnimationFrame(function() {
+        if (grid && grid.isConnected) {
+          if (grid.querySelector('.ax-vazio')) grid.textContent = '';
+          var html = lote.filter(function(o, i) { return grid.children.length + i < limite; }).map(function(o) { return achEstoqueCardHtml(o, a.todos); }).join('');
+          if (html) {
+            var antes = grid.children.length;
+            grid.insertAdjacentHTML('beforeend', html);
+            for (var k = antes; k < grid.children.length; k++) grid.children[k].animate([{ opacity: 0, transform: 'translate3d(0,10px,0)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: (k - antes) * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+          }
         }
+        var b = document.querySelector('#clMain [data-achsubtab="verificar"] b'); if (b) b.textContent = +b.textContent + lote.length;
+        var n = document.getElementById('axSonN'), f = document.getElementById('axSonFill'), alvo = axSonarAlvo(a);
+        if (n) n.textContent = a.m.n;
+        if (f) f.style.transform = 'scaleX(' + ((alvo ? Math.min(1, a.m.n / alvo) : 0) * (+f.getAttribute('data-res') || 1)).toFixed(3) + ')';
       });
-      var b = document.querySelector('#clMain [data-achsubtab="verificar"] b'); if (b) b.textContent = +b.textContent + lote.length;
       axRadarRetomar();
-      if (a.faltam.length) axSonar.timer = setTimeout(axSonarPasso, a.ritmo > 1 ? 3800 : 1300);
-      else if (grid && !grid.children.length) renderClient();
+      if (a.faltam.length) axSonar.timer = setTimeout(axSonarPasso, a.ritmo > 1 ? 2600 : 900);
     }
     var axRadarEstado = { itens: [], ligado: true, ang: 0, quadro: 0, cv: null, visivel: true, pts: null };
     function axRadarLigar() {
@@ -6237,8 +6369,8 @@
       var dpr = Math.min(1.5, window.devicePixelRatio || 1), cx = cv.getContext('2d'), W, H, R, X, Y;
       var medir = function() { var r = cv.parentNode.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); R = Math.max(H * 1.05, W * .26); X = W - Math.min(R * .8, W * .3); Y = H * .62; };
       medir();
-      if (!st.pts) st.pts = Array.from({ length: 70 }, function() { return { a: Math.random() * 6.283, d: .12 + Math.random() * .88, v: .00004 + Math.random() * .0001, s: .6 + Math.random() * 1.1 }; });
-      var antes = 0, ultimaTela = cv;
+      if (!st.pts) st.pts = Array.from({ length: 36 }, function() { return { a: Math.random() * 6.283, d: .12 + Math.random() * .88, v: .00004 + Math.random() * .0001, s: .6 + Math.random() * 1.1 }; });
+      var antes = 0, ultimaTela = cv, aneis = null, cone = null;
       var io = new IntersectionObserver(function(es) { st.visivel = es[0].isIntersecting; if (st.visivel) pedir(); }), ro = new ResizeObserver(function() { medir(); desenhar(0); });
       io.observe(cv); ro.observe(cv.parentNode);
       function pedir() { if (!st.quadro && st.cv === ultimaTela) st.quadro = requestAnimationFrame(passo); }
@@ -6253,11 +6385,17 @@
         if (st.ligado) st.ang = (st.ang + dt * .0007) % 6.283;
         cx.clearRect(0, 0, W, H);
         cx.lineWidth = 1;
-        for (var k = 1; k <= 4; k++) { cx.strokeStyle = 'rgba(227,168,59,' + (.26 - k * .045) + ')'; cx.beginPath(); cx.arc(X, Y, R * k / 4, 0, 6.283); cx.stroke(); }
-        if (st.ligado && cx.createConicGradient) {
-          var g = cx.createConicGradient(st.ang, X, Y); g.addColorStop(0, 'rgba(227,168,59,0)'); g.addColorStop(.8, 'rgba(227,168,59,0)'); g.addColorStop(1, 'rgba(227,168,59,.34)');
-          cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R, 0, 6.283); cx.fill();
-          cx.strokeStyle = 'rgba(255,214,140,.85)'; cx.beginPath(); cx.moveTo(X, Y); cx.lineTo(X + Math.cos(st.ang) * R, Y + Math.sin(st.ang) * R); cx.stroke();
+        if (!aneis || aneis.r !== R) {
+          aneis = document.createElement('canvas'); aneis.r = R; aneis.width = aneis.height = Math.ceil(R * 2 + 4) * dpr;
+          var ax = aneis.getContext('2d'); ax.scale(dpr, dpr);
+          for (var k = 1; k <= 4; k++) { ax.strokeStyle = 'rgba(227,168,59,' + (.24 - k * .042) + ')'; ax.beginPath(); ax.arc(R + 2, R + 2, R * k / 4, 0, 6.283); ax.stroke(); }
+          cone = cx.createConicGradient ? cx.createConicGradient(0, 0, 0) : null;
+          if (cone) { cone.addColorStop(0, 'rgba(227,168,59,0)'); cone.addColorStop(.8, 'rgba(227,168,59,0)'); cone.addColorStop(1, 'rgba(227,168,59,.3)'); }
+        }
+        cx.drawImage(aneis, X - R - 2, Y - R - 2, R * 2 + 4, R * 2 + 4);
+        if (st.ligado && cone) {
+          cx.save(); cx.translate(X, Y); cx.rotate(st.ang); cx.fillStyle = cone; cx.beginPath(); cx.arc(0, 0, R, 0, 6.283); cx.fill();
+          cx.strokeStyle = 'rgba(255,214,140,.8)'; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(R, 0); cx.stroke(); cx.restore();
         }
         st.pts.forEach(function(p) {
           if (st.ligado) p.a += p.v * dt;
@@ -6322,7 +6460,7 @@
       waConferirCliente(cliente);
       var grupos = cliente.whatsappGrupos = cliente.whatsappGrupos || [], dest = (cliente.achCfg && cliente.achCfg.destinos) || [];
       var lado = cliente.achWaConectado ?
-        '<div class="ax-on"><i></i>Conectado</div>' + (cliente.achWaNumero ? '<div style="font:500 16px \'IBM Plex Mono\',monospace;">+' + esc(cliente.achWaNumero) + '</div>' : '') +
+        '<div class="ax-on"><i></i>Conectado</div>' + (cliente.achWaNumero ? '<div style="font:500 14px \'IBM Plex Mono\',monospace;opacity:.8;">+' + esc(cliente.achWaNumero) + '</div>' : '') +
         '<button type="button" class="ax-btn cta full" data-achdestatualizar="1">' + svgIc(AX_IC.troca, 14) + 'Atualizar grupos</button><button type="button" class="ax-btn full" style="background:transparent;color:#F7F5F1;border-color:rgba(247,245,241,.25);" data-achwadesconectar="1">Desconectar</button>' : axPareamento();
       var direita = grupos.length ? '<div class="ax-grupos">' + grupos.map(function(g) {
         var canal = g.tipo === 'canal';
@@ -10076,6 +10214,13 @@
         return;
       }
       if (ev.target.id === 'axCatProd') { cl.achCatProdFiltro = ev.target.value; renderClient(); return; }
+      if (ev.target.hasAttribute && ev.target.hasAttribute('data-axsoncota')) {
+        var cliCo = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliCo) return;
+        cliCo.achSonar = cliCo.achSonar || { ritmo: 1, cota: 0 };
+        cliCo.achSonar.cota = AX_COTAS[+ev.target.value] || 0; axSonar.chave = '';
+        persist(); renderClient();
+        return;
+      }
       if (ev.target.closest('[data-axcupauto],[data-axenqauto],[data-axenqhora]')) {
         var cliAc = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliAc) return;
         var cfgAc = achEnvioCfg(cliAc);
@@ -10685,11 +10830,11 @@
         return;
       }
       if (ev.target.closest('[data-axcupnovo]')) { openForm('cupomAch'); return; }
-      var axSon = ev.target.closest('[data-axsonritmo],[data-axsoncota]');
+      var axSon = ev.target.closest('[data-axsonritmo]');
       if (axSon) {
         var cliSo = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliSo) return;
         cliSo.achSonar = cliSo.achSonar || { ritmo: 1, cota: 0 };
-        if (axSon.hasAttribute('data-axsonritmo')) cliSo.achSonar.ritmo = +axSon.getAttribute('data-axsonritmo'); else cliSo.achSonar.cota = +axSon.getAttribute('data-axsoncota');
+        cliSo.achSonar.ritmo = +axSon.getAttribute('data-axsonritmo'); axSonar.chave = '';
         persist(); renderClient();
         return;
       }
@@ -13646,10 +13791,10 @@
         var num = function(n, t) { return '<div class="ax-num fixo"><b>' + n + '</b><span>' + t + '</span></div>'; };
         axRadarEstado.itens = ofertas.slice(0, 40).map(function() { return { nasce: 0 }; }); axRadarEstado.ligado = true;
         var lv = waLiveState(ex, 'achWaLive'), pareando = !c.achWaConectado && (lv.status !== 'idle' || ex.achQrAberto);
-        var conexao = c.achWaConectado ? '' : pareando ? '<section class="ax-con"><div class="ax-par">' + axPareamento(ex, 'achWaLive') + '</div><div class="ax-grupo ax-painel"><div class="ax-tit" style="font-size:16px;">Conecte o WhatsApp que envia as ofertas</div><div class="ax-meta" style="white-space:normal;">Celular → Aparelhos conectados → ler o QR.</div></div></section>' :
+        var conexao = c.achWaConectado ? '' : pareando ? '<section class="ax-con"><div class="ax-par">' + axPareamento(ex, 'achWaLive') + '</div><div class="ax-grupo ax-painel"><div class="ax-tit ax-h">Conecte o WhatsApp que envia as ofertas</div><div class="ax-meta" style="white-space:normal;">Celular → Aparelhos conectados → ler o QR.</div></div></section>' :
           '<div class="ax-aviso"><span>WhatsApp desconectado.</span><button type="button" class="ax-btn cta" data-exachqr="1">Conectar WhatsApp (QR)</button></div>';
         return '<div class="ax" data-k="' + (itens ? 1 : 0) + '">' + conexao + '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num(ofertas.length, 'Ofertas enviadas') + num(fila, 'Na fila') + num(cupons, 'Cupons enviados') +
-          '<div class="ax-num fixo"><div class="ax-on" style="height:46px;margin-bottom:8px;"><i' + (c.achWaConectado ? '' : ' style="background:#9A9AA0;"') + '></i>' + (c.achWaConectado ? 'Ativo' : 'Pausado') + '</div><span>WhatsApp</span></div></div></section>' +
+          '<div class="ax-num fixo"><div class="ax-on" style="height:28px;margin-bottom:6px;"><i' + (c.achWaConectado ? '' : ' style="background:#9A9AA0;"') + '></i>' + (c.achWaConectado ? 'Ativo' : 'Pausado') + '</div><span>WhatsApp</span></div></div></section>' +
           '<section class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0;">Envios nos últimos 7 dias</div><div class="ax-barras">' + dias.map(function(d, k) {
             return '<div class="ax-barra"><b>' + d.n + '</b><div class="col"><i class="' + (d.n ? '' : 'zero') + '" style="transform:scaleY(' + (d.n / max).toFixed(3) + ');animation-delay:' + (k * 45) + 'ms;"></i></div><span>' + d.rot + '</span></div>';
           }).join('') + '</div></section>' +
