@@ -1,8 +1,10 @@
 name: WhatsApp (Achadinhos)
 
+# O robô fica acordado ~5h40 por execução; o agendamento a cada 30 min só garante
+# que sempre exista a próxima esperando para entrar assim que a anterior termina.
 on:
   schedule:
-    - cron: '7 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch: {}
   repository_dispatch:
     types: [wa-wake]
@@ -15,14 +17,14 @@ concurrency:
 jobs:
   rodar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Restaura sessão do WhatsApp
-        uses: actions/cache@v4
+      - name: Restaura sessões do WhatsApp
+        uses: actions/cache/restore@v4
         with:
           path: server/sessions
           key: wa-sessions-${{ github.run_id }}
@@ -31,6 +33,12 @@ jobs:
       - name: Instala dependências
         working-directory: server
         run: npm install --omit=dev
-      - name: Processa fila e atualiza status
+      - name: Robô (mineração, fila de envio e pedidos do painel)
         working-directory: server
         run: node run-once.js
+      - name: Guarda sessões do WhatsApp
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: server/sessions
+          key: wa-sessions-${{ github.run_id }}

@@ -1,25 +1,30 @@
-// Rodado pelo GitHub Actions: de hora em hora varre as fontes de todos os
-// clientes; acordado por um clique, atende só o pedido. Fica vivo enquanto houver
-// QR/código esperando leitura: o QR só vale com a conexão que o gerou aberta.
+// Robô do Achadinhos, rodando no GitHub Actions. Fica acordado ~5h40 por execução e
+// sempre há outra esperando para entrar logo em seguida, então funciona sem parar:
+//  - minera de hora em hora pelo WhatsApp da Apexx e pelos canais públicos do Telegram;
+//  - envia a fila de cada cliente no horário certo, conectando o WhatsApp dele 2 min antes;
+//  - atende os pedidos do painel (gerar QR/código, desconectar, minerar agora).
 var fs = require('fs');
 var wa = require('./wa-core');
 var supa = require('./supa');
+var telegram = require('./telegram');
+var achados = require('./achados');
 
+var MINA = 'apexx_mina';                       // WhatsApp da própria Apexx, só lê
+var DURACAO = Number(process.env.ROBO_DURACAO_MS) || 340 * 60 * 1000;                // sai sozinho antes do limite de 6h do GitHub
+var ANTECIPA = 2 * 60 * 1000;                  // conecta o cliente 2 min antes do envio
+var FECHA_OCIOSO = 6 * 60 * 1000;              // fecha o WhatsApp do cliente sem envio por perto
 var JANELA_PAREAMENTO = 3 * 60 * 1000;
-var LIMITE_TOTAL = 25 * 60 * 1000;
-var OCIOSO = 12 * 1000;
-var LOTE = 15;
-var MAX_POSTS = 120;
+var BRASILIA = -3 * 3600 * 1000;               // sem horário de verão desde 2019
+var VISTO_DIAS = 3;
 
 var inicio = Date.now();
-var ultimaAtividade = Date.now();
-var pareando = {};
-var publicado = {};
-var emUso = {};
-var varrendo = false;
+var pareando = {}, publicado = {}, emUso = {}, ocupado = {}, ultimoEnvio = {};
+var mineradoEm = 0, atendendo = {}, envioCfg = {}, fila = [], filaLidaEm = 0, minerando = false, mineradoNaHora = -1;
 
 function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function log() { console.log.apply(console, [new Date().toISOString().slice(11, 19)].concat([].slice.call(arguments))); }
 
+// ---------------- status das conexões ----------------
 function statusDeSessao(id) {
   var s = wa.sessions[id];
   if (!s) return { status: 'disconnected', qr: null, pairingCode: null, numero: null, error: null, grupos: [], canais: [] };
@@ -28,45 +33,160 @@ function statusDeSessao(id) {
     canais: Object.keys(s.canais || {}).map(function (jid) { return { jid: jid, nome: s.canais[jid].nome, membros: s.canais[jid].membros }; })
   };
 }
-
 async function publicar(id) {
   var st = statusDeSessao(id), txt = JSON.stringify(st);
-  // Cliente já pareado só reconectando não é novidade: evita piscar "desconectado" na tela.
+  // Cliente pareado só reconectando para enviar não é novidade: não pisca "desconectado" no painel.
   if (!emUso[id] && st.status !== 'connected' && st.status !== 'disconnected') return;
   if (txt === publicado[id]) return;
   await supa.escrever('wa_s:' + id, Object.assign(st, { atualizadoEm: Date.now() }));
   publicado[id] = txt;
 }
-
 async function conectar(id, ms) {
   if (!wa.sessions[id] && wa.estaPareado(id)) await wa.startSession(id);
   return wa.esperarConectar(id, ms);
 }
 
-async function lerFontes(id) {
-  var cfg = await supa.ler('wa_c:' + id);
-  var fontes = (cfg && cfg.fontes) || [];
-  if (!fontes.length) return 0;
-  var posts = ((await supa.ler('wa_p:' + id)) || {}).posts || [];
-  var vistos = {}, novos = 0;
-  posts.forEach(function (p) { vistos[p.jid + p.texto] = true; });
-  for (var i = 0; i < fontes.length; i++) {
-    try {
-      (await wa.lerCanal(id, fontes[i].jid)).posts.forEach(function (p) {
-        var chave = fontes[i].jid + p.texto;
-        if (vistos[chave]) return;
-        vistos[chave] = true; novos++;
-        posts.push({ jid: fontes[i].jid, canal: fontes[i].nome, texto: p.texto, quando: p.quando });
-      });
-    } catch (e) { console.error('fonte não lida:', e.message); }
-  }
-  posts.sort(function (a, b) { return b.quando - a.quando; });
-  await supa.escrever('wa_p:' + id, { posts: posts.slice(0, MAX_POSTS), lidoEm: Date.now() });
-  return novos;
+// ---------------- mineração central ----------------
+function passaNasRegras(o, r) {
+  if (r.descontoMin && o.desconto !== null && o.desconto < r.descontoMin) return false;
+  if (r.precoMin && o.preco < r.precoMin) return false;
+  if (r.precoMax && o.preco > r.precoMax) return false;
+  return true;
+}
+async function minerar(motivo) {
+  if (minerando) return { ok: false, error: 'Já estou minerando.' };
+  minerando = true;
+  mineradoEm = Date.now();
+  try {
+    var cfg = (await supa.ler('ach_cfg')) || {};
+    var fontes = (cfg.fontes || []).filter(function (f) { return f.ofertas || f.cupons; });
+    var r = cfg.regras || {}, quantidade = Math.max(5, Math.min(300, r.quantidade || 60));
+    var posts = [], relatorio = [];
+    var zap = fontes.filter(function (f) { return f.tipo === 'wa'; });
+    if (zap.length && await conectar(MINA, 30000)) {
+      await wa.esperarGrupos(MINA, 10000);
+      for (var i = 0; i < zap.length; i++) {
+        try {
+          var lido = await wa.lerCanal(MINA, zap[i].id);
+          lido.posts.forEach(function (p) { posts.push(Object.assign(p, { fonte: zap[i].nome, f: zap[i] })); });
+          relatorio.push({ nome: zap[i].nome, tipo: 'wa', lidas: lido.posts.length });
+        } catch (e) { relatorio.push({ nome: zap[i].nome, tipo: 'wa', lidas: 0, erro: e.message }); }
+      }
+    } else if (zap.length) relatorio.push({ nome: 'WhatsApp da Apexx', tipo: 'wa', lidas: 0, erro: 'não conectado' });
+    var tg = fontes.filter(function (f) { return f.tipo === 'tg'; });
+    await Promise.all(tg.map(async function (f) {
+      try {
+        var lido = await telegram.lerCanalTelegram(f.id);
+        lido.posts.forEach(function (p) { posts.push(Object.assign(p, { fonte: f.nome || lido.nome, f: f })); });
+        relatorio.push({ nome: f.nome || lido.nome, tipo: 'tg', lidas: lido.posts.length });
+      } catch (e) { relatorio.push({ nome: f.nome || f.id, tipo: 'tg', lidas: 0, erro: e.message }); }
+    }));
+
+    var agora = Date.now(), dia = 864e5;
+    var vistos = (await supa.ler('ach_vistos')) || {};
+    Object.keys(vistos).forEach(function (k) { if (agora - vistos[k] > VISTO_DIAS * dia) delete vistos[k]; });
+    var anterior = (await supa.ler('ach_estoque')) || {};
+    var ofertas = [], cupons = (anterior.cupons || []).filter(function (c) { return agora - (c.lidoEm || 0) < dia; });
+    var cuponsVistos = {}; cupons.forEach(function (c) { cuponsVistos[c.codigo] = 1; });
+    posts.sort(function (a, b) { return b.quando - a.quando; });
+    posts.forEach(function (p) {
+      if (p.quando && agora / 1000 - p.quando > dia / 1000) return; // só publicações das últimas 24h
+      var lido = achados.lerPublicacao(p);
+      if (lido.oferta && p.f.ofertas && !vistos[lido.oferta.id] && passaNasRegras(lido.oferta, r) && !ofertas.some(function (o) { return o.id === lido.oferta.id; })) ofertas.push(lido.oferta);
+      if (p.f.cupons) {
+        var novos = lido.cupons.slice();
+        if (lido.oferta && lido.oferta.cupom) novos.push({ id: 'c' + lido.oferta.id, codigo: lido.oferta.cupom, loja: lido.oferta.loja, texto: lido.oferta.texto, fonte: p.fonte, quando: p.quando });
+        novos.forEach(function (c) { if (!cuponsVistos[c.codigo]) { cuponsVistos[c.codigo] = 1; c.lidoEm = agora; cupons.push(c); } });
+      }
+    });
+    ofertas = ofertas.slice(0, quantidade);
+    ofertas.forEach(function (o) { vistos[o.id] = agora; });
+    // Busca nova = lista nova: o que não foi verificado sai (como no Achadinhos da Nexxus).
+    await supa.escrever('ach_estoque', { geradoEm: agora, motivo: motivo, ofertas: ofertas, cupons: cupons.slice(0, 150), fontes: relatorio });
+    await supa.escrever('ach_vistos', vistos);
+    log('mineração', motivo, '→', ofertas.length, 'ofertas,', cupons.length, 'cupons de', relatorio.length, 'fontes');
+    return { ok: true, ofertas: ofertas.length, cupons: cupons.length };
+  } finally { minerando = false; }
 }
 
+// ---------------- fila de envio de cada cliente ----------------
+function horaBrasilia(t) { var d = new Date(t + BRASILIA); return d.getUTCHours() + d.getUTCMinutes() / 60; }
+function dentroDoHorario(cfg, t) {
+  var ini = cfg.horaIni || 0, fim = cfg.horaFim == null ? 24 : cfg.horaFim, h = horaBrasilia(t);
+  if (ini === fim || (ini === 0 && fim === 24)) return true;
+  return ini < fim ? (h >= ini && h < fim) : (h >= ini || h < fim);
+}
+// Horários fixos (:00/:30 com 30 min) a partir do último envio; se o robô estava trocando de execução, manda assim que volta.
+function proximoHorario(cfg, ultimo, agora) {
+  var iv = Math.max(5, cfg.intervaloMin || 30) * 60000;
+  var t = ultimo ? (Math.floor(ultimo / iv) + 1) * iv : Math.floor(agora / iv) * iv;
+  for (var n = 0; n < 400 && !dentroDoHorario(cfg, t); n++) t += iv;
+  return t;
+}
+async function lerFila() {
+  var cfgs = await supa.listar('id=like.ach_envio:*');
+  envioCfg = {}; cfgs.forEach(function (l) { envioCfg[l.id.slice(10)] = l.payload || {}; });
+  fila = await supa.consultar('select=id,cli:payload->>clienteId,emp:payload->>empresaId,pr:payload->>prioridade,cr:payload->>criadoEm&id=like.ach_item:*&payload->>status=eq.fila&order=atualizado_em.asc&limit=2000');
+  filaLidaEm = Date.now();
+}
+async function lerUltimosEnvios() {
+  var linhas = await supa.consultar('select=id,cli:payload->>clienteId,emp:payload->>empresaId,em:payload->>enviadoEm&id=like.ach_item:*&payload->>status=eq.enviado&order=atualizado_em.desc&limit=3000');
+  linhas.forEach(function (l) { var k = l.emp + ':' + l.cli; ultimoEnvio[k] = Math.max(ultimoEnvio[k] || 0, Number(l.em) || 0); });
+}
+function arquivoDaFoto(url) {
+  var m = /^data:([^;]+);base64,([\s\S]*)$/.exec(url || '');
+  return m ? { name: 'oferta.jpg', mimeType: m[1], dataBase64: m[2] } : null;
+}
+async function enviarItem(linha) {
+  var item = await supa.ler(linha.id);
+  if (!item || item.status !== 'fila') return;
+  var resumo = { tipo: item.tipo, titulo: item.titulo || '', preco: item.preco || '', loja: item.loja || '', categoria: item.categoria || '', refId: item.refId || '', prioridade: item.prioridade || 0, criadoEm: item.criadoEm || 0, clienteId: item.clienteId, empresaId: item.empresaId };
+  // Marca antes de enviar: se o robô cair no meio, a mensagem não sai duas vezes.
+  await supa.escrever(linha.id, Object.assign({ status: 'enviando' }, resumo, { mensagem: item.mensagem, foto: item.foto, destinos: item.destinos, poll: item.poll }));
+  var sid = 'ach_' + item.clienteId;
+  try {
+    if (!(await conectar(sid, 30000))) throw new Error('O WhatsApp desse cliente não está conectado.');
+    await wa.esperarGrupos(sid, 10000);
+    await wa.sendTo(sid, { numbers: item.destinos || [], message: item.mensagem || '', file: arquivoDaFoto(item.foto), poll: item.poll || null });
+    await supa.escrever(linha.id, Object.assign({ status: 'enviado', enviadoEm: Date.now() }, resumo, { destinos: item.destinos }));
+    log('enviado', item.tipo, 'cliente', item.clienteId);
+  } catch (e) {
+    await supa.escrever(linha.id, Object.assign({ status: 'erro', erro: e.message || 'Falhou.', em: Date.now() }, resumo, { mensagem: item.mensagem, foto: item.foto, destinos: item.destinos, poll: item.poll }));
+    log('falhou envio cliente', item.clienteId, e.message);
+  }
+}
+async function cuidarDaFila() {
+  if (Date.now() - filaLidaEm > 30000) await lerFila();
+  var agora = Date.now(), porCliente = {};
+  fila.forEach(function (l) { var k = l.emp + ':' + l.cli; (porCliente[k] = porCliente[k] || []).push(l); });
+  var proximos = {};
+  Object.keys(porCliente).forEach(function (k) {
+    var cfg = envioCfg[k] || {}, itens = porCliente[k], sid = 'ach_' + itens[0].cli;
+    if (cfg.pausado || ocupado[k] || !wa.estaPareado(sid)) return;
+    itens.sort(function (a, b) { return (Number(b.pr) || 0) - (Number(a.pr) || 0) || (Number(a.cr) || 0) - (Number(b.cr) || 0); });
+    var urgente = Number(itens[0].pr) >= 2;
+    var quando = urgente ? agora : proximoHorario(cfg, ultimoEnvio[k], agora);
+    proximos[sid] = quando;
+    if (quando - agora <= ANTECIPA && !wa.sessions[sid]) { log('antecipando conexão do cliente', itens[0].cli); conectar(sid, 30000).catch(function () {}); }
+    if (agora < quando) return;
+    ocupado[k] = true;
+    var linha = itens[0];
+    fila = fila.filter(function (l) { return l !== linha; });
+    enviarItem(linha).catch(function (e) { log('erro envio', e.message); }).then(function () { ultimoEnvio[k] = Date.now(); delete ocupado[k]; });
+  });
+  // Fecha o WhatsApp de quem não tem envio nos próximos minutos (economiza memória com muitos clientes).
+  Object.keys(wa.sessions).forEach(function (sid) {
+    if (sid === MINA || emUso[sid] || pareando[sid] || !/^ach_/.test(sid)) return;
+    var q = proximos[sid];
+    if (Object.keys(ocupado).some(function (k) { return 'ach_' + k.split(':')[1] === sid; })) return;
+    if (!q || q - Date.now() > FECHA_OCIOSO) wa.encerrar(sid);
+  });
+}
+
+// ---------------- pedidos do painel ----------------
 async function executar(job) {
   var id = job.empresaId, body = job.body || {};
+  if (job.tipo === 'minerar') return minerar('pedido');
   emUso[id] = true;
   if (job.tipo === 'start') {
     delete publicado[id];
@@ -80,71 +200,62 @@ async function executar(job) {
     return wa.disconnectSession(id);
   }
   if (!(await conectar(id, 25000))) throw new Error('Esse WhatsApp não está conectado.');
-  // Os nomes dos grupos só existem depois da primeira busca.
   await wa.esperarGrupos(id, 10000);
   if (job.tipo === 'send') return wa.sendTo(id, body);
-  if (job.tipo === 'varrer') { await esperar(6000); return { ok: true, novos: await lerFontes(id) }; }
   throw new Error('Tipo de pedido desconhecido.');
 }
-
 async function atenderPedidos() {
   var linhas = await supa.listar('id=like.wa_j:*&payload->>status=eq.pendente&order=atualizado_em.asc&limit=40');
-  for (var i = 0; i < linhas.length; i++) {
-    var job = linhas[i].payload, resultado;
-    // Marca antes de executar: se o robô cair no meio, a mensagem não sai duas vezes.
-    await supa.escrever(linhas[i].id, { tipo: job.tipo, empresaId: job.empresaId, status: 'rodando' });
-    if (Date.now() - (job.criadoEm || 0) > 60 * 60 * 1000) resultado = { ok: false, error: 'O pedido venceu antes de ser atendido.' };
-    else { try { resultado = Object.assign({ ok: true }, await executar(job)); } catch (e) { resultado = { ok: false, error: e.message || 'Falha ao processar.' }; } }
-    await supa.escrever(linhas[i].id, { tipo: job.tipo, empresaId: job.empresaId, status: 'feito', resultado: resultado });
-    console.log('pedido', job.tipo, resultado.ok ? 'ok' : 'falhou: ' + resultado.error);
-  }
-  if (linhas.length) ultimaAtividade = Date.now();
-}
-
-// Em lotes: com muitos clientes, abrir todas as conexões de uma vez estoura a máquina.
-async function varrerTodos(ids) {
-  varrendo = true;
-  for (var i = 0; i < ids.length; i += LOTE) {
-    await Promise.all(ids.slice(i, i + LOTE).map(async function (id) {
-      try {
-        var ok = await conectar(id, 30000);
-        if (ok) { await wa.esperarGrupos(id, 10000); await esperar(6000); await lerFontes(id); }
-        await publicar(id);
-      } catch (e) { console.error('varredura:', e.message); }
-      if (!emUso[id]) wa.encerrar(id);
-    }));
-  }
-  varrendo = false; ultimaAtividade = Date.now();
-}
-
-async function main() {
-  var pareados = fs.readdirSync(wa.SESSIONS_DIR).filter(function (id) {
-    if (wa.estaPareado(id)) return true;
-    fs.rmSync(wa.authDir(id), { recursive: true, force: true });
-    return false;
+  linhas.forEach(function (l) {
+    if (atendendo[l.id]) return;
+    atendendo[l.id] = true;
+    var job = l.payload;
+    supa.escrever(l.id, { tipo: job.tipo, empresaId: job.empresaId, status: 'rodando' }).then(async function () {
+      var resultado;
+      if (Date.now() - (job.criadoEm || 0) > 60 * 60 * 1000) resultado = { ok: false, error: 'O pedido venceu antes de ser atendido.' };
+      else { try { resultado = Object.assign({ ok: true }, await executar(job)); } catch (e) { resultado = { ok: false, error: e.message || 'Falha ao processar.' }; } }
+      await supa.escrever(l.id, { tipo: job.tipo, empresaId: job.empresaId, status: 'feito', resultado: resultado });
+      log('pedido', job.tipo, resultado.ok ? 'ok' : 'falhou: ' + resultado.error);
+    }).catch(function (e) { log('pedido não atendido', e.message); });
   });
-  console.log('clientes pareados:', pareados.length);
-  if (process.env.GITHUB_EVENT_NAME !== 'repository_dispatch') varrerTodos(pareados);
+}
 
-  while (Date.now() - inicio < LIMITE_TOTAL) {
+// ---------------- laço principal ----------------
+async function main() {
+  fs.readdirSync(wa.SESSIONS_DIR).forEach(function (id) { if (!wa.estaPareado(id)) fs.rmSync(wa.authDir(id), { recursive: true, force: true }); });
+  log('sessões pareadas:', fs.readdirSync(wa.SESSIONS_DIR).length);
+  // O WhatsApp da Apexx fica ligado o tempo todo: grupos só entregam mensagens a quem está conectado.
+  if (wa.estaPareado(MINA)) conectar(MINA, 30000).catch(function () {});
+  try { await lerUltimosEnvios(); } catch (e) { log('últimos envios:', e.message); }
+  try {
+    var est = await supa.ler('ach_estoque');
+    mineradoEm = (est && est.geradoEm) || 0;
+    setTimeout(function () { if (Date.now() - mineradoEm > 55 * 60 * 1000) minerar('início').catch(function (e) { log('mineração:', e.message); }); }, 20000);
+  } catch (e) { log('estoque:', e.message); }
+
+  var volta = 0;
+  while (Date.now() - inicio < DURACAO) {
     try {
       await atenderPedidos();
+      if (volta % 5 === 0) await cuidarDaFila();
+      var hora = new Date().getUTCHours();
+      if (new Date().getUTCMinutes() === 0 && mineradoNaHora !== hora && Date.now() - mineradoEm > 30 * 60 * 1000) { mineradoNaHora = hora; minerar('hora cheia').catch(function (e) { log('mineração:', e.message); }); }
       Object.keys(pareando).forEach(function (id) {
         var s = wa.sessions[id];
-        if (s && s.status === 'connected') { delete pareando[id]; ultimaAtividade = Date.now(); console.log('pareado com sucesso'); }
+        if (s && s.status === 'connected') { delete pareando[id]; log('pareado com sucesso'); }
         else if (!s || s.status === 'erro' || s.status === 'disconnected') delete pareando[id];
         else if (Date.now() > pareando[id]) { wa.expirar(id); delete pareando[id]; }
       });
-      await Promise.all(Object.keys(emUso).map(publicar));
-    } catch (e) { console.error('ciclo:', e.message); }
-    if (!varrendo && !Object.keys(pareando).length && Date.now() - ultimaAtividade > OCIOSO) break;
+      var ids = Object.keys(emUso); if (wa.sessions[MINA] || emUso[MINA]) ids.push(MINA);
+      await Promise.all(ids.filter(function (v, i) { return ids.indexOf(v) === i; }).map(publicar));
+    } catch (e) { log('ciclo:', e.message); }
+    volta++;
     await esperar(2000);
   }
+  log('fim do turno; a próxima execução assume');
   Object.keys(pareando).forEach(function (id) { wa.expirar(id); });
-  await Promise.all(Object.keys(emUso).map(publicar));
   Object.keys(wa.sessions).forEach(wa.encerrar);
-  await esperar(2000);
+  await esperar(3000);
 }
 
-main().then(function () { console.log('robô: ok'); process.exit(0); })
-  .catch(function (e) { console.error('robô: erro', e); process.exit(1); });
+main().then(function () { process.exit(0); }).catch(function (e) { console.error('robô: erro', e); process.exit(0); });

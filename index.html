@@ -1366,6 +1366,20 @@
   .ax-status { height: 42px; padding: 0 14px; border-radius: 12px; background: var(--zenite-3); color: var(--grafite); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
   .ax-status .led { width: 8px; height: 8px; border-radius: 50%; background: var(--grafite-dim); }
   .ax-status.lig { color: var(--papel); } .ax-status.lig .led { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 22%, transparent); }
+  .ax-aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: var(--zenite-2); font-size: 14px; color: var(--grafite); }
+  .ax-aviso b { color: var(--papel); font-weight: 600; }
+  .ax-env { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .ax-horas { display: flex; flex-direction: column; gap: 8px; }
+  .ax-horas div { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--zenite-2); font-size: 14px; }
+  .ax-horas b { font: 600 15px 'IBM Plex Mono', monospace; color: var(--papel); }
+  .ax-fonte { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; }
+  .ax-fonte .ax-sw { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--grafite); }
+  .ax-add { display: flex; gap: 8px; }
+  .ax-add input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--papel); padding: 0 14px; font: inherit; }
+  .ax-conta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ax-conta span { padding: 6px 12px; border-radius: 999px; background: var(--zenite-2); font-size: 13px; color: var(--grafite); }
+  .ax-conta b { color: var(--papel); font-weight: 600; margin-left: 4px; }
+  @media (max-width: 900px) { .ax-env { grid-template-columns: minmax(0, 1fr); } .ax-env > * { min-width: 0; } .ax-acts { flex-wrap: wrap; } }
   .ax-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
   .ax-kpi { border-radius: 16px; background: var(--zenite-2); padding: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--grafite); font-size: 13px; }
   .ax-kpi b { font: 600 34px/1 'Space Grotesk', sans-serif; letter-spacing: -.02em; color: var(--papel); font-variant-numeric: tabular-nums; }
@@ -1395,6 +1409,7 @@
   .ax-verif a { color: var(--pico); }
   .ax-verif .ax-chip input { display: none; }
   @media (max-width: 760px) { .app-dialog.ax-verif { grid-template-columns: 1fr; max-height: 92vh; overflow-y: auto; } .ax-min, .ax-pers { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .ax-bar > .ax-tabs { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; gap: 4px; } .ax-bar > .ax-tabs .ax-ind { display: none; } .ax-bar > .ax-tabs button { height: 34px; border-radius: 9px; } .ax-bar > .ax-tabs button.on { background: var(--zenite); box-shadow: 0 1px 3px rgba(0,0,0,.14); } }
   @media (max-width: 900px) { .ax-con { grid-template-columns: 1fr; } .ax-acts { margin-left: 0; width: 100%; } .ax-acts .cta { flex: 1; } .ax-tabs { width: 100%; } .ax-tabs button { padding: 0 6px; } .ax-num { min-width: 0; padding: 10px 12px; } .ax-num b { font-size: 34px; } .ax-cli { max-width: 100%; } }
   .ach-plat-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; }
   .ach-plat-lbl { font-size: 11px; font-weight: 500; color: var(--grafite-dim); text-transform: uppercase; letter-spacing: .02em; flex-shrink: 0; }
@@ -3740,7 +3755,7 @@
       tbodyDash.innerHTML = empresas.length ? empresas.map(function(e) {
         var usoLeads = (e.crmLeads || []).length;
         var usoTasks = (e.tasks || []).length;
-        var usoAch = (e.achFila || []).length;
+        var usoAch = achContagem(e).fila;
         return '<tr><td><div class="cell-main">' + esc(e.nome) + '</div></td><td class="dim">' + esc(e.resp || '') + '</td><td>' + esc(e.plano) + '</td><td>' + (e.colabs || []).length + '</td><td>' + (e.clientes || []).length + '</td><td class="dim">' + usoTasks + ' tarefas · ' + usoLeads + ' conversas · ' + usoAch + ' na fila</td><td>' + pill(pillOf[e.status] || 'gray', esc(e.status)) + '</td></tr>';
       }).join('') : '<tr><td colspan="7" class="dim" style="text-align:center;padding:30px;">Nenhuma empresa cadastrada ainda.</td></tr>';
     }
@@ -3776,78 +3791,124 @@
         openClientPortal(emp, true);
       }
     });
-    // Apexx controla toda a mineração: de onde ler, quando, quanto e com qual desconto.
-    var admMin = { emp: null, cli: null, buscando: null };
-    function admMinCtx() {
-      var emp = empresas.filter(function(e) { return e.id === admMin.emp; })[0];
-      var eleg = emp ? achClientesElegiveis(emp) : [];
-      var c = eleg.filter(function(x) { return x.id === admMin.cli; })[0] || eleg[0] || null;
-      if (c) { admMin.cli = c.id; c.achCfg = c.achCfg || achCfgDefaults(); }
-      return { emp: emp, eleg: eleg, c: c };
+    // Apexx controla toda a mineração: o próprio WhatsApp e os canais do Telegram de onde lê, e as regras.
+    var admMin = { cfg: null, cfgEm: 0, wa: null, buscando: false, carregando: false };
+    function admMinCarregar(forcar) {
+      if (admMin.carregando || (!forcar && Date.now() - admMin.cfgEm < 30000)) return;
+      admMin.carregando = true;
+      Promise.all([waLinha('ach_cfg'), waLinha('wa_s:' + ACH_MINA), waLinha('ach_estoque')]).then(function(r) {
+        admMin.cfg = r[0] || { fontes: [], regras: { descontoMin: 20, precoMin: 0, precoMax: 0, quantidade: 60 } };
+        admMin.cfg.fontes = admMin.cfg.fontes || []; admMin.cfg.regras = admMin.cfg.regras || {};
+        admMin.wa = r[1] || { status: 'disconnected' };
+        achCentral.estoque = r[2] || { ofertas: [], cupons: [], fontes: [] }; achCentral.estoqueEm = Date.now();
+      }).catch(function(err) { admMin.cfg = admMin.cfg || { fontes: [], regras: {} }; admMin.wa = admMin.wa || { status: 'disconnected' }; achCentral.estoque = achCentral.estoque || { ofertas: [], cupons: [], fontes: [] }; showToast('Não consegui ler a mineração', err.message); })
+        .then(function() { admMin.cfgEm = Date.now(); admMin.carregando = false; if (document.querySelector('.admin-view.active[data-view="canaisref"]') || document.getElementById('admMinera').offsetParent) renderAdminCanaisView(); });
     }
+    function admMinSalvarCfg(msg) {
+      return waGravar('ach_cfg', admMin.cfg).then(function() { if (msg) showToast(msg, ''); }, function(err) { showToast('Não salvou', err.message); });
+    }
+    function admMinFonte(tipo, id) { return admMin.cfg.fontes.filter(function(f) { return f.tipo === tipo && f.id === id; })[0]; }
     function renderAdminCanaisView() {
       var holder = document.getElementById('admMinera');
-      if (!empresas.some(function(e) { return e.id === admMin.emp; })) admMin.emp = ((empresas.filter(function(e) { return achClientesElegiveis(e).length; })[0]) || empresas[0] || {}).id || null;
-      var x = admMinCtx(), emp = x.emp, c = x.c;
-      var selEmp = '<select class="ax-cli" id="admMinEmp" aria-label="Empresa" style="padding:0 14px;">' + empresas.map(function(e) { return '<option value="' + esc(e.id) + '"' + (emp && e.id === emp.id ? ' selected' : '') + '>' + esc(e.nome || 'Sem nome') + '</option>'; }).join('') + '</select>';
-      if (!emp) { holder.innerHTML = '<div class="ax-grid">' + axVazio('Nenhuma empresa cadastrada.') + '</div>'; return; }
-      if (!c) { holder.innerHTML = '<div class="ax-bar">' + selEmp + '</div><div class="ax-grid">' + axVazio('Nenhum cliente dessa empresa tem Achadinhos liberado.') + '</div>'; return; }
-      var hoje = new Date().toISOString().slice(0, 10), buscando = admMin.buscando === c.id;
-      var fila = (emp.achFila || []).filter(function(i) { return i.clienteAlvo === c.id && i.status === 'fila'; }).length;
-      var pub = (emp.achadinhos || []).filter(function(a) { return (a.clientesLiberados || []).indexOf(c.id) >= 0; }).length;
-      var barra = '<div class="ax-bar">' + selEmp +
-        '<button type="button" class="ax-cli" data-admmincli="1" aria-haspopup="listbox"><span class="ax-av">' + esc(initials(c.nome)) + '</span><span class="nm">' + esc(c.nome) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
-        '<div class="ax-acts"><span class="ax-status' + (c.achWaConectado ? ' lig' : '') + '"><span class="led"></span>' + (c.achWaConectado ? 'WhatsApp conectado' : 'WhatsApp não conectado') + '</span>' +
-        '<button type="button" class="ax-btn cta" data-admminbuscar="1"' + (buscando ? ' disabled' : '') + '>' + (buscando ? '<span class="ax-gira" style="display:flex;">' + svgIc(AX_IC.gira, 15) + '</span>Minerando' : svgIc(AX_IC.busca, 15) + 'Minerar agora') + '</button></div></div>';
-      var kpis = '<div class="ax-kpis">' + [[axRefs(c), 'Canais minerados'], [c.achCfg.achadosHojeData === hoje ? c.achCfg.achadosHoje || 0 : 0, 'Achadas hoje'], [fila, 'Esperando a empresa'], [pub, 'Publicadas']].map(function(k) { return '<div class="ax-kpi"><b>' + k[0] + '</b>' + k[1] + '</div>'; }).join('') + '</div>';
-      var grupos = c.whatsappGrupos || [];
-      var canais = !c.achWaConectado ? axVazio('A empresa ainda não conectou o WhatsApp de ' + esc(c.nome) + '.') :
-        !grupos.length ? axVazio('Nenhum grupo ou canal encontrado nesse WhatsApp.') :
-        '<div class="ax-grupos">' + grupos.map(function(g) {
-          return '<div class="ax-grupo"><div class="ax-linha"><div style="min-width:0;"><div class="ax-tit">' + esc(g.nome) + '</div><div class="ax-meta' + (g.referencia ? ' ok' : '') + '">' + ({ grupo: 'Grupo', comunidade: 'Comunidade', canal: 'Canal' }[g.tipo] || 'Grupo') + (g.referencia ? ' · minerando' : '') + '</div></div>' +
-            '<label class="ax-sw"><input type="checkbox" aria-label="Minerar ' + esc(g.nome) + '" data-achrefon="' + esc(g.id) + '"' + (g.referencia ? ' checked' : '') + '><span></span></label></div></div>';
-        }).join('') + '</div>';
-      var chave = emp.id + '|' + c.id;
-      holder.innerHTML = barra + kpis + '<div class="ax-con ax-min"><div class="ax-grupo ax-painel">' + axMineracaoHtml(c) + '</div><div><div class="ax-sub">De onde minerar</div>' + canais + '</div></div>';
-      if (holder.getAttribute('data-chave') !== chave) { holder.setAttribute('data-chave', chave); entrarEmCascata(holder.querySelectorAll('.ax-kpi, .ax-painel, .ax-grupos > *')); }
+      admMinCarregar();
+      if (!admMin.cfg) { holder.innerHTML = '<div class="ax-grid">' + axVazio('<span class="ax-gira" style="display:inline-flex;">' + svgIc(AX_IC.gira, 18) + '</span> Carregando mineração') + '</div>'; return; }
+      var cfg = admMin.cfg, r = cfg.regras, est = achCentral.estoque || { ofertas: [], cupons: [], fontes: [] };
+      var lv = waLiveState(admMin, 'waLive'), wa = admMin.wa || {}, conectado = wa.status === 'connected' && !lv.qr && !lv.pairingCode && lv.status !== 'gerando';
+      var ativas = cfg.fontes.filter(function(f) { return f.ofertas || f.cupons; });
+      var barra = '<div class="ax-bar"><div class="ax-tit" style="font-size:18px;">Mineração central</div><div class="ax-acts"><span class="ax-status' + (conectado ? ' lig' : '') + '"><span class="led"></span>' + (conectado ? 'WhatsApp da Apexx conectado' : 'WhatsApp da Apexx desconectado') + '</span>' +
+        '<button type="button" class="ax-btn cta" data-admminbuscar="1"' + (admMin.buscando ? ' disabled' : '') + '>' + (admMin.buscando ? '<span class="ax-gira" style="display:flex;">' + svgIc(AX_IC.gira, 15) + '</span>Minerando' : svgIc(AX_IC.busca, 15) + 'Minerar agora') + '</button></div></div>';
+      var kpis = '<div class="ax-kpis">' + [[ativas.length, 'Fontes ativas'], [(est.ofertas || []).length, 'Ofertas no estoque'], [(est.cupons || []).length, 'Cupons (24h)'], [est.geradoEm ? achHora(est.geradoEm) : '—', 'Última mineração']].map(function(k) { return '<div class="ax-kpi"><b>' + k[0] + '</b>' + k[1] + '</div>'; }).join('') + '</div>';
+      var con = '<div class="ax-par">' + (conectado ? '<div class="ax-on"><i></i>Conectado</div>' + (wa.numero ? '<div style="font:500 16px \'IBM Plex Mono\',monospace;">+' + esc(wa.numero) + '</div>' : '') +
+        '<button type="button" class="ax-btn cta full" data-admminatualizar="1">' + svgIc(AX_IC.troca, 14) + 'Atualizar lista</button><button type="button" class="ax-btn full" style="background:transparent;color:#F7F5F1;border-color:rgba(247,245,241,.25);" data-admminsair="1">Desconectar</button>' : axPareamento(admMin, 'waLive')) + '</div>';
+      var num = function(id, rot, v, ph) { return '<label class="ax-campo"><span class="ax-linha">' + rot + '<input type="number" id="' + id + '" value="' + (v || '') + '" placeholder="' + ph + '" min="0" style="flex:none;width:110px;"></span></label>'; };
+      var regras = '<div class="ax-grupo ax-painel"><div class="ax-tit" style="font-size:16px;">Regras da mineração</div>' +
+        '<label class="ax-campo"><span class="ax-linha">Desconto mínimo<output id="axDescOut">' + (r.descontoMin || 0) + '%</output></span><input type="range" id="admMinDesc" min="0" max="90" value="' + (r.descontoMin || 0) + '"></label>' +
+        num('admMinPrecoMin', 'Preço mínimo (R$)', r.precoMin, 'sem mínimo') + num('admMinPrecoMax', 'Preço máximo (R$)', r.precoMax, 'sem máximo') +
+        '<div class="ax-campo"><div class="ax-linha">Ofertas por mineração<div class="ax-linha"><button type="button" class="ax-btn ico" data-admminqtd="-10" aria-label="Menos">−</button><output>' + (r.quantidade || 60) + '</output><button type="button" class="ax-btn ico" data-admminqtd="10" aria-label="Mais">+</button></div></div></div>' +
+        '<small class="ax-meta" style="white-space:normal;">O robô minera de hora em hora. Oferta sem preço "de" passa sem filtro de desconto, porque a empresa confere antes de enviar.</small>' +
+        '<button type="button" class="ax-btn cta full" data-admminregras="1">Salvar regras</button></div>';
+      var linhaFonte = function(f, nome, meta) {
+        return '<div class="ax-grupo"><div class="ax-fonte"><div style="min-width:0;"><div class="ax-tit">' + esc(nome) + '</div><div class="ax-meta' + (f && (f.ofertas || f.cupons) ? ' ok' : '') + '">' + esc(meta) + '</div></div>' +
+          ['ofertas', 'cupons'].map(function(k) { return '<label class="ax-sw"><input type="checkbox" data-admminfonte="' + k + '" aria-label="' + (k === 'ofertas' ? 'Ofertas' : 'Cupons') + ' de ' + esc(nome) + '"' + (f && f[k] ? ' checked' : '') + '><span></span>' + (k === 'ofertas' ? 'Ofertas' : 'Cupons') + '</label>'; }).join('') + '</div></div>';
+      };
+      var tg = cfg.fontes.filter(function(f) { return f.tipo === 'tg'; });
+      var tgHtml = '<div class="ax-add"><input type="text" id="admMinTg" placeholder="@canal ou t.me/canal" aria-label="Canal do Telegram"><button type="button" class="ax-btn cta" data-admminaddtg="1">Adicionar</button></div>' +
+        '<div class="ax-grupos">' + (tg.length ? tg.map(function(f) { return '<div data-fonte="tg|' + esc(f.id) + '">' + linhaFonte(f, f.nome || '@' + f.id, 'Telegram · @' + f.id) + '</div>'; }).join('') : axVazio('Nenhum canal do Telegram ainda. Só canais públicos.')) + '</div>';
+      var zapLista = (wa.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: 'Grupo' }; }).concat((wa.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'Canal' }; }));
+      cfg.fontes.filter(function(f) { return f.tipo === 'wa' && !zapLista.some(function(z) { return z.id === f.id; }); }).forEach(function(f) { zapLista.push({ id: f.id, nome: f.nome, tipo: 'Salvo' }); });
+      var zapHtml = zapLista.length ? '<div class="ax-grupos">' + zapLista.map(function(z) { return '<div data-fonte="wa|' + esc(z.id) + '" data-nome="' + esc(z.nome) + '">' + linhaFonte(admMinFonte('wa', z.id), z.nome, 'WhatsApp · ' + z.tipo) + '</div>'; }).join('') + '</div>' :
+        axVazio(conectado ? 'Nenhum grupo ou canal nesse número. Entre nos canais de ofertas pelo celular e clique em Atualizar lista.' : 'Conecte o WhatsApp da Apexx para escolher grupos e canais.');
+      var conta = function(campo) { var m = {}; (est.ofertas || []).forEach(function(o) { m[o[campo]] = (m[o[campo]] || 0) + 1; }); return Object.keys(m).sort(function(a, b) { return m[b] - m[a]; }).map(function(k) { return '<span>' + esc(k) + '<b>' + m[k] + '</b></span>'; }).join(''); };
+      var relatorio = (est.fontes || []).map(function(f) { return '<span' + (f.erro ? ' style="color:#E5484D;" title="' + esc(f.erro) + '"' : '') + '>' + esc(f.nome) + '<b>' + (f.erro ? 'erro' : f.lidas) + '</b></span>'; }).join('');
+      var estoque = '<div class="ax-sub">Estoque da última mineração' + (est.geradoEm ? ' · ' + achHaQuanto(est.geradoEm) : '') + '</div>' +
+        ((est.ofertas || []).length ? '<div class="ax-grupo ax-painel"><div class="ax-meta">Por loja</div><div class="ax-conta">' + conta('loja') + '</div><div class="ax-meta">Por categoria</div><div class="ax-conta">' + conta('categoria') + '</div>' + (relatorio ? '<div class="ax-meta">Publicações lidas por fonte</div><div class="ax-conta">' + relatorio + '</div>' : '') + '</div>' +
+          '<div class="ax-grid">' + est.ofertas.slice(0, 24).map(function(o) {
+            return '<article class="ax-card" style="--loja:' + achLojaCor(o.loja) + ';">' + axFoto({ categoria: o.categoria }, o.desconto ? '<span class="ax-tag off">-' + o.desconto + '%</span>' : '') + '<div class="ax-txt"><div class="ax-tit">' + esc(o.titulo) + '</div><div class="ax-preco">' + esc(o.precoTxt) + '</div>' + (o.cupom ? '<div class="ax-cup">' + esc(o.cupom) + '</div>' : '') + '<div class="ax-meta">' + esc([o.loja, o.fonte].filter(Boolean).join(' · ')) + '</div></div></article>';
+          }).join('') + '</div>' : axVazio(relatorio ? 'Nenhuma oferta passou nas regras.<div class="ax-conta" style="justify-content:center;">' + relatorio + '</div>' : 'Nada minerado ainda. Ligue as fontes e clique em Minerar agora.'));
+      holder.innerHTML = barra + kpis + '<div class="ax-con ax-min">' + con + '<div>' + regras + '</div></div>' +
+        '<div class="ax-env"><div><div class="ax-sub">Telegram</div>' + tgHtml + '</div><div><div class="ax-sub">WhatsApp da Apexx</div>' + zapHtml + '</div></div>' + estoque;
+      if (holder.getAttribute('data-chave') !== 'ok') { holder.setAttribute('data-chave', 'ok'); entrarEmCascata(holder.querySelectorAll('.ax-kpi, .ax-par, .ax-painel, .ax-grupos > *')); }
     }
-    function admMinSalvar() { saveEmpresas(empresas); renderAdminCanaisView(); }
+    function admMinRender() { renderAdminCanaisView(); }
     var admMinEl = document.getElementById('admMinera');
-    admMinEl.addEventListener('input', function(ev) { if (ev.target.id === 'achRadarDesconto') document.getElementById('axDescOut').textContent = ev.target.value + '%'; });
+    admMinEl.addEventListener('input', function(ev) { if (ev.target.id === 'admMinDesc') document.getElementById('axDescOut').textContent = ev.target.value + '%'; });
     admMinEl.addEventListener('change', function(ev) {
-      if (ev.target.id === 'admMinEmp') { admMin.emp = ev.target.value; admMin.cli = null; renderAdminCanaisView(); return; }
-      var x = admMinCtx(), c = x.c; if (!c) return;
-      if (ev.target.closest('[data-admminativo]')) { c.achCfg.ativo = ev.target.checked; admMinSalvar(); showToast(c.achCfg.ativo ? 'Mineração ligada' : 'Mineração desligada', c.nome); return; }
-      var ref = ev.target.closest('[data-achrefon]');
-      if (ref) {
-        var g = (c.whatsappGrupos || []).filter(function(y) { return y.id === ref.getAttribute('data-achrefon'); })[0];
-        if (g) g.referencia = ref.checked;
-        waSalvarFontes(c); admMinSalvar();
-      }
+      var sw = ev.target.closest('[data-admminfonte]');
+      if (!sw || !admMin.cfg) return;
+      var linha = sw.closest('[data-fonte]'), par = linha.getAttribute('data-fonte').split('|'), tipo = par[0], id = par.slice(1).join('|');
+      var f = admMinFonte(tipo, id);
+      if (!f) { f = { tipo: tipo, id: id, nome: linha.getAttribute('data-nome') || id, ofertas: false, cupons: false }; admMin.cfg.fontes.push(f); }
+      f[sw.getAttribute('data-admminfonte')] = sw.checked;
+      admMinSalvarCfg().then(admMinRender);
     });
+    admMinEl.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' && ev.target.id === 'admMinTg') { ev.preventDefault(); admMinEl.querySelector('[data-admminaddtg]').click(); } });
     admMinEl.addEventListener('click', function(ev) {
-      var x = admMinCtx(), emp = x.emp, c = x.c; if (!c) return;
-      var bCli = ev.target.closest('[data-admmincli]');
-      if (bCli) { axAbrirClientes(bCli, { lista: x.eleg, todos: false, onPick: function(id) { admMin.cli = id; renderAdminCanaisView(); } }); return; }
-      var r = c.achCfg;
-      if (ev.target.closest('[data-achradarintervalo]')) { r.intervaloMin = parseInt(ev.target.closest('[data-achradarintervalo]').getAttribute('data-achradarintervalo'), 10); admMinSalvar(); return; }
-      if (ev.target.closest('[data-achtamanhobusca]')) { r.tamanhoBusca = Math.max(5, Math.min(200, (r.tamanhoBusca || 30) + parseInt(ev.target.closest('[data-achtamanhobusca]').getAttribute('data-achtamanhobusca'), 10))); admMinSalvar(); return; }
-      if (ev.target.closest('[data-ach24h]')) { r.horaIni = 0; r.horaFim = 24; admMinSalvar(); return; }
-      if (ev.target.closest('[data-achradarsave]')) {
-        r.descontoMin = parseInt(document.getElementById('achRadarDesconto').value, 10) || 0;
-        r.slaMin = Math.max(1, parseInt(document.getElementById('achRadarSla').value, 10) || 20);
-        r.horaIni = parseInt(document.getElementById('achRadarHoraIni').value, 10) || 0;
-        r.horaFim = parseInt(document.getElementById('achRadarHoraFim').value, 10); if (isNaN(r.horaFim)) r.horaFim = 24;
-        admMinSalvar(); showToast('Mineração salva', c.nome);
+      if (!admMin.cfg) return;
+      var r = admMin.cfg.regras;
+      if (ev.target.closest('[data-achwamodo]')) { waLiveState(admMin, 'waLive').modo = ev.target.closest('[data-achwamodo]').getAttribute('data-achwamodo'); admMinRender(); return; }
+      if (ev.target.closest('[data-achwagerar]')) {
+        var lv = waLiveState(admMin, 'waLive'), tel = null;
+        if (lv.modo === 'tel') { var inp = document.getElementById('achWaTelefone'); admMin.waTelDraft = inp ? inp.value.trim() : ''; if (!admMin.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; } tel = admMin.waTelDraft; }
+        waIniciarSessao(ACH_MINA, admMin, tel, admMinRender, function(numero) {
+          admMin.waLive = null; admMin.wa = { status: 'connected', numero: numero };
+          showToast('WhatsApp da Apexx conectado', numero ? '+' + numero : '');
+          admMinRender();
+          setTimeout(function() { admMinCarregar(true); }, 12000);
+        }, 'waLive');
+        return;
+      }
+      if (ev.target.closest('[data-admminsair]')) {
+        appDialog({ title: 'Desconectar o WhatsApp da Apexx?', message: 'A mineração pelo WhatsApp para até conectar de novo. O Telegram continua.', okLabel: 'Desconectar', onOk: function() {
+          waDesconectar(ACH_MINA, admMin, function() { admMin.wa = { status: 'disconnected' }; admMinRender(); showToast('WhatsApp da Apexx desconectado', ''); }, 'waLive');
+        } });
+        return;
+      }
+      if (ev.target.closest('[data-admminatualizar]')) { admMinCarregar(true); showToast('Atualizando lista', 'Grupos e canais do número da Apexx.'); return; }
+      if (ev.target.closest('[data-admminaddtg]')) {
+        var campo = document.getElementById('admMinTg'), nome = String(campo.value || '').trim().replace(/^https?:\/\/t\.me\/(s\/)?/i, '').replace(/^@/, '').split(/[/?#]/)[0];
+        if (!/^[A-Za-z0-9_]{4,64}$/.test(nome)) { showToast('Canal inválido', 'Use o @ do canal público, ex.: @ofertasdodia'); campo.focus(); return; }
+        if (admMinFonte('tg', nome)) { showToast('Esse canal já está na lista', '@' + nome); return; }
+        admMin.cfg.fontes.push({ tipo: 'tg', id: nome, nome: '@' + nome, ofertas: true, cupons: true });
+        admMinSalvarCfg('Canal adicionado').then(admMinRender);
+        return;
+      }
+      var qtd = ev.target.closest('[data-admminqtd]');
+      if (qtd) { r.quantidade = Math.max(10, Math.min(300, (r.quantidade || 60) + parseInt(qtd.getAttribute('data-admminqtd'), 10))); admMinSalvarCfg().then(admMinRender); return; }
+      if (ev.target.closest('[data-admminregras]')) {
+        r.descontoMin = parseInt(document.getElementById('admMinDesc').value, 10) || 0;
+        r.precoMin = Math.max(0, parseFloat(document.getElementById('admMinPrecoMin').value) || 0);
+        r.precoMax = Math.max(0, parseFloat(document.getElementById('admMinPrecoMax').value) || 0);
+        if (r.precoMax && r.precoMin > r.precoMax) { showToast('Faixa de preço invertida', 'O mínimo é maior que o máximo.'); return; }
+        admMinSalvarCfg('Regras salvas').then(admMinRender);
         return;
       }
       if (ev.target.closest('[data-admminbuscar]')) {
-        if (!c.achWaConectado) { showToast('WhatsApp não conectado', 'A empresa precisa conectar o WhatsApp de ' + c.nome + '.'); return; }
-        if (!axRefs(c)) { showToast('Escolha de onde minerar', 'Ligue ao menos um grupo ou canal.'); return; }
-        admMin.buscando = c.id; renderAdminCanaisView();
-        waPedir('varrer', 'ach_' + c.id).then(waResultado).then(function() { return achRadarTickCliente(emp, c, true); })
-          .then(function(n) { showToast(n ? n + ' oferta(s) nova(s)' : 'Nenhuma oferta nova', c.nome); }, function(err) { showToast('A mineração falhou', err.message); })
-          .then(function() { admMin.buscando = null; saveEmpresas(empresas); renderAdminCanaisView(); });
+        if (!admMin.cfg.fontes.some(function(f) { return f.ofertas || f.cupons; })) { showToast('Escolha de onde minerar', 'Ligue ao menos um canal do Telegram ou do WhatsApp.'); return; }
+        admMin.buscando = true; admMinRender();
+        waPedir('minerar', 'apexx').then(waResultado).then(function(res) {
+          showToast(res.ofertas ? res.ofertas + ' oferta(s) no estoque' : 'Nenhuma oferta passou nas regras', (res.cupons || 0) + ' cupom(ns) nas últimas 24h.');
+        }, function(err) { showToast('A mineração falhou', err.message); })
+          .then(function() { admMin.buscando = false; achCentral.estoqueEm = 0; admMinCarregar(true); });
       }
     });
 
@@ -3890,7 +3951,7 @@
         [(emp.clientes || []).length, 'Clientes atendidos'],
         [(emp.crmLeads || []).length, 'Conversas no CRM'],
         [(emp.tasks || []).length, 'Tarefas'],
-        [(emp.achFila || []).length, 'Achadinhos na fila'],
+        [achContagem(emp).fila, 'Achadinhos na fila'],
         [conectoresLigados, 'Conectores ligados']
       ];
       document.getElementById('cfResumo').innerHTML = stats.map(function(s) {
@@ -5761,55 +5822,62 @@
     };
     var AX_PAGINA = 48;
     function axTodos(e) { return !!cl.achTodos && achClientesElegiveis(e).length > 1 && (cl.achTab === 'ofertas' || cl.achTab === 'cupons'); }
-    function axRefs(c) { return (c.whatsappGrupos || []).filter(function(g) { return g.referencia; }).length; }
+    function axIntervaloEnvioTxt(m) { m = m || 30; return m % 60 ? m + ' min' : (m / 60) + 'h'; }
     function axIntervaloTxt(m) { m = Math.max(60, m || 60); return m % 60 ? m + ' min' : (m / 60) + 'h'; }
     function axVazio(texto, botao) { return '<div class="ax-vazio"><div>' + texto + '</div>' + (botao || '') + '</div>'; }
     function renderAchadinhos(e) {
       e.achadinhos = e.achadinhos || []; e.achCupons = e.achCupons || []; e.achEnquetes = e.achEnquetes || []; e.achFila = e.achFila || []; e.conectores = e.conectores || {};
-      var abas = [['ofertas', 'Ofertas'], ['cupons', 'Cupons'], ['enquetes', 'Enquetes'], ['personalidade', 'Personalidade'], ['conexao', 'Conexão']];
+      var abas = [['ofertas', 'Ofertas'], ['cupons', 'Cupons'], ['enquetes', 'Enquetes'], ['envio', 'Envio'], ['personalidade', 'Personalidade'], ['conexao', 'Conexão']];
       if (!abas.some(function(a) { return a[0] === cl.achTab; })) cl.achTab = 'ofertas';
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) return '<div class="ax">' + axVazio('Nenhum cliente com Achadinhos liberado.', '<button type="button" class="ax-btn cta" data-axclientes="1">Liberar em Clientes</button>') + '</div>';
       var cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0] || elegiveis[0];
       cl.achClienteSel = cliente.id;
       cliente.achCfg = cliente.achCfg || achCfgDefaults();
-      var todos = axTodos(e), minerando = !!cliente.achCfg.ativo && axRefs(cliente) > 0;
+      var todos = axTodos(e), env = achEnvioCfg(cliente), enviando = !env.pausado;
       var i = abas.map(function(a) { return a[0]; }).indexOf(cl.achTab);
       var barra = '<div class="ax-bar">' +
         '<button type="button" class="ax-cli" data-axcli="1" aria-haspopup="listbox"><span class="ax-av">' + (todos ? elegiveis.length : esc(initials(cliente.nome))) + '</span><span class="nm">' + (todos ? 'Todos os clientes' : esc(cliente.nome)) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
         '<div class="ax-tabs" style="--i:' + i + ';--n:' + abas.length + ';"><span class="ax-ind"></span>' + abas.map(function(a) { return '<button type="button" class="' + (cl.achTab === a[0] ? 'on' : '') + '" data-achtab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' +
-        (todos ? '' : '<div class="ax-acts"><span class="ax-status' + (minerando ? ' lig' : '') + '"><span class="led"></span>' + (minerando ? 'Mineração a cada ' + axIntervaloTxt(cliente.achCfg.intervaloMin) : 'Mineração pausada') + '</span></div>') +
+        (todos ? '' : '<div class="ax-acts"><button type="button" class="ax-status' + (enviando ? ' lig' : '') + '" data-achtab="envio" style="border:0;cursor:pointer;"><span class="led"></span>' + (enviando ? 'Envio a cada ' + axIntervaloEnvioTxt(env.intervaloMin) + ' · ' + achJanelaTxt(env) : 'Envio pausado') + '</button></div>') +
         '</div>';
-      var corpo = cl.achTab === 'personalidade' ? axPersonalidade(cliente) : cl.achTab === 'cupons' ? renderAchCupons(e) : cl.achTab === 'enquetes' ? renderAchEnquetes(e) : cl.achTab === 'conexao' ? renderAchConexao(e) : axOfertas(e, cliente, todos);
-      return '<div class="ax">' + barra + corpo + '</div>';
+      var corpo = cl.achTab === 'envio' ? axEnvio(e, cliente) : cl.achTab === 'personalidade' ? axPersonalidade(cliente) : cl.achTab === 'cupons' ? renderAchCupons(e) : cl.achTab === 'enquetes' ? renderAchEnquetes(e) : cl.achTab === 'conexao' ? renderAchConexao(e) : axOfertas(e, cliente, todos);
+      return '<div class="ax" data-k="' + (achCentral.estoque ? 1 : 0) + '">' + barra + corpo + '</div>';
     }
     function axOfertas(e, cliente, todos) {
-      cl.achSubTab = cl.achSubTab || 'verificar';
-      var agora = Date.now();
-      var fila = todos ? e.achFila : e.achFila.filter(function(it) { return it.clienteAlvo === cliente.id; });
-      var pub = todos ? e.achadinhos : e.achadinhos.filter(function(a) { return (a.clientesLiberados || []).indexOf(cliente.id) >= 0; });
-      fila.forEach(function(it) { it.atrasada = it.status === 'fila' && it.prazoEnvio < agora; });
-      var ver = fila.filter(function(it) { return it.status === 'fila'; }), agd = fila.filter(function(it) { return it.status === 'agendada'; });
-      var hoje = new Date().toISOString().slice(0, 10);
-      var achados = (todos ? achClientesElegiveis(e) : [cliente]).reduce(function(n, c) { return n + (c.achCfg && c.achCfg.achadosHojeData === hoje ? c.achCfg.achadosHoje || 0 : 0); }, 0);
-      var num = function(k, n, t) { return '<button type="button" class="ax-num' + (cl.achSubTab === k ? ' on' : '') + '" data-achsubtab="' + k + '"><b>' + n + '</b><span>' + t + '</span></button>'; };
-      var hero = '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num('verificar', ver.length, 'Para verificar') + num('agendada', agd.length, 'Agendadas') + num('publicados', pub.length, 'Publicadas') +
-        '<div class="ax-num fixo"><b>' + achados + '</b><span>Achadas hoje</span></div></div></section>';
-      axRadarEstado.itens = fila.concat(pub).slice(0, 24).map(function(it) { return achLojaCor(it.categoria); });
-      axRadarEstado.ligado = todos || !!cliente.achCfg.ativo;
-      var base = cl.achSubTab === 'publicados' ? pub : (cl.achSubTab === 'agendada' ? agd : ver).slice().sort(function(a, b) { return b.encontradoEm - a.encontradoEm; });
-      var lojas = ACH_LOJAS_NOMES.filter(function(l) { return base.some(function(x) { return x.categoria === l; }); });
-      var temCat = cl.achSubTab === 'publicados' && base.some(function(x) { return x.categoriaProduto; });
-      var lista = base.filter(function(x) { return (!cl.achCatFiltro || x.categoria === cl.achCatFiltro) && (!temCat || !cl.achCatProdFiltro || x.categoriaProduto === cl.achCatProdFiltro); });
-      var filtros = base.length && (lojas.length > 1 || temCat || cl.achCatFiltro) ? '<div class="ax-filtros"><button type="button" class="ax-chip' + (!cl.achCatFiltro ? ' on' : '') + '" data-achcatfiltro="">Todas</button>' +
-        lojas.map(function(l) { return '<button type="button" class="ax-chip' + (cl.achCatFiltro === l ? ' on' : '') + '" data-achcatfiltro="' + esc(l) + '"><i style="background:' + achLojaCor(l) + ';"></i>' + esc(l) + '</button>'; }).join('') +
-        (temCat ? '<select class="ax-sel" id="axCatProd" aria-label="Categoria"><option value="">Todas as categorias</option>' + ACH_CATEGORIAS_NOMES.map(function(c) { return '<option' + (cl.achCatProdFiltro === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' : '') + '</div>' : '';
+      var sub = cl.achSubTab = { verificar: 1, fila: 1, enviadas: 1 }[cl.achSubTab] ? cl.achSubTab : 'verificar';
+      var est = achEstoque(achRedesenhar), itens = achItens('ach_item:' + e.id + ':', achRedesenhar);
+      var clientes = todos ? achClientesElegiveis(e) : [cliente];
+      var porId = {}; clientes.forEach(function(c) { porId[c.id] = c; });
+      var meus = (itens || []).filter(function(it) { return porId[it.cli]; });
+      var fila = meus.filter(function(it) { return it.st === 'fila' || it.st === 'enviando' || it.st === 'erro'; });
+      var enviadas = meus.filter(function(it) { return it.st === 'enviado'; });
+      var ver = achParaVerificar(est, clientes, meus);
+      var num = function(k, n, t) { return '<button type="button" class="ax-num' + (sub === k ? ' on' : '') + '" data-achsubtab="' + k + '"><b>' + n + '</b><span>' + t + '</span></button>'; };
+      var hero = '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num('verificar', ver.length, 'Para verificar') + num('fila', fila.length, 'Na fila') + num('enviadas', enviadas.length, 'Enviadas') +
+        '<div class="ax-num fixo"><b>' + ((est && est.ofertas) || []).length + '</b><span>Mineradas agora</span></div></div></section>';
+      axRadarEstado.itens = ver.slice(0, 24).map(function(o) { return achLojaCor(o.loja); });
+      axRadarEstado.ligado = !!(est && est.ofertas && est.ofertas.length);
+      var previsao = {};
+      if (sub === 'fila') clientes.forEach(function(c) {
+        var deles = fila.filter(function(it) { return it.cli === c.id && it.st === 'fila'; }).sort(function(a, b) { return (b.pr || 0) - (a.pr || 0) || a.cr - b.cr; });
+        var ult = enviadas.filter(function(it) { return it.cli === c.id; }).reduce(function(m, it) { return Math.max(m, it.em || 0); }, 0);
+        var horas = achPrevisoes(achEnvioCfg(c), ult, deles.length);
+        deles.forEach(function(it, i) { previsao[it.id] = it.pr >= 2 ? Date.now() : horas[i]; });
+      });
+      var base = sub === 'fila' ? fila.slice().sort(function(a, b) { return (previsao[a.id] || 0) - (previsao[b.id] || 0); }) : sub === 'enviadas' ? enviadas.slice().sort(function(a, b) { return (b.em || 0) - (a.em || 0); }) : ver;
+      var lojas = ACH_LOJAS_NOMES.filter(function(l) { return base.some(function(x) { return x.loja === l; }); });
+      var lista = base.filter(function(x) { return !cl.achCatFiltro || x.loja === cl.achCatFiltro; });
+      var filtros = base.length && (lojas.length > 1 || cl.achCatFiltro) ? '<div class="ax-filtros"><button type="button" class="ax-chip' + (!cl.achCatFiltro ? ' on' : '') + '" data-achcatfiltro="">Todas</button>' +
+        lojas.map(function(l) { return '<button type="button" class="ax-chip' + (cl.achCatFiltro === l ? ' on' : '') + '" data-achcatfiltro="' + esc(l) + '"><i style="background:' + achLojaCor(l) + ';"></i>' + esc(l) + '</button>'; }).join('') + '</div>' : '';
+      var aviso = !todos && !cliente.achWaConectado ? '<div class="ax-aviso"><span>O WhatsApp de <b>' + esc(cliente.nome) + '</b> não está conectado: a fila só sai depois de conectar.</span><button type="button" class="ax-btn cta" data-achtab="conexao">Conectar</button></div>' :
+        !todos && !achNomesDestino(cliente).length ? '<div class="ax-aviso"><span>Nenhum grupo de destino marcado para <b>' + esc(cliente.nome) + '</b>.</span><button type="button" class="ax-btn cta" data-achtab="conexao">Escolher grupos</button></div>' : '';
       var lim = cl.achLimite || AX_PAGINA;
-      var vazio = base.length ? axVazio('Nada com esse filtro.') :
-        !todos && !cliente.achWaConectado ? axVazio('O WhatsApp de ' + esc(cliente.nome) + ' ainda não está conectado.', '<button type="button" class="ax-btn cta" data-achtab="conexao">Conectar WhatsApp</button>') :
-        !todos && !axRefs(cliente) ? axVazio('A Apexx está preparando os canais de ' + esc(cliente.nome) + '.') :
-        axVazio({ verificar: 'Tudo verificado.', agendada: 'Nada agendado.', publicados: 'Nada publicado ainda.' }[cl.achSubTab] || 'Nada por aqui.');
-      return hero + filtros + '<div class="ax-grid">' + (lista.length ? lista.slice(0, lim).map(function(x) { return cl.achSubTab === 'publicados' ? achadinhoRowHtml(x, e, todos) : achFilaRowHtml(x, todos); }).join('') : vazio) + '</div>' +
+      var vazio = !est || !itens ? axVazio('<span class="ax-gira" style="display:inline-flex;">' + svgIc(AX_IC.gira, 18) + '</span> Carregando ofertas') : base.length ? axVazio('Nada com esse filtro.') :
+        sub === 'verificar' ? axVazio(((est.ofertas || []).length ? 'Tudo verificado.' : 'A Apexx ainda não tem ofertas mineradas.') + ' A próxima mineração sai na hora cheia.') :
+        sub === 'fila' ? axVazio('Fila vazia. Verifique ofertas para elas entrarem aqui.', '<button type="button" class="ax-btn cta" data-achsubtab="verificar">Verificar ofertas</button>') : axVazio('Nada enviado ainda.');
+      var card = sub === 'verificar' ? function(o) { return achEstoqueCardHtml(o, todos); } : function(it) { return achItemCardHtml(it, previsao[it.id], todos ? porId[it.cli] : null); };
+      return hero + aviso + filtros + '<div class="ax-grid">' + (lista.length ? lista.slice(0, lim).map(card).join('') : vazio) + '</div>' +
         (lista.length > lim ? '<button type="button" class="ax-btn" style="align-self:center;" data-axmais="1">Mostrar mais ' + Math.min(AX_PAGINA, lista.length - lim) + ' de ' + (lista.length - lim) + '</button>' : '');
     }
     function axFoto(x, selo) {
@@ -5828,12 +5896,50 @@
         '<button type="button" class="ax-btn ico" data-achedit="' + a.id + '" title="Editar" aria-label="Editar">' + svgIc(AX_IC.lapis, 14) + '</button>' +
         '<button type="button" class="ax-btn ico" data-del="achadinhos:' + a.id + '" title="Excluir" aria-label="Excluir">' + svgIc(AX_IC.lixo, 14) + '</button></div></div></article>';
     }
-    function achFilaRowHtml(it, todos) {
-      return '<article class="ax-card" style="--loja:' + achLojaCor(it.categoria) + ';">' + axFoto(it, it.desconto ? '<span class="ax-tag off">-' + it.desconto + '%</span>' : '') + '<div class="ax-txt"><div class="ax-tit">' + esc(it.titulo) + '</div>' +
-        (it.precoCanal || it.preco ? '<div class="ax-preco">' + esc(it.preco || it.precoCanal) + '</div>' : '') + (it.cupom ? '<div class="ax-cup">' + esc(it.cupom) + '</div>' : '') +
-        '<div class="ax-meta' + (it.atrasada ? ' bad' : it.status === 'agendada' ? ' ok' : '') + '">' + (it.status === 'agendada' ? 'Agendada' : it.atrasada ? 'Atrasada' : esc(it.canal || 'Nova')) + (todos && it.clienteNome ? ' · ' + esc(it.clienteNome) : '') + '</div>' +
-        '<div class="ax-pe">' + (it.status === 'agendada' ? '' : '<button type="button" class="ax-btn cta" data-achfilaenviar="' + it.id + '">Verificar</button>') +
-        '<button type="button" class="ax-btn ico" data-achfiladescartar="' + it.id + '" title="Descartar" aria-label="Descartar">' + svgIc(AX_IC.lixo, 14) + '</button></div></div></article>';
+    function achHaQuanto(t) {
+      var m = Math.max(0, Math.round((Date.now() - (t > 1e11 ? t : t * 1000)) / 60000));
+      return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : m < 1440 ? 'há ' + Math.floor(m / 60) + 'h' : 'há ' + Math.floor(m / 1440) + 'd';
+    }
+    function achHora(t) { return new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+    function achEstoqueCardHtml(o, todos) {
+      return '<article class="ax-card" style="--loja:' + achLojaCor(o.loja) + ';">' + axFoto({ categoria: o.categoria }, o.desconto ? '<span class="ax-tag off">-' + o.desconto + '%</span>' : '') + '<div class="ax-txt"><div class="ax-tit">' + esc(o.titulo) + '</div>' +
+        '<div class="ax-preco">' + esc(o.precoTxt) + '<small style="font:500 12px Inter,sans-serif;color:var(--grafite);margin-left:6px;">no canal</small></div>' + (o.cupom ? '<div class="ax-cup">' + esc(o.cupom) + '</div>' : '') +
+        '<div class="ax-meta">' + esc([o.loja, o.fonte, achHaQuanto(o.quando || achCentral.estoque.geradoEm)].filter(Boolean).join(' · ')) + (todos ? ' · ' + o.cands.length + (o.cands.length > 1 ? ' clientes' : ' cliente') : '') + '</div>' +
+        '<div class="ax-pe"><button type="button" class="ax-btn cta" data-axverif="' + esc(o.id) + '">Verificar</button>' +
+        '<button type="button" class="ax-btn ico" data-axdesc="' + esc(o.id) + '" title="Descartar" aria-label="Descartar">' + svgIc(AX_IC.lixo, 14) + '</button></div></div></article>';
+    }
+    function achItemCardHtml(it, quando, dono) {
+      var tipo = { cupom: 'Cupom', enquete: 'Enquete' }[it.tipo];
+      var st = it.st === 'enviado' ? ['ok', 'Enviada ' + new Date(it.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + achHora(it.em)] :
+        it.st === 'erro' ? ['bad', it.erro || 'Não saiu'] : it.st === 'enviando' ? ['', 'Enviando agora'] : ['', quando && quando - Date.now() > 60000 ? 'Sai às ' + achHora(quando) : 'Sai em instantes'];
+      return '<article class="ax-card" style="--loja:' + achLojaCor(it.loja) + ';">' + axFoto({ categoria: tipo || it.categoria || 'Oferta' }) + '<div class="ax-txt"><div class="ax-tit">' + esc(it.titulo || tipo || 'Oferta') + '</div>' +
+        (it.preco ? '<div class="ax-preco">' + esc(it.preco) + '</div>' : '') +
+        '<div class="ax-meta ' + st[0] + '" title="' + esc(st[1]) + '">' + esc(st[1]) + (dono ? ' · ' + esc(dono.nome) : '') + '</div>' +
+        (it.st === 'enviado' || it.st === 'enviando' ? '' : '<div class="ax-pe">' + (it.st === 'erro' ? '<button type="button" class="ax-btn cta" data-axfilarep="' + esc(it.id) + '">Tentar de novo</button>' : '') +
+          '<button type="button" class="ax-btn ico" data-axfilarem="' + esc(it.id) + '" title="Tirar da fila" aria-label="Tirar da fila">' + svgIc(AX_IC.lixo, 14) + '</button></div>') + '</div></article>';
+    }
+    function axEnvio(e, cliente) {
+      var c = achEnvioCfg(cliente), horas = [];
+      for (var h = 0; h <= 24; h++) horas.push(h);
+      var op = function(sel) { return horas.map(function(h) { return '<option value="' + h + '"' + (h === sel ? ' selected' : '') + '>' + h + 'h</option>'; }).join(''); };
+      var chips = function(lista, sel, attr) {
+        return '<div class="ax-filtros"><button type="button" class="ax-chip' + (!sel.length ? ' on' : '') + '" data-' + attr + '="">Todas</button>' + lista.map(function(x) { return '<button type="button" class="ax-chip' + (sel.indexOf(x) >= 0 ? ' on' : '') + '" data-' + attr + '="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+      };
+      var itens = achItens('ach_item:' + e.id + ':', achRedesenhar) || [];
+      var deles = itens.filter(function(it) { return it.cli === cliente.id; });
+      var naFila = deles.filter(function(it) { return it.st === 'fila'; }).length;
+      var ult = deles.filter(function(it) { return it.st === 'enviado'; }).reduce(function(m, it) { return Math.max(m, it.em || 0); }, 0);
+      var prox = c.pausado ? [] : achPrevisoes(c, ult, 6);
+      return '<div class="ax-env"><div class="ax-grupo ax-painel">' +
+        '<div class="ax-linha"><div><div class="ax-tit" style="font-size:16px;">Envio automático</div><div class="ax-meta' + (c.pausado ? '' : ' ok') + '">' + (c.pausado ? 'Pausado: nada sai da fila' : 'Ligado') + '</div></div><label class="ax-sw"><input type="checkbox" data-axenvligado="1" aria-label="Envio automático"' + (c.pausado ? '' : ' checked') + '><span></span></label></div>' +
+        '<div class="ax-campo">Uma oferta a cada<div class="ax-filtros">' + [10, 15, 20, 30, 45, 60, 90, 120].map(function(m) { return '<button type="button" class="ax-chip' + ((c.intervaloMin || 30) === m ? ' on' : '') + '" data-axenviv="' + m + '">' + axIntervaloEnvioTxt(m) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="ax-campo">Horário de envio<div class="ax-linha"><select id="axEnvIni" aria-label="Começa">' + op(c.horaIni || 0) + '</select>às<select id="axEnvFim" aria-label="Termina">' + op(c.horaFim == null ? 24 : c.horaFim) + '</select><button type="button" class="ax-chip' + (!c.horaIni && (c.horaFim == null || c.horaFim === 24) ? ' on' : '') + '" data-axenv24="1">24h</button></div></div>' +
+        '<div class="ax-campo">Nicho das ofertas' + chips(ACH_CATEGORIAS_NOMES, c.categorias, 'axenvcat') + '</div>' +
+        '<div class="ax-campo">Lojas' + chips(ACH_LOJAS_NOMES.filter(function(l) { return l !== 'Outras'; }), c.lojas, 'axenvloja') + '</div>' +
+        '<small class="ax-meta" style="white-space:normal;">Recomendado: uma oferta a cada 30 min, 24h. Cupom e enquete furam a fila e a oferta espera a próxima vez.</small></div>' +
+        '<div class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0;">Próximos envios de ' + esc(cliente.nome) + '</div>' +
+        (c.pausado ? axVazio('Envio pausado.') : '<div class="ax-horas">' + prox.map(function(t, i) { return '<div><span>' + (i < naFila ? 'Oferta ' + (i + 1) + ' da fila' : 'Horário livre') + '</span><b>' + achHora(t) + '</b></div>'; }).join('') + '</div>') +
+        '<div class="ax-meta">' + naFila + (naFila === 1 ? ' oferta' : ' ofertas') + ' na fila</div></div></div>';
     }
     var AX_EXEMPLO = { titulo: 'Air Fryer Mondial 4L', preco: 'R$ 289,90', cupom: 'APEX10', link: 'https://seu.link/oferta' };
     function axPersonalidade(cliente) {
@@ -5862,18 +5968,6 @@
         img.src = leitor.result;
       };
       leitor.readAsDataURL(file);
-    }
-    function axMineracaoHtml(c) {
-      var r = c.achCfg, horas = [];
-      for (var h = 0; h <= 24; h++) horas.push(h);
-      var op = function(sel) { return horas.map(function(h) { return '<option value="' + h + '"' + (h === sel ? ' selected' : '') + '>' + h + 'h</option>'; }).join(''); };
-      return '<div class="ax-linha"><div><div class="ax-tit" style="font-size:16px;">Mineração</div><div class="ax-meta' + (r.ativo ? ' ok' : '') + '">' + (r.ativo ? 'Ligada' : 'Desligada') + '</div></div><label class="ax-sw"><input type="checkbox" data-admminativo="1" aria-label="Mineração ligada"' + (r.ativo ? ' checked' : '') + '><span></span></label></div>' +
-        '<label class="ax-campo"><span class="ax-linha">Desconto mínimo<output id="axDescOut">' + (r.descontoMin || 0) + '%</output></span><input type="range" id="achRadarDesconto" min="0" max="90" value="' + (r.descontoMin || 0) + '"></label>' +
-        '<div class="ax-campo">Minerar a cada<div class="ax-filtros">' + [[60, '1 hora'], [120, '2 horas'], [240, '4 horas'], [720, '12 horas']].map(function(iv) { return '<button type="button" class="ax-chip' + (Math.max(60, r.intervaloMin || 60) === iv[0] ? ' on' : '') + '" data-achradarintervalo="' + iv[0] + '">' + iv[1] + '</button>'; }).join('') + '</div></div>' +
-        '<div class="ax-campo">Horário<div class="ax-linha"><select id="achRadarHoraIni" aria-label="Início">' + op(r.horaIni || 0) + '</select>às<select id="achRadarHoraFim" aria-label="Fim">' + op(r.horaFim == null ? 24 : r.horaFim) + '</select><button type="button" class="ax-chip' + (!r.horaIni && r.horaFim === 24 ? ' on' : '') + '" data-ach24h="1">24h</button></div></div>' +
-        '<div class="ax-campo"><div class="ax-linha">Ofertas por mineração<div class="ax-linha"><button type="button" class="ax-btn ico" data-achtamanhobusca="-5" aria-label="Menos">−</button><output>' + (r.tamanhoBusca || 30) + '</output><button type="button" class="ax-btn ico" data-achtamanhobusca="5" aria-label="Mais">+</button></div></div></div>' +
-        '<label class="ax-campo"><span class="ax-linha">Prazo para a empresa verificar (min)<input type="number" id="achRadarSla" value="' + (r.slaMin || 20) + '" min="1" style="flex:none;width:90px;"></span></label>' +
-        '<button type="button" class="ax-btn cta full" data-achradarsave="1">Salvar mineração</button>';
     }
     // Busca na lista, nunca um select: com milhares de clientes ele fica inutilizável.
     function axAbrirClientes(btn, o) {
@@ -5981,37 +6075,12 @@
     // clienteFixo: quando quem chama já resolveu o cliente (Admin, que tem o
     // próprio seletor junto da personalidade) — sem isso, usa cl.achClienteSel
     // (empresa) e desenha o seletor de cliente aqui dentro.
-    function renderAchReferencias(e, clienteFixo) {
-      var elegiveis = achClientesElegiveis(e);
-      if (!elegiveis.length) {
-        return '<div class="cl-empty">Libere "Achadinhos" pra um cliente em Clientes → Acessos.</div>';
-      }
-      var clienteSelHtml = '';
-      var cliente = clienteFixo;
-      if (!cliente) {
-        if (!cl.achClienteSel || !elegiveis.some(function(c) { return c.id === cl.achClienteSel; })) cl.achClienteSel = elegiveis[0].id;
-        cliente = elegiveis.filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        clienteSelHtml = '<div class="cl-note" style="margin:0 0 10px;max-width:640px;"><label>Cliente<select id="achClienteSel" class="apexx-integ-inp" style="width:100%;margin-top:4px;">' + elegiveis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c.id === cliente.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label></div>';
-      }
-      if (!cliente.achWaConectado) {
-        return clienteSelHtml + '<div class="cl-note" style="margin:0;">Conecte o WhatsApp de ' + esc(cliente.nome) + ' em Achadinhos → Conexão pra escolher de onde ele lê ofertas.</div>';
-      }
-      cliente.whatsappGrupos = cliente.whatsappGrupos || [];
-      var grupos = cliente.whatsappGrupos;
-      var ACH_TIPO_NOME = { grupo: 'grupo', comunidade: 'comunidade', canal: 'canal' };
-      var rows = grupos.length ? '<div class="cl-list">' + grupos.map(function(g) {
-        return '<label class="cl-item" style="cursor:pointer;"><div><div class="m">' + esc(g.nome) + '</div><div class="s">' + (ACH_TIPO_NOME[g.tipo] || 'grupo') + '</div></div>' +
-          '<input type="checkbox" data-achrefon="' + esc(g.id) + '"' + (g.referencia ? ' checked' : '') + '></label>';
-      }).join('') + '</div>' : '<div class="cl-empty">Nenhum grupo, comunidade ou canal encontrado ainda — vá em Conexão e clique em "Atualizar lista".</div>';
-      return clienteSelHtml + '<div class="cl-note" style="margin:0 0 12px;max-width:640px;">Marque de onde o radar lê ofertas (grupo, comunidade ou canal). Tudo que achar cai na fila de "Verificar" (em Ofertas) — nada sai sem uma pessoa conferir preço e colar o link de afiliado antes.</div>' +
-        rows;
-    }
     // Cada cliente de Achadinhos conecta o PRÓPRIO WhatsApp (número e grupos
     // dele) — sem nenhuma ligação com a conexão de Comercial › Conversas.
     // Confere uma vez por carregamento o estado real: o pareamento pode ter terminado
     // com a página fechada, ou o aparelho ter sido desconectado pelo celular.
     var waConferidos = {};
-    function waConferirCliente(cliente) {
+    function waConferirCliente(cliente, redesenhar) {
       if (waConferidos[cliente.id]) return;
       waConferidos[cliente.id] = true;
       waLinha('wa_s:ach_' + cliente.id).then(function(data) {
@@ -6019,15 +6088,16 @@
         var conectado = data.status === 'connected';
         if (conectado === !!cliente.achWaConectado || (!conectado && data.status !== 'disconnected')) return;
         cliente.achWaConectado = conectado; cliente.achWaNumero = conectado ? (data.numero || null) : null;
-        persist(); renderClient();
-        if (conectado) achAtualizarDestinos(cliente);
+        persist(); (redesenhar || renderClient)();
+        if (conectado) achAtualizarDestinos(cliente, redesenhar ? function() { persist(); } : null);
       }).catch(function() {});
     }
-    function axPareamento() {
-      var lv = waLiveState(cl, 'achWaLive'), gerando = (lv.status === 'gerando' || lv.status === 'connecting') && !lv.qr && !lv.pairingCode, tel = lv.modo === 'tel';
+    function axPareamento(holder, campo) {
+      holder = holder || cl; campo = campo || 'achWaLive';
+      var lv = waLiveState(holder, campo), gerando = (lv.status === 'gerando' || lv.status === 'connecting') && !lv.qr && !lv.pairingCode, tel = lv.modo === 'tel';
       var corpo = tel ?
         (lv.pairingCode ? '<div class="ax-cod">' + esc(lv.pairingCode) + '</div><small>No celular: Aparelhos conectados, Conectar com número de telefone.</small>' :
-          '<input type="tel" class="ax-tel" id="achWaTelefone" aria-label="Número com DDI e DDD" placeholder="5511999999999" value="' + esc(cl.waTelDraft || '') + '">') :
+          '<input type="tel" class="ax-tel" id="achWaTelefone" aria-label="Número com DDI e DDD" placeholder="5511999999999" value="' + esc(holder.waTelDraft || '') + '">') :
         (lv.qr ? '<div class="ax-qr"><img src="' + esc(lv.qr) + '" alt="QR Code do WhatsApp"></div><small>No celular: Aparelhos conectados, Conectar um aparelho.</small>' :
           '<div class="ax-qr espera">' + (gerando ? '<div class="ax-scan"></div>Gerando, leva uns 40s' : svgIc('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/>', 72)) + '</div>');
       return '<div class="ax-tabs" style="--i:' + (tel ? 1 : 0) + ';"><span class="ax-ind"></span><button type="button" class="' + (tel ? '' : 'on') + '" data-achwamodo="qr">QR Code</button><button type="button" class="' + (tel ? 'on' : '') + '" data-achwamodo="tel">Número</button></div>' + corpo +
@@ -6050,27 +6120,28 @@
       return '<div class="ax-con"><div class="ax-par">' + lado + '</div><div>' + direita + '</div></div>';
     }
     function renderAchCupons(e) {
-      var todos = axTodos(e);
-      var items = (e.achCupons || []).filter(function(c) { return todos || !c.clienteAlvo || c.clienteAlvo === cl.achClienteSel; });
-      if (!items.length) return '<div class="ax-grid">' + axVazio('Nenhum cupom encontrado ainda.') + '</div>';
-      return '<div class="ax-filtros"><button type="button" class="ax-btn" data-achcupomenviarsel="1">Enviar selecionados</button></div><div class="ax-grid">' + items.map(function(c) {
-        return '<div class="ax-ticket"><label><span class="cod">' + esc(c.cupom) + '</span><span class="ax-tit">' + esc(c.titulo) + '</span><span class="ax-meta' + (c.status === 'expirado' ? ' bad' : c.enviadoEm || c.status === 'usado' ? ' ok' : '') + '">' + [c.loja, c.status === 'expirado' ? 'Expirado' : c.enviadoEm || c.status === 'usado' ? 'Enviado' : 'Ativo', c.validade ? 'até ' + c.validade : '', todos ? c.clienteNome : ''].filter(Boolean).map(esc).join(' · ') + '</span></label>' +
-          '<div class="pe"><input type="checkbox" data-achcupomsel="' + c.id + '" aria-label="Selecionar ' + esc(c.cupom) + '"><button type="button" class="ax-btn ico" style="width:32px;height:32px;" data-achcupomedit="' + c.id + '" aria-label="Editar">' + svgIc(AX_IC.lapis, 13) + '</button><button type="button" class="ax-btn ico" style="width:32px;height:32px;" data-del="achCupons:' + c.id + '" aria-label="Excluir">' + svgIc(AX_IC.lixo, 13) + '</button></div></div>';
+      var todos = axTodos(e), est = achEstoque(achRedesenhar), itens = achItens('ach_item:' + e.id + ':', achRedesenhar);
+      if (!est || !itens) return '<div class="ax-grid">' + axVazio('Carregando cupons') + '</div>';
+      var cliente = achClientesElegiveis(e).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      var lojas = todos || !cliente ? [] : achEnvioCfg(cliente).lojas;
+      var lista = (est.cupons || []).filter(function(c) { return !lojas.length || !c.loja || lojas.indexOf(c.loja) >= 0; });
+      var enviado = {}; itens.forEach(function(it) { if (it.tipo === 'cupom' && it.ref && it.st !== 'cancelado') enviado[it.cli + '|' + it.ref] = it.st; });
+      if (!lista.length) return '<div class="ax-grid">' + axVazio('Nenhum cupom minerado nas últimas 24h.') + '</div>';
+      return '<div class="ax-aviso"><span>Cupons lidos pela Apexx nas últimas 24h. Enviar fura a fila: sai na hora' + (todos ? ' para todos os clientes' : ' para <b>' + esc(cliente.nome) + '</b>') + '.</span><button type="button" class="ax-btn cta" data-achcupomenviarsel="1">Enviar selecionados</button></div><div class="ax-grid">' + lista.map(function(c) {
+        var st = !todos && enviado[cliente.id + '|' + c.id];
+        return '<div class="ax-ticket"><label><span class="cod">' + esc(c.codigo) + '</span><span class="ax-tit">' + esc(achLimparLinha((c.texto || '').split('\n')[0] || 'Cupom')) + '</span><span class="ax-meta' + (st === 'enviado' ? ' ok' : '') + '">' + [c.loja, c.fonte, achHaQuanto(c.quando || c.lidoEm), st === 'enviado' ? 'Enviado' : st ? 'Na fila' : ''].filter(Boolean).map(esc).join(' · ') + '</span></label>' +
+          '<div class="pe"><input type="checkbox" data-achcupomsel="' + esc(c.id) + '" aria-label="Selecionar ' + esc(c.codigo) + '"' + (st ? ' disabled' : '') + '></div></div>';
       }).join('') + '</div>';
     }
     function renderAchEnquetes(e) {
       var items = (e.achEnquetes || []).filter(function(q) { return q.clienteAlvo === cl.achClienteSel; });
-      return '<div class="ax-grid">' + (items.length ? items.map(function(q) {
-        return '<article class="ax-card"><div class="ax-txt"><div class="ax-tit">' + esc(q.pergunta) + '</div><div class="ax-ops">' + [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean).map(function(r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</div><div class="ax-meta' + (q.status === 'enviada' ? ' ok' : '') + '">' + (q.status === 'enviada' ? 'Enviada' : 'Rascunho') + '</div>' +
+      return '<div class="ax-aviso"><span>Enquete fura a fila: sai na hora pelos grupos do cliente.</span><button type="button" class="ax-btn cta" data-achenquetenovo="1">Nova enquete</button></div><div class="ax-grid">' + (items.length ? items.map(function(q) {
+        return '<article class="ax-card"><div class="ax-txt"><div class="ax-tit">' + esc(q.pergunta) + '</div><div class="ax-ops">' + [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean).map(function(r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</div><div class="ax-meta' + (q.status === 'enviada' ? ' ok' : '') + '">' + (q.status === 'enviada' ? 'Na fila de envio' : 'Rascunho') + '</div>' +
           '<div class="ax-pe">' + (q.status !== 'enviada' ? '<button type="button" class="ax-btn cta" data-achenqueteenviar="' + q.id + '">Enviar</button>' : '') + '<button type="button" class="ax-btn ico" data-achenqueteedit="' + q.id + '" aria-label="Editar">' + svgIc(AX_IC.lapis, 14) + '</button><button type="button" class="ax-btn ico" data-del="achEnquetes:' + q.id + '" aria-label="Excluir">' + svgIc(AX_IC.lixo, 14) + '</button></div></div></article>';
       }).join('') : axVazio('Nenhuma enquete ainda.')) + '</div>';
     }
     // ===================== RADAR AUTOMÁTICO DE ACHADINHOS =====================
-    // Lê os canais de referência seguidos (achCanalLerOfertas) em intervalos
-    // regulares e filtra por desconto mínimo. Nunca envia direto: toda publicação
-    // encontrada entra na fila de verificação, onde o preço real e o link de afiliado
-    // são conferidos por uma pessoa antes de ir pros grupos/canais de destino
-    // (com espelhamento) — é esse o papel hoje feito por fora com grupos espelho + planilha.
+    // Mineração e envio rodam no robô (GitHub Actions); a tela só lê o estoque e enfileira.
     var achRadarTimers = {};
     var ACH_TEXTO_PADRAO = '🔥 {titulo}\n{preco}\n{cupom}\n{link}';
     // Estado que ainda é da empresa como um todo (não de um cliente específico).
@@ -6149,27 +6220,6 @@
     // vira automaticamente um cupom em "Hora do cupom" E JÁ DISPARA pro grupo do
     // cliente — mantém só os 5 mais recentes vindos de ofertas (cupons criados
     // manualmente não entram nessa conta e nunca são apagados aqui).
-    function achCuponsAutoGerar(e, achadinho, disparar) {
-      if (!achadinho.cupom) return;
-      e.achCupons = e.achCupons || [];
-      var novoCupom = { id: 'cp' + Date.now() + Math.floor(Math.random() * 1e6), titulo: achadinho.titulo, loja: achadinho.categoria, cupom: achadinho.cupom, validade: '', status: 'ativo', automatico: true, origemAchadinho: achadinho.id, clienteAlvo: achadinho.clienteAlvo || null, clienteNome: achadinho.clienteNome || '' };
-      e.achCupons.unshift(novoCupom);
-      var autos = e.achCupons.filter(function(c) { return c.automatico && c.clienteAlvo === novoCupom.clienteAlvo; });
-      if (autos.length > 30) {
-        var idsExcesso = autos.slice(30).map(function(c) { return c.id; });
-        e.achCupons = e.achCupons.filter(function(c) { return idsExcesso.indexOf(c.id) < 0; });
-      }
-      var cliente = (e.clientes || []).filter(function(c) { return c.id === achadinho.clienteAlvo; })[0];
-      if (!cliente) return;
-      var destinos = achRadarResolveDestinos(cliente, (cliente.achCfg && cliente.achCfg.destinos) || []);
-      var gruposNomes = destinos.map(function(gid) { var g = (cliente.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-      if (!gruposNomes.length || !disparar) return;
-      var textoCup = '🎟️ ' + novoCupom.titulo + (novoCupom.loja ? ' · ' + novoCupom.loja : '') + '\nCupom: ' + novoCupom.cupom;
-      apexxWaEnviar(cliente, { numbers: gruposNomes, message: textoCup }).then(function() {
-        novoCupom.enviadoEm = Date.now();
-        persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
-      }).catch(function() {});
-    }
     // Uma vez por mês (quando a tela de Achadinhos abre), gera um rascunho de
     // enquete nova a partir das categorias/lojas mais vistas nas últimas ofertas —
     // nunca envia sozinha, fica como rascunho esperando revisão em Enquetes.
@@ -6191,7 +6241,7 @@
       achClientesElegiveis(e).forEach(function(cliente) {
         if (cliente.achUltimaEnqueteMes === mesAtual) return;
         cliente.achUltimaEnqueteMes = mesAtual;
-        var recentes = (e.achadinhos || []).filter(function(a) { return (a.clientesLiberados || []).indexOf(cliente.id) >= 0; }).slice(0, 40);
+        var recentes = (achCentral.itens['ach_item:' + e.id + ':'] || []).filter(function(a) { return a.cli === cliente.id && a.tipo === 'oferta' && a.categoria; }).slice(0, 40);
         var opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoria; }), 4);
         if (opcoes.length < 2) return;
         e.achEnquetes = e.achEnquetes || [];
@@ -6220,14 +6270,12 @@
     function achEnqueteEnviarParaCliente(e, nova) {
       var cliente = (e.clientes || []).filter(function(c) { return c.id === nova.clienteAlvo; })[0];
       if (!cliente) return Promise.resolve(false);
-      var destinos = achRadarResolveDestinos(cliente, (cliente.achCfg && cliente.achCfg.destinos) || []);
-      var gruposNomes = destinos.map(function(gid) { var g = (cliente.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-      if (!gruposNomes.length) return Promise.resolve(false);
+      var nomes = achNomesDestino(cliente);
+      if (!nomes.length) return Promise.resolve(false);
       var respostas = [nova.resposta1, nova.resposta2, nova.resposta3, nova.resposta4].filter(Boolean);
-      var textoEnq = '📊 ' + nova.pergunta + '\n' + respostas.map(function(r, i) { return (i + 1) + ') ' + r; }).join('\n');
-      return apexxWaEnviar(cliente, { numbers: gruposNomes, message: textoEnq }).then(function() {
+      return achEnfileirar(e, cliente, 'q' + nova.id, { tipo: 'enquete', titulo: nova.pergunta, poll: { pergunta: nova.pergunta, opcoes: respostas }, destinos: nomes, prioridade: 2 }).then(function() {
         nova.status = 'enviada'; nova.enviadaEm = Date.now();
-        persist(); if (cl.emp && cl.emp.id === e.id) renderClient();
+        persist();
         return true;
       }).catch(function(err) { return err.message || 'Falhou.'; });
     }
@@ -6307,12 +6355,101 @@
       })();
     }
     // O robô minera estas fontes de hora em hora, mesmo com o painel fechado.
-    function waSalvarFontes(cliente) {
-      var fontes = (cliente.whatsappGrupos || []).filter(function(g) { return g.referencia; }).map(function(g) { return { jid: g.id, nome: g.nome }; });
-      return waGravar('wa_c:ach_' + cliente.id, { fontes: fontes }).catch(function(e) { showToast('Fontes não salvas', e.message); });
-    }
     function apexxWaEnviar(cliente, payload) {
       return waPedir('send', 'ach_' + cliente.id, payload).then(waResultado);
+    }
+    // ===== Achadinhos central: a Apexx minera, a empresa verifica, o robô envia =====
+    var ACH_MINA = 'apexx_mina';
+    var achCentral = { estoque: null, estoqueEm: 0, itens: {}, itensEm: {}, busy: {} };
+    var ACH_ITEM_CAMPOS = 'id,st:payload->>status,cli:payload->>clienteId,tipo:payload->>tipo,titulo:payload->>titulo,preco:payload->>preco,loja:payload->>loja,categoria:payload->>categoria,ref:payload->>refId,cr:payload->>criadoEm,em:payload->>enviadoEm,erro:payload->>erro,pr:payload->>prioridade';
+    function waListar(filtro, campos) {
+      return fetch(WA_REST + '?select=' + (campos || 'id,payload') + '&' + filtro, { headers: WA_HEADERS }).then(function(r) {
+        if (!r.ok) throw new Error('Banco indisponível (' + r.status + ').');
+        return r.json();
+      });
+    }
+    function achRedesenhar() { if (cl.emp && cl.view === 'achadinhos' && clShell.classList.contains('active')) renderClient(); }
+    // Estoque central: o mesmo para todas as empresas, relido no máximo a cada minuto.
+    function achEstoque(depois) {
+      if (achCentral.busy.estoque || Date.now() - achCentral.estoqueEm < 60000) return achCentral.estoque;
+      achCentral.busy.estoque = true;
+      waLinha('ach_estoque').then(function(d) { achCentral.estoque = d || { ofertas: [], cupons: [], fontes: [] }; achCentral.estoqueEm = Date.now(); })
+        .catch(function() { achCentral.estoque = achCentral.estoque || { ofertas: [], cupons: [], fontes: [] }; achCentral.estoqueEm = Date.now() - 45000; })
+        .then(function() { achCentral.busy.estoque = false; if (depois) depois(); });
+      return achCentral.estoque;
+    }
+    // Itens da fila (só o resumo, sem foto nem texto): por empresa ou por cliente.
+    function achItens(prefixo, depois) {
+      if (achCentral.busy[prefixo] || Date.now() - (achCentral.itensEm[prefixo] || 0) < 20000) return achCentral.itens[prefixo] || null;
+      achCentral.busy[prefixo] = true;
+      waListar('id=like.' + encodeURIComponent(prefixo) + '*&order=atualizado_em.desc&limit=3000', ACH_ITEM_CAMPOS).then(function(l) {
+        achCentral.itens[prefixo] = l.filter(function(x) { return x.st !== 'cancelado'; }).map(function(x) {
+          x.cr = Number(x.cr) || 0; x.em = Number(x.em) || 0; x.pr = Number(x.pr) || 0; return x;
+        });
+        achCentral.itensEm[prefixo] = Date.now();
+      }).catch(function() { achCentral.itens[prefixo] = achCentral.itens[prefixo] || []; achCentral.itensEm[prefixo] = Date.now() - 10000; })
+        .then(function() { achCentral.busy[prefixo] = false; if (depois) depois(); });
+      return achCentral.itens[prefixo] || null;
+    }
+    function achItemLocal(e, linha) {
+      ['ach_item:' + e.id + ':', 'ach_item:' + e.id + ':' + linha.cli + ':'].forEach(function(k) {
+        var l = achCentral.itens[k]; if (!l) return;
+        var i = l.map(function(x) { return x.id; }).indexOf(linha.id);
+        if (linha.st === 'cancelado') { if (i >= 0) l.splice(i, 1); } else if (i >= 0) l[i] = linha; else l.unshift(linha);
+      });
+    }
+    function achEnfileirar(e, cliente, ref, dados) {
+      var id = 'ach_item:' + e.id + ':' + cliente.id + ':' + ref, agora = Date.now();
+      var payload = Object.assign({ status: 'fila', refId: ref, clienteId: cliente.id, empresaId: e.id, criadoEm: agora }, dados);
+      return waGravar(id, payload).then(function() {
+        achItemLocal(e, { id: id, st: 'fila', cli: cliente.id, tipo: dados.tipo, titulo: dados.titulo || '', preco: dados.preco || '', loja: dados.loja || '', categoria: dados.categoria || '', ref: ref, cr: agora, em: 0, erro: '', pr: dados.prioridade || 0 });
+        achEnvioSalvar(e, cliente);
+      });
+    }
+    function achEnvioCfg(c) {
+      c.achEnvio = c.achEnvio || { intervaloMin: 30, horaIni: 0, horaFim: 24, pausado: false, categorias: [], lojas: [] };
+      c.achEnvio.categorias = c.achEnvio.categorias || []; c.achEnvio.lojas = c.achEnvio.lojas || [];
+      return c.achEnvio;
+    }
+    function achJanelaTxt(c) { return !c.horaIni && (c.horaFim == null || c.horaFim === 24) ? '24h' : (c.horaIni || 0) + 'h às ' + c.horaFim + 'h'; }
+    // O robô lê esta configuração direto do banco (ach_envio:<empresa>:<cliente>).
+    var achEnvioGravados = {};
+    function achEnvioSalvar(e, cliente) {
+      var cfg = achEnvioCfg(cliente), id = 'ach_envio:' + e.id + ':' + cliente.id, txt = JSON.stringify(cfg);
+      if (achEnvioGravados[id] === txt) return;
+      waGravar(id, cfg).then(function() { achEnvioGravados[id] = txt; }).catch(function(err) { showToast('Configuração de envio não salva', err.message); });
+    }
+    // Mesma conta do robô: horários fixos a partir do último envio, só dentro da janela (horário de Brasília).
+    function achDentroJanela(c, t) {
+      var ini = c.horaIni || 0, fim = c.horaFim == null ? 24 : c.horaFim, d = new Date(t - 3 * 3600e3), h = d.getUTCHours() + d.getUTCMinutes() / 60;
+      if (ini === fim || (ini === 0 && fim === 24)) return true;
+      return ini < fim ? (h >= ini && h < fim) : (h >= ini || h < fim);
+    }
+    function achPrevisoes(c, ultimo, n) {
+      var iv = Math.max(5, c.intervaloMin || 30) * 60000, agora = Date.now(), out = [];
+      var t = ultimo ? (Math.floor(ultimo / iv) + 1) * iv : Math.floor(agora / iv) * iv;
+      for (var i = 0; i < n; i++) {
+        for (var g = 0; g < 400 && !achDentroJanela(c, t); g++) t += iv;
+        var sai = Math.max(t, agora); out.push(sai);
+        t = (Math.floor(sai / iv) + 1) * iv;
+      }
+      return out;
+    }
+    function achServe(c, o) { var cfg = achEnvioCfg(c); return (!cfg.categorias.length || cfg.categorias.indexOf(o.categoria) >= 0) && (!cfg.lojas.length || cfg.lojas.indexOf(o.loja) >= 0); }
+    function achParaVerificar(est, clientes, itens) {
+      var usados = {}; (itens || []).forEach(function(it) { if (it.ref) usados[it.cli + '|' + it.ref] = 1; });
+      return ((est && est.ofertas) || []).map(function(o) {
+        var cands = clientes.filter(function(c) { return achServe(c, o) && !usados[c.id + '|' + o.id] && (c.achDescartes || []).indexOf(o.id) < 0; });
+        return cands.length ? Object.assign({}, o, { cands: cands }) : null;
+      }).filter(Boolean);
+    }
+    function achPrecoBr(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function achContagem(e, cliId) {
+      if (!achCentral) return { fila: 0, ofertas: 0, cupons: 0, enquetes: 0 }; // painel desenhado antes deste trecho carregar
+      var l = achItens('ach_item:' + e.id + ':') || [];
+      var deles = l.filter(function(it) { return !cliId || it.cli === cliId; });
+      var n = function(tipo, st) { return deles.filter(function(it) { return (!tipo || it.tipo === tipo) && (!st || it.st === st); }).length; };
+      return { fila: deles.filter(function(it) { return it.st === 'fila' || it.st === 'enviando' || it.st === 'erro'; }).length, ofertas: n('oferta', 'enviado'), cupons: n('cupom', 'enviado'), enquetes: n('enquete', 'enviado') };
     }
     // Lista real (nunca digitada à mão): busca no servidor os grupos, as
     // comunidades e os canais que o número desse cliente já enxerga, e funde
@@ -6322,109 +6459,29 @@
         .then(function(data) {
           if (!data || data.status !== 'connected') { showToast('WhatsApp desconectado', cliente.nome); return; }
           var antigos = {}; (cliente.whatsappGrupos || []).forEach(function(g) { antigos[g.id] = g; });
-          var novos = (data.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: g.comunidade === 'avisos' ? 'comunidade' : 'grupo', semEnvio: !!g.semEnvio, espelhoDe: (antigos[g.jid] && antigos[g.jid].espelhoDe) || null, referencia: !!(antigos[g.jid] && antigos[g.jid].referencia) }; })
-            .concat((data.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'canal', espelhoDe: null, referencia: !!(antigos[c.jid] && antigos[c.jid].referencia) }; }));
+          var novos = (data.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: g.comunidade === 'avisos' ? 'comunidade' : 'grupo', semEnvio: !!g.semEnvio, espelhoDe: (antigos[g.jid] && antigos[g.jid].espelhoDe) || null, }; })
+            .concat((data.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'canal', espelhoDe: null }; }));
           cliente.whatsappGrupos = novos;
           if (cliente.achCfg) cliente.achCfg.destinos = (cliente.achCfg.destinos || []).filter(function(id) { return novos.some(function(g) { return g.id === id; }); });
-          waSalvarFontes(cliente);
           if (aoSalvar) aoSalvar(); else { persist(); renderClient(); }
           showToast('Lista atualizada', novos.length + ' encontrado(s).');
         }).catch(function() { showToast('Não consegui atualizar', 'Falha ao falar com o servidor do WhatsApp.'); });
-    }
-    function achRadarEnviar(e, item, textoFinal, fotoFinal) {
-      var cliente = (e.clientes || []).filter(function(c) { return c.id === item.clienteAlvo; })[0] || null;
-      if (!cliente) return Promise.reject(new Error('Esse achadinho não tem cliente definido.'));
-      var destinos = achRadarResolveDestinos(cliente, item.destinos || (cliente.achCfg && cliente.achCfg.destinos) || []);
-      var gruposNomes = destinos.map(function(gid) { var g = (cliente.whatsappGrupos || []).filter(function(x) { return x.id === gid; })[0]; return g ? g.nome : null; }).filter(Boolean);
-      e.achadinhos = e.achadinhos || [];
-      var textoMsg = textoFinal || achRadarTextoVariado(cliente, item);
-      var fotoMsg = fotoFinal || item.foto || achRadarFotoVariada(cliente);
-      var novo = {
-        id: 'i' + Date.now(), titulo: item.titulo, preco: item.preco, categoria: item.categoria, link: item.link,
-        descricao: textoMsg, foto: fotoMsg, cupom: item.cupom || '',
-        clientesLiberados: cliente ? [cliente.id] : [], gruposEnviados: [],
-        criadoEm: Date.now(), linkStatus: 'nao_verificado', origemRadar: true, statusEnvio: 'enviando'
-      };
-      e.achadinhos.unshift(novo);
-      e.achFila = (e.achFila || []).filter(function(x) { return x.id !== item.id; });
-      persist();
-      if (!gruposNomes.length) {
-        novo.statusEnvio = 'erro'; novo.erroEnvio = 'Nenhum grupo de destino configurado.';
-        persist(); renderClient();
-        showToast('Sem destino configurado', 'Marque ao menos um grupo de destino antes de enviar.');
-        return novo;
-      }
-      apexxWaEnviar(cliente, { numbers: gruposNomes, message: textoMsg, file: apexxDataUrlParaArquivo(fotoMsg, (item.titulo || 'achadinho') + '.jpg') })
-        .then(function() {
-          novo.statusEnvio = 'enviado';
-          novo.gruposEnviados = gruposNomes.map(function(nome) { return { grupo: nome, quando: Date.now() }; });
-          persist(); renderClient();
-          showToast('Enviado', item.titulo + ' saiu em ' + gruposNomes.length + ' grupo(s).');
-        })
-        .catch(function(err) {
-          novo.statusEnvio = 'erro'; novo.erroEnvio = err.message;
-          persist(); renderClient();
-          showToast('Não consegui enviar', err.message);
-        });
-      return novo;
     }
     // Limite da fila: sem isso, um radar deixado ligado por horas acumula itens pra
     // sempre, regravando o localStorage inteiro (persist) e a tela toda (render) com
     // uma lista cada vez maior — o que pesava o navegador. O mais antigo ainda não
     // verificado sai primeiro, igual o kit de referência faz na própria limpeza dele.
-    var ACH_FILA_LIMITE = 40;
-    function achFilaAplicarLimite(e, clienteId) {
-      var n = 0;
-      e.achFila = e.achFila.filter(function(x) { return x.clienteAlvo !== clienteId || x.status === 'agendada' || ++n <= ACH_FILA_LIMITE; });
-    }
     // O radar roda por CLIENTE: cada cliente de achadinhos tem seu próprio desconto
     // mínimo, horário, intervalo e destino — uma empresa com 300 clientes de
     // achadinhos pode configurar cada um de um jeito diferente.
-    function achRadarTickCliente(e, cliente, forcar) {
-      cliente.achCfg = cliente.achCfg || achCfgDefaults();
-      var r = cliente.achCfg;
-      if (!r.ativo && !forcar) return Promise.resolve(0);
-      var horaAgora = new Date().getHours();
-      var dentroDoHorario = (r.horaIni || 0) <= (r.horaFim || 24) ? (horaAgora >= (r.horaIni || 0) && horaAgora < (r.horaFim || 24)) : (horaAgora >= (r.horaIni || 0) || horaAgora < (r.horaFim || 24));
-      if (!forcar && !dentroDoHorario) return Promise.resolve(0);
-      var intervaloMs = Math.max(60, r.intervaloMin || 60) * 60000;
-      if (!forcar && r.ultimaBusca && (Date.now() - r.ultimaBusca) < intervaloMs) return Promise.resolve(0);
-      r.ultimaBusca = Date.now();
-      return achCanalLerOfertas(cliente).then(function(lista) {
-        // Sem preço "de/por" não dá pra saber o desconto: passa, porque uma pessoa confere antes de enviar.
-        var picks = lista.filter(function(x) { return x.desconto === null || x.cupom || x.desconto >= (r.descontoMin || 0); }).slice(0, r.tamanhoBusca || 30);
-        if (!picks.length) return 0;
-        var hoje = new Date().toISOString().slice(0, 10), agora = Date.now();
-        if (r.achadosHojeData !== hoje) { r.achadosHojeData = hoje; r.achadosHoje = 0; }
-        r.achadosHoje = (r.achadosHoje || 0) + picks.length;
-        cliente.achVistos = (cliente.achVistos || []).concat(picks.map(function(p) { return p.chave; })).slice(-500);
-        // Nada sai sem uma pessoa conferir o preço e colar o link de afiliado.
-        var itens = picks.map(function(pick, i) {
-          return {
-            id: 'af' + agora + i + Math.floor(Math.random() * 999), titulo: pick.titulo, categoria: pick.categoria,
-            linkReferencia: pick.linkReferencia, textoCanal: pick.textoCanal, canal: pick.canal, desconto: pick.desconto,
-            preco: '', precoCanal: pick.preco || '', link: '', cupom: pick.cupom || '', foto: '',
-            encontradoEm: agora - i, prazoEnvio: agora + (r.slaMin || 20) * 60000, destinos: (r.destinos || []).slice(),
-            clienteAlvo: cliente.id, clienteNome: cliente.nome, status: 'fila'
-          };
-        });
-        e.achFila = itens.concat(e.achFila || []);
-        achFilaAplicarLimite(e, cliente.id);
-        // Um disparo automático de cupom por ciclo: mandar todos de uma vez derruba o número por spam.
-        var comCupom = itens.filter(function(x) { return x.cupom; });
-        comCupom.slice().reverse().forEach(function(x) { achCuponsAutoGerar(e, x, x === comCupom[0]); });
-        persist();
-        if (!forcar) showToast('Radar', itens.length + ' oferta(s) nova(s) para ' + cliente.nome + '.');
-        if (cl.emp && cl.emp.id === e.id && cl.view === 'achadinhos') renderClient();
-        return itens.length;
-      }).catch(function(err) { if (forcar) throw err; return 0; });
-    }
+    // A fila e os envios ficam no robô; com a tela aberta, só atualiza o que ele já fez.
     function achRadarStart(e) {
       achRadarStop(e);
-      // 20s: rápido o bastante pra sentir o radar funcionando, sem acordar o
-      // navegador com tanta frequência enquanto fica ligado em segundo plano.
       achRadarTimers[e.id] = setInterval(function() {
-        achClientesElegiveis(e).forEach(function(c) { achRadarTickCliente(e, c); });
+        if (document.hidden || cl.emp !== e || cl.view !== 'achadinhos' || document.getElementById('appDialogOv')) return;
+        var k = 'ach_item:' + e.id + ':', antes = JSON.stringify(achCentral.itens[k] || null);
+        achCentral.itensEm[k] = 0;
+        achItens(k, function() { if (JSON.stringify(achCentral.itens[k] || null) !== antes && cl.view === 'achadinhos' && (cl.achTab === 'ofertas' || cl.achTab === 'envio')) renderClient(); });
         achEnqueteMensalAutoTick(e);
       }, 20000);
     }
@@ -6434,34 +6491,44 @@
     // "Verificado": exige que a pessoa confira o preço real e cole o link de afiliado
     // dela (nunca o link do canal de referência) antes de deixar enviar — é essa checagem
     // manual que substitui a antiga tentativa de buscar oferta direto numa API de loja.
-    function openAchFilaEnviarDialog(e, item) {
+    // "Verificado": a pessoa abre a oferta, gera o link de afiliado DO CLIENTE na loja,
+    // confere o preço e só então a oferta entra na fila que o robô envia.
+    function openAchFilaEnviarDialog(e, oferta) {
       var old = document.getElementById('appDialogOv'); if (old) old.remove();
-      var cliente = (e.clientes || []).filter(function(c) { return c.id === item.clienteAlvo; })[0] || null;
-      var fotoAtual = item.foto || '';
-      var grupos = ((cliente && cliente.whatsappGrupos) || []).filter(function(g) { return !g.semEnvio; });
-      var destinosSel = (item.destinos || (cliente && cliente.achCfg && cliente.achCfg.destinos) || []).filter(function(id) { return grupos.some(function(g) { return g.id === id; }); });
-      var p = cliente && cliente.achPersonalidade, variacoes = (p && p.textosVariados) || [];
-      var tpl = variacoes.length ? variacoes[Math.floor(Math.random() * variacoes.length)] : ((p && p.textoModelo) || ACH_TEXTO_PADRAO);
-      var textoEditado = false;
+      var cands = oferta.cands || [];
+      var cliente = cands.filter(function(c) { return c.id === cl.achClienteSel; })[0] || cands[0];
+      if (!cliente) return;
+      var fotoAtual = '', textoEditado = false, destinosSel = [], tpl = '';
       var campo = function(rot, id, ph, v) { return '<label class="ax-campo" style="font-weight:500;gap:6px;">' + rot + '<input type="text" class="app-dialog-input" style="margin:0;" id="' + id + '" placeholder="' + ph + '" value="' + esc(v || '') + '"></label>'; };
       var fotoHtml = function() { return fotoAtual ? '<img src="' + esc(fotoAtual) + '" alt="">' : ''; };
       var ov = document.createElement('div'); ov.id = 'appDialogOv'; ov.className = 'app-dialog-ov';
       ov.innerHTML = '<div class="app-dialog ax-verif" role="dialog" aria-label="Verificar oferta">' +
         '<button type="button" class="app-dialog-x" id="appDialogX" aria-label="Fechar">&times;</button>' +
-        '<div class="ax-verif-l"><div class="app-dialog-title">' + esc(item.titulo) + '</div>' +
-        '<div class="ax-meta" style="white-space:normal;">' + esc([item.canal, item.precoCanal ? 'no canal ' + item.precoCanal : '', item.clienteNome].filter(Boolean).join(' · ')) +
-        (/^https?:/i.test(item.linkReferencia || '') ? ' · <a href="' + esc(item.linkReferencia) + '" target="_blank" rel="noopener">abrir oferta</a>' : '') + '</div>' +
-        campo('Preço na loja', 'achFilaPreco', 'R$ 149,90', item.preco || item.precoCanal) + campo('Seu link de afiliado', 'achFilaLink', 'https://', item.link) +
-        '<div class="ax-meta bad" id="achFilaLinkErro" hidden>Esse é o link do canal. Cole o seu.</div>' + campo('Cupom', 'achFilaCupom', 'Opcional', item.cupom) +
-        '<div class="ax-linha"><label class="ax-btn" style="height:40px;">Foto<input type="file" accept="image/*" id="achFilaFotoInp" hidden></label><select class="app-dialog-input" id="achFilaQuando" style="margin:0;flex:1;"><option value="now">Enviar agora</option><option value="5">Em 5 minutos</option><option value="15">Em 15 minutos</option><option value="30">Em 30 minutos</option></select></div>' +
-        (grupos.length ? '<div class="ax-filtros" id="achFilaDestList">' + grupos.map(function(g) { var on = destinosSel.indexOf(g.id) >= 0; return '<label class="ax-chip' + (on ? ' on' : '') + '"><input type="checkbox" data-achfiladestcb="' + esc(g.id) + '"' + (on ? ' checked' : '') + '>' + esc(g.nome) + '</label>'; }).join('') + '</div>' : '<div class="ax-meta bad">Nenhum grupo de destino. Marque em Conexão.</div>') +
-        '</div><div class="ax-verif-r"><div class="ax-zap" style="flex:1;"><div class="ax-bolha"><div id="achFilaFotoPrev">' + fotoHtml() + '</div><textarea id="achFilaTexto" aria-label="Mensagem"></textarea></div></div>' +
-        '<div class="app-dialog-btns"><button type="button" class="app-dialog-cancel" id="appDialogCancel">Cancelar</button><button type="button" class="app-dialog-ok" id="appDialogOk">Verificado, enviar</button></div></div></div>';
+        '<div class="ax-verif-l"><div class="app-dialog-title">' + esc(oferta.titulo) + '</div>' +
+        '<div class="ax-meta" style="white-space:normal;">' + esc([oferta.loja, oferta.fonte, 'no canal ' + oferta.precoTxt + (oferta.precoAntes ? ' (antes ' + achPrecoBr(oferta.precoAntes) + ')' : '')].filter(Boolean).join(' · ')) +
+        (/^https?:/i.test(oferta.linkReferencia || '') ? ' · <a href="' + esc(oferta.linkReferencia) + '" target="_blank" rel="noopener">abrir oferta de referência</a>' : '') + '</div>' +
+        (cands.length > 1 ? '<label class="ax-campo" style="font-weight:500;gap:6px;">Cliente<select class="app-dialog-input" id="achFilaCliente" style="margin:0;">' + cands.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c === cliente ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label>' : '<div class="ax-meta">Cliente: ' + esc(cliente.nome) + '</div>') +
+        campo('Preço conferido na loja', 'achFilaPreco', 'Referência: ' + oferta.precoTxt, '') + campo('Link de afiliado do cliente', 'achFilaLink', 'https://', '') +
+        '<div class="ax-meta bad" id="achFilaLinkErro" hidden>Esse é o link do canal de referência. Gere o link do cliente na loja.</div>' + campo('Cupom', 'achFilaCupom', 'Opcional', oferta.cupom) +
+        '<div class="ax-linha"><label class="ax-btn" style="height:40px;">Foto<input type="file" accept="image/*" id="achFilaFotoInp" hidden></label><select class="app-dialog-input" id="achFilaQuando" style="margin:0;flex:1;"><option value="fila">Entrar na fila</option><option value="agora">Enviar agora (fura a fila)</option></select></div>' +
+        '<div id="achFilaDest"></div>' +
+        '</div><div class="ax-verif-r"><div class="ax-zap" style="flex:1;"><div class="ax-bolha"><div id="achFilaFotoPrev"></div><textarea id="achFilaTexto" aria-label="Mensagem"></textarea></div></div>' +
+        '<div class="app-dialog-btns"><button type="button" class="app-dialog-cancel" id="appDialogCancel">Cancelar</button><button type="button" class="app-dialog-ok" id="appDialogOk">Verificado, pôr na fila</button></div></div></div>';
       document.body.appendChild(ov);
       ov.firstChild.animate([{ opacity: 0, transform: 'translateY(10px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.16,1,.3,1)' });
       var $ = function(id) { return document.getElementById(id); };
-      var montar = function() { if (!textoEditado) $('achFilaTexto').value = achRadarTemplateFill(tpl, { titulo: item.titulo, preco: $('achFilaPreco').value.trim(), cupom: $('achFilaCupom').value.trim(), link: $('achFilaLink').value.trim() }); };
-      montar();
+      var montar = function() { if (!textoEditado) $('achFilaTexto').value = achRadarTemplateFill(tpl, { titulo: oferta.titulo, preco: $('achFilaPreco').value.trim(), cupom: $('achFilaCupom').value.trim(), link: $('achFilaLink').value.trim() }); };
+      var trocarCliente = function() {
+        var p = cliente.achPersonalidade, variacoes = (p && p.textosVariados) || [];
+        tpl = variacoes.length ? variacoes[Math.floor(Math.random() * variacoes.length)] : ((p && p.textoModelo) || ACH_TEXTO_PADRAO);
+        if (!fotoAtual || fotoAtual === trocarCliente.arte) { fotoAtual = achRadarFotoVariada(cliente) || (p && p.arteBase) || ''; trocarCliente.arte = fotoAtual; $('achFilaFotoPrev').innerHTML = fotoHtml(); }
+        var grupos = (cliente.whatsappGrupos || []).filter(function(g) { return !g.semEnvio; });
+        destinosSel = ((cliente.achCfg && cliente.achCfg.destinos) || []).filter(function(id) { return grupos.some(function(g) { return g.id === id; }); });
+        $('achFilaDest').innerHTML = grupos.length ? '<div class="ax-filtros">' + grupos.map(function(g) { var on = destinosSel.indexOf(g.id) >= 0; return '<label class="ax-chip' + (on ? ' on' : '') + '"><input type="checkbox" data-achfiladestcb="' + esc(g.id) + '"' + (on ? ' checked' : '') + '>' + esc(g.nome) + '</label>'; }).join('') + '</div>' :
+          '<div class="ax-meta bad" style="white-space:normal;">' + (cliente.achWaConectado ? 'Nenhum grupo de destino. Marque em Conexão.' : 'O WhatsApp de ' + esc(cliente.nome) + ' não está conectado.') + '</div>';
+        montar();
+      };
+      trocarCliente();
       function close() { ov.remove(); document.removeEventListener('keydown', esc1); }
       function esc1(ev) { if (ev.key === 'Escape') close(); }
       document.addEventListener('keydown', esc1);
@@ -6474,7 +6541,8 @@
         if (/^achFila(Preco|Link|Cupom)$/.test(ev.target.id)) montar();
       });
       ov.addEventListener('change', function(ev) {
-        if (ev.target.id === 'achFilaQuando') { $('appDialogOk').textContent = ev.target.value === 'now' ? 'Verificado, enviar' : 'Verificado, agendar'; return; }
+        if (ev.target.id === 'achFilaQuando') { $('appDialogOk').textContent = ev.target.value === 'agora' ? 'Verificado, enviar agora' : 'Verificado, pôr na fila'; return; }
+        if (ev.target.id === 'achFilaCliente') { cliente = cands.filter(function(c) { return c.id === ev.target.value; })[0] || cliente; trocarCliente(); return; }
         var cb = ev.target.closest('[data-achfiladestcb]');
         if (cb) {
           var gid = cb.getAttribute('data-achfiladestcb');
@@ -6489,33 +6557,22 @@
       });
       $('appDialogOk').addEventListener('click', function() {
         var preco = $('achFilaPreco').value.trim(), link = $('achFilaLink').value.trim(), cupom = $('achFilaCupom').value.trim();
-        var texto = $('achFilaTexto').value, quando = $('achFilaQuando').value;
         if (!preco) { $('achFilaPreco').focus(); return; }
         if (!/^https?:\/\/\S+$/i.test(link)) { $('achFilaLink').focus(); return; }
-        if (item.linkReferencia && link.replace(/\/$/, '') === item.linkReferencia.replace(/\/$/, '')) { $('achFilaLinkErro').hidden = false; $('achFilaLink').focus(); return; }
-        if (!destinosSel.length) { showToast('Escolha um grupo', 'Marque pelo menos um grupo de destino.'); return; }
-        item.preco = preco; item.link = link; item.cupom = cupom; item.destinos = destinosSel;
-        var disparar = function() { achRadarEnviar(e, item, texto, fotoAtual); renderClient(); };
-        if (quando === 'now') { disparar(); }
-        else {
-          // Guarda horário e conteúdo final: se a aba fechar antes, achRadarRetomarAgendados() reenvia no horário.
-          item.status = 'agendada'; item.enviarEm = Date.now() + parseInt(quando, 10) * 60000;
-          item.textoFinal = texto; item.fotoFinal = fotoAtual;
-          persist(); renderClient(); showToast('Agendado', item.titulo + ' sai em ' + quando + ' minutos.');
-          item.timerId = setTimeout(disparar, parseInt(quando, 10) * 60000);
-        }
-        close();
+        if (oferta.linkReferencia && link.replace(/\/$/, '') === oferta.linkReferencia.replace(/\/$/, '')) { $('achFilaLinkErro').hidden = false; $('achFilaLink').focus(); return; }
+        var nomes = achNomesDestino(cliente, destinosSel);
+        if (!nomes.length) { showToast('Escolha um grupo', 'Marque pelo menos um grupo de destino.'); return; }
+        var agora = $('achFilaQuando').value === 'agora', botao = $('appDialogOk');
+        botao.disabled = true; botao.textContent = 'Salvando';
+        achEnfileirar(e, cliente, oferta.id, {
+          tipo: 'oferta', titulo: oferta.titulo, preco: preco, loja: oferta.loja, categoria: oferta.categoria, cupom: cupom, link: link,
+          mensagem: $('achFilaTexto').value, foto: fotoAtual, destinos: nomes, prioridade: agora ? 2 : 0
+        }).then(function() {
+          close(); renderClient();
+          showToast(agora ? 'Sai em instantes' : 'Na fila', oferta.titulo + ' · ' + cliente.nome);
+        }, function(err) { botao.disabled = false; botao.textContent = 'Tentar de novo'; showToast('Não salvou', err.message); });
       });
-      $('achFilaPreco').focus();
-    }
-    function achRadarRetomarAgendados(e) {
-      var now = Date.now();
-      (e.achFila || []).filter(function(it) { return it.status === 'agendada' && it.enviarEm && it.enviarEm <= now; }).forEach(function(it) {
-        achRadarEnviar(e, it, it.textoFinal, it.fotoFinal);
-      });
-      // Corrige de uma vez uma fila que já cresceu demais numa sessão anterior (antes do
-      // limite existir, ou com o radar esquecido ligado) assim que a empresa loga de novo.
-      if (achFilaAplicarLimite(e)) persist();
+      $('achFilaLink').focus();
     }
     var ACH_LOJAS_NOMES = ['Mercado Livre', 'Shopee', 'Magalu', 'Amazon', 'AliExpress', 'Outras'];
     var ACH_CATEGORIAS_NOMES = ['Tecnologia', 'Jogos', 'Cozinha', 'Eletrodomésticos', 'Casa e decoração', 'Limpeza', 'Ferramentas', 'Beleza', 'Moda', 'Mercado', 'Bebê', 'Pet', 'Esporte', 'Automotivo', 'Outros'];
@@ -6599,39 +6656,6 @@
     function achHashTexto(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; } return String(h); }
     // Transforma as publicações dos canais seguidos em candidatos a oferta,
     // já filtrados pela loja/categoria/desconto configurados pra esse cliente.
-    function achCanalLerOfertas(cliente) {
-      if (!(cliente.whatsappGrupos || []).some(function(g) { return g.referencia; })) return Promise.resolve([]);
-      var vistos = {};
-      (cliente.achVistos || []).forEach(function(c) { vistos[c] = true; });
-      return waLinha('wa_p:ach_' + cliente.id).then(function(lido) {
-        var out = [];
-        [(lido && lido.posts) || []].forEach(function(posts) {
-          posts.forEach(function(post) {
-            var texto = String(post.texto || '').slice(0, 3000);
-            var link = '', loja = '';
-            var links = texto.match(ACH_LINK_RE) || [];
-            for (var i = 0; i < links.length; i++) {
-              var achou = achLojaDoLink(links[i], texto);
-              if (achou) { link = links[i].replace(/[).,!]+$/, ''); loja = achou; break; }
-            }
-            var precos = achLerPrecos(texto);
-            var titulo = achLerTitulo(texto);
-            if (!link || !titulo || precos.preco === null) return;
-            var desconto = precos.original ? Math.round((1 - precos.preco / precos.original) * 100) : null;
-            var chave = achHashTexto(titulo.toLowerCase() + '|' + precos.preco);
-            if (vistos[chave]) return;
-            vistos[chave] = true;
-            out.push({
-              chave: chave,
-              titulo: titulo, categoria: loja, linkReferencia: link, textoCanal: texto.slice(0, 300),
-              preco: 'R$ ' + precos.preco.toFixed(2).replace('.', ','), desconto: desconto, canal: post.canal,
-              cupom: achLerCupons(texto)[0] || ''
-            });
-          });
-        });
-        return out;
-      });
-    }
     function openAchadinhoShareDialog(a) {
       var old = document.getElementById('appDialogOv'); if (old) old.remove();
       var emp = cl.emp, clientes = emp.clientes || [];
@@ -8488,8 +8512,8 @@
         var crmSemResp = crmLeadsAll.filter(function(l) { return !l.atribuido; });
         var contsRascunho = conts.filter(function(c) { return c.etapa === 'rascunho'; });
         var contsAprovado = conts.filter(function(c) { return c.etapa === 'aprovado'; });
-        var achEnviados = (e.achadinhos || []).filter(function(a) { return a.statusEnvio === 'enviado'; }).length;
-        var achCuponsDisp = (e.achCupons || []).filter(function(c) { return c.enviadoEm; }).length;
+        var achConta = achContagem(e), achEnviados = achConta.ofertas;
+        var achCuponsDisp = achConta.cupons;
         var achEnqEnviadas = (e.achEnquetes || []).filter(function(q) { return q.status === 'enviada'; }).length;
         var sectorRow = '<div class="panel-row sector-row">' +
           '<div class="panel"><div class="panel-head"><span class="t">Tarefas</span></div>' + kpiMiniRow([['Abertas', abertas.length], ['Atrasadas', atrasadas.length], ['Concluídas', entregues.length]]) + '</div>' +
@@ -9264,7 +9288,7 @@
       if (curForm.list === 'temas' && !curEditRecord) { data.status = 'pendente'; }
       if (curForm.list === 'achadinhos' && !curEditRecord) { data.criadoEm = Date.now(); data.linkStatus = data.link ? 'nao_verificado' : ''; }
       if (curForm.list === 'achCupons' && !curEditRecord) { data.criadoEm = Date.now(); data.status = 'ativo'; }
-      if (curForm.list === 'achEnquetes' && !curEditRecord) { data.criadoEm = Date.now(); data.status = 'rascunho'; }
+      if (curForm.list === 'achEnquetes' && !curEditRecord) { var cliEnq = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; data.criadoEm = Date.now(); data.status = 'rascunho'; data.clienteAlvo = cliEnq ? cliEnq.id : null; data.clienteNome = cliEnq ? cliEnq.nome : ''; }
       if (curForm.list === 'conteudos' && data.data && (!curEditRecord || !curEditRecord.calStatus)) { data.calStatus = 'pendente'; }
       if (curForm.list === '__processo') {
         var cd3 = (emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd3) return;
@@ -9548,7 +9572,6 @@
       document.getElementById('clAv').textContent = initials(cl.user.nome);
       document.getElementById('clWhoEmail').textContent = cl.user.email;
       document.getElementById('clBack').style.display = fromAdmin ? '' : 'none';
-      achRadarRetomarAgendados(emp);
       renderClient();
       achRadarStart(emp);
       var hashTask = /^#tarefa=(.+)$/.exec(location.hash);
@@ -9645,6 +9668,15 @@
         return;
       }
       if (ev.target.id === 'axCatProd') { cl.achCatProdFiltro = ev.target.value; renderClient(); return; }
+      if (ev.target.id === 'axEnvIni' || ev.target.id === 'axEnvFim' || ev.target.closest('[data-axenvligado]')) {
+        var cliEv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliEv) return;
+        var cfgEv = achEnvioCfg(cliEv);
+        if (ev.target.id === 'axEnvIni') cfgEv.horaIni = parseInt(ev.target.value, 10) || 0;
+        else if (ev.target.id === 'axEnvFim') cfgEv.horaFim = parseInt(ev.target.value, 10);
+        else { cfgEv.pausado = !ev.target.checked; showToast(cfgEv.pausado ? 'Envio pausado' : 'Envio ligado', cliEv.nome); }
+        persist(); achEnvioSalvar(cl.emp, cliEv); renderClient();
+        return;
+      }
       if (ev.target.id === 'axPersArte') {
         var arq = ev.target.files && ev.target.files[0]; if (!arq) return;
         var cliAr = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliAr) return;
@@ -10075,66 +10107,6 @@
       if (ev.target.closest('[data-crmachopen]')) { cl.view = 'achadinhos'; renderClient(); return; }
       if (ev.target.closest('[data-crmmetrics]')) { cl.crmMetricsOpen = !cl.crmMetricsOpen; renderClient(); return; }
       if (ev.target.closest('[data-achgoconectores]')) { var achNavIt = document.querySelector('#clNav [data-k="conectores"]'); if (achNavIt) achNavIt.click(); return; }
-      if (ev.target.closest('[data-achradartoggleativo]')) {
-        var clienteAt = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteAt) return;
-        clienteAt.achCfg = clienteAt.achCfg || achCfgDefaults();
-        clienteAt.achCfg.ativo = !clienteAt.achCfg.ativo;
-        showToast(clienteAt.achCfg.ativo ? 'Radar ligado' : 'Radar desligado', clienteAt.achCfg.ativo ? 'Lendo os canais de referência automaticamente pra ' + clienteAt.nome + '.' : '');
-        persist(); renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-achradarsave]')) {
-        var clienteSv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteSv) return;
-        clienteSv.achCfg = clienteSv.achCfg || achCfgDefaults();
-        var rd = document.getElementById('achRadarDesconto'), rs = document.getElementById('achRadarSla');
-        var rhi = document.getElementById('achRadarHoraIni'), rhf = document.getElementById('achRadarHoraFim');
-        if (rd) clienteSv.achCfg.descontoMin = parseInt(rd.value, 10) || 0;
-        if (rs) clienteSv.achCfg.slaMin = Math.max(1, parseInt(rs.value, 10) || 20);
-        if (rhi) clienteSv.achCfg.horaIni = parseInt(rhi.value, 10) || 0;
-        if (rhf) clienteSv.achCfg.horaFim = parseInt(rhf.value, 10) || 24;
-        cl.achCfgAberta = false; persist(); renderClient();
-        showToast('Configuração salva', clienteSv.nome + ' já usa essas regras no próximo ciclo.');
-        return;
-      }
-      if (ev.target.closest('[data-achradarintervalo]')) {
-        var clienteIv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteIv) return;
-        clienteIv.achCfg = clienteIv.achCfg || achCfgDefaults();
-        clienteIv.achCfg.intervaloMin = parseInt(ev.target.closest('[data-achradarintervalo]').getAttribute('data-achradarintervalo'), 10);
-        persist(); renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-achtamanhobusca]')) {
-        var clienteTb = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteTb) return;
-        clienteTb.achCfg = clienteTb.achCfg || achCfgDefaults();
-        var delta = parseInt(ev.target.closest('[data-achtamanhobusca]').getAttribute('data-achtamanhobusca'), 10);
-        clienteTb.achCfg.tamanhoBusca = Math.max(5, Math.min(200, (clienteTb.achCfg.tamanhoBusca || 30) + delta));
-        persist(); renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-ach24h]')) {
-        var cliente24 = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!cliente24) return;
-        cliente24.achCfg = cliente24.achCfg || achCfgDefaults();
-        cliente24.achCfg.horaIni = 0; cliente24.achCfg.horaFim = 24;
-        persist(); renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-achradarbuscaragora]')) {
-        var clienteBu = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteBu) return;
-        if (!clienteBu.achWaConectado) { cl.achTab = 'conexao'; renderClient(); showToast('Conecte o WhatsApp', clienteBu.nome); return; }
-        if (!(clienteBu.whatsappGrupos || []).some(function(g) { return g.referencia; })) { showToast('Sem canal de referência', 'A Apexx define os canais de ' + clienteBu.nome + ' no painel admin.'); return; }
-        var empBu = cl.emp;
-        cl.achBuscando = clienteBu.id; renderClient();
-        waPedir('varrer', 'ach_' + clienteBu.id).then(waResultado).then(function() { return achRadarTickCliente(empBu, clienteBu, true); })
-          .then(function(n) { showToast(n ? n + ' oferta(s) nova(s)' : 'Nenhuma oferta nova', clienteBu.nome); }, function(err) { showToast('A busca falhou', err.message); })
-          .then(function() { cl.achBuscando = null; if (cl.view === 'achadinhos') renderClient(); });
-        return;
-      }
       var axCli = ev.target.closest('[data-axcli]');
       if (axCli) {
         axAbrirClientes(axCli, { lista: achClientesElegiveis(cl.emp), todos: cl.achTab === 'ofertas' || cl.achTab === 'cupons', onPick: function(id) {
@@ -10205,36 +10177,55 @@
         }, 'achWaLive');
         return;
       }
-      var achRefOn = ev.target.closest('[data-achrefon]');
-      if (achRefOn) {
-        var clienteRefOn = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-        if (!clienteRefOn) return;
-        var gRefOn = (clienteRefOn.whatsappGrupos || []).filter(function(x) { return x.id === achRefOn.getAttribute('data-achrefon'); })[0];
-        if (gRefOn) gRefOn.referencia = achRefOn.checked;
-        waSalvarFontes(clienteRefOn);
-        persist(); renderClient();
-        return;
-      }
       if (ev.target.closest('[data-achdestatualizar]')) {
         var clienteDestAtt = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0];
         if (!clienteDestAtt) return;
         achAtualizarDestinos(clienteDestAtt);
         return;
       }
-      var achFilaEnv = ev.target.closest('[data-achfilaenviar]');
-      if (achFilaEnv) {
-        var e3 = cl.emp, itEnv = (e3.achFila || []).filter(function(x) { return x.id === achFilaEnv.getAttribute('data-achfilaenviar'); })[0];
-        // Item já agendado (setTimeout pendente): reabrir pra editar poderia disparar duas vezes,
-        // então só deixa editar antes de agendar (status "fila").
-        if (itEnv && itEnv.status === 'fila') openAchFilaEnviarDialog(e3, itEnv);
+      var axVerif = ev.target.closest('[data-axverif]');
+      if (axVerif) {
+        var eV = cl.emp, todosV = axTodos(eV), cliV = achClientesElegiveis(eV).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+        var listaV = achParaVerificar(achCentral.estoque, todosV ? achClientesElegiveis(eV) : [cliV], achItens('ach_item:' + eV.id + ':') || []);
+        var ofV = listaV.filter(function(o) { return o.id === axVerif.getAttribute('data-axverif'); })[0];
+        if (ofV) openAchFilaEnviarDialog(eV, ofV);
         return;
       }
-      var achFilaDel = ev.target.closest('[data-achfiladescartar]');
-      if (achFilaDel) {
-        var e4 = cl.emp, itDel = (e4.achFila || []).filter(function(x) { return x.id === achFilaDel.getAttribute('data-achfiladescartar'); })[0];
-        if (itDel && itDel.timerId) clearTimeout(itDel.timerId);
-        e4.achFila = (e4.achFila || []).filter(function(x) { return x.id !== achFilaDel.getAttribute('data-achfiladescartar'); });
+      var axDesc = ev.target.closest('[data-axdesc]');
+      if (axDesc) {
+        var idD = axDesc.getAttribute('data-axdesc'), eD = cl.emp;
+        (axTodos(eD) ? achClientesElegiveis(eD) : achClientesElegiveis(eD).filter(function(c) { return c.id === cl.achClienteSel; })).forEach(function(c) {
+          c.achDescartes = (c.achDescartes || []).concat(idD).slice(-400);
+        });
         persist(); renderClient();
+        return;
+      }
+      var axRem = ev.target.closest('[data-axfilarem]') || ev.target.closest('[data-axfilarep]');
+      if (axRem) {
+        var repetir = axRem.hasAttribute('data-axfilarep'), idR = axRem.getAttribute(repetir ? 'data-axfilarep' : 'data-axfilarem'), eR = cl.emp;
+        axRem.disabled = true;
+        waLinha(idR).then(function(p) {
+          if (!p) throw new Error('Esse item não existe mais.');
+          if (p.status === 'enviando' || p.status === 'enviado') throw new Error('Já saiu.');
+          p.status = repetir ? 'fila' : 'cancelado'; delete p.erro;
+          return waGravar(idR, p).then(function() {
+            achItemLocal(eR, { id: idR, st: p.status, cli: p.clienteId, tipo: p.tipo, titulo: p.titulo || '', preco: p.preco || '', loja: p.loja || '', categoria: p.categoria || '', ref: p.refId, cr: p.criadoEm || 0, em: 0, erro: '', pr: p.prioridade || 0 });
+            renderClient(); showToast(repetir ? 'De volta na fila' : 'Fora da fila', p.titulo || '');
+          });
+        }).catch(function(err) { axRem.disabled = false; showToast('Não consegui', err.message); });
+        return;
+      }
+      var axEnv = ev.target.closest('[data-axenviv],[data-axenv24],[data-axenvcat],[data-axenvloja]');
+      if (axEnv) {
+        var cliE = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliE) return;
+        var cfgE = achEnvioCfg(cliE);
+        if (axEnv.hasAttribute('data-axenviv')) cfgE.intervaloMin = parseInt(axEnv.getAttribute('data-axenviv'), 10) || 30;
+        else if (axEnv.hasAttribute('data-axenv24')) { cfgE.horaIni = 0; cfgE.horaFim = 24; }
+        else {
+          var chaveE = axEnv.hasAttribute('data-axenvcat') ? 'categorias' : 'lojas', valE = axEnv.getAttribute(chaveE === 'categorias' ? 'data-axenvcat' : 'data-axenvloja');
+          cfgE[chaveE] = !valE ? [] : cfgE[chaveE].indexOf(valE) >= 0 ? cfgE[chaveE].filter(function(x) { return x !== valE; }) : cfgE[chaveE].concat(valE);
+        }
+        persist(); achEnvioSalvar(cl.emp, cliE); renderClient();
         return;
       }
       if (ev.target.closest('[data-crmagopen]')) { cl.view = 'crmAgenda'; renderClient(); return; }
@@ -10679,31 +10670,20 @@
       }
       else if (b.getAttribute('data-achcupomenviarsel')) {
         var cupomSelIds = Array.from(document.querySelectorAll('[data-achcupomsel]:checked')).map(function(cb) { return cb.getAttribute('data-achcupomsel'); });
-        if (!cupomSelIds.length) { showToast('Selecione ao menos um cupom', ''); }
+        var cuponsSel = ((achCentral.estoque && achCentral.estoque.cupons) || []).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
+        if (!cuponsSel.length) { showToast('Selecione ao menos um cupom', ''); }
         else {
-          var cuponsSel = (emp.achCupons || []).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
-          var elegCup = achClientesElegiveis(emp), porCliente = {};
-          cuponsSel.forEach(function(c) {
-            var alvos = c.clienteAlvo ? [c.clienteAlvo] : axTodos(emp) ? elegCup.map(function(x) { return x.id; }) : [cl.achClienteSel];
-            alvos.forEach(function(id) { (porCliente[id] = porCliente[id] || []).push(c); });
+          var alvosCup = axTodos(emp) ? achClientesElegiveis(emp) : achClientesElegiveis(emp).filter(function(x) { return x.id === cl.achClienteSel; });
+          var semDestino = 0, pedidos = [];
+          alvosCup.forEach(function(cliCup) {
+            var nomesCup = achNomesDestino(cliCup);
+            if (!nomesCup.length) { semDestino++; return; }
+            cuponsSel.forEach(function(c) {
+              pedidos.push(achEnfileirar(emp, cliCup, c.id, { tipo: 'cupom', titulo: 'Cupom ' + c.codigo, loja: c.loja || '', mensagem: '🎟️ Cupom' + (c.loja ? ' ' + c.loja : '') + ': ' + c.codigo, destinos: nomesCup, prioridade: 2 }));
+            });
           });
-          showToast('Enviando cupons', Object.keys(porCliente).length + ' cliente(s).');
-          Promise.all(Object.keys(porCliente).map(function(id) {
-            var cliCup = elegCup.filter(function(x) { return x.id === id; })[0];
-            var nomesCup = cliCup ? achNomesDestino(cliCup) : [];
-            if (!nomesCup.length) return 'sem';
-            var textoCup = porCliente[id].map(function(c) { return '🎟️ ' + c.titulo + (c.loja ? ' · ' + c.loja : '') + '\nCupom: ' + c.cupom + (c.validade ? '\nVálido até ' + c.validade : ''); }).join('\n\n');
-            return apexxWaEnviar(cliCup, { numbers: nomesCup, message: textoCup }).then(function() {
-              porCliente[id].forEach(function(c) { c.status = 'usado'; c.enviadoEm = Date.now(); });
-              return 'ok';
-            }, function(err) { return err.message || 'Falhou.'; });
-          })).then(function(res) {
-            var ok = res.filter(function(x) { return x === 'ok'; }).length, erro = res.filter(function(x) { return x !== 'ok' && x !== 'sem'; })[0];
-            persist(); renderClient();
-            if (ok) showToast('Cupons enviados', ok + ' cliente(s).');
-            else if (erro) showToast('Não consegui enviar', erro);
-            else showToast('Sem grupo de destino', 'Marque os grupos em Conexão.');
-          });
+          if (!pedidos.length) showToast('Sem grupo de destino', 'Marque os grupos em Conexão.');
+          else Promise.all(pedidos).then(function() { renderClient(); showToast('Cupons enviando', pedidos.length + ' envio(s) furando a fila' + (semDestino ? ', ' + semDestino + ' cliente(s) sem grupo' : '') + '.'); }, function(err) { showToast('Não consegui', err.message); });
         }
       }
       else if (b.getAttribute('data-achenquetenovo')) { openForm('enqueteAch'); }
@@ -10717,7 +10697,7 @@
           achEnqueteEnviarParaCliente(emp, enqRec2).then(function(ok) {
             if (ok !== true) { showToast(ok ? 'Não consegui enviar' : 'Sem grupo de destino', ok || ('Marque os grupos de ' + (enqRec2.clienteNome || 'esse cliente') + ' em Conexão.')); return; }
             renderClient();
-            showToast('Enviada', enqRec2.pergunta + ' disparada pra ' + (enqRec2.clienteNome || 'o cliente') + '.');
+            showToast('Enquete na fila', enqRec2.pergunta + ' sai em instantes para ' + (enqRec2.clienteNome || 'o cliente') + '.');
           });
         }
       }
@@ -13114,8 +13094,8 @@
         var filtroBar = '<div class="dash-filtros">' + dfilterBtn('exDashPeriodo', [['todos', 'Todo o período'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 90 dias']], pf) + '</div>';
         var achBloco = '';
         if (clienteTemAcesso(c, 'achadinhos')) {
-          var achItensC = (e.achadinhos || []).filter(function(a) { return (a.clientesLiberados || []).indexOf(c.id) >= 0; });
-          var achCuponsC = (e.achCupons || []).filter(function(x) { return x.clienteAlvo === c.id; });
+          var achItensC = (achItens('ach_item:' + e.id + ':' + c.id + ':', renderExternal) || []).filter(function(x) { return x.tipo === 'oferta' && x.st === 'enviado'; });
+          var achCuponsC = (achCentral.itens['ach_item:' + e.id + ':' + c.id + ':'] || []).filter(function(x) { return x.tipo === 'cupom' && x.st === 'enviado'; }).map(function(x) { return { enviadoEm: x.em }; });
           achBloco = '<div class="panel-head" style="margin-top:18px;"><span class="t">Achadinhos</span></div>' +
             kpis([['Ofertas enviadas', String(achItensC.length), ''], ['Cupons disparados', String(achCuponsC.filter(function(x) { return x.enviadoEm; }).length), ''], ['Enquetes do mês', String((e.achEnquetes || []).filter(function(q) { return q.status === 'enviada'; }).length), '']]);
         }
@@ -13175,25 +13155,30 @@
       },
       comercial: function(e, c) { return renderExComercial(e, c); },
       achadinhos: function(e, c) {
-        var items = (e.achadinhos || []).filter(function(a) { return (a.clientesLiberados || []).indexOf(c.id) >= 0; });
-        var enviados = items.filter(function(a) { return a.statusEnvio === 'enviado'; });
-        var grupos = {}; enviados.forEach(function(a) { (a.gruposEnviados || []).forEach(function(g) { grupos[g.grupo] = 1; }); });
-        var cupons = (e.achCupons || []).filter(function(cp) { return cp.clienteAlvo === c.id && (cp.enviadoEm || cp.status === 'usado'); }).length;
+        var itens = achItens('ach_item:' + e.id + ':' + c.id + ':', renderExternal);
+        if (!c.achWaConectado) waConferirCliente(c, renderExternal);
+        var enviados = (itens || []).filter(function(it) { return it.st === 'enviado'; });
+        var ofertas = enviados.filter(function(it) { return it.tipo === 'oferta'; });
+        var fila = (itens || []).filter(function(it) { return it.st === 'fila' || it.st === 'enviando'; }).length;
+        var cupons = enviados.filter(function(it) { return it.tipo === 'cupom'; }).length;
         var dias = [], nomes = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
         for (var i = 6; i >= 0; i--) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); dias.push({ ini: d.getTime(), n: 0, rot: i ? nomes[d.getDay()] : 'hoje' }); }
-        enviados.forEach(function(a) { dias.forEach(function(d) { if (a.criadoEm >= d.ini && a.criadoEm < d.ini + 864e5) d.n++; }); });
+        enviados.forEach(function(a) { dias.forEach(function(d) { if (a.em >= d.ini && a.em < d.ini + 864e5) d.n++; }); });
         var max = Math.max.apply(null, dias.map(function(d) { return d.n; }).concat(1));
         var num = function(n, t) { return '<div class="ax-num fixo"><b>' + n + '</b><span>' + t + '</span></div>'; };
-        axRadarEstado.itens = items.slice(0, 24).map(function(a) { return achLojaCor(a.categoria); }); axRadarEstado.ligado = !!c.achWaConectado;
-        return '<div class="ax"><section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num(enviados.length, 'Ofertas enviadas') + num(Object.keys(grupos).length, 'Grupos alcançados') + num(cupons, 'Cupons enviados') +
+        axRadarEstado.itens = ofertas.slice(0, 24).map(function(a) { return achLojaCor(a.loja); }); axRadarEstado.ligado = !!c.achWaConectado;
+        var lv = waLiveState(ex, 'achWaLive'), pareando = !c.achWaConectado && (lv.status !== 'idle' || ex.achQrAberto);
+        var conexao = c.achWaConectado ? '' : pareando ? '<section class="ax-con"><div class="ax-par">' + axPareamento(ex, 'achWaLive') + '</div><div class="ax-grupo ax-painel"><div class="ax-tit" style="font-size:16px;">Conecte o WhatsApp que envia as ofertas</div><div class="ax-meta" style="white-space:normal;">Abra o WhatsApp no celular, toque em Aparelhos conectados e leia o QR Code. As ofertas saem pelos seus grupos.</div></div></section>' :
+          '<div class="ax-aviso"><span>Seu WhatsApp ainda não está conectado. As ofertas saem por ele.</span><button type="button" class="ax-btn cta" data-exachqr="1">Conectar WhatsApp (QR)</button></div>';
+        return '<div class="ax" data-k="' + (itens ? 1 : 0) + '">' + conexao + '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num(ofertas.length, 'Ofertas enviadas') + num(fila, 'Na fila') + num(cupons, 'Cupons enviados') +
           '<div class="ax-num fixo"><div class="ax-on" style="height:46px;margin-bottom:8px;"><i' + (c.achWaConectado ? '' : ' style="background:#9A9AA0;"') + '></i>' + (c.achWaConectado ? 'Ativo' : 'Pausado') + '</div><span>WhatsApp</span></div></div></section>' +
           '<section class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0;">Envios nos últimos 7 dias</div><div class="ax-barras">' + dias.map(function(d, k) {
             return '<div class="ax-barra"><b>' + d.n + '</b><div class="col"><i class="' + (d.n ? '' : 'zero') + '" style="transform:scaleY(' + (d.n / max).toFixed(3) + ');animation-delay:' + (k * 45) + 'ms;"></i></div><span>' + d.rot + '</span></div>';
           }).join('') + '</div></section>' +
-          (items.length ? '<div class="ax-sub" style="margin:4px 0 -4px;">Últimas ofertas</div><div class="ax-grid">' + items.slice(0, 12).map(function(a) {
-            return '<article class="ax-card" style="--loja:' + achLojaCor(a.categoria) + ';">' + axFoto(a) + '<div class="ax-txt"><div class="ax-tit">' + esc(a.titulo) + '</div>' + (a.preco ? '<div class="ax-preco">' + esc(a.preco) + '</div>' : '') +
-              '<div class="ax-meta' + (a.statusEnvio === 'enviado' ? ' ok' : '') + '">' + (a.statusEnvio === 'enviado' ? 'Enviada' : 'Preparando') + '</div></div></article>';
-          }).join('') + '</div>' : '') + '</div>';
+          (ofertas.length ? '<div class="ax-sub" style="margin:4px 0 -4px;">Últimas ofertas enviadas</div><div class="ax-grid">' + ofertas.slice(0, 12).map(function(a) {
+            return '<article class="ax-card" style="--loja:' + achLojaCor(a.loja) + ';">' + axFoto({ categoria: a.categoria || 'Oferta' }) + '<div class="ax-txt"><div class="ax-tit">' + esc(a.titulo) + '</div>' + (a.preco ? '<div class="ax-preco">' + esc(a.preco) + '</div>' : '') +
+              '<div class="ax-meta ok">Enviada ' + achHaQuanto(a.em) + '</div></div></article>';
+          }).join('') + '</div>' : itens ? axVazio('As ofertas enviadas aparecem aqui.') : axVazio('Carregando')) + '</div>';
       },
       equipe: function(e, c) {
         c.equipe = c.equipe || [];
@@ -13281,6 +13266,22 @@
       if (ev.target.id === 'exWaTelefone') { ex.waTelDraft = ev.target.value; }
     });
     document.getElementById('exMain').addEventListener('click', function(ev) {
+      if (ex.view === 'achadinhos' && ex.cli) {
+        var cliQ = ex.cli;
+        if (ev.target.closest('[data-exachqr]')) { ex.achQrAberto = true; renderExternal(); return; }
+        if (ev.target.closest('[data-achwamodo]')) { waLiveState(ex, 'achWaLive').modo = ev.target.closest('[data-achwamodo]').getAttribute('data-achwamodo'); renderExternal(); return; }
+        if (ev.target.closest('[data-achwagerar]')) {
+          var lvQ = waLiveState(ex, 'achWaLive'), telQ = null;
+          if (lvQ.modo === 'tel') { var inpQ = document.getElementById('achWaTelefone'); ex.waTelDraft = inpQ ? inpQ.value.trim() : ''; if (!ex.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; } telQ = ex.waTelDraft; }
+          waIniciarSessao('ach_' + cliQ.id, ex, telQ, renderExternal, function(numero) {
+            cliQ.achWaConectado = true; cliQ.achWaNumero = numero || null; ex.achWaLive = null; ex.achQrAberto = false;
+            persist(); renderExternal();
+            showToast('WhatsApp conectado', 'Agora a empresa escolhe os grupos que recebem as ofertas.');
+            setTimeout(function() { achAtualizarDestinos(cliQ, function() { persist(); }); }, 10000);
+          }, 'achWaLive');
+          return;
+        }
+      }
       var edf = ev.target.closest('[data-dfilter]');
       if (edf) {
         var edfId = edf.id, edfTitle = '', edfItems = [], edfVal = '';
