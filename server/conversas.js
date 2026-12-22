@@ -102,7 +102,7 @@ async function linha(id) {
   if (!(id in chats)) { try { chats[id] = await supa.ler(id); } catch (e) { chats[id] = null; throw e; } }
   return chats[id];
 }
-function anotar(cfg, jid, nome, msg, arquivo) {
+function anotar(cfg, jid, nome, msg, arquivo, tel) {
   var num = numDe(jid), id = idConversa(cfg, num);
   return emSerie(id, async function () {
     var c = (await linha(id)) || { jid: jid, num: num, nome: '', msgs: [], entradas: [] };
@@ -111,6 +111,7 @@ function anotar(cfg, jid, nome, msg, arquivo) {
     if (c.msgs.some(function (x) { return x.id === msg.id; })) return;
     if (nome && !msg.eu) c.nome = nome;
     c.jid = jid; c.num = num;
+    if (tel) c.tel = tel; // @lid: o WhatsApp esconde o número; guarda o telefone real quando ele vem junto
     if (arquivo && arquivo.buf) {
       var fid = 'cv_f:' + cfg.emp + ':' + cfg.cli + ':' + String(msg.id).replace(/[^\w-]/g, '');
       await supa.escrever(fid, { mime: arquivo.mime, b64: arquivo.buf.toString('base64'), t: msg.t });
@@ -178,7 +179,8 @@ wa.ouvintes.push(function (sid, sock, up) {
     (async function () {
       var arq = null;
       if (c.midia) { try { arq = await comprimir(await baixar(m, sock), c.tipo, c.mime); } catch (e) { log('mídia não baixou', e.message); } }
-      await anotar(cfg, jid, nome, msg, arq);
+      var pn = m.key.senderPn || m.key.remoteJidAlt || m.key.participantPn || '';
+      await anotar(cfg, jid, nome, msg, arq, /@s\.whatsapp\.net$/.test(pn) ? numDe(pn) : (/@s\.whatsapp\.net$/.test(jid) ? numDe(jid) : ''));
       if (!eu) { foto(cfg, sock, jid); if (up.type === 'notify' && t > inicio - 60000) respostaFora(cfg, sid, jid, t); }
     })();
   });

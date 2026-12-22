@@ -1461,6 +1461,20 @@
   .ax-barra .col i.zero { background: var(--zenite-3); transform: scaleY(.04) !important; }
   .ax-barra b { font: 600 14px 'Space Grotesk', sans-serif; color: var(--papel); }
   @keyframes axCresce { from { transform: scaleY(0); } }
+  /* Achadinhos do cliente: números + comparação */
+  .ex-ach-f { align-items: center; } .ex-ach-f .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+  .ax-num span em, .ex-ach-g em { font-style: normal; font-size: 11px; font-weight: 500; color: var(--grafite); margin-left: 4px; }
+  .ax-num span em.up, .ex-ach-g em.up { color: var(--ok); } .ax-num span em.down, .ex-ach-g em.down { color: var(--bad); }
+  .ex-ach-b { grid-template-columns: repeat(auto-fit, minmax(14px, 1fr)); gap: 6px; }
+  .ex-ach-b .ax-barra span { font-size: 10.5px; white-space: nowrap; }
+  .ex-ach-b .ax-barra .col i.ant { background: color-mix(in srgb, var(--grafite) 28%, transparent); animation: none; right: 22%; left: -8%; border-radius: 6px 6px 3px 3px; }
+  .ex-ach-b .ax-barra .col i:not(.ant) { left: 18%; }
+  .ex-ach-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .ex-ach-leg span { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--grafite); font-weight: 400; }
+  .ex-ach-leg i { width: 10px; height: 10px; border-radius: 3px; } .ex-ach-leg i.at { background: var(--pico); } .ex-ach-leg i.an { background: color-mix(in srgb, var(--grafite) 35%, transparent); }
+  .ex-ach-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .ex-ach-g > div { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .ex-ach-g span { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ex-ach-g b { font: 500 15px 'Space Grotesk', sans-serif; } .ex-ach-g em { text-align: right; margin: 0; }
   .app-dialog.ax-verif { max-width: 780px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; padding: 24px; }
   .ax-verif-l, .ax-verif-r { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .ax-verif .app-dialog-title { margin: 0; padding-right: 26px; }
@@ -1472,8 +1486,8 @@
   .ax-linha-of, .ax-linha-it { display: grid; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); position: relative; }
   .ax-linha-of:last-child, .ax-linha-it:last-child { border-bottom: 0; }
   .ax-linha-of::before, .ax-linha-it::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--loja); opacity: .8; }
-  .ax-linha-of { grid-template-columns: 56px minmax(160px, 1.4fr) 84px 84px 100px minmax(150px, 1.2fr) 34px auto; }
-  .ax-linha-of.com-cli { grid-template-columns: 56px minmax(160px, 1.4fr) 84px 84px 100px minmax(150px, 1.2fr) 130px 34px auto; }
+  .ax-linha-of { grid-template-columns: 56px minmax(160px, 1.4fr) 84px 84px 100px minmax(150px, 1.2fr) auto auto; }
+  .ax-linha-of.com-cli { grid-template-columns: 56px minmax(160px, 1.4fr) 84px 84px 100px minmax(150px, 1.2fr) 130px auto auto; }
   .ax-linha-of:hover, .ax-linha-it:hover { background: var(--zenite-2); }
   .ax-linha-of.solta { background: color-mix(in srgb, var(--pico) 10%, var(--zenite)); outline: 2px dashed var(--pico); outline-offset: -4px; }
   .ax-lfoto { width: 56px; height: 56px; border-radius: 10px; border: 1px dashed var(--line); background: var(--zenite-2); color: var(--grafite); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 0; overflow: hidden; }
@@ -1491,7 +1505,12 @@
   .ax-lf input:focus, .ax-lf select:focus { outline: 2px solid color-mix(in srgb, var(--pico) 55%, transparent); outline-offset: -1px; }
   .ax-lf input.erro { border-color: var(--bad); animation: axTreme .35s; }
   @keyframes axTreme { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-  .ax-rel { width: 34px; height: 34px; align-self: end; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--grafite); display: grid; place-items: center; cursor: pointer; }
+  .ax-relg { display: flex; gap: 6px; align-items: flex-end; align-self: end; }
+  .ax-rel-ate { display: none; flex-direction: column; gap: 3px; } .ax-rel-ate span { font-size: 10.5px; color: var(--pico); }
+  .ax-rel-ate input { height: 32px; width: 92px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--pico) 50%, var(--line)); background: var(--zenite-2); color: var(--papel); padding: 0 6px; font: 12.5px 'IBM Plex Sans', sans-serif; box-sizing: border-box; }
+  .ax-rel-ate input.erro { border-color: var(--bad); animation: axTreme .35s; }
+  .ax-linha-of.rel-on .ax-rel-ate { display: flex; }
+  .ax-rel { width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--grafite); display: grid; place-items: center; cursor: pointer; }
   .ax-rel:hover { color: var(--pico); } .ax-rel.on { background: var(--pico); border-color: var(--pico); color: #241804; }
   .ax-lacoes { display: flex; gap: 6px; align-items: center; align-self: end; }
   .ax-linha-of .ax-lacoes .ax-btn.cta { min-width: 92px; }
@@ -1503,7 +1522,7 @@
     .ax-linha-of { grid-template-columns: 56px repeat(3, minmax(0, 1fr)); }
     .ax-linha-of .ax-lfoto { grid-row: span 2; align-self: start; } .ax-linha-of .ax-ltit { grid-column: 2 / -1; }
     .ax-linha-of .ax-lf.lnk, .ax-linha-of .ax-lf.cli { grid-column: 1 / -1; }
-    .ax-linha-of .ax-rel { grid-column: 1; justify-self: center; } .ax-linha-of .ax-lacoes { grid-column: 2 / -1; justify-content: flex-end; }
+    .ax-linha-of .ax-relg { grid-column: 1 / 3; } .ax-linha-of .ax-lacoes { grid-column: 3 / -1; justify-content: flex-end; }
     .ax-linha-it { grid-template-columns: minmax(0, 1fr) auto; } .ax-linha-it .ax-ltipo { display: none; }
   }
   @media (max-width: 600px) {
@@ -1511,7 +1530,7 @@
     .ax-linha-of .ax-lfoto { grid-row: auto; grid-column: 1; width: 52px; height: 52px; }
     .ax-linha-of .ax-ltit { grid-column: 2 / -1; align-self: center; }
     .ax-linha-of .ax-lf input { padding: 0 6px; }
-    .ax-linha-of .ax-rel { grid-column: 1; justify-self: start; } .ax-linha-of .ax-lacoes { grid-column: 2 / -1; }
+    .ax-linha-of .ax-relg { grid-column: 1 / -1; } .ax-linha-of .ax-lacoes { grid-column: 1 / -1; justify-content: flex-end; }
   }
   /* ===== Conversas (mesma base dos Achadinhos) ===== */
   .cv .cv-grow { flex: 1; }
@@ -1545,7 +1564,8 @@
   .cv-inbox { display: grid; grid-template-columns: 300px minmax(0, 1fr) 300px; height: calc(100vh - 170px); min-height: 520px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--zenite); }
   .cv-lista-col { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; }
   .cv-busca { display: flex; gap: 6px; padding: 12px 12px 8px; }
-  .cv-filtros { padding: 0 12px 10px; border-bottom: 1px solid var(--line); }
+  .cv-filtros { padding: 0 12px 10px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: nowrap; gap: 4px; }
+  .cv-filtros .ax-chip { flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 6px; font-size: 11.5px; white-space: nowrap; }
   .cv-lista { overflow-y: auto; flex: 1; min-height: 0; }
   .cv-item { width: 100%; display: flex; gap: 10px; padding: 11px 12px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); background: transparent; color: var(--papel); cursor: pointer; text-align: left; font: inherit; }
   .cv-item:hover { background: var(--zenite-2); } .cv-item.on { background: var(--zenite-3); }
@@ -1645,12 +1665,28 @@
   .cv-dia-c .ev { font-size: 10.5px; padding: 2px 5px; border-radius: 4px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--papel); border-left: 2px solid var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cv-dia-c .ev.g { opacity: .75; } .cv-dia-c .ev b { font-weight: 500; } .cv-dia-c .mais { font-size: 10.5px; color: var(--grafite); }
   .cv-ag-dia { position: sticky; top: 10px; }
+  /* Calendário ocupa a altura disponível da tela */
+  @media (min-width: 761px) {
+    .cv-ag-cal { display: flex; flex-direction: column; height: calc(100vh - 150px); min-height: 520px; box-sizing: border-box; }
+    .cv-ag-cal .cv-mes { flex: 1; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+    .cv-ag-cal .cv-dia-c { min-height: 0; }
+  }
   .cv-ag-it { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 8px; background: var(--zenite); color: var(--papel); cursor: pointer; text-align: left; font: inherit; }
   .cv-ag-it time { font: 500 13px 'Space Grotesk', sans-serif; min-width: 44px; } .cv-ag-it span { flex: 1; display: flex; flex-direction: column; } .cv-ag-it b { font-size: 13px; font-weight: 500; } .cv-ag-it small { font-size: 11.5px; color: var(--grafite); }
   .cv-ag-it i { font: 600 10px 'Space Grotesk', sans-serif; font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--zenite-3); color: #4285F4; }
   .cv-agform { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
   /* ferramentas */
-  .cv-ferr { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+  .cv-ferr { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .cv-ferr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; align-items: start; }
+  .cv-ferr-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; scroll-margin-top: 12px; padding: 0; border: 0; align-self: stretch; }
+  .cv-ferr-sec .cv-rapnova { grid-template-columns: 1fr auto; } .cv-ferr-sec .cv-rapnova textarea { grid-column: 1 / -1; grid-row: 2; }
+  .cv-ferr-sec.larga { grid-column: span 2; }
+  @media (max-width: 1100px) { .cv-ferr-sec.larga { grid-column: 1 / -1; } }
+  .cv-ferr-tit { font: 500 13px 'Space Grotesk', sans-serif; color: var(--grafite); padding-left: 2px; }
+  .cv-ferr-sec.foco .cv-ferr-tit { color: var(--pico); }
+  .cv-ferr-sec > .ax-painel { height: 100%; box-sizing: border-box; margin: 0; }
+  .cv-ferr-sec > .ax-painel > .ax-tit.ax-h:first-child { display: none; }
+  @media (max-width: 760px) { .cv-ferr-grid { grid-template-columns: 1fr; } }
   .cv-ferr-nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .cv-ferr .cv-con { margin: 0; max-width: none; }
   .cv-rapl { display: grid; grid-template-columns: 160px 1fr 32px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; } .cv-rapl b { font-weight: 500; } .cv-rapl span { color: var(--grafite); }
@@ -1661,6 +1697,10 @@
   .cv-stl input[type="color"] { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; } .cv-stl .cv-inp { width: 140px; height: 28px; border: 0; background: transparent; }
   .cv-tagx { gap: 4px; } .cv-tagx button { border: 0; background: none; color: inherit; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 0 0 2px; }
   .cv-coll { display: grid; grid-template-columns: 180px 1fr 32px; gap: 6px; }
+  .cv-addinp { height: 28px; width: 150px; border-radius: 999px; border: 1px solid var(--pico); background: var(--zenite); color: var(--papel); padding: 0 12px; font: 12px 'IBM Plex Sans', sans-serif; outline: none; }
+  button.armado { background: var(--bad) !important; border-color: var(--bad) !important; color: #fff !important; opacity: 1 !important; width: auto !important; padding: 0 10px !important; font-size: 12px; white-space: nowrap; }
+  .cv-ver { z-index: 90; background: rgba(0,0,0,.82); } .cv-ver img, .cv-ver video { max-width: min(92vw, 1100px); max-height: 86vh; border-radius: 10px; }
+  .cv-ver-x { position: absolute; top: 14px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 24px; cursor: pointer; }
   .cv-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80; display: grid; place-items: center; padding: 16px; }
   .cv-modal { width: min(420px, 100%); background: var(--zenite); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
   .cv-calop { text-align: left; border: 1px solid var(--line); border-radius: 8px; background: var(--zenite-2); color: var(--papel); padding: 10px 12px; cursor: pointer; font: 13px 'IBM Plex Sans', sans-serif; } .cv-calop:hover { border-color: var(--pico); } .cv-calop em { font-style: normal; font-size: 11px; color: var(--grafite); }
@@ -4169,7 +4209,7 @@
       var id = b.closest('tr').getAttribute('data-id');
       var emp = empresas.filter(function(x) { return x.id === id; })[0]; if (!emp) return;
       if (b.getAttribute('data-act') === 'del') {
-        if (!confirm('Excluir a empresa "' + emp.nome + '"?')) return;
+        if (!confirmaNoBotao(b, 'Excluir?')) return;
         empresas = empresas.filter(function(x) { return x.id !== id; });
         saveEmpresas(empresas); renderEmpresas(); showToast('Empresa excluída', emp.nome);
       } else if (b.getAttribute('data-act') === 'edit') {
@@ -4202,7 +4242,6 @@
       var cfg = admMin.cfg, r = cfg.regras, est = achCentral.estoque || { ofertas: [], cupons: [], fontes: [] };
       var lv = waLiveState(admMin, 'waLive'), wa = admMin.wa || {}, conectado = wa.status === 'connected' && !lv.qr && !lv.pairingCode && lv.status !== 'gerando';
       var ativas = cfg.fontes.filter(function(f) { return f.ofertas || f.cupons; });
-      ((wa.grupos || []).map(function(g) { return g.jid; }).concat((wa.canais || []).map(function(c) { return c.jid; }))).forEach(function(id) { if (!admMinFonte('wa', id)) ativas.push({ id: id }); });
       var barra = '<div class="ax-bar"><div class="ax-tit" style="font-size:18px;">Mineração central</div><div class="ax-acts"><span class="ax-status' + (conectado ? ' lig' : '') + '"><span class="led"></span>' + (conectado ? 'WhatsApp da Apexx conectado' : 'WhatsApp da Apexx desconectado') + '</span>' +
         '<button type="button" class="ax-btn cta" data-admminbuscar="1"' + (admMin.buscando ? ' disabled' : '') + '>' + (admMin.buscando ? '<span class="ax-gira" style="display:flex;">' + svgIc(AX_IC.gira, 15) + '</span>Minerando' : svgIc(AX_IC.busca, 15) + 'Minerar agora') + '</button></div></div>';
       var kpis = '<div class="ax-kpis">' + [[ativas.length, 'Fontes ativas'], [(est.ofertas || []).length, 'Ofertas no estoque'], [(est.cupons || []).length, 'Cupons (24h)'], [est.geradoEm ? achHora(est.geradoEm) : '—', 'Última mineração']].map(function(k) { return '<div class="ax-kpi"><b>' + k[0] + '</b>' + k[1] + '</div>'; }).join('') + '</div>';
@@ -4230,7 +4269,7 @@
       var zapHtml = '<div class="ax-col"><div class="ax-col-h"><div class="ax-sub">WhatsApp da Apexx</div><small>' + contaTipo(/^Grupo/) + ' grupos · ' + contaTipo(/^Comunidade/) + ' comunidades · ' + contaTipo(/^Canal/) + ' canais</small></div>' +
         '<div class="ax-add"><input type="search" id="admMinBusca" placeholder="Buscar grupo, comunidade ou canal" aria-label="Buscar fonte do WhatsApp" value="' + esc(admMin.busca || '') + '"' + (zapLista.length ? '' : ' disabled') + '><button type="button" class="ax-btn" data-admminatualizar="1"' + (conectado ? '' : ' disabled') + '>' + svgIc(AX_IC.troca, 14) + 'Atualizar</button></div>' +
         '<div class="ax-add"><input type="url" id="admMinCanal" placeholder="Link do canal: whatsapp.com/channel/…" aria-label="Link do canal do WhatsApp"' + (conectado ? '' : ' disabled') + '><button type="button" class="ax-btn cta" data-admminaddcanal="1"' + (conectado && !admMin.addCanal ? '' : ' disabled') + '>' + (admMin.addCanal ? 'Buscando' : 'Adicionar') + '</button></div>' +
-        '<div class="ax-col-lista" id="admMinZap">' + (zapLista.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + zapLista.map(function(z) { return '<div data-fonte="wa|' + esc(z.id) + '" data-nome="' + esc(z.nome) + '">' + linhaFonte(admMinFonte('wa', z.id) || { ofertas: true, cupons: true }, z.nome, z.tipo + (z.membros ? ' · ' + z.membros + ' membros' : '')) + '</div>'; }).join('') :
+        '<div class="ax-col-lista" id="admMinZap">' + (zapLista.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + zapLista.map(function(z) { return '<div data-fonte="wa|' + esc(z.id) + '" data-nome="' + esc(z.nome) + '">' + linhaFonte(admMinFonte('wa', z.id), z.nome, z.tipo + (z.membros ? ' · ' + z.membros + ' membros' : '')) + '</div>'; }).join('') :
         axVazio(conectado ? 'Nenhum grupo, comunidade ou canal nesse número.<br><small>Entre neles pelo celular e clique em Atualizar.</small>' : 'Conecte o WhatsApp da Apexx para listar grupos, comunidades e canais.')) + '</div></div>';
       var conta = function(campo) { var m = {}; (est.ofertas || []).forEach(function(o) { m[o[campo]] = (m[o[campo]] || 0) + 1; }); return Object.keys(m).sort(function(a, b) { return m[b] - m[a]; }).map(function(k) { return '<span>' + esc(k) + '<b>' + m[k] + '</b></span>'; }).join(''); };
       var relatorio = (est.fontes || []).map(function(f) { return '<span' + (f.erro ? ' style="color:#E5484D;" title="' + esc(f.erro) + '"' : '') + '>' + esc(f.nome) + '<b>' + (f.erro ? 'erro' : f.lidas) + '</b></span>'; }).join('');
@@ -4256,7 +4295,7 @@
       if (!sw || !admMin.cfg) return;
       var linha = sw.closest('[data-fonte]'), par = linha.getAttribute('data-fonte').split('|'), tipo = par[0], id = par.slice(1).join('|');
       var f = admMinFonte(tipo, id);
-      if (!f) { f = { tipo: tipo, id: id, nome: linha.getAttribute('data-nome') || id, ofertas: tipo === 'wa', cupons: tipo === 'wa' }; admMin.cfg.fontes.push(f); } // WhatsApp da Apexx: ligado por padrão
+      if (!f) { f = { tipo: tipo, id: id, nome: linha.getAttribute('data-nome') || id, ofertas: false, cupons: false }; admMin.cfg.fontes.push(f); } // começa desligado: a Apexx escolhe o que minera
       f[sw.getAttribute('data-admminfonte')] = sw.checked;
       admMinSalvarCfg().then(admMinRender);
     });
@@ -6258,7 +6297,7 @@
       return '<div class="ax" data-k="' + (achCentral.estoque ? 1 : 0) + '">' + barra + corpo + '</div>';
     }
     function axOfertas(e, cliente, todos) {
-      var sub = cl.achSubTab = { verificar: 1, fila: 1, enviadas: 1 }[cl.achSubTab] ? cl.achSubTab : 'verificar';
+      var sub = cl.achSubTab = { verificar: 1, fila: 1 }[cl.achSubTab] ? cl.achSubTab : 'verificar';
       var est = achEstoque(achRedesenhar), itens = achItens('ach_item:' + e.id + ':', achRedesenhar);
       var clientes = todos ? achClientesElegiveis(e) : [cliente];
       var porId = {}; clientes.forEach(function(c) { porId[c.id] = c; });
@@ -6267,7 +6306,8 @@
       var enviadas = meus.filter(function(it) { return it.st === 'enviado'; });
       var todosVer = achParaVerificar(est, clientes, meus), son = axSonarPreparar(e, cliente, todos, est, todosVer, sub), ver = son.visiveis;
       var num = function(k, n, t) { return '<button type="button" class="ax-num' + (sub === k ? ' on' : '') + '" data-achsubtab="' + k + '"><b>' + n + '</b><span>' + t + '</span></button>'; };
-      var hero = '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas>' + son.controles + '<div class="ax-nums">' + num('verificar', ver.length, 'Para verificar') + num('fila', fila.length, 'Na fila') + num('enviadas', enviadas.length, 'Enviadas') +
+      var hero = '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas>' + son.controles + '<div class="ax-nums">' + num('verificar', ver.length, 'Para verificar') + num('fila', fila.length, 'Na fila') +
+        '<div class="ax-num fixo"><b>' + enviadas.filter(function(it) { return achHojeBr(it.em) === achHojeBr(); }).length + '</b><span>Enviadas hoje</span></div>' +
         '<div class="ax-num fixo"><b>' + ((est && est.ofertas) || []).length + '</b><span>Mineradas agora</span></div></div></section>';
       axRadarEstado.itens = son.pontos; axRadarEstado.ligado = true;
       var previsao = {};
@@ -6278,7 +6318,7 @@
         var urg = achProximaJanela(achEnvioCfg(c), Date.now()), nNormal = 0;
         deles.forEach(function(it) { previsao[it.id] = it.pr >= 2 ? urg : horas[nNormal++]; });
       });
-      var base = sub === 'fila' ? fila.slice().sort(function(a, b) { return (previsao[a.id] || 0) - (previsao[b.id] || 0); }) : sub === 'enviadas' ? enviadas.slice().sort(function(a, b) { return (b.em || 0) - (a.em || 0); }) : ver;
+      var base = sub === 'fila' ? fila.slice().sort(function(a, b) { return (previsao[a.id] || 0) - (previsao[b.id] || 0); }) : ver;
       var lojas = ACH_LOJAS_NOMES.filter(function(l) { return base.some(function(x) { return x.loja === l; }); });
       var lista = base.filter(function(x) { return !cl.achCatFiltro || x.loja === cl.achCatFiltro; });
       var filtros = base.length && (lojas.length > 1 || cl.achCatFiltro) ? '<div class="ax-filtros"><button type="button" class="ax-chip' + (!cl.achCatFiltro ? ' on' : '') + '" data-achcatfiltro="">Todas</button>' +
@@ -6324,20 +6364,21 @@
     // ---------- lista: tudo preenchido do lado de fora, um clique para enviar ----------
     var achRasc = {};
     function achRascunho(o) {
-      return achRasc[o.id] = achRasc[o.id] || { de: o.precoAntes ? achPrecoBr(o.precoAntes).slice(3) : '', por: o.preco != null ? achPrecoBr(o.preco).slice(3) : String(o.precoTxt || '').replace(/^R\$\s*/, ''), cupom: o.cupom || '', link: '', rel: false, foto: '', arte: '', cli: '' };
+      return achRasc[o.id] = achRasc[o.id] || { de: o.precoAntes ? achPrecoBr(o.precoAntes).slice(3) : '', por: o.preco != null ? achPrecoBr(o.preco).slice(3) : String(o.precoTxt || '').replace(/^R\$\s*/, ''), cupom: o.cupom || '', link: '', rel: false, ate: '', foto: '', arte: '', cli: '' };
     }
     function achOfertaLinhaHtml(o, todos, clienteAtual) {
       var r = achRascunho(o), cands = o.cands || [];
       var cli = cands.filter(function(c) { return c.id === (r.cli || (clienteAtual && clienteAtual.id)); })[0] || cands[0];
       var semGrupo = cli && !achNomesDestino(cli).length;
       var f = function(k, rot, ph, extra) { return '<label class="ax-lf' + (extra || '') + '"><span>' + rot + '</span><input type="' + (k === 'link' ? 'url' : 'text') + '" data-axlf="' + k + '" value="' + esc(r[k]) + '" placeholder="' + ph + '"' + (k === 'de' || k === 'por' ? ' inputmode="decimal"' : '') + ' autocomplete="off"></label>'; };
-      return '<div class="ax-linha-of' + (todos && cands.length > 1 ? ' com-cli' : '') + '" data-axof="' + esc(o.id) + '" style="--loja:' + achLojaCor(o.loja) + ';">' +
+      return '<div class="ax-linha-of' + (todos && cands.length > 1 ? ' com-cli' : '') + (r.rel ? ' rel-on' : '') + '" data-axof="' + esc(o.id) + '" style="--loja:' + achLojaCor(o.loja) + ';">' +
         '<button type="button" class="ax-lfoto' + (r.arte || r.foto ? ' tem' : '') + '" data-axlfoto="' + esc(o.id) + '" title="Foto do produto: clique, arraste ou cole (Ctrl+V)">' + (r.arte || r.foto ? '<img src="' + esc(r.arte || r.foto) + '" alt="">' : svgIc('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>', 18) + '<em>Foto</em>') + '</button>' +
         '<div class="ax-ltit"><b title="' + esc(o.titulo) + '">' + esc(o.titulo) + '</b><span>' + (o.desconto ? '<i class="off">-' + o.desconto + '%</i>' : '') + esc([o.loja, o.categoria, achHaQuanto(o.quando || (achCentral.estoque && achCentral.estoque.geradoEm))].filter(Boolean).join(' · ')) +
         (/^https?:/i.test(o.linkReferencia || '') ? ' · <a href="' + esc(o.linkReferencia) + '" target="_blank" rel="noopener">ver na loja</a>' : '') + '</span></div>' +
         f('de', 'De', '0,00', ' num') + f('por', 'Por', '0,00', ' num') + f('cupom', 'Cupom', '—', ' cup') + f('link', 'Link de afiliado', 'https://', ' lnk') +
         (todos && cands.length > 1 ? '<label class="ax-lf cli"><span>Cliente</span><select data-axlf="cli">' + cands.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c === cli ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label>' : '') +
-        '<button type="button" class="ax-rel' + (r.rel ? ' on' : '') + '" data-axrel="' + esc(o.id) + '" title="Oferta relâmpago: fura a fila (respeita o calendário)" aria-pressed="' + (r.rel ? 'true' : 'false') + '">' + svgIc('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>', 15) + '</button>' +
+        '<div class="ax-relg"><button type="button" class="ax-rel' + (r.rel ? ' on' : '') + '" data-axrel="' + esc(o.id) + '" title="Oferta relâmpago: fura a fila (respeita o calendário)" aria-pressed="' + (r.rel ? 'true' : 'false') + '">' + svgIc('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>', 15) + '</button>' +
+          '<label class="ax-rel-ate" title="Vale até (opcional): depois desse horário ela não sai mais"><span>Vale até</span><input type="time" data-axlf="ate" value="' + esc(r.ate) + '"></label></div>' +
         '<div class="ax-lacoes"><button type="button" class="ax-btn cta" data-axenviar="' + esc(o.id) + '"' + (semGrupo ? ' title="Sem grupo de destino: escolha em Conexão"' : ' title="Vai para os grupos de ' + esc(cli ? cli.nome : '') + '"') + '>' + (r.rel ? 'Relâmpago' : 'Enviar') + '</button>' +
         '<button type="button" class="ax-btn ico" data-axverif="' + esc(o.id) + '" title="Editar a mensagem antes" aria-label="Editar mensagem">' + svgIc(AX_IC.lapis, 14) + '</button>' +
         '<button type="button" class="ax-btn ico" data-axdesc="' + esc(o.id) + '" title="Descartar" aria-label="Descartar">' + svgIc(AX_IC.lixo, 14) + '</button></div></div>';
@@ -6422,10 +6463,15 @@
       var p = cliente.achPersonalidade, opcoes = [(p && p.textoModelo) || ACH_TEXTO_PADRAO].concat((p && p.textosVariados) || []);
       var precoTxt = de && de !== por ? '~' + de + '~ *' + por + '*' : '*' + por + '*';
       var msg = achRadarTemplateFill(opcoes[Math.floor(Math.random() * opcoes.length)], { titulo: o.titulo, preco: precoTxt, cupom: r.cupom.trim(), link: link });
-      if (r.rel) msg = '⚡ *OFERTA RELÂMPAGO* ⚡\n' + msg;
+      var validaAte = 0;
+      if (r.rel && r.ate) {
+        var hm = r.ate.split(':'), dt = new Date(); dt.setHours(+hm[0], +hm[1] || 0, 0, 0); validaAte = dt.getTime();
+        if (validaAte <= Date.now() + 60000) { foco('ate'); showToast('Esse horário já passou', 'Escolha até quando a oferta vale hoje.'); return; }
+      }
+      if (r.rel) msg = '⚡ *OFERTA RELÂMPAGO*' + (validaAte ? ' · só até ' + r.ate.replace(':00', 'h').replace(':', 'h') : '') + ' ⚡\n' + msg;
       if (botao) { botao.disabled = true; botao.textContent = 'Enviando'; }
       var pronto = function(foto) {
-        achEnfileirar(e, cliente, o.id, { tipo: 'oferta', titulo: o.titulo, preco: por, precoDe: de, loja: o.loja, categoria: o.categoria, cupom: r.cupom.trim(), link: link, mensagem: msg, foto: foto || '', destinos: nomes, prioridade: r.rel ? 2 : 0 })
+        achEnfileirar(e, cliente, o.id, { tipo: 'oferta', titulo: o.titulo, preco: por, precoDe: de, loja: o.loja, categoria: o.categoria, cupom: r.cupom.trim(), link: link, mensagem: msg, foto: foto || '', destinos: nomes, prioridade: r.rel ? 2 : 0, validaAte: validaAte || 0 })
           .then(function() { delete achRasc[o.id]; renderClient(); showToast(r.rel ? 'Relâmpago na frente da fila' : 'Na fila', o.titulo + ' · ' + cliente.nome); },
             function(err) { if (botao) { botao.disabled = false; botao.textContent = 'Enviar'; } showToast('Não salvou', err.message); });
       };
@@ -6454,7 +6500,7 @@
         if (!naLista()) return;
         var b = ev.target.closest('[data-axenviar]'); if (b) { achLinhaEnviar(cl.emp, b.getAttribute('data-axenviar'), b); return; }
         var rl = ev.target.closest('[data-axrel]');
-        if (rl) { var r = achRasc[rl.getAttribute('data-axrel')]; if (!r) return; r.rel = !r.rel; rl.classList.toggle('on', r.rel); rl.setAttribute('aria-pressed', r.rel ? 'true' : 'false'); var bt = rl.parentNode.querySelector('[data-axenviar]'); if (bt) bt.textContent = r.rel ? 'Relâmpago' : 'Enviar'; return; }
+        if (rl) { var r = achRasc[rl.getAttribute('data-axrel')]; if (!r) return; r.rel = !r.rel; rl.classList.toggle('on', r.rel); var lr = rl.closest('[data-axof]'); if (lr) { lr.classList.toggle('rel-on', r.rel); if (r.rel) { var ia = lr.querySelector('[data-axlf="ate"]'); if (ia) setTimeout(function() { ia.focus(); }, 30); } } rl.setAttribute('aria-pressed', r.rel ? 'true' : 'false'); var bt = lr && lr.querySelector('[data-axenviar]'); if (bt) bt.textContent = r.rel ? 'Relâmpago' : 'Enviar'; return; }
         var fb = ev.target.closest('[data-axlfoto]');
         if (fb) {
           achFotoAlvo = fb.getAttribute('data-axlfoto');
@@ -6647,7 +6693,9 @@
           ac.slice(0, 50).map(function(c) { return '<button type="button" data-id="' + esc(c.id) + '">' + axAv(c) + esc(c.nome) + (c.achWaConectado ? '<i title="WhatsApp conectado"></i>' : '') + '</button>'; }).join('') +
           (ac.length > 50 ? '<div style="padding:8px;font-size:12px;color:var(--grafite);">Mais ' + (ac.length - 50) + '. Digite para filtrar.</div>' : ac.length ? '' : '<div style="padding:12px 8px;font-size:13px;color:var(--grafite);">Nenhum cliente encontrado.</div>');
       };
-      var fechar = function() { pop.remove(); document.removeEventListener('pointerdown', fora, true); };
+      var fechar = function() { pop.remove(); document.removeEventListener('pointerdown', fora, true); document.querySelectorAll('.sidebar').forEach(function(x) { x.removeEventListener('pointerenter', fechar); }); };
+      // O menu lateral abre por cima: o seletor fecha para não cobrir o menu.
+      document.querySelectorAll('.sidebar').forEach(function(x) { x.addEventListener('pointerenter', fechar); });
       var fora = function(ev) { if (!pop.contains(ev.target) && ev.target.closest('button') !== btn) fechar(); };
       inp.addEventListener('input', pintar);
       pop.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') { ev.stopPropagation(); fechar(); btn.focus(); } if (ev.key === 'Enter' && ev.target === inp) { var p1 = lst.querySelector('button'); if (p1) p1.click(); } });
@@ -8634,7 +8682,7 @@
       var t2 = document.querySelector('.cv-tab-wrap'); if (t2 && topoTab != null) t2.scrollTop = topoTab;
       if (id) { var n = document.getElementById(id); if (n) { n.focus(); try { if (ini != null) n.setSelectionRange(ini, fim); } catch (er) {} } }
     }
-    function cvChats(e, c) { return cvSync(cvPre('cv_c', e, c), 'id,num:payload->>num,jid:payload->>jid,nome:payload->>nome,ult:payload->>ultima,ultEm:payload->>ultimaEm,ultEu:payload->>ultimaEu,entra:payload->>entradas,vazio:payload->>vazio', 5000, cvRedesenhar); }
+    function cvChats(e, c) { return cvSync(cvPre('cv_c', e, c), 'id,num:payload->>num,jid:payload->>jid,tel:payload->>tel,nome:payload->>nome,ult:payload->>ultima,ultEm:payload->>ultimaEm,ultEu:payload->>ultimaEu,entra:payload->>entradas,vazio:payload->>vazio', 5000, cvRedesenhar); }
     function cvLidos(e, c) { return cvSync(cvPre('cv_r', e, c), 'id,em:payload->>em', 8000, cvRedesenhar); }
     function cvFotos(e, c) { return cvSync(cvPre('cv_p', e, c), 'id,foto:payload->>foto', 120000, cvRedesenhar); }
     function cvLeadsSync(e, c) { return cvSync(cvPre('cv_l', e, c), 'id,payload', 6000, cvRedesenhar); }
@@ -8670,13 +8718,17 @@
       return eq.slice().sort(function(a, b) { return conta[a] - conta[b]; })[0];
     }
     // Toda conversa vira uma linha no Controle sozinha (id = número, sem duplicar).
+    // Telefone real do contato. Em conversas "@lid" o WhatsApp esconde o número: só mostra se ele veio junto.
+    function cvFone(ch) { return ch.tel ? cvTel(ch.tel) : /@lid$/.test(ch.jid || '') ? '' : cvTel(ch.num); }
+    function cvNomeCh(ch) { return ch.nome || cvFone(ch) || 'Contato do WhatsApp'; }
     function cvGarantirLeads(e, c, chats, leads) {
+      chats.forEach(function(ch) { if (!ch.tel) return; var l0 = leads.filter(function(l) { return l.num === ch.num; })[0]; if (l0 && (!l0.tel || l0.tel === cvTel(ch.num))) { l0.tel = cvTel(ch.tel); cvSalvarLead(e, c, l0); } });
       var porNum = {}; leads.forEach(function(l) { if (l.num) porNum[l.num] = 1; });
       var st = cvLeadsSync(e, c); if (!st.pronto) return;
       chats.forEach(function(ch) {
         if (porNum[ch.num] || ch.vazio === 'true') return;
         var id = cvPre('cv_l', e, c) + ch.num; if (st.rows[id]) return;
-        var lead = cvNovoLead(e, c, { id: ch.num, num: ch.num, nome: ch.nome || '', tel: cvTel(ch.num), origem: 'WhatsApp', data: new Date((Number(ch.ultEm) || Date.now()) - 3 * 3600e3).toISOString().slice(0, 10) });
+        var lead = cvNovoLead(e, c, { id: ch.num, num: ch.num, nome: ch.nome || '', tel: cvFone(ch), origem: 'WhatsApp', data: new Date((Number(ch.ultEm) || Date.now()) - 3 * 3600e3).toISOString().slice(0, 10) });
         porNum[ch.num] = 1; leads.push(lead);
       });
     }
@@ -8763,7 +8815,7 @@
       var listaHtml = '<aside class="cv-lista-col"><div class="cv-busca"><span class="cv-search">' + svgIc(AX_IC.busca, 14) + '<input type="search" id="cvBusca" placeholder="Buscar conversa" value="' + esc(cl.cvBusca || '') + '"></span><button type="button" class="cv-ic" data-cvnova="1" title="Nova conversa">' + svgIc(CV_IC.mais, 16) + '</button></div>' +
         '<div class="ax-filtros cv-filtros">' + chips + '</div><div class="cv-lista" id="cvLista">' +
         (!chSt.pronto ? '<div class="cv-vazio-l">Carregando…</div>' : linhas.length ? linhas.map(function(x) {
-          var nome = (x.lead && x.lead.nome) || x.ch.nome || cvTel(x.ch.num), st = x.lead && stMap[x.lead.status], foto = fotoDe(x.ch.num);
+          var nome = (x.lead && x.lead.nome) || cvNomeCh(x.ch), st = x.lead && stMap[x.lead.status], foto = fotoDe(x.ch.num);
           return '<button type="button" class="cv-item' + (cl.cvSel === x.ch.num ? ' on' : '') + (x.nl ? ' nova' : '') + '" data-cvsel="' + esc(x.ch.num) + '">' +
             (foto ? '<span class="cv-av"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="cv-av" style="background:' + COLORS[nome.length % COLORS.length] + ';">' + esc(initials(nome)) + '</span>') +
             '<span class="cv-item-m"><span class="l1"><b>' + esc(nome) + '</b><time>' + cvQuando(x.em) + '</time></span><span class="l2">' + (x.ch.ultEu === 'true' ? '<i class="eu">Você: </i>' : '') + esc(x.ch.ult || '') + '</span>' +
@@ -8804,7 +8856,7 @@
     function cvDur(s) { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
     function cvChatHtml(e, c, ch, lead, foto) {
       var v = cvCfg(c), id = cvPre('cv_c', e, c) + ch.num, aberto = cvChatCompleto(id, Number(ch.ultEm) || 0);
-      var nome = (lead && lead.nome) || ch.nome || cvTel(ch.num);
+      var nome = (lead && lead.nome) || cvNomeCh(ch);
       var msgs = (aberto && aberto.msgs) || [], pend = (cvEst.pend[id] || []).filter(function(p) { return !msgs.some(function(m) { return m.tmp === p.tmp; }); });
       cvEst.pend[id] = pend;
       var dia = '', corpo = '';
@@ -8819,7 +8871,7 @@
       var rap = cl.cvRapOpen ? '<div class="cv-rap">' + (v.rapidas.length ? v.rapidas.map(function(r, i) { return '<button type="button" data-cvrap="' + i + '"><b>' + esc(r.titulo) + '</b><span>' + esc(r.texto) + '</span></button>'; }).join('') : '<div class="cv-vazio-l">Nenhuma resposta rápida.</div>') + (isAdm() ? '<button type="button" class="nova" data-cvferr="rapidas">+ Criar em Ferramentas</button>' : '') + '</div>' : '';
       return '<section class="cv-chat"><div class="cv-chat-h"><button type="button" class="cv-ic cv-volta" data-cvfecha="1" title="Voltar">' + svgIc(CV_IC.voltar, 16) + '</button>' +
         (foto ? '<span class="cv-av"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="cv-av" style="background:' + COLORS[nome.length % COLORS.length] + ';">' + esc(initials(nome)) + '</span>') +
-        '<span class="cv-chat-nm"><b>' + esc(nome) + '</b><span>' + esc(cvTel(ch.num)) + '</span></span><button type="button" class="cv-ic cv-fichabtn" data-cvfichamob="1" title="Ficha">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', 16) + '</button></div>' +
+        '<span class="cv-chat-nm"><b>' + esc(nome) + '</b><span>' + esc(cvFone(ch) || (lead && lead.tel) || 'Número oculto pelo WhatsApp') + '</span></span><button type="button" class="cv-ic cv-fichabtn" data-cvfichamob="1" title="Ficha">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', 16) + '</button></div>' +
         '<div class="cv-msgs" id="cvMsgs">' + corpo + '</div>' +
         '<form class="cv-comp' + (rec ? ' rec' : '') + '" id="cvComp">' + rap +
         (rec ? '<button type="button" class="cv-ic" data-cvrec="cancelar" title="Cancelar">' + svgIc(AX_IC.lixo, 16) + '</button><span class="cv-rec"><i></i><span id="cvRecT">0:00</span> Gravando</span><button type="button" class="cv-env" data-cvrec="parar" title="Enviar áudio">' + svgIc(CV_IC.env, 16) + '</button>'
@@ -8858,10 +8910,10 @@
       return '<aside class="cv-ficha" data-lead="' + lid + '"><div class="cv-ficha-h"><b>Ficha</b><button type="button" class="cv-ic cv-fichafecha" data-cvfichamob="1">' + svgIc(AX_IC.lixo, 14) + '</button></div>' +
         '<label class="cv-f"><span>Nome</span><input type="text" class="cv-inp" data-cvcampo="nome" value="' + esc(lead.nome || '') + '" placeholder="Nome do contato"></label>' +
         '<div class="cv-f"><span>Status</span><div class="cv-sts">' + chipsSt + '</div></div>' +
-        '<div class="cv-f"><span>Procedimento</span><div class="ax-filtros">' + chipsLst('proc', v.procedimentos) + '<button type="button" class="ax-chip cv-add" data-cvaddop="procedimentos" title="Adicionar">' + svgIc(CV_IC.mais, 12) + '</button></div></div>' +
+        '<div class="cv-f"><span>Procedimento</span><div class="ax-filtros">' + chipsLst('proc', v.procedimentos) + cvAddOpHtml('procedimentos', 'Novo procedimento') + '</div></div>' +
         '<div class="cv-f"><span>Agendamento</span><div class="cv-dh"><input type="date" class="cv-inp" data-cvcampo="dataProc" value="' + esc(lead.dataProc || '') + '"><input type="time" class="cv-inp" data-cvcampo="hora" value="' + esc(lead.hora || '') + '" step="900"></div></div>' +
         '<div class="cv-f"><span>Origem</span><div class="ax-filtros">' + chipsLst('origem', v.origens) + '</div></div>' +
-        '<div class="cv-f cv-valor"><span>Valor fechado</span><input type="text" inputmode="decimal" class="cv-inp" data-cvcampo="valor" value="' + (lead.valor ? cvBRL(lead.valor).slice(3) : '') + '" placeholder="0,00"><small>Comissão ' + (Number(v.comissao) || 0) + '%: <b id="cvCom">' + cvBRL(com) + '</b></small></div>' +
+        '<div class="cv-f cv-valor"><span>Valor fechado</span><input type="text" inputmode="decimal" class="cv-inp" data-cvcampo="valor" value="' + (lead.valor ? cvBRL(lead.valor).slice(3) : '') + '" placeholder="0,00">' + (isAdm() ? '<small>Comissão ' + (Number(v.comissao) || 0) + '%: <b id="cvCom">' + cvBRL(com) + '</b></small>' : '') + '</div>' +
         (cvVejoTudo() ? '<label class="cv-f"><span>Atendente</span><select class="cv-inp" data-cvcampo="atendente"><option value="">Sem dono</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (lead.atendente === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select></label>'
           : '<div class="cv-f"><span>Atendente</span><b class="cv-fixo">' + esc(cvNomeAtend(e, lead.atendente) || '—') + '</b></div>') +
         v.colunas.map(function(col) {
@@ -8884,15 +8936,15 @@
       var total = lst.reduce(function(s, l) { return s + cvNum(l.valor); }, 0), pct = (Number(v.comissao) || 0) / 100;
       var porAt = {}; lst.forEach(function(l) { if (cvNum(l.valor)) { var k = l.atendente || ''; porAt[k] = (porAt[k] || 0) + cvNum(l.valor); } });
       var eq = cvEquipe(e);
-      var kpis = '<div class="cv-kpis"><div><b>' + lst.length + '</b><span>Contatos</span></div><div><b>' + lst.filter(function(l) { return l.status === 'agend'; }).length + '</b><span>Agendados</span></div><div><b>' + cvBRL(total) + '</b><span>Valor fechado</span></div><div><b>' + cvBRL(total * pct) + '</b><span>Comissão ' + (Number(v.comissao) || 0) + '%</span></div>' +
-        Object.keys(porAt).map(function(k) { return '<div class="at"><b>' + cvBRL(porAt[k] * pct) + '</b><span>' + esc(cvNomeAtend(e, k) || 'Sem dono') + '</span></div>'; }).join('') + '</div>';
+      var kpis = '<div class="cv-kpis"><div><b>' + lst.length + '</b><span>Contatos</span></div><div><b>' + lst.filter(function(l) { return l.status === 'agend'; }).length + '</b><span>Agendados</span></div><div><b>' + cvBRL(total) + '</b><span>Valor fechado</span></div>' + (isAdm() ? '<div><b>' + cvBRL(total * pct) + '</b><span>Comissão ' + (Number(v.comissao) || 0) + '%</span></div>' : '') +
+        (!isAdm() ? [] : Object.keys(porAt)).map(function(k) { return '<div class="at"><b>' + cvBRL(porAt[k] * pct) + '</b><span>' + esc(cvNomeAtend(e, k) || 'Sem dono') + '</span></div>'; }).join('') + '</div>';
       var filtros = '<div class="cv-ctl-bar"><span class="cv-search">' + svgIc(AX_IC.busca, 14) + '<input type="search" id="cvBuscaCtl" placeholder="Buscar nome, telefone ou procedimento" value="' + esc(cl.cvBuscaCtl || '') + '"></span>' +
         '<select class="cv-inp cv-sel" data-cvmes="1"><option value="">Todos os meses</option>' + Object.keys(meses).sort().reverse().map(function(m) { return '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + nomeMes(m) + '</option>'; }).join('') + '</select>' +
         (cvVejoTudo() ? '<select class="cv-inp cv-sel" data-cvatf="1"><option value="">Toda a equipe</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (cl.cvAtFiltro === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select>' : '') +
         '<span class="cv-grow"></span><button type="button" class="ax-btn" data-cvexport="1">' + svgIc(CV_IC.baixar, 14) + 'Exportar</button><button type="button" class="ax-btn cta" data-cvnovolead="1">' + svgIc(CV_IC.mais, 14) + 'Novo contato</button></div>' +
         '<div class="ax-filtros cv-stf"><button type="button" class="ax-chip' + (!cl.cvStFiltro ? ' on' : '') + '" data-cvstf="">Todos <b>' + base.length + '</b></button>' + v.status.map(function(s) { return '<button type="button" class="ax-chip' + (cl.cvStFiltro === s.id ? ' on' : '') + '" data-cvstf="' + s.id + '"><i style="background:' + s.cor + ';"></i>' + esc(s.nome) + ' <b>' + (conta[s.id] || 0) + '</b></button>'; }).join('') + '</div>';
       var sel = function(campo, lead, ops, vazio) { return '<select class="cv-c" data-cvcampo="' + campo + '"><option value="">' + (vazio || '') + '</option>' + ops.map(function(o) { var val = o.id != null ? o.id : o, tx = o.nome != null ? o.nome : o; return '<option value="' + esc(val) + '"' + (lead[campo] === val ? ' selected' : '') + '>' + esc(tx) + '</option>'; }).join('') + '</select>'; };
-      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data proced.', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado', 'Comissão'].concat(v.colunas.map(function(x) { return x.nome; }));
+      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data proced.', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado'].concat(isAdm() ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }));
       var corpo = lst.map(function(l) {
         var s = stMap[l.status];
         return '<tr data-lead="' + esc(l._id) + '"><td><input type="date" class="cv-c" data-cvcampo="data" value="' + esc(l.data || '') + '"></td>' +
@@ -8905,7 +8957,7 @@
           '<td><span class="cv-pill" style="--c:' + (s ? s.cor : '#8A94A6') + ';">' + sel('status', l, v.status) + '</span></td>' +
           '<td>' + (cvVejoTudo() ? sel('atendente', l, eq, 'Sem dono') : esc(cvNomeAtend(e, l.atendente))) + '</td>' +
           '<td><input type="text" inputmode="decimal" class="cv-c num" data-cvcampo="valor" value="' + (l.valor ? cvBRL(l.valor).slice(3) : '') + '" placeholder="0,00"></td>' +
-          '<td class="num com">' + cvBRL(cvNum(l.valor) * pct) + '</td>' +
+          (isAdm() ? '<td class="num com">' + cvBRL(cvNum(l.valor) * pct) + '</td>' : '') +
           v.colunas.map(function(col) { var val = (l.extras || {})[col.id] || ''; return '<td>' + (col.opcoes && col.opcoes.length ? '<select class="cv-c" data-cvextra="' + esc(col.id) + '"><option value=""></option>' + col.opcoes.map(function(o) { return '<option' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '<input type="text" class="cv-c" data-cvextra="' + esc(col.id) + '" value="' + esc(val) + '">') + '</td>'; }).join('') +
           (isAdm() ? '<td><button type="button" class="cv-ic cv-del" data-cvdel="' + esc(l._id) + '" title="Excluir linha">' + svgIc(AX_IC.lixo, 13) + '</button></td>' : '') + '</tr>';
       }).join('');
@@ -8915,9 +8967,9 @@
     function cvExportar(e, c) {
       var v = cvCfg(c), stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s.nome; });
       var pct = (Number(v.comissao) || 0) / 100, lst = cvLeads(e, c).filter(cvVisivel).sort(function(a, b) { return (a.data || '').localeCompare(b.data || ''); });
-      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data do procedimento', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado', 'Comissão'].concat(v.colunas.map(function(x) { return x.nome; }), ['Observações']);
+      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data do procedimento', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado'].concat(isAdm() ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }), ['Observações']);
       var cel = function(x) { x = String(x == null ? '' : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-      var linhas = lst.map(function(l) { return [cvDataBr(l.data), l.nome, l.tel, l.proc, cvDataBr(l.dataProc), l.hora, l.origem, stMap[l.status] || '', cvNomeAtend(e, l.atendente), cvNum(l.valor).toFixed(2).replace('.', ','), (cvNum(l.valor) * pct).toFixed(2).replace('.', ',')].concat(v.colunas.map(function(col) { return (l.extras || {})[col.id] || ''; }), [l.obs]).map(cel).join(';'); });
+      var linhas = lst.map(function(l) { return [cvDataBr(l.data), l.nome, l.tel, l.proc, cvDataBr(l.dataProc), l.hora, l.origem, stMap[l.status] || '', cvNomeAtend(e, l.atendente), cvNum(l.valor).toFixed(2).replace('.', ',')].concat(isAdm() ? [(cvNum(l.valor) * pct).toFixed(2).replace('.', ',')] : [], v.colunas.map(function(col) { return (l.extras || {})[col.id] || ''; }), [l.obs]).map(cel).join(';'); });
       var blob = new Blob(['\ufeff' + [cab.join(';')].concat(linhas).join('\r\n')], { type: 'text/csv;charset=utf-8' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Controle - ' + c.nome + '.csv'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function() { URL.revokeObjectURL(a.href); }, 5000);
@@ -9030,7 +9082,8 @@
       var v = cvCfg(c), sec = cl.cvFerr === true ? 'conexao' : cl.cvFerr;
       var abas = [['conexao', 'WhatsApp'], ['equipe', 'Distribuição'], ['rapidas', 'Respostas rápidas'], ['fora', 'Fora do horário'], ['planilha', 'Planilha']];
       var nav = '<nav class="cv-ferr-nav"><button type="button" class="ax-btn" data-cvferr="0">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button>' + abas.map(function(a) { return '<button type="button" class="ax-chip' + (sec === a[0] ? ' on' : '') + '" data-cvferr="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</nav>';
-      var corpo = '', eq = cvEquipe(e);
+      var eq = cvEquipe(e);
+      var corpoDe = function(sec) { var corpo = '';
       if (sec === 'conexao') {
         var wa = v.sid ? cvStatusWa(v.sid, cvRedesenhar) : null;
         corpo = v.sid ? '<div class="ax-grupo ax-painel"><b class="ax-tit ax-h">WhatsApp de atendimento</b><div class="cv-linha"><span class="ax-status' + (wa && wa.status === 'connected' ? ' lig' : '') + '"><span class="led"></span>' + esc(wa ? (wa.status === 'connected' ? (wa.numero ? cvTel(wa.numero) : 'Conectado') : wa.status === 'connecting' ? 'Reconectando…' : 'Desconectado') : 'Verificando…') + '</span>' +
@@ -9054,12 +9107,31 @@
       } else {
         corpo = '<div class="ax-grupo ax-painel"><label class="cv-linha"><b>Comissão</b><input type="number" min="0" max="100" step="0.5" class="cv-inp cv-pct" data-cvopt="comissao" value="' + (Number(v.comissao) || 0) + '">%<span class="cv-nota">sobre o valor fechado</span></label>' +
           '<div class="cv-f"><span>Status</span><div class="cv-stedit">' + v.status.map(function(s, i) { return '<span class="cv-stl"><input type="color" value="' + s.cor + '" data-cvstcor="' + i + '"><input type="text" class="cv-inp" value="' + esc(s.nome) + '" data-cvstnome="' + i + '">' + (v.status.length > 2 ? '<button type="button" class="cv-ic" data-cvstdel="' + i + '">' + svgIc(AX_IC.lixo, 12) + '</button>' : '') + '</span>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvstnovo="1">' + svgIc(CV_IC.mais, 12) + 'Status</button></div></div>' +
-          ['procedimentos', 'origens'].map(function(k) { return '<div class="cv-f"><span>' + (k === 'procedimentos' ? 'Procedimentos' : 'Origens do lead') + '</span><div class="ax-filtros">' + v[k].map(function(p, i) { return '<span class="ax-chip on cv-tagx">' + esc(p) + '<button type="button" data-cvopdel="' + k + '" data-i="' + i + '">×</button></span>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvaddop="' + k + '">' + svgIc(CV_IC.mais, 12) + '</button></div></div>'; }).join('') +
+          ['procedimentos', 'origens'].map(function(k) { return '<div class="cv-f"><span>' + (k === 'procedimentos' ? 'Procedimentos' : 'Origens do lead') + '</span><div class="ax-filtros">' + v[k].map(function(p, i) { return '<span class="ax-chip on cv-tagx">' + esc(p) + '<button type="button" data-cvopdel="' + k + '" data-i="' + i + '">×</button></span>'; }).join('') + cvAddOpHtml(k, k === 'procedimentos' ? 'Novo procedimento' : 'Nova origem') + '</div></div>'; }).join('') +
           '<div class="cv-f"><span>Colunas extras</span>' + v.colunas.map(function(col, i) { return '<div class="cv-coll"><input type="text" class="cv-inp" value="' + esc(col.nome) + '" data-cvcolnome="' + i + '" placeholder="Nome"><input type="text" class="cv-inp" value="' + esc((col.opcoes || []).join(', ')) + '" data-cvcolops="' + i + '" placeholder="Opções separadas por vírgula (vazio = texto livre)"><button type="button" class="cv-ic" data-cvcoldel="' + i + '">' + svgIc(AX_IC.lixo, 12) + '</button></div>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvcolnova="1">' + svgIc(CV_IC.mais, 12) + 'Coluna</button></div></div>';
       }
-      return '<div class="cv-ferr">' + nav + corpo + '</div>';
+      return corpo; };
+      // Todas as seções lado a lado: a barra só rola até a seção escolhida.
+      return '<div class="cv-ferr">' + nav + '<div class="cv-ferr-grid">' + abas.map(function(a) {
+        return '<section class="cv-ferr-sec' + (a[0] === 'planilha' || (a[0] === 'conexao' && !v.sid) ? ' larga' : '') + (a[0] === sec ? ' foco' : '') + '" id="cvFerr_' + a[0] + '"><div class="cv-ferr-tit">' + a[1] + '</div>' + corpoDe(a[0]) + '</section>';
+      }).join('') + '</div></div>';
+    }
+    function cvAddOpHtml(k, rot) {
+      return cl.cvAddOp === k ? '<input type="text" class="cv-addinp" data-cvaddinp="' + k + '" placeholder="' + rot + '" maxlength="40" autocomplete="off">' : '<button type="button" class="ax-chip cv-add" data-cvaddop="' + k + '" title="Adicionar">' + svgIc(CV_IC.mais, 12) + '</button>';
+    }
+    // Confirmação no próprio botão: 1º clique arma, 2º confirma (sem popup do navegador).
+    function confirmaNoBotao(btn, texto) {
+      if (btn.getAttribute('data-armado') === '1') return true;
+      var antes = btn.innerHTML; btn.setAttribute('data-armado', '1'); btn.classList.add('armado'); btn.textContent = texto || 'Confirmar?';
+      setTimeout(function() { if (btn.isConnected) { btn.removeAttribute('data-armado'); btn.classList.remove('armado'); btn.innerHTML = antes; } }, 3500);
+      return false;
     }
     function cvModalHtml() {
+      if (cl.cvVer) {
+        var vv = cl.cvVer;
+        return '<div class="cv-modal-bg cv-ver" data-cvfecharver="1"><button type="button" class="cv-ver-x" data-cvfecharver="1" aria-label="Fechar">×</button>' +
+          (vv.tipo === 'video' ? '<video src="' + esc(vv.url) + '" controls autoplay playsinline></video>' : '<img src="' + esc(vv.url) + '" alt="">') + '</div>';
+      }
       if (cl.cvModal === 'calendario') {
         return '<div class="cv-modal-bg" data-cvmodal="0"><div class="cv-modal" role="dialog" aria-label="Escolher agenda"><b class="ax-tit ax-h">Qual agenda usar?</b><div class="cv-nota">Peça ao cliente para compartilhar a agenda dele com o seu e-mail Google (permissão "Fazer alterações nos eventos").</div>' +
           ((cl.cvCalLista || []).map(function(x) { return '<button type="button" class="cv-calop" data-cvcal="' + esc(x.id) + '" data-nome="' + esc(x.nome) + '">' + esc(x.nome) + (x.pri ? ' <em>sua</em>' : '') + '</button>'; }).join('') || '<div class="cv-vazio-l">Nenhuma agenda com permissão de edição.</div>') +
@@ -9164,7 +9236,7 @@
         return;
       }
       if ((x = t.closest('[data-cvtab]'))) { cl.cvTab = x.getAttribute('data-cvtab'); cl.cvFerr = false; renderClient(); return; }
-      if ((x = t.closest('[data-cvferr]'))) { var f = x.getAttribute('data-cvferr'); cl.cvFerr = f === '0' ? false : f === '1' ? 'conexao' : f; if (f === 'conexao' && !isAdm()) cl.cvFerr = false; renderClient(); return; }
+      if ((x = t.closest('[data-cvferr]'))) { var f = x.getAttribute('data-cvferr'); cl.cvFerr = f === '0' ? false : f === '1' ? 'conexao' : f; if (f === 'conexao' && !isAdm()) cl.cvFerr = false; renderClient(); var alvo = cl.cvFerr && f !== '1' && document.getElementById('cvFerr_' + cl.cvFerr); if (alvo) alvo.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
       if ((x = t.closest('[data-cvfiltro]'))) { cl.cvFiltro = x.getAttribute('data-cvfiltro'); renderClient(); return; }
       if ((x = t.closest('[data-cvsel]'))) { cl.cvSel = x.getAttribute('data-cvsel'); cl.cvNova = false; cl.cvRasc = ''; cl.cvRapOpen = false; cl.cvFichaMob = false; cvMarcarLido(e, c, cl.cvSel); cvRedesenhar(); var m = document.getElementById('cvMsgs'); if (m) m.scrollTop = m.scrollHeight; return; }
       if ((x = t.closest('[data-cvabrir]'))) { cl.cvTab = 'conversas'; cl.cvFerr = false; cl.cvSel = x.getAttribute('data-cvabrir'); cvMarcarLido(e, c, cl.cvSel); renderClient(); return; }
@@ -9191,7 +9263,7 @@
       }
       if (t.closest('[data-cvreconectar]')) { var sidR = v.sid; v.sid = ''; cl.cvConModo = 'qr'; persist(); renderClient(); waGravar('cv_cfg:' + sidR, { atender: false }).catch(function() {}); return; }
       if (t.closest('[data-cvdesvincular]')) {
-        if (!confirm('Trocar o número de atendimento de ' + c.nome + '? As conversas dos últimos 7 dias continuam salvas no banco, mas param de chegar até você conectar outro.')) return;
+        if (!confirmaNoBotao(t.closest('[data-cvdesvincular]'), 'Clique de novo para trocar')) return;
         var sidV = v.sid; v.sid = ''; persist(); waGravar('cv_cfg:' + sidV, { atender: false }).catch(function() {});
         if (/^cv_/.test(sidV)) waDesconectar(sidV, cl, function() {}, 'cvWaLiveX');
         cl.cvConModo = ''; renderClient(); return;
@@ -9202,15 +9274,13 @@
         cvSetCampo(e, c, lead, campo, lead[campo] === val && campo !== 'status' ? '' : val); renderClient(); return;
       }
       if ((x = t.closest('[data-cvaddop]'))) {
-        var k = x.getAttribute('data-cvaddop'), nome = (prompt(k === 'procedimentos' ? 'Novo procedimento' : 'Nova origem') || '').trim();
-        if (!nome) return; if (v[k].indexOf(nome) < 0) v[k].push(nome); persist();
-        var fic2 = x.closest('[data-lead]'), ld2 = fic2 && cvLeadPorId(e, c, fic2.getAttribute('data-lead'));
-        if (ld2 && k === 'procedimentos') cvSetCampo(e, c, ld2, 'proc', nome);
-        renderClient(); return;
+        cl.cvAddOp = x.getAttribute('data-cvaddop'); renderClient();
+        var inpO = document.querySelector('[data-cvaddinp]'); if (inpO) inpO.focus(); return;
       }
       if ((x = t.closest('[data-cvopdel]'))) { v[x.getAttribute('data-cvopdel')].splice(+x.getAttribute('data-i'), 1); persist(); renderClient(); return; }
       if ((x = t.closest('[data-cvload]'))) { cvCarregarArq(x.getAttribute('data-cvload')); return; }
-      if ((x = t.closest('[data-cvver]'))) { var a1 = cvEst.arq[x.getAttribute('data-cvarq')]; if (a1 && a1.url) window.open(a1.url, '_blank'); return; }
+      if ((x = t.closest('[data-cvver]'))) { var a1 = cvEst.arq[x.getAttribute('data-cvarq')]; if (a1 && a1.url) { cl.cvVer = { url: a1.url, tipo: /^video/.test(a1.mime || '') ? 'video' : 'img' }; renderClient(); } return; }
+      if (t.closest('[data-cvfecharver]') && (t.hasAttribute('data-cvfecharver') || t.closest('.cv-ver-x'))) { cl.cvVer = null; renderClient(); return; }
       if ((x = t.closest('[data-cvbaixar]'))) {
         var arqId = x.getAttribute('data-cvbaixar'), nomeArq = x.getAttribute('data-nome');
         var baixar = function() { var a2 = cvEst.arq[arqId]; if (!a2 || !a2.url) return; var l = document.createElement('a'); l.href = a2.url; l.download = nomeArq; document.body.appendChild(l); l.click(); l.remove(); };
@@ -9226,7 +9296,7 @@
       if (t.closest('[data-cvnovolead]')) { cvNovoLead(e, c, { data: cvHojeIso(), origem: '' }); cl.cvStFiltro = ''; renderClient(); var pri = document.querySelector('.cv-tabela tbody tr input[data-cvcampo="nome"]'); if (pri) pri.focus(); return; }
       if ((x = t.closest('[data-cvdel]'))) {
         var ldD = cvLeadPorId(e, c, x.getAttribute('data-cvdel')); if (!ldD) return;
-        if (!confirm('Excluir ' + (ldD.nome || 'este contato') + ' do Controle?')) return;
+        if (!confirmaNoBotao(x, 'Excluir?')) return;
         ldD.apagado = true; if (ldD.gId) { var dp = ldD.dataProc; ldD.dataProc = ''; cvGoogleSincLead(e, c, ldD); ldD.dataProc = dp; }
         cvSalvarLead(e, c, ldD, true); renderClient(); return;
       }
@@ -9291,6 +9361,27 @@
       }
     }
     function cvRedesenharForcado() { var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; renderClient(); if (id) { var n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } }
+    function cvAddOpSalvar(inp, salvar) {
+      var e = cl.emp, c = cvCliente(e); if (!c) return;
+      var v = cvCfg(c), k = inp.getAttribute('data-cvaddinp'), nome = inp.value.trim();
+      cl.cvAddOp = '';
+      if (salvar && nome) {
+        if (v[k].indexOf(nome) < 0) v[k].push(nome); persist();
+        var fic = inp.closest('[data-lead]'), ld = fic && cvLeadPorId(e, c, fic.getAttribute('data-lead'));
+        if (ld && k === 'procedimentos') cvSetCampo(e, c, ld, 'proc', nome);
+        if (ld && k === 'origens') cvSetCampo(e, c, ld, 'origem', nome);
+      }
+      renderClient();
+    }
+    document.addEventListener('keydown', function(ev) {
+      var t = ev.target; if (!t.hasAttribute || !t.hasAttribute('data-cvaddinp')) return;
+      if (ev.key === 'Enter') { ev.preventDefault(); t.setAttribute('data-feito', '1'); cvAddOpSalvar(t, true); }
+      else if (ev.key === 'Escape') { t.setAttribute('data-feito', '1'); cvAddOpSalvar(t, false); }
+    });
+    document.addEventListener('focusout', function(ev) {
+      var t = ev.target; if (!t.hasAttribute || !t.hasAttribute('data-cvaddinp') || t.getAttribute('data-feito')) return;
+      setTimeout(function() { if (t.isConnected) cvAddOpSalvar(t, true); }, 0);
+    });
     document.addEventListener('input', function(ev) { cvCampoMudou(ev, false); });
     document.addEventListener('change', function(ev) { cvCampoMudou(ev, true); });
     document.addEventListener('keydown', function(ev) {
@@ -14768,6 +14859,10 @@
           leads.map(function(l) { var s0 = stDe(l.status); return '<tr><td>' + cvDataBr(l.data) + '</td><td>' + esc(l.nome || cvTel(l.num) || '—') + '</td><td>' + esc(l.proc || '—') + '</td><td>' + (l.dataProc ? cvDataBr(l.dataProc) + (l.hora ? ' · ' + esc(l.hora) : '') : '—') + '</td><td>' + esc(l.origem || '—') + '</td><td><span class="cv-pill" style="--c:' + esc(s0.cor) + ';">' + esc(s0.nome) + '</span></td><td>' + (Number(l.valor) > 0 ? cvBRL(l.valor) : '—') + '</td></tr>'; }).join('') +
           '</tbody></table></div>' : axVazio('Nenhum contato neste mês.')) + '</div>';
     }
+    document.addEventListener('click', function(ev) {
+      var p = ev.target.closest && ev.target.closest('[data-exachper]'), t = ev.target.closest && ev.target.closest('[data-exachtipo]');
+      if (p) { ex.achPer = +p.getAttribute('data-exachper'); renderExternal(); } else if (t) { ex.achTipo = t.getAttribute('data-exachtipo'); renderExternal(); }
+    });
     document.addEventListener('change', function(ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-exatmes')) { ex.atMes = ev.target.value; renderExternal(); } });
     function renderExComercial(e, c) {
       if (!c.crmConectado) {
@@ -15012,28 +15107,58 @@
       achadinhos: function(e, c) {
         var itens = achItens('ach_item:' + e.id + ':' + c.id + ':', renderExternal);
         if (!c.achWaConectado) waConferirCliente(c, renderExternal);
-        var enviados = (itens || []).filter(function(it) { return it.st === 'enviado'; });
-        var ofertas = enviados.filter(function(it) { return it.tipo === 'oferta'; });
+        var per = ex.achPer || 7, tipoF = ex.achTipo || '', dia = 864e5;
+        var hoje0 = new Date(); hoje0.setHours(0, 0, 0, 0); var iniP = hoje0.getTime() - (per - 1) * dia, iniA = iniP - per * dia;
+        var enviados = (itens || []).filter(function(it) { return it.st === 'enviado' && it.em && (!tipoF || it.tipo === tipoF); });
+        var noP = enviados.filter(function(it) { return it.em >= iniP; }), antes = enviados.filter(function(it) { return it.em >= iniA && it.em < iniP; });
         var fila = (itens || []).filter(function(it) { return it.st === 'fila' || it.st === 'enviando'; }).length;
-        var cupons = enviados.filter(function(it) { return it.tipo === 'cupom'; }).length;
+        var conta = function(l, t) { return l.filter(function(it) { return it.tipo === t; }).length; };
+        var delta = function(a, b) { if (!b) return a ? '<em class="up">novo</em>' : '<em>—</em>'; var p = Math.round((a - b) / b * 100); return '<em class="' + (p > 0 ? 'up' : p < 0 ? 'down' : '') + '">' + (p > 0 ? '+' : '') + p + '%</em>'; };
+        // Membros dos grupos: foto diária guardada pelo robô
+        ex.achMem = ex.achMem || {};
+        var mem = ex.achMem[c.id];
+        if (!mem || (Date.now() - mem.lido > 120000 && !mem.busy)) { mem = ex.achMem[c.id] = Object.assign(mem || { d: null }, { busy: true, lido: Date.now() }); waLinha('ach_membros:' + c.id).then(function(p) { mem.d = p || {}; }, function() { mem.d = mem.d || {}; }).then(function() { mem.busy = false; if (ex.view === 'achadinhos') renderExternal(); }); }
+        var diasM = (mem.d && mem.d.dias) || {}, chaves = Object.keys(diasM).sort(), nomesDest = achNomesDestino(c);
+        var somaG = function(reg) { if (!reg) return null; var g = reg.g || {}, ks = Object.keys(g).filter(function(n) { return !nomesDest.length || nomesDest.indexOf(n) >= 0; }); if (!ks.length) ks = Object.keys(g); return ks.reduce(function(s, n) { return s + g[n]; }, 0); };
+        var ultimo = chaves.length ? diasM[chaves[chaves.length - 1]] : null;
+        var isoDe = function(t) { return new Date(t - 3 * 3600e3).toISOString().slice(0, 10); };
+        var alvo = isoDe(Date.now() - 7 * dia), semanaPassada = null;
+        chaves.forEach(function(k) { if (k <= alvo) semanaPassada = diasM[k]; });
+        var pessoas = somaG(ultimo), pessoasAntes = somaG(semanaPassada);
+        // Gráfico: período atual x anterior
         var dias = [], nomes = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-        for (var i = 6; i >= 0; i--) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); dias.push({ ini: d.getTime(), n: 0, rot: i ? nomes[d.getDay()] : 'hoje' }); }
-        enviados.forEach(function(a) { dias.forEach(function(d) { if (a.em >= d.ini && a.em < d.ini + 864e5) d.n++; }); });
-        var max = Math.max.apply(null, dias.map(function(d) { return d.n; }).concat(1));
-        var num = function(n, t) { return '<div class="ax-num fixo"><b>' + n + '</b><span>' + t + '</span></div>'; };
-        axRadarEstado.itens = ofertas.slice(0, 40).map(function() { return { nasce: 0 }; }); axRadarEstado.ligado = true;
+        for (var i = per - 1; i >= 0; i--) { var d0 = hoje0.getTime() - i * dia, dd = new Date(d0); dias.push({ ini: d0, n: 0, a: 0, rot: i ? (per > 7 ? dd.getDate() + '/' + (dd.getMonth() + 1) : nomes[dd.getDay()]) : 'hoje' }); }
+        noP.forEach(function(it) { var k = Math.floor((it.em - iniP) / dia); if (dias[k]) dias[k].n++; });
+        antes.forEach(function(it) { var k = Math.floor((it.em - iniA) / dia); if (dias[k]) dias[k].a++; });
+        var max = Math.max.apply(null, dias.map(function(d) { return Math.max(d.n, d.a); }).concat(1));
+        var num = function(n, t, dl) { return '<div class="ax-num fixo"><b>' + n + '</b><span>' + t + (dl || '') + '</span></div>'; };
+        axRadarEstado.itens = noP.slice(0, 40).map(function() { return { nasce: 0 }; }); axRadarEstado.ligado = true;
         var lv = waLiveState(ex, 'achWaLive'), pareando = !c.achWaConectado && (lv.status !== 'idle' || ex.achQrAberto);
-        var conexao = c.achWaConectado ? '' : pareando ? '<section class="ax-con"><div class="ax-par">' + axPareamento(ex, 'achWaLive') + '</div><div class="ax-grupo ax-painel"><div class="ax-tit ax-h">Conecte o WhatsApp que envia as ofertas</div><div class="ax-meta" style="white-space:normal;">Celular → Aparelhos conectados → ler o QR.</div></div></section>' :
+        var conexao = c.achWaConectado ? '' : pareando ? '<section class="ax-con"><div class="ax-par">' + axPareamento(ex, 'achWaLive') + '</div><div class="ax-grupo ax-painel"><div class="ax-tit ax-h">Conecte o WhatsApp que envia as ofertas</div><div class="ax-meta" style="white-space:normal;">Celular → Aparelhos conectados → Conectar aparelho.</div></div></section>' :
           '<div class="ax-aviso"><span>WhatsApp desconectado.</span><button type="button" class="ax-btn cta" data-exachqr="1">Conectar WhatsApp (QR)</button></div>';
-        return '<div class="ax" data-k="' + (itens ? 1 : 0) + '">' + conexao + '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num(ofertas.length, 'Ofertas enviadas') + num(fila, 'Na fila') + num(cupons, 'Cupons enviados') +
+        var chip = function(attr, v, t, on) { return '<button type="button" class="ax-chip' + (on ? ' on' : '') + '" ' + attr + '="' + v + '">' + t + '</button>'; };
+        var filtros = '<div class="ax-filtros ex-ach-f">' + [[7, '7 dias'], [14, '14 dias'], [30, '30 dias']].map(function(p) { return chip('data-exachper', p[0], p[1], per === p[0]); }).join('') + '<span class="sep"></span>' +
+          [['', 'Tudo'], ['oferta', 'Ofertas'], ['cupom', 'Cupons'], ['enquete', 'Enquetes']].map(function(t) { return chip('data-exachtipo', t[0], t[1], tipoF === t[0]); }).join('') + '</div>';
+        var gruposHtml = '';
+        if (ultimo) {
+          var gAt = ultimo.g || {}, gAn = (semanaPassada && semanaPassada.g) || {};
+          var nomesG = Object.keys(gAt).filter(function(n) { return !nomesDest.length || nomesDest.indexOf(n) >= 0; }); if (!nomesG.length) nomesG = Object.keys(gAt);
+          nomesG.sort(function(a, b) { return gAt[b] - gAt[a]; });
+          gruposHtml = '<section class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0 0 8px;">Pessoas por grupo · comparado a 7 dias atrás</div><div class="ex-ach-g">' + nomesG.map(function(n) {
+            var dif = gAn[n] != null ? gAt[n] - gAn[n] : null;
+            return '<div><span title="' + esc(n) + '">' + esc(n) + '</span><b>' + gAt[n].toLocaleString('pt-BR') + '</b><em class="' + (dif > 0 ? 'up' : dif < 0 ? 'down' : '') + '">' + (dif == null ? '—' : (dif > 0 ? '+' : '') + dif) + '</em></div>';
+          }).join('') + '</div></section>';
+        }
+        return '<div class="ax" data-k="' + (itens ? 1 : 0) + '">' + conexao + filtros +
+          '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' +
+          num(noP.length, 'Disparos', ' ' + delta(noP.length, antes.length)) +
+          (tipoF ? '' : num(conta(noP, 'oferta'), 'Ofertas') + num(conta(noP, 'cupom'), 'Cupons')) +
+          num(pessoas == null ? '—' : pessoas.toLocaleString('pt-BR'), 'Pessoas nos grupos', pessoas != null && pessoasAntes != null ? ' ' + delta(pessoas, pessoasAntes) : '') +
+          num(fila, 'Na fila') +
           '<div class="ax-num fixo"><div class="ax-on" style="height:28px;margin-bottom:6px;"><i' + (c.achWaConectado ? '' : ' style="background:#9A9AA0;"') + '></i>' + (c.achWaConectado ? 'Ativo' : 'Pausado') + '</div><span>WhatsApp</span></div></div></section>' +
-          '<section class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0;">Envios nos últimos 7 dias</div><div class="ax-barras">' + dias.map(function(d, k) {
-            return '<div class="ax-barra"><b>' + d.n + '</b><div class="col"><i class="' + (d.n ? '' : 'zero') + '" style="transform:scaleY(' + (d.n / max).toFixed(3) + ');animation-delay:' + (k * 45) + 'ms;"></i></div><span>' + d.rot + '</span></div>';
-          }).join('') + '</div></section>' +
-          (ofertas.length ? '<div class="ax-sub" style="margin:4px 0 -4px;">Últimas ofertas enviadas</div><div class="ax-grid">' + ofertas.slice(0, 12).map(function(a) {
-            return '<article class="ax-card" style="--loja:' + achLojaCor(a.loja) + ';">' + axFoto({ categoria: a.categoria || 'Oferta' }) + '<div class="ax-txt"><div class="ax-tit">' + esc(a.titulo) + '</div>' + (a.preco ? '<div class="ax-preco">' + esc(a.preco) + '</div>' : '') +
-              '<div class="ax-meta ok">Enviada ' + achHaQuanto(a.em) + '</div></div></article>';
-          }).join('') + '</div>' : itens ? axVazio('As ofertas enviadas aparecem aqui.') : axVazio('Carregando')) + '</div>';
+          '<section class="ax-grupo ax-painel"><div class="ax-sub ex-ach-leg" style="margin:0;">Disparos por dia <span><i class="at"></i>Últimos ' + per + ' dias</span><span><i class="an"></i>' + per + ' dias anteriores (' + antes.length + ')</span></div><div class="ax-barras ex-ach-b">' + dias.map(function(d, k) {
+            return '<div class="ax-barra" title="' + d.n + ' agora · ' + d.a + ' antes"><b>' + d.n + '</b><div class="col"><i class="ant" style="transform:scaleY(' + (d.a / max).toFixed(3) + ');"></i><i class="' + (d.n ? '' : 'zero') + '" style="transform:scaleY(' + (d.n / max).toFixed(3) + ');animation-delay:' + Math.min(k * 35, 350) + 'ms;"></i></div><span>' + d.rot + '</span></div>';
+          }).join('') + '</div></section>' + gruposHtml + (itens ? '' : axVazio('Carregando')) + '</div>';
       },
       equipe: function(e, c) {
         c.equipe = c.equipe || [];

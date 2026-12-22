@@ -66,14 +66,9 @@ async function minerar(motivo) {
     var r = cfg.regras || {}, quantidade = Math.max(5, Math.min(300, r.quantidade || 60));
     var posts = [], relatorio = [];
     var zap = fontes.filter(function (f) { return f.tipo === 'wa'; });
-    var desligados = {}; (cfg.fontes || []).forEach(function (f) { if (f.tipo === 'wa' && !f.ofertas && !f.cupons) desligados[f.id] = true; });
     if (wa.estaPareado(MINA) && await conectar(MINA, 30000)) {
       await wa.esperarGrupos(MINA, 10000);
-      // Grupo ou canal do WhatsApp da Apexx entra ligado por padrão; só fica de fora o que foi desligado no painel.
-      var stMina = statusDeSessao(MINA);
-      stMina.grupos.map(function (g) { return { id: g.jid, nome: g.nome }; }).concat(stMina.canais.map(function (c) { return { id: c.jid, nome: c.nome }; })).forEach(function (z) {
-        if (!desligados[z.id] && !zap.some(function (f) { return f.id === z.id; })) zap.push({ tipo: 'wa', id: z.id, nome: z.nome, ofertas: true, cupons: true });
-      });
+      // Só lê o que a Apexx ligou no painel (ofertas e/ou cupons); o resto aparece na lista, desligado.
       for (var i = 0; i < zap.length; i++) {
         try {
           var lido = await wa.lerCanal(MINA, zap[i].id);
@@ -220,9 +215,27 @@ function arquivoDaFoto(url) {
   var m = /^data:([^;]+);base64,([\s\S]*)$/.exec(url || '');
   return m ? { name: 'oferta.jpg', mimeType: m[1], dataBase64: m[2] } : null;
 }
+// Foto diária do tamanho dos grupos do cliente (para comparar semana a semana no painel dele).
+var membrosEm = {};
+async function guardarMembros(sid, cli) {
+  if (Date.now() - (membrosEm[sid] || 0) < 3600e3) return;
+  membrosEm[sid] = Date.now();
+  var grupos = (statusDeSessao(sid).grupos || []).filter(function (g) { return g.membros; });
+  if (!grupos.length) return;
+  var id = 'ach_membros:' + cli, atual = (await supa.ler(id)) || {}, dias = atual.dias || {};
+  var hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), g = {}, total = 0;
+  grupos.forEach(function (x) { g[x.nome] = x.membros; total += x.membros; });
+  dias[hoje] = { t: total, g: g };
+  Object.keys(dias).sort().slice(0, -60).forEach(function (k) { delete dias[k]; });
+  await supa.escrever(id, { dias: dias, em: Date.now() });
+}
 async function enviarItem(linha) {
   var item = await supa.ler(linha.id);
   if (!item || item.status !== 'fila') return;
+  if (item.validaAte && Date.now() > item.validaAte) { // relâmpago que venceu antes de sair: descarta
+    await supa.escrever(linha.id, { status: 'vencida', tipo: item.tipo, titulo: item.titulo || '', refId: item.refId || '', clienteId: item.clienteId, empresaId: item.empresaId, criadoEm: item.criadoEm || 0 });
+    log('relâmpago vencido', item.clienteId); return;
+  }
   var resumo = { tipo: item.tipo, titulo: item.titulo || '', preco: item.preco || '', loja: item.loja || '', categoria: item.categoria || '', refId: item.refId || '', prioridade: item.prioridade || 0, criadoEm: item.criadoEm || 0, clienteId: item.clienteId, empresaId: item.empresaId };
   // Marca antes de enviar: se o robô cair no meio, a mensagem não sai duas vezes.
   await supa.escrever(linha.id, Object.assign({ status: 'enviando' }, resumo, { mensagem: item.mensagem, foto: item.foto, destinos: item.destinos, poll: item.poll }));
@@ -233,6 +246,7 @@ async function enviarItem(linha) {
     await wa.sendTo(sid, { numbers: item.destinos || [], message: item.mensagem || '', file: arquivoDaFoto(item.foto), poll: item.poll || null });
     await supa.escrever(linha.id, Object.assign({ status: 'enviado', enviadoEm: Date.now() }, resumo, { destinos: item.destinos }));
     log('enviado', item.tipo, 'cliente', item.clienteId);
+    guardarMembros(sid, item.clienteId).catch(function () {});
   } catch (e) {
     await supa.escrever(linha.id, Object.assign({ status: 'erro', erro: e.message || 'Falhou.', em: Date.now() }, resumo, { mensagem: item.mensagem, foto: item.foto, destinos: item.destinos, poll: item.poll }));
     log('falhou envio cliente', item.clienteId, e.message);
