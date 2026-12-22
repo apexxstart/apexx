@@ -1465,6 +1465,213 @@
   .ax-verif-l, .ax-verif-r { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .ax-verif .app-dialog-title { margin: 0; padding-right: 26px; }
   .ax-verif a { color: var(--pico); }
+
+  /* ===== Achadinhos em lista ===== */
+  .ax-lista { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--zenite); }
+  .ax-lista > .ax-vazio { border: 0; border-radius: 0; }
+  .ax-linha-of, .ax-linha-it { display: grid; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); position: relative; }
+  .ax-linha-of:last-child, .ax-linha-it:last-child { border-bottom: 0; }
+  .ax-linha-of::before, .ax-linha-it::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--loja); opacity: .8; }
+  .ax-linha-of { grid-template-columns: 56px minmax(160px, 1.4fr) 84px 84px 100px minmax(150px, 1.2fr) 34px auto; }
+  .ax-linha-of.com-cli { grid-template-columns: 56px minmax(160px, 1.4fr) 84px 84px 100px minmax(150px, 1.2fr) 130px 34px auto; }
+  .ax-linha-of:hover, .ax-linha-it:hover { background: var(--zenite-2); }
+  .ax-linha-of.solta { background: color-mix(in srgb, var(--pico) 10%, var(--zenite)); outline: 2px dashed var(--pico); outline-offset: -4px; }
+  .ax-lfoto { width: 56px; height: 56px; border-radius: 10px; border: 1px dashed var(--line); background: var(--zenite-2); color: var(--grafite); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 0; overflow: hidden; }
+  .ax-lfoto em { font-style: normal; font-size: 10px; } .ax-lfoto.tem { border-style: solid; } .ax-lfoto img { width: 100%; height: 100%; object-fit: cover; }
+  .ax-lfoto:hover { border-color: var(--pico); color: var(--pico); }
+  .ax-ltit { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .ax-ltit b { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ax-ltit span { font-size: 11.5px; color: var(--grafite); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ax-ltit a { color: var(--pico); text-decoration: none; } .ax-ltit a:hover { text-decoration: underline; }
+  .ax-ltit .off { font-style: normal; font-weight: 500; color: var(--ouro); margin-right: 6px; } .ax-ltit .rel { font-style: normal; color: var(--pico); }
+  .ax-lf { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ax-lf span { font-size: 10.5px; color: var(--grafite); }
+  .ax-lf input, .ax-lf select { height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--papel); padding: 0 8px; font: 12.5px 'IBM Plex Sans', sans-serif; min-width: 0; width: 100%; box-sizing: border-box; }
+  .ax-lf.num input { font-family: 'Space Grotesk', sans-serif; text-align: right; } .ax-lf.cup input { font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; }
+  .ax-lf input:focus, .ax-lf select:focus { outline: 2px solid color-mix(in srgb, var(--pico) 55%, transparent); outline-offset: -1px; }
+  .ax-lf input.erro { border-color: var(--bad); animation: axTreme .35s; }
+  @keyframes axTreme { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .ax-rel { width: 34px; height: 34px; align-self: end; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--grafite); display: grid; place-items: center; cursor: pointer; }
+  .ax-rel:hover { color: var(--pico); } .ax-rel.on { background: var(--pico); border-color: var(--pico); color: #241804; }
+  .ax-lacoes { display: flex; gap: 6px; align-items: center; align-self: end; }
+  .ax-linha-of .ax-lacoes .ax-btn.cta { min-width: 92px; }
+  .ax-linha-it { grid-template-columns: 84px minmax(0, 1fr) auto minmax(110px, auto) auto; }
+  .ax-ltipo { font-size: 11px; color: var(--grafite); padding-left: 6px; }
+  .ax-lpreco { font: 500 14px 'Space Grotesk', sans-serif; }
+  .ax-lst { font-size: 12px; color: var(--grafite); white-space: nowrap; } .ax-lst.ok { color: var(--ok); } .ax-lst.bad { color: var(--bad); }
+  @media (max-width: 1100px) {
+    .ax-linha-of { grid-template-columns: 56px repeat(3, minmax(0, 1fr)); }
+    .ax-linha-of .ax-lfoto { grid-row: span 2; align-self: start; } .ax-linha-of .ax-ltit { grid-column: 2 / -1; }
+    .ax-linha-of .ax-lf.lnk, .ax-linha-of .ax-lf.cli { grid-column: 1 / -1; }
+    .ax-linha-of .ax-rel { grid-column: 1; justify-self: center; } .ax-linha-of .ax-lacoes { grid-column: 2 / -1; justify-content: flex-end; }
+    .ax-linha-it { grid-template-columns: minmax(0, 1fr) auto; } .ax-linha-it .ax-ltipo { display: none; }
+  }
+  @media (max-width: 600px) {
+    .ax-linha-of { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ax-linha-of .ax-lfoto { grid-row: auto; grid-column: 1; width: 52px; height: 52px; }
+    .ax-linha-of .ax-ltit { grid-column: 2 / -1; align-self: center; }
+    .ax-linha-of .ax-lf input { padding: 0 6px; }
+    .ax-linha-of .ax-rel { grid-column: 1; justify-self: start; } .ax-linha-of .ax-lacoes { grid-column: 2 / -1; }
+  }
+  /* ===== Conversas (mesma base dos Achadinhos) ===== */
+  .cv .cv-grow { flex: 1; }
+  .cv-ic { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--grafite); display: inline-grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .cv-ic:hover { background: var(--zenite-3); color: var(--papel); }
+  .cv-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--grafite); flex: 1; min-width: 0; }
+  .cv-search input { border: 0; background: none; outline: 0; color: var(--papel); font: inherit; font-size: 13px; width: 100%; min-width: 0; }
+  .cv-inp { height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--papel); padding: 0 10px; font: 13px 'IBM Plex Sans', sans-serif; width: 100%; box-sizing: border-box; min-width: 0; }
+  textarea.cv-inp { height: auto; padding: 8px 10px; resize: vertical; line-height: 1.45; }
+  .cv-inp:focus, .cv-c:focus { outline: 2px solid color-mix(in srgb, var(--pico) 55%, transparent); outline-offset: -1px; }
+  .cv-nota { font-size: 12px; color: var(--grafite); }
+  .cv-vazio-l { padding: 28px 16px; text-align: center; font-size: 12.5px; color: var(--grafite); }
+  .cv-linha { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .cv-f { display: flex; flex-direction: column; gap: 6px; }
+  .cv-f > span { font-size: 11.5px; color: var(--grafite); font-weight: 500; letter-spacing: .01em; }
+  .cv-dh { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  /* conectar */
+  .cv-con { max-width: 760px; margin: 8px auto; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .cv-con > .ax-btn { align-self: flex-start; }
+  .cv-con-h { display: flex; flex-direction: column; gap: 4px; text-align: center; }
+  .cv-con-h span { font-size: 12.5px; color: var(--grafite); }
+  .cv-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .cv-op { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--zenite); color: var(--papel); cursor: pointer; text-align: left; transition: transform .16s ease, border-color .16s; }
+  .cv-op:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--pico) 50%, var(--line)); }
+  .cv-op .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--zenite-3); color: var(--pico); }
+  .cv-op b { font-size: 13.5px; font-weight: 500; } .cv-op b em { font-style: normal; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); margin-left: 4px; }
+  .cv-op > span:last-child { font-size: 12px; color: var(--grafite); }
+  .cv-con .cv-nota { text-align: center; }
+  .cv-passos { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.8; }
+  /* inbox */
+  .cv-inbox { display: grid; grid-template-columns: 300px minmax(0, 1fr) 300px; height: calc(100vh - 170px); min-height: 520px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--zenite); }
+  .cv-lista-col { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; }
+  .cv-busca { display: flex; gap: 6px; padding: 12px 12px 8px; }
+  .cv-filtros { padding: 0 12px 10px; border-bottom: 1px solid var(--line); }
+  .cv-lista { overflow-y: auto; flex: 1; min-height: 0; }
+  .cv-item { width: 100%; display: flex; gap: 10px; padding: 11px 12px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); background: transparent; color: var(--papel); cursor: pointer; text-align: left; font: inherit; }
+  .cv-item:hover { background: var(--zenite-2); } .cv-item.on { background: var(--zenite-3); }
+  .cv-av { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; color: #fff; font: 500 13px 'Space Grotesk', sans-serif; overflow: hidden; background: var(--zenite-3); }
+  .cv-av img { width: 100%; height: 100%; object-fit: cover; }
+  .cv-item-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .cv-item .l1 { display: flex; gap: 8px; align-items: baseline; } .cv-item .l1 b { flex: 1; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cv-item time { font-size: 11px; color: var(--grafite); flex-shrink: 0; }
+  .cv-item.nova time { color: var(--ok); font-weight: 500; }
+  .cv-item .l2 { font-size: 12px; color: var(--grafite); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cv-item .l2 .eu { font-style: normal; opacity: .75; }
+  .cv-item .l3 { display: flex; gap: 6px; align-items: center; min-height: 16px; }
+  .cv-item .l3 em { font-style: normal; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .cv-item .l3 u { text-decoration: none; font-size: 10.5px; color: var(--grafite); } .cv-item .l3 u.sem { color: var(--pico); }
+  .cv-item .l3 strong { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--ok); color: #fff; font: 500 10.5px/18px 'Space Grotesk', sans-serif; text-align: center; }
+  /* chat */
+  .cv-chat { padding: 0; border-bottom: 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--zenite-2); }
+  .cv-chat-vazio { align-items: center; justify-content: center; color: var(--grafite); } .cv-chat-vazio div { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; opacity: .7; }
+  .cv-chat-h { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--zenite); }
+  .cv-chat-h .cv-av { width: 34px; height: 34px; font-size: 12px; }
+  .cv-chat-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; } .cv-chat-nm b { font-size: 13.5px; font-weight: 500; } .cv-chat-nm span { font-size: 11.5px; color: var(--grafite); }
+  .cv-volta, .cv-fichabtn, .cv-fichafecha { display: none; }
+  .cv-msgs { flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+  .cv-dia { text-align: center; margin: 10px 0 6px; } .cv-dia span { font-size: 11px; color: var(--grafite); background: var(--zenite); border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; }
+  .cv-msg { display: flex; } .cv-msg.eu { justify-content: flex-end; }
+  .cv-bolha { max-width: min(520px, 78%); padding: 7px 10px 5px; border-radius: 12px 12px 12px 4px; background: var(--zenite); border: 1px solid var(--line); font-size: 13px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+  .cv-msg.eu .cv-bolha { border-radius: 12px 12px 4px 12px; background: color-mix(in srgb, var(--pico) 14%, var(--zenite)); border-color: color-mix(in srgb, var(--pico) 25%, var(--line)); }
+  .cv-msg.pend .cv-bolha { opacity: .65; } .cv-msg.falhou .cv-bolha { border-color: var(--bad); }
+  .cv-bolha .tx { white-space: pre-wrap; word-break: break-word; } .cv-bolha .tx a { color: var(--pico); }
+  .cv-bolha .aut { font-size: 10.5px; color: var(--grafite); }
+  .cv-bolha .hr { align-self: flex-end; font-size: 10.5px; color: var(--grafite); }
+  .cv-msg.falhou .hr { color: var(--bad); }
+  .cv-img { position: relative; border: 0; padding: 0; background: var(--zenite-3); border-radius: 8px; overflow: hidden; cursor: pointer; min-width: 120px; min-height: 80px; display: grid; place-items: center; color: var(--grafite); font-size: 12px; }
+  .cv-img img { display: block; max-width: 300px; max-height: 300px; width: 100%; object-fit: cover; } .cv-img.stk { background: none; min-width: 0; } .cv-img.stk img { max-width: 140px; }
+  .cv-img .pl { position: absolute; width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: grid; place-items: center; }
+  .cv-carrega { position: absolute; inset: 0; }
+  .cv-bolha audio { width: 260px; max-width: 100%; height: 36px; } .cv-bolha video { max-width: 300px; max-height: 320px; border-radius: 8px; }
+  .cv-aud { display: flex; align-items: center; gap: 10px; border: 0; background: var(--zenite-3); color: var(--papel); border-radius: 999px; padding: 6px 14px 6px 10px; cursor: pointer; font: 12px 'IBM Plex Sans', sans-serif; }
+  .cv-aud .onda { width: 110px; height: 14px; background: repeating-linear-gradient(90deg, var(--grafite) 0 2px, transparent 2px 5px); opacity: .5; border-radius: 2px; }
+  .cv-doc { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--papel); border-radius: 8px; padding: 8px 10px; cursor: pointer; font: 12.5px 'IBM Plex Sans', sans-serif; }
+  .cv-sem { font-size: 12px; color: var(--grafite); }
+  .cv-comp { position: relative; display: flex; align-items: flex-end; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--zenite); }
+  .cv-comp textarea { flex: 1; min-height: 36px; max-height: 140px; resize: none; border: 1px solid var(--line); border-radius: 18px; background: var(--zenite-2); color: var(--papel); padding: 8px 14px; font: 13px/1.4 'IBM Plex Sans', sans-serif; outline: 0; box-sizing: border-box; }
+  .cv-env { width: 36px; height: 36px; border-radius: 50%; border: 0; background: linear-gradient(135deg, #F2C873, var(--pico)); color: #241804; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; transition: transform .16s ease; }
+  .cv-env:hover { transform: scale(1.06); }
+  .cv-rec { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--papel); height: 36px; } .cv-rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); animation: axPing 1.2s ease-out infinite; }
+  .cv-rap { position: absolute; left: 12px; bottom: calc(100% + 6px); width: min(360px, calc(100% - 24px)); max-height: 280px; overflow-y: auto; background: var(--zenite); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 6px; z-index: 5; }
+  .cv-rap button { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; background: none; color: var(--papel); padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .cv-rap button:hover { background: var(--zenite-3); } .cv-rap button b { font-size: 12.5px; font-weight: 500; } .cv-rap button span { font-size: 12px; color: var(--grafite); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cv-rap .nova { color: var(--pico); font-size: 12px; }
+  .cv-nova { padding: 20px; display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+  /* ficha */
+  .cv-ficha { border-left: 1px solid var(--line); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; min-height: 0; background: var(--zenite); }
+  .cv-ficha-h b { font: 500 14px 'Space Grotesk', sans-serif; }
+  .cv-ficha-h { display: flex; align-items: center; justify-content: space-between; }
+  .cv-sts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cv-st { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); background: transparent; color: var(--c); font: 11.5px 'IBM Plex Sans', sans-serif; cursor: pointer; }
+  .cv-st.on { background: var(--c); color: #fff; border-color: var(--c); font-weight: 500; }
+  .cv-add { padding: 0 9px; }
+  .cv-valor small { font-size: 11.5px; color: var(--grafite); } .cv-valor small b { color: var(--ok); font-weight: 500; }
+  .cv-fixo { font-size: 13px; font-weight: 500; }
+  .cv-irctl { align-self: flex-start; }
+  /* controle */
+  .cv-ctl { display: flex; flex-direction: column; gap: 12px; }
+  .cv-kpis { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cv-kpis > div { flex: 1 1 140px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; background: var(--zenite); }
+  .cv-kpis b { font: 500 20px 'Space Grotesk', sans-serif; } .cv-kpis span { font-size: 11.5px; color: var(--grafite); }
+  .cv-kpis .at b { font-size: 16px; color: var(--ok); }
+  .cv-ctl-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .cv-ctl-bar .cv-search { max-width: 340px; }
+  .cv-sel { width: auto; min-width: 150px; }
+  .cv-stf b { font-weight: 500; opacity: .7; margin-left: 2px; }
+  .cv-tab-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: calc(100vh - 330px); background: var(--zenite); }
+  .cv-tabela table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 12.5px; }
+  .cv-tabela th { position: sticky; top: 0; z-index: 1; background: var(--zenite-3); color: var(--grafite); font-weight: 500; font-size: 11.5px; text-align: left; padding: 9px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .cv-tabela td { padding: 3px 4px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); white-space: nowrap; }
+  .cv-tabela tr:hover td { background: var(--zenite-2); }
+  .cv-c { height: 30px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--papel); font: 12.5px 'IBM Plex Sans', sans-serif; padding: 0 6px; min-width: 0; max-width: 190px; }
+  .cv-c:hover { border-color: var(--line); background: var(--zenite-2); }
+  input.cv-c[type="text"], input.cv-c[type="tel"] { width: 130px; } input.cv-c.num { width: 90px; text-align: right; }
+  .cv-tabela td.nm { display: flex; align-items: center; gap: 2px; } .cv-tabela td.nm input { width: 150px; } .cv-tabela td.nm .cv-ic { width: 26px; height: 26px; color: var(--ok); }
+  .cv-tabela td.num { text-align: right; padding-right: 10px; font-variant-numeric: tabular-nums; } .cv-tabela td.com { color: var(--ok); }
+  .cv-pill { display: inline-flex; border-radius: 999px; background: var(--c); } .cv-pill select { color: #fff; font-weight: 500; border: 0; background: transparent; height: 26px; padding: 0 10px; border-radius: 999px; }
+  .cv-pill select option { color: #111; }
+  .cv-ro td { padding: 10px 12px; font-size: 13px; color: var(--papel); }
+  .cv-ro-tit { font: 500 16px 'Space Grotesk', sans-serif; color: var(--papel); }
+  .cv-ro-mes { height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--zenite); color: var(--papel); padding: 0 10px; font: 13px 'IBM Plex Sans', sans-serif; } .cv-ro .cv-pill { color: #fff; font-size: 12px; font-weight: 500; padding: 3px 10px; }
+  .cv-del { opacity: 0; } .cv-tabela tr:hover .cv-del { opacity: 1; }
+  /* agenda */
+  .cv-ag { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+  .cv-ag-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .cv-ag-h b { font: 500 15px 'Space Grotesk', sans-serif; }
+  .cv-sem-h, .cv-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cv-sem-h span { font-size: 11px; color: var(--grafite); text-align: center; padding: 6px 0; }
+  .cv-dia-c { min-height: 92px; border: 1px solid var(--line); border-radius: 8px; background: var(--zenite); padding: 5px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; text-align: left; color: var(--papel); font: inherit; overflow: hidden; }
+  .cv-dia-c.fora { border: 0; background: none; cursor: default; }
+  .cv-dia-c:hover { border-color: color-mix(in srgb, var(--pico) 40%, var(--line)); }
+  .cv-dia-c .n { font: 500 12px 'Space Grotesk', sans-serif; color: var(--grafite); }
+  .cv-dia-c.hoje .n { color: var(--pico); } .cv-dia-c.sel { border-color: var(--pico); box-shadow: inset 0 0 0 1px var(--pico); }
+  .cv-dia-c .ev { font-size: 10.5px; padding: 2px 5px; border-radius: 4px; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--papel); border-left: 2px solid var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cv-dia-c .ev.g { opacity: .75; } .cv-dia-c .ev b { font-weight: 500; } .cv-dia-c .mais { font-size: 10.5px; color: var(--grafite); }
+  .cv-ag-dia { position: sticky; top: 10px; }
+  .cv-ag-it { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 8px; background: var(--zenite); color: var(--papel); cursor: pointer; text-align: left; font: inherit; }
+  .cv-ag-it time { font: 500 13px 'Space Grotesk', sans-serif; min-width: 44px; } .cv-ag-it span { flex: 1; display: flex; flex-direction: column; } .cv-ag-it b { font-size: 13px; font-weight: 500; } .cv-ag-it small { font-size: 11.5px; color: var(--grafite); }
+  .cv-ag-it i { font: 600 10px 'Space Grotesk', sans-serif; font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--zenite-3); color: #4285F4; }
+  .cv-agform { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  /* ferramentas */
+  .cv-ferr { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+  .cv-ferr-nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .cv-ferr .cv-con { margin: 0; max-width: none; }
+  .cv-rapl { display: grid; grid-template-columns: 160px 1fr 32px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; } .cv-rapl b { font-weight: 500; } .cv-rapl span { color: var(--grafite); }
+  .cv-rapnova { display: grid; grid-template-columns: 200px 1fr auto; gap: 8px; align-items: start; }
+  .cv-pct { width: 80px; }
+  .cv-stedit { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cv-stl { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 3px 4px; }
+  .cv-stl input[type="color"] { width: 24px; height: 24px; border: 0; padding: 0; background: none; cursor: pointer; } .cv-stl .cv-inp { width: 140px; height: 28px; border: 0; background: transparent; }
+  .cv-tagx { gap: 4px; } .cv-tagx button { border: 0; background: none; color: inherit; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 0 0 2px; }
+  .cv-coll { display: grid; grid-template-columns: 180px 1fr 32px; gap: 6px; }
+  .cv-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80; display: grid; place-items: center; padding: 16px; }
+  .cv-modal { width: min(420px, 100%); background: var(--zenite); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .cv-calop { text-align: left; border: 1px solid var(--line); border-radius: 8px; background: var(--zenite-2); color: var(--papel); padding: 10px 12px; cursor: pointer; font: 13px 'IBM Plex Sans', sans-serif; } .cv-calop:hover { border-color: var(--pico); } .cv-calop em { font-style: normal; font-size: 11px; color: var(--grafite); }
+  @media (max-width: 1180px) { .cv-inbox { grid-template-columns: 280px minmax(0, 1fr); } .cv-ficha { display: none; } .cv-fichabtn { display: inline-grid; } .cv-inbox.ficha .cv-ficha { display: flex; position: absolute; right: 0; top: 0; bottom: 0; width: 320px; z-index: 6; box-shadow: -12px 0 30px rgba(0,0,0,.18); } .cv-inbox { position: relative; } .cv-inbox.ficha .cv-fichafecha { display: inline-grid; } .cv-ag { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .cv-inbox { grid-template-columns: 1fr; height: calc(100vh - 210px); }
+    .cv-inbox.aberta .cv-lista-col { display: none; } .cv-inbox:not(.aberta) .cv-chat { display: none; }
+    .cv-volta { display: inline-grid; } .cv-inbox.ficha .cv-ficha { width: 100%; }
+    .cv-dia-c { min-height: 58px; } .cv-dia-c .ev { display: none; } .cv-dia-c .mais { display: none; }
+    .cv-rapnova, .cv-rapl, .cv-coll { grid-template-columns: 1fr; }
+  }
   /* ---------- Achadinhos na escala tipográfica do Apexx (IBM Plex Sans 12-14px, Space Grotesk 500 nos números) ---------- */
   .ax { gap: 14px; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 13px; }
   .ax-pop, .ax-gaveta, .ax-verif { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
@@ -3995,6 +4202,7 @@
       var cfg = admMin.cfg, r = cfg.regras, est = achCentral.estoque || { ofertas: [], cupons: [], fontes: [] };
       var lv = waLiveState(admMin, 'waLive'), wa = admMin.wa || {}, conectado = wa.status === 'connected' && !lv.qr && !lv.pairingCode && lv.status !== 'gerando';
       var ativas = cfg.fontes.filter(function(f) { return f.ofertas || f.cupons; });
+      ((wa.grupos || []).map(function(g) { return g.jid; }).concat((wa.canais || []).map(function(c) { return c.jid; }))).forEach(function(id) { if (!admMinFonte('wa', id)) ativas.push({ id: id }); });
       var barra = '<div class="ax-bar"><div class="ax-tit" style="font-size:18px;">Mineração central</div><div class="ax-acts"><span class="ax-status' + (conectado ? ' lig' : '') + '"><span class="led"></span>' + (conectado ? 'WhatsApp da Apexx conectado' : 'WhatsApp da Apexx desconectado') + '</span>' +
         '<button type="button" class="ax-btn cta" data-admminbuscar="1"' + (admMin.buscando ? ' disabled' : '') + '>' + (admMin.buscando ? '<span class="ax-gira" style="display:flex;">' + svgIc(AX_IC.gira, 15) + '</span>Minerando' : svgIc(AX_IC.busca, 15) + 'Minerar agora') + '</button></div></div>';
       var kpis = '<div class="ax-kpis">' + [[ativas.length, 'Fontes ativas'], [(est.ofertas || []).length, 'Ofertas no estoque'], [(est.cupons || []).length, 'Cupons (24h)'], [est.geradoEm ? achHora(est.geradoEm) : '—', 'Última mineração']].map(function(k) { return '<div class="ax-kpi"><b>' + k[0] + '</b>' + k[1] + '</div>'; }).join('') + '</div>';
@@ -4021,7 +4229,8 @@
       var contaTipo = function(re) { return zapLista.filter(function(z) { return re.test(z.tipo); }).length; };
       var zapHtml = '<div class="ax-col"><div class="ax-col-h"><div class="ax-sub">WhatsApp da Apexx</div><small>' + contaTipo(/^Grupo/) + ' grupos · ' + contaTipo(/^Comunidade/) + ' comunidades · ' + contaTipo(/^Canal/) + ' canais</small></div>' +
         '<div class="ax-add"><input type="search" id="admMinBusca" placeholder="Buscar grupo, comunidade ou canal" aria-label="Buscar fonte do WhatsApp" value="' + esc(admMin.busca || '') + '"' + (zapLista.length ? '' : ' disabled') + '><button type="button" class="ax-btn" data-admminatualizar="1"' + (conectado ? '' : ' disabled') + '>' + svgIc(AX_IC.troca, 14) + 'Atualizar</button></div>' +
-        '<div class="ax-col-lista" id="admMinZap">' + (zapLista.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + zapLista.map(function(z) { return '<div data-fonte="wa|' + esc(z.id) + '" data-nome="' + esc(z.nome) + '">' + linhaFonte(admMinFonte('wa', z.id), z.nome, z.tipo + (z.membros ? ' · ' + z.membros + ' membros' : '')) + '</div>'; }).join('') :
+        '<div class="ax-add"><input type="url" id="admMinCanal" placeholder="Link do canal: whatsapp.com/channel/…" aria-label="Link do canal do WhatsApp"' + (conectado ? '' : ' disabled') + '><button type="button" class="ax-btn cta" data-admminaddcanal="1"' + (conectado && !admMin.addCanal ? '' : ' disabled') + '>' + (admMin.addCanal ? 'Buscando' : 'Adicionar') + '</button></div>' +
+        '<div class="ax-col-lista" id="admMinZap">' + (zapLista.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + zapLista.map(function(z) { return '<div data-fonte="wa|' + esc(z.id) + '" data-nome="' + esc(z.nome) + '">' + linhaFonte(admMinFonte('wa', z.id) || { ofertas: true, cupons: true }, z.nome, z.tipo + (z.membros ? ' · ' + z.membros + ' membros' : '')) + '</div>'; }).join('') :
         axVazio(conectado ? 'Nenhum grupo, comunidade ou canal nesse número.<br><small>Entre neles pelo celular e clique em Atualizar.</small>' : 'Conecte o WhatsApp da Apexx para listar grupos, comunidades e canais.')) + '</div></div>';
       var conta = function(campo) { var m = {}; (est.ofertas || []).forEach(function(o) { m[o[campo]] = (m[o[campo]] || 0) + 1; }); return Object.keys(m).sort(function(a, b) { return m[b] - m[a]; }).map(function(k) { return '<span>' + esc(k) + '<b>' + m[k] + '</b></span>'; }).join(''); };
       var relatorio = (est.fontes || []).map(function(f) { return '<span' + (f.erro ? ' style="color:#E5484D;" title="' + esc(f.erro) + '"' : '') + '>' + esc(f.nome) + '<b>' + (f.erro ? 'erro' : f.lidas) + '</b></span>'; }).join('');
@@ -4047,7 +4256,7 @@
       if (!sw || !admMin.cfg) return;
       var linha = sw.closest('[data-fonte]'), par = linha.getAttribute('data-fonte').split('|'), tipo = par[0], id = par.slice(1).join('|');
       var f = admMinFonte(tipo, id);
-      if (!f) { f = { tipo: tipo, id: id, nome: linha.getAttribute('data-nome') || id, ofertas: false, cupons: false }; admMin.cfg.fontes.push(f); }
+      if (!f) { f = { tipo: tipo, id: id, nome: linha.getAttribute('data-nome') || id, ofertas: tipo === 'wa', cupons: tipo === 'wa' }; admMin.cfg.fontes.push(f); } // WhatsApp da Apexx: ligado por padrão
       f[sw.getAttribute('data-admminfonte')] = sw.checked;
       admMinSalvarCfg().then(admMinRender);
     });
@@ -4071,6 +4280,18 @@
         appDialog({ title: 'Desconectar o WhatsApp da Apexx?', message: 'A mineração pelo WhatsApp para até conectar de novo. O Telegram continua.', okLabel: 'Desconectar', onOk: function() {
           waDesconectar(ACH_MINA, admMin, function() { admMin.wa = { status: 'disconnected' }; admMinRender(); showToast('WhatsApp da Apexx desconectado', ''); }, 'waLive');
         } });
+        return;
+      }
+      if (ev.target.closest('[data-admminaddcanal]')) {
+        var inpC = document.getElementById('admMinCanal'), link = inpC ? inpC.value.trim() : '';
+        if (!/whatsapp\.com\/channel\/\w+/i.test(link)) { showToast('Cole o link do canal', 'Ex.: https://whatsapp.com/channel/0029Va…'); if (inpC) inpC.focus(); return; }
+        admMin.addCanal = true; admMinRender();
+        waPedir('canal', ACH_MINA, { link: link }).then(waResultado).then(function(r) {
+          var f = admMinFonte('wa', r.jid);
+          if (!f) admMin.cfg.fontes.push({ tipo: 'wa', id: r.jid, nome: r.nome, ofertas: true, cupons: true }); else { f.ofertas = f.cupons = true; f.nome = r.nome; }
+          admMin.wa.canais = (admMin.wa.canais || []).filter(function(c) { return c.jid !== r.jid; }).concat({ jid: r.jid, nome: r.nome, membros: 0 });
+          return admMinSalvarCfg('Canal adicionado: ' + r.nome);
+        }).catch(function(err) { showToast('Não achei o canal', err.message); }).then(function() { admMin.addCanal = false; admMinRender(); });
         return;
       }
       if (ev.target.closest('[data-admminatualizar]')) { admMinCarregar(true); showToast('Atualizando lista', 'Grupos e canais do número da Apexx.'); return; }
@@ -6068,8 +6289,8 @@
       var vazio = !est || !itens ? axVazio('<span class="ax-gira" style="display:inline-flex;">' + svgIc(AX_IC.gira, 18) + '</span> Carregando ofertas') : base.length ? axVazio('Nada com esse filtro.') :
         sub === 'verificar' ? axVazio(son.faltam ? '<span class="ax-busca"><i></i>Radar buscando ofertas</span>' : son.cotaCheia ? 'Cota completa.' : (est.ofertas || []).length ? 'Tudo verificado.' : 'Sem ofertas mineradas ainda.') :
         sub === 'fila' ? axVazio('Fila vazia.', '<button type="button" class="ax-btn cta" data-achsubtab="verificar">Verificar ofertas</button>') : axVazio('Nada enviado ainda.');
-      var card = sub === 'verificar' ? function(o) { return achEstoqueCardHtml(o, todos); } : function(it) { return achItemCardHtml(it, previsao[it.id], todos ? porId[it.cli] : null); };
-      return hero + aviso + filtros + '<div class="ax-grid">' + (lista.length ? lista.slice(0, lim).map(card).join('') : vazio) + '</div>' +
+      var card = sub === 'verificar' ? function(o) { return achOfertaLinhaHtml(o, todos, cliente); } : function(it) { return achItemLinhaHtml(it, previsao[it.id], todos ? porId[it.cli] : null); };
+      return hero + aviso + filtros + '<div class="ax-lista' + (sub === 'verificar' ? ' ver' : '') + '">' + (lista.length ? lista.slice(0, lim).map(card).join('') : vazio) + '</div>' +
         (lista.length > lim ? '<button type="button" class="ax-btn" style="align-self:center;" data-axmais="1">Mostrar mais ' + Math.min(AX_PAGINA, lista.length - lim) + ' de ' + (lista.length - lim) + '</button>' : '');
     }
     function axFoto(x, selo) {
@@ -6100,6 +6321,160 @@
         '<div class="ax-pe"><button type="button" class="ax-btn cta" data-axverif="' + esc(o.id) + '">Verificar</button>' +
         '<button type="button" class="ax-btn ico" data-axdesc="' + esc(o.id) + '" title="Descartar" aria-label="Descartar">' + svgIc(AX_IC.lixo, 14) + '</button></div></div></article>';
     }
+    // ---------- lista: tudo preenchido do lado de fora, um clique para enviar ----------
+    var achRasc = {};
+    function achRascunho(o) {
+      return achRasc[o.id] = achRasc[o.id] || { de: o.precoAntes ? achPrecoBr(o.precoAntes).slice(3) : '', por: o.preco != null ? achPrecoBr(o.preco).slice(3) : String(o.precoTxt || '').replace(/^R\$\s*/, ''), cupom: o.cupom || '', link: '', rel: false, foto: '', arte: '', cli: '' };
+    }
+    function achOfertaLinhaHtml(o, todos, clienteAtual) {
+      var r = achRascunho(o), cands = o.cands || [];
+      var cli = cands.filter(function(c) { return c.id === (r.cli || (clienteAtual && clienteAtual.id)); })[0] || cands[0];
+      var semGrupo = cli && !achNomesDestino(cli).length;
+      var f = function(k, rot, ph, extra) { return '<label class="ax-lf' + (extra || '') + '"><span>' + rot + '</span><input type="' + (k === 'link' ? 'url' : 'text') + '" data-axlf="' + k + '" value="' + esc(r[k]) + '" placeholder="' + ph + '"' + (k === 'de' || k === 'por' ? ' inputmode="decimal"' : '') + ' autocomplete="off"></label>'; };
+      return '<div class="ax-linha-of' + (todos && cands.length > 1 ? ' com-cli' : '') + '" data-axof="' + esc(o.id) + '" style="--loja:' + achLojaCor(o.loja) + ';">' +
+        '<button type="button" class="ax-lfoto' + (r.arte || r.foto ? ' tem' : '') + '" data-axlfoto="' + esc(o.id) + '" title="Foto do produto: clique, arraste ou cole (Ctrl+V)">' + (r.arte || r.foto ? '<img src="' + esc(r.arte || r.foto) + '" alt="">' : svgIc('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>', 18) + '<em>Foto</em>') + '</button>' +
+        '<div class="ax-ltit"><b title="' + esc(o.titulo) + '">' + esc(o.titulo) + '</b><span>' + (o.desconto ? '<i class="off">-' + o.desconto + '%</i>' : '') + esc([o.loja, o.categoria, achHaQuanto(o.quando || (achCentral.estoque && achCentral.estoque.geradoEm))].filter(Boolean).join(' · ')) +
+        (/^https?:/i.test(o.linkReferencia || '') ? ' · <a href="' + esc(o.linkReferencia) + '" target="_blank" rel="noopener">ver na loja</a>' : '') + '</span></div>' +
+        f('de', 'De', '0,00', ' num') + f('por', 'Por', '0,00', ' num') + f('cupom', 'Cupom', '—', ' cup') + f('link', 'Link de afiliado', 'https://', ' lnk') +
+        (todos && cands.length > 1 ? '<label class="ax-lf cli"><span>Cliente</span><select data-axlf="cli">' + cands.map(function(c) { return '<option value="' + esc(c.id) + '"' + (c === cli ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label>' : '') +
+        '<button type="button" class="ax-rel' + (r.rel ? ' on' : '') + '" data-axrel="' + esc(o.id) + '" title="Oferta relâmpago: fura a fila (respeita o calendário)" aria-pressed="' + (r.rel ? 'true' : 'false') + '">' + svgIc('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>', 15) + '</button>' +
+        '<div class="ax-lacoes"><button type="button" class="ax-btn cta" data-axenviar="' + esc(o.id) + '"' + (semGrupo ? ' title="Sem grupo de destino: escolha em Conexão"' : ' title="Vai para os grupos de ' + esc(cli ? cli.nome : '') + '"') + '>' + (r.rel ? 'Relâmpago' : 'Enviar') + '</button>' +
+        '<button type="button" class="ax-btn ico" data-axverif="' + esc(o.id) + '" title="Editar a mensagem antes" aria-label="Editar mensagem">' + svgIc(AX_IC.lapis, 14) + '</button>' +
+        '<button type="button" class="ax-btn ico" data-axdesc="' + esc(o.id) + '" title="Descartar" aria-label="Descartar">' + svgIc(AX_IC.lixo, 14) + '</button></div></div>';
+    }
+    function achItemLinhaHtml(it, quando, dono) {
+      var tipo = { cupom: 'Cupom', enquete: 'Enquete' }[it.tipo];
+      var st = it.st === 'enviado' ? ['ok', 'Enviada ' + new Date(it.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + achHora(it.em)] :
+        it.st === 'erro' ? ['bad', it.erro || 'Não saiu'] : it.st === 'enviando' ? ['', 'Enviando agora'] : ['', quando === 0 ? 'Fora do calendário' : quando && quando - Date.now() > 60000 ? (achHojeBr(quando) === achHojeBr() ? 'Sai às ' : new Date(quando).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ') + achHora(quando) : 'Sai em instantes'];
+      return '<div class="ax-linha-it" style="--loja:' + achLojaCor(it.loja) + ';"><span class="ax-ltipo">' + esc(tipo || it.categoria || 'Oferta') + '</span>' +
+        '<div class="ax-ltit"><b>' + esc(it.titulo || tipo || 'Oferta') + '</b><span>' + esc([it.loja, dono && dono.nome].filter(Boolean).join(' · ')) + (it.pr >= 2 ? ' · <i class="rel">relâmpago</i>' : '') + '</span></div>' +
+        (it.preco ? '<span class="ax-lpreco">' + esc(it.preco) + '</span>' : '<span></span>') +
+        '<span class="ax-lst ' + st[0] + '" title="' + esc(st[1]) + '">' + esc(st[1]) + '</span>' +
+        (it.st === 'enviado' || it.st === 'enviando' ? '<span></span>' : '<div class="ax-lacoes">' + (it.st === 'erro' ? '<button type="button" class="ax-btn cta" data-axfilarep="' + esc(it.id) + '">Tentar de novo</button>' : '') +
+          '<button type="button" class="ax-btn ico" data-axfilarem="' + esc(it.id) + '" title="Tirar da fila" aria-label="Tirar da fila">' + svgIc(AX_IC.lixo, 14) + '</button></div>') + '</div>';
+    }
+    // Fundo branco? (amostra a borda da foto)
+    function achFundoBranco(img) {
+      var n = 40, cv = document.createElement('canvas'); cv.width = cv.height = n;
+      var g = cv.getContext('2d'); g.drawImage(img, 0, 0, n, n);
+      var d = g.getImageData(0, 0, n, n).data, claros = 0, total = 0;
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+        if (x > 1 && x < n - 2 && y > 1 && y < n - 2) continue;
+        var i = (y * n + x) * 4; total++;
+        if (d[i + 3] < 20 || (d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232)) claros++;
+      }
+      return claros / total > 0.82;
+    }
+    // Arte final: a base que a empresa montou atrás e o produto na frente.
+    // Produto em fundo branco = centralizado num cartão branco; foto com cenário = inteira, sem cortar.
+    function achArteProduto(baseUrl, prodUrl, lado, pronto) {
+      var carregar = function(u, cb) { if (!u) return cb(null); var i = new Image(); i.onload = function() { cb(i); }; i.onerror = function() { cb(null); }; i.src = u; };
+      carregar(baseUrl, function(base) { carregar(prodUrl, function(prod) {
+        var cv = document.createElement('canvas'); cv.width = cv.height = lado;
+        var g = cv.getContext('2d'), u = lado / 100;
+        if (base) { var rb = Math.max(lado / base.width, lado / base.height); g.drawImage(base, (lado - base.width * rb) / 2, (lado - base.height * rb) / 2, base.width * rb, base.height * rb); }
+        else { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, lado, lado); }
+        if (prod) {
+          var branco = achFundoBranco(prod), area = base ? 74 * u : 92 * u;
+          var arred = function(x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+          if (branco) {
+            if (base) { g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 5 * u; g.shadowOffsetY = 1.2 * u; g.fillStyle = '#FFFFFF'; arred((lado - area) / 2, (lado - area) / 2, area, area, 5 * u); g.fill(); g.restore(); }
+            var dentro = area * 0.86, rp = Math.min(dentro / prod.width, dentro / prod.height);
+            g.drawImage(prod, (lado - prod.width * rp) / 2, (lado - prod.height * rp) / 2, prod.width * rp, prod.height * rp);
+          } else {
+            var rc = Math.min(area / prod.width, area / prod.height), w = prod.width * rc, h = prod.height * rc, x = (lado - w) / 2, y = (lado - h) / 2;
+            if (base) { g.save(); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 6 * u; g.shadowOffsetY = 1.4 * u; g.fillStyle = '#000'; arred(x, y, w, h, 3 * u); g.fill(); g.restore(); }
+            g.save(); arred(x, y, w, h, base ? 3 * u : 0); g.clip(); g.drawImage(prod, x, y, w, h); g.restore();
+          }
+        }
+        pronto(cv.toDataURL('image/jpeg', 0.88));
+      }); });
+    }
+    function achLinhaFoto(e, oid, file) {
+      if (!file || !/^image\//.test(file.type)) return;
+      var r = achRasc[oid]; if (!r) return;
+      axReduzirImagem(file, 1400, function(url) {
+        r.foto = url; r.arte = '';
+        var linha = document.querySelector('[data-axof="' + oid + '"]'), est = achCentral.estoque || {}, o = (est.ofertas || []).filter(function(x) { return x.id === oid; })[0];
+        var cli = achLinhaCliente(e, oid) || {}, p = cli.achPersonalidade;
+        achArteProduto(p && p.arteBase, url, 1080, function(arte) { r.arte = arte; var b = linha && linha.querySelector('.ax-lfoto'); if (b) { b.classList.add('tem'); b.innerHTML = '<img src="' + arte + '" alt="">'; } else renderClient(); });
+      });
+    }
+    function achLinhaCliente(e, oid) {
+      var todosL = axTodos(e), cliL = achClientesElegiveis(e).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      var o = achParaVerificar(achCentral.estoque, todosL ? achClientesElegiveis(e) : [cliL], achItens('ach_item:' + e.id + ':') || []).filter(function(x) { return x.id === oid; })[0];
+      if (!o) return null;
+      var r = achRascunho(o);
+      return o.cands.filter(function(c) { return c.id === (r.cli || cl.achClienteSel); })[0] || o.cands[0];
+    }
+    function achLinhaEnviar(e, oid, botao) {
+      var todosL = axTodos(e), cliL = achClientesElegiveis(e).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      var o = achParaVerificar(achCentral.estoque, todosL ? achClientesElegiveis(e) : [cliL], achItens('ach_item:' + e.id + ':') || []).filter(function(x) { return x.id === oid; })[0];
+      if (!o) return;
+      var r = achRascunho(o), cliente = o.cands.filter(function(c) { return c.id === (r.cli || cl.achClienteSel); })[0] || o.cands[0];
+      var linha = document.querySelector('[data-axof="' + oid + '"]'), foco = function(k) { var i = linha && linha.querySelector('[data-axlf="' + k + '"]'); if (i) { i.focus(); i.classList.add('erro'); setTimeout(function() { i.classList.remove('erro'); }, 1600); } };
+      var por = achPrecoTxt(r.por), de = achPrecoTxt(r.de), link = r.link.trim();
+      if (!r.por.trim()) { foco('por'); showToast('Falta o preço', 'Confira o "Por" na loja.'); return; }
+      if (!/^https?:\/\/\S+$/i.test(link)) { foco('link'); showToast('Falta o link de afiliado', 'Cole o link do cliente.'); return; }
+      if (o.linkReferencia && link.replace(/\/$/, '') === o.linkReferencia.replace(/\/$/, '')) { foco('link'); showToast('Esse é o link do canal', 'Gere o link do cliente na loja.'); return; }
+      var nomes = achNomesDestino(cliente);
+      if (!nomes.length) { showToast('Sem grupo de destino', 'Escolha os grupos de ' + cliente.nome + ' em Conexão.'); return; }
+      var p = cliente.achPersonalidade, opcoes = [(p && p.textoModelo) || ACH_TEXTO_PADRAO].concat((p && p.textosVariados) || []);
+      var precoTxt = de && de !== por ? '~' + de + '~ *' + por + '*' : '*' + por + '*';
+      var msg = achRadarTemplateFill(opcoes[Math.floor(Math.random() * opcoes.length)], { titulo: o.titulo, preco: precoTxt, cupom: r.cupom.trim(), link: link });
+      if (r.rel) msg = '⚡ *OFERTA RELÂMPAGO* ⚡\n' + msg;
+      if (botao) { botao.disabled = true; botao.textContent = 'Enviando'; }
+      var pronto = function(foto) {
+        achEnfileirar(e, cliente, o.id, { tipo: 'oferta', titulo: o.titulo, preco: por, precoDe: de, loja: o.loja, categoria: o.categoria, cupom: r.cupom.trim(), link: link, mensagem: msg, foto: foto || '', destinos: nomes, prioridade: r.rel ? 2 : 0 })
+          .then(function() { delete achRasc[o.id]; renderClient(); showToast(r.rel ? 'Relâmpago na frente da fila' : 'Na fila', o.titulo + ' · ' + cliente.nome); },
+            function(err) { if (botao) { botao.disabled = false; botao.textContent = 'Enviar'; } showToast('Não salvou', err.message); });
+      };
+      if (r.arte) pronto(r.arte);
+      else if (p && p.arteBase) achArteVariante(p.arteBase, Math.floor(Math.random() * AX_ARTES), 1080, pronto);
+      else pronto('');
+    }
+    (function() {
+      var naLista = function() { return cl.emp && cl.view === 'achadinhos' && clShell.classList.contains('active'); };
+      var achFotoAlvo = '';
+      document.addEventListener('input', function(ev) {
+        var t = ev.target; if (!naLista() || !t.hasAttribute || !t.hasAttribute('data-axlf')) return;
+        var linha = t.closest('[data-axof]'), r = linha && achRasc[linha.getAttribute('data-axof')]; if (!r) return;
+        r[t.getAttribute('data-axlf')] = t.value;
+      });
+      document.addEventListener('change', function(ev) {
+        var t = ev.target; if (!naLista()) return;
+        if (t.getAttribute && t.getAttribute('data-axlf') === 'cli') { var l0 = t.closest('[data-axof]'), r0 = l0 && achRasc[l0.getAttribute('data-axof')]; if (r0) { r0.cli = t.value; r0.arte = ''; if (r0.foto) { var f0 = r0.foto; r0.foto = ''; fetch(f0).then(function(x) { return x.blob(); }).then(function(b) { achLinhaFoto(cl.emp, l0.getAttribute('data-axof'), new File([b], 'p.jpg', { type: 'image/jpeg' })); }); } } return; }
+        if (t.id === 'axLinhaFotoInp' && t.files && t.files[0]) { achLinhaFoto(cl.emp, achFotoAlvo, t.files[0]); t.value = ''; }
+      });
+      document.addEventListener('keydown', function(ev) {
+        var t = ev.target; if (!naLista() || ev.key !== 'Enter' || !t.hasAttribute || !t.hasAttribute('data-axlf')) return;
+        ev.preventDefault(); var l1 = t.closest('[data-axof]'); if (l1) achLinhaEnviar(cl.emp, l1.getAttribute('data-axof'), l1.querySelector('[data-axenviar]'));
+      });
+      document.addEventListener('click', function(ev) {
+        if (!naLista()) return;
+        var b = ev.target.closest('[data-axenviar]'); if (b) { achLinhaEnviar(cl.emp, b.getAttribute('data-axenviar'), b); return; }
+        var rl = ev.target.closest('[data-axrel]');
+        if (rl) { var r = achRasc[rl.getAttribute('data-axrel')]; if (!r) return; r.rel = !r.rel; rl.classList.toggle('on', r.rel); rl.setAttribute('aria-pressed', r.rel ? 'true' : 'false'); var bt = rl.parentNode.querySelector('[data-axenviar]'); if (bt) bt.textContent = r.rel ? 'Relâmpago' : 'Enviar'; return; }
+        var fb = ev.target.closest('[data-axlfoto]');
+        if (fb) {
+          achFotoAlvo = fb.getAttribute('data-axlfoto');
+          var inp = document.getElementById('axLinhaFotoInp');
+          if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'axLinhaFotoInp'; inp.hidden = true; document.body.appendChild(inp); }
+          inp.click(); return;
+        }
+      });
+      // Arrastar a foto para a linha ou colar (Ctrl+V) com o mouse em cima dela.
+      var sobre = '';
+      document.addEventListener('pointerover', function(ev) { var l = ev.target.closest && ev.target.closest('[data-axof]'); sobre = l ? l.getAttribute('data-axof') : sobre; });
+      document.addEventListener('dragover', function(ev) { var l = naLista() && ev.target.closest && ev.target.closest('[data-axof]'); if (l) { ev.preventDefault(); l.classList.add('solta'); } });
+      document.addEventListener('dragleave', function(ev) { var l = ev.target.closest && ev.target.closest('[data-axof]'); if (l) l.classList.remove('solta'); });
+      document.addEventListener('drop', function(ev) { var l = naLista() && ev.target.closest && ev.target.closest('[data-axof]'); if (!l) return; ev.preventDefault(); l.classList.remove('solta'); var f = ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) achLinhaFoto(cl.emp, l.getAttribute('data-axof'), f); });
+      document.addEventListener('paste', function(ev) {
+        if (!naLista() || !sobre || !document.querySelector('[data-axof="' + sobre + '"]')) return;
+        var it = [].slice.call((ev.clipboardData && ev.clipboardData.items) || []).filter(function(x) { return /^image\//.test(x.type); })[0];
+        if (it) { ev.preventDefault(); achLinhaFoto(cl.emp, sobre, it.getAsFile()); }
+      });
+    })();
     function achItemCardHtml(it, quando, dono) {
       var tipo = { cupom: 'Cupom', enquete: 'Enquete' }[it.tipo];
       var st = it.st === 'enviado' ? ['ok', 'Enviada ' + new Date(it.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + achHora(it.em)] :
@@ -6356,13 +6731,13 @@
       if (!a || !hero || cl.view !== 'achadinhos' || cl.achTab !== 'ofertas' || a.chave !== axSonar.chave) return;
       if (document.hidden || document.getElementById('appDialogOv')) { axSonar.timer = setTimeout(axSonarPasso, 1500); return; }
       var lote = a.faltam.splice(0, a.ritmo), agora = performance.now();
-      var grid = a.sub === 'verificar' ? document.querySelector('#clMain .ax-grid') : null, limite = cl.achLimite || AX_PAGINA;
+      var grid = a.sub === 'verificar' ? document.querySelector('#clMain .ax-lista') : null, limite = cl.achLimite || AX_PAGINA;
       lote.forEach(function(o, i) { a.m.vistos[o.id] = 1; a.m.nasc[o.id] = agora + i * 120; a.m.n++; axRadarEstado.itens.push({ nasce: agora + i * 120 }); });
       // Escreve no DOM num único quadro: um só cálculo de layout por lote.
       requestAnimationFrame(function() {
         if (grid && grid.isConnected) {
           if (grid.querySelector('.ax-vazio')) grid.textContent = '';
-          var html = lote.filter(function(o, i) { return grid.children.length + i < limite; }).map(function(o) { return achEstoqueCardHtml(o, a.todos); }).join('');
+          var html = lote.filter(function(o, i) { return grid.children.length + i < limite; }).map(function(o) { return achOfertaLinhaHtml(o, a.todos, achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]); }).join('');
           if (html) {
             var antes = grid.children.length;
             grid.insertAdjacentHTML('beforeend', html);
@@ -6890,7 +7265,8 @@
         return r.json();
       });
     }
-    function achRedesenhar() { if (cl.emp && cl.view === 'achadinhos' && clShell.classList.contains('active')) renderClient(); }
+    function achDigitando() { var a = document.activeElement; return !!(a && a.closest && a.closest('.ax-lista') && /^(INPUT|SELECT)$/.test(a.tagName)); }
+    function achRedesenhar() { if (cl.emp && cl.view === 'achadinhos' && clShell.classList.contains('active') && !achDigitando()) renderClient(); }
     // Estoque central: o mesmo para todas as empresas, relido no máximo a cada minuto.
     function achEstoque(depois) {
       if (achCentral.busy.estoque || Date.now() - achCentral.estoqueEm < 60000) return achCentral.estoque;
@@ -7029,7 +7405,7 @@
         if (document.hidden || cl.emp !== e || cl.view !== 'achadinhos' || document.getElementById('appDialogOv')) return;
         var k = 'ach_item:' + e.id + ':', antes = JSON.stringify(achCentral.itens[k] || null);
         achCentral.itensEm[k] = 0;
-        achItens(k, function() { if (JSON.stringify(achCentral.itens[k] || null) !== antes && cl.view === 'achadinhos' && (cl.achTab === 'ofertas' || cl.achTab === 'envio')) renderClient(); });
+        achItens(k, function() { if (JSON.stringify(achCentral.itens[k] || null) !== antes && cl.view === 'achadinhos' && (cl.achTab === 'ofertas' || cl.achTab === 'envio') && !achDigitando()) renderClient(); });
       }, 20000);
     }
     function achRadarStop(e) {
@@ -7079,6 +7455,12 @@
         montar();
       };
       trocarCliente();
+      var rasc = achRasc[oferta.id]; // o que já foi preenchido na lista vem junto
+      if (rasc) {
+        if (rasc.por) $('achFilaPreco').value = rasc.por; if (rasc.link) $('achFilaLink').value = rasc.link; $('achFilaCupom').value = rasc.cupom || '';
+        if (rasc.arte) { fotoAtual = rasc.arte; $('achFilaFotoPrev').innerHTML = fotoHtml(); }
+        montar();
+      }
       function close() { ov.remove(); document.removeEventListener('keydown', esc1); }
       function esc1(ev) { if (ev.key === 'Escape') close(); }
       document.addEventListener('keydown', esc1);
@@ -8171,6 +8553,791 @@
         '<div class="cl-note" style="margin-bottom:10px;">Escaneia com o celular ou vincula pelo número.</div>' +
         modoToggle + corpo + '</div>';
     }
+    // ===== Conversas por cliente: Conversas | Controle | Agendamento =====
+    // Mensagens: o robô espelha o WhatsApp de atendimento do cliente em cv_c:<emp>:<cli>:<número> (7 dias).
+    // Controle: cada contato é uma linha cv_l:<emp>:<cli>:<id> (permanente, várias pessoas editando sem pisar uma na outra).
+    // Lido: cv_r:<emp>:<cli>:<número>. Foto: cv_p:<emp>:<cli>:<número>. Mídia: cv_f:<emp>:<cli>:<msg>.
+    var GOOGLE_CLIENT_ID = '';
+    var CV_STATUS_PAD = [
+      { id: 'novo', nome: 'Novo', cor: '#8A94A6' }, { id: 'atend', nome: 'Atendimento', cor: '#4FA3E0' }, { id: 'agend', nome: 'Agendado', cor: '#9B7BE0' },
+      { id: 'fechado', nome: 'Fechado', cor: '#2FA35B' }, { id: 'parou', nome: 'Parou de responder', cor: '#2F6FD6' }, { id: 'nunca', nome: 'Nunca respondeu', cor: '#D8483E' },
+      { id: 'depois', nome: 'Chamar depois', cor: '#5A606B' }, { id: 'semint', nome: 'Sem interesse', cor: '#E8833A' }
+    ];
+    var CV_ORIGENS_PAD = ['Instagram', 'Tráfego pago', 'Indicação', 'Google', 'WhatsApp'];
+    var CV_IC = {
+      clipe: '<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>',
+      mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+      raio: '<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>', env: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+      eng: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+      mais: '<path d="M12 5v14M5 12h14"/>', cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', play: '<path d="m7 4 13 8-13 8z"/>', doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+      voltar: '<path d="m15 18-6-6 6-6"/>', ok: '<path d="M20 6 9 17l-5-5"/>'
+    };
+    var cvEst = { sync: {}, arq: {}, pend: {}, vivoEm: 0, vivoLido: 0, wa: {}, gravando: {}, gTok: null, gTokAte: 0, gEventos: {}, gBusy: false };
+    function cvCfg(c) {
+      var v = c.conv = c.conv || {};
+      if (v.comissao == null) v.comissao = 10;
+      if (!v.status || !v.status.length) v.status = CV_STATUS_PAD.map(function(s) { return Object.assign({}, s); });
+      v.procedimentos = v.procedimentos || []; v.origens = v.origens || CV_ORIGENS_PAD.slice(); v.colunas = v.colunas || []; v.rapidas = v.rapidas || [];
+      v.equipe = v.equipe || []; v.rodizio = !!v.rodizio; v.sid = v.sid || '';
+      v.fora = v.fora || { on: false, ini: 8, fim: 20, uteis: false, texto: 'Olá! Recebemos sua mensagem e já já respondemos. 😊' };
+      return v;
+    }
+    function cvClientes(e) { return e.clientes || []; }
+    function cvCliente(e) {
+      var l = cvClientes(e);
+      var c = l.filter(function(x) { return x.id === cl.cvCli; })[0] || l[0] || null;
+      if (c) cl.cvCli = c.id;
+      return c;
+    }
+    function cvEquipe(e) { return [{ id: 'titular', nome: e.resp || 'Titular' }].concat((e.colabs || []).map(function(c) { return { id: c.id, nome: c.nome }; })); }
+    function cvNomeAtend(e, id) { var p = cvEquipe(e).filter(function(x) { return x.id === id; })[0]; return p ? p.nome : ''; }
+    function cvVejoTudo() { return isAdm(); }
+    function cvEu() { return (cl.user && cl.user.id) || 'titular'; }
+    function cvPre(tipo, e, c) { return tipo + ':' + e.id + ':' + c.id + ':'; }
+    function cvBRL(v) { return 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    function cvNum(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
+    function cvTel(num) { var d = String(num || '').replace(/\D/g, ''); if (d.length >= 12 && d.indexOf('55') === 0) d = d.slice(2); return d.length === 11 ? d.slice(0, 2) + ' ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? d.slice(0, 2) + ' ' + d.slice(2, 6) + '-' + d.slice(6) : d; }
+    function cvHojeIso() { return new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); }
+    function cvDataBr(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
+    function cvQuando(t) {
+      if (!t) return '';
+      var d = new Date(t), hoje = new Date(); if (d.toDateString() === hoje.toDateString()) return achHora(t);
+      var ontem = new Date(Date.now() - 864e5); if (d.toDateString() === ontem.toDateString()) return 'Ontem';
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    }
+    // Leitura incremental: só traz o que mudou desde a última vez (economiza banda do plano grátis).
+    function cvSync(prefixo, campos, intervalo, depois) {
+      var st = cvEst.sync[prefixo] = cvEst.sync[prefixo] || { rows: {}, desde: '', em: 0, busy: false, pronto: false };
+      if (st.busy || Date.now() - st.em < intervalo) return st;
+      st.busy = true;
+      var filtro = 'id=like.' + encodeURIComponent(prefixo) + '*' + (st.desde ? '&atualizado_em=gt.' + encodeURIComponent(st.desde) : '') + '&order=atualizado_em.asc&limit=1000';
+      waListar(filtro, campos + ',at:atualizado_em').then(function(l) {
+        var primeira = !st.pronto;
+        l.forEach(function(x) { st.rows[x.id] = x; if (!st.desde || x.at > st.desde) st.desde = x.at; });
+        st.pronto = true; st.em = Date.now();
+        if ((l.length || primeira) && depois) depois();
+      }).catch(function() { st.em = Date.now() - intervalo / 2; if (!st.pronto) { st.pronto = true; if (depois) depois(); } })
+        .then(function() { st.busy = false; });
+      return st;
+    }
+    function cvRedesenhar() {
+      if (!cl.emp || cl.view !== 'comercial' || !clShell.classList.contains('active')) return;
+      var a = document.activeElement, id = a && a.id, ini = a && a.selectionStart, fim = a && a.selectionEnd;
+      var corpo = document.getElementById('cvMsgs'), noFim = corpo && corpo.scrollHeight - corpo.scrollTop - corpo.clientHeight < 60, topo = corpo && corpo.scrollTop;
+      var lista = document.getElementById('cvLista'), topoLista = lista && lista.scrollTop;
+      var tab = document.querySelector('.cv-tab-wrap'), topoTab = tab && tab.scrollTop;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('.cv-ficha, .cv-tabela, .cv-ferr, .cv-modal')) return; // não atrapalha quem está digitando
+      renderClient();
+      var c2 = document.getElementById('cvMsgs'); if (c2) c2.scrollTop = noFim || topo == null ? c2.scrollHeight : topo;
+      var l2 = document.getElementById('cvLista'); if (l2 && topoLista != null) l2.scrollTop = topoLista;
+      var t2 = document.querySelector('.cv-tab-wrap'); if (t2 && topoTab != null) t2.scrollTop = topoTab;
+      if (id) { var n = document.getElementById(id); if (n) { n.focus(); try { if (ini != null) n.setSelectionRange(ini, fim); } catch (er) {} } }
+    }
+    function cvChats(e, c) { return cvSync(cvPre('cv_c', e, c), 'id,num:payload->>num,jid:payload->>jid,nome:payload->>nome,ult:payload->>ultima,ultEm:payload->>ultimaEm,ultEu:payload->>ultimaEu,entra:payload->>entradas,vazio:payload->>vazio', 5000, cvRedesenhar); }
+    function cvLidos(e, c) { return cvSync(cvPre('cv_r', e, c), 'id,em:payload->>em', 8000, cvRedesenhar); }
+    function cvFotos(e, c) { return cvSync(cvPre('cv_p', e, c), 'id,foto:payload->>foto', 120000, cvRedesenhar); }
+    function cvLeadsSync(e, c) { return cvSync(cvPre('cv_l', e, c), 'id,payload', 6000, cvRedesenhar); }
+    function cvLeads(e, c) {
+      var st = cvLeadsSync(e, c), out = [];
+      Object.keys(st.rows).forEach(function(k) { var p = st.rows[k].payload; if (p && !p.apagado) out.push(Object.assign({ _id: k }, p)); });
+      return out;
+    }
+    function cvVisivel(l) { return cvVejoTudo() || l.atendente === cvEu(); }
+    function cvLeadDoNum(leads, num) { for (var i = 0; i < leads.length; i++) if (leads[i].num === num) return leads[i]; return null; }
+    // Grava a linha do contato; cada contato tem a própria linha, então duas pessoas editando contatos diferentes nunca se atropelam.
+    function cvSalvarLead(e, c, lead, imediato) {
+      var id = lead._id || (cvPre('cv_l', e, c) + lead.id);
+      lead._id = id; lead.atualizadoEm = Date.now(); lead.por = cvEu();
+      var st = cvLeadsSync(e, c); st.rows[id] = { id: id, payload: cvLimpo(lead), at: st.rows[id] ? st.rows[id].at : '' };
+      clearTimeout(cvEst.gravando[id]);
+      var gravar = function() { waGravar(id, cvLimpo(lead)).catch(function(err) { showToast('Não salvou', err.message); }); cvGoogleSincLead(e, c, lead); };
+      if (imediato) gravar(); else cvEst.gravando[id] = setTimeout(gravar, 700);
+    }
+    function cvLimpo(l) { var o = {}; Object.keys(l).forEach(function(k) { if (k.charAt(0) !== '_') o[k] = l[k]; }); return o; }
+    function cvNovoLead(e, c, dados) {
+      var v = cvCfg(c), leads = cvLeads(e, c), lead = Object.assign({ id: 'm' + Date.now().toString(36), data: cvHojeIso(), nome: '', tel: '', proc: '', dataProc: '', hora: '', origem: '', status: 'novo', atendente: '', valor: 0, extras: {}, obs: '', criadoEm: Date.now() }, dados || {});
+      if (!lead.atendente && v.rodizio) lead.atendente = cvProximoRodizio(e, c, leads);
+      if (!lead.atendente && !cvVejoTudo()) lead.atendente = cvEu();
+      cvSalvarLead(e, c, lead, true);
+      return lead;
+    }
+    // Rodízio: a conversa nova vai para quem da equipe recebeu menos contatos hoje.
+    function cvProximoRodizio(e, c, leads) {
+      var eq = cvCfg(c).equipe; if (!eq.length) return '';
+      var hoje = cvHojeIso(), conta = {}; eq.forEach(function(id) { conta[id] = 0; });
+      leads.forEach(function(l) { if (l.data === hoje && conta[l.atendente] != null) conta[l.atendente]++; });
+      return eq.slice().sort(function(a, b) { return conta[a] - conta[b]; })[0];
+    }
+    // Toda conversa vira uma linha no Controle sozinha (id = número, sem duplicar).
+    function cvGarantirLeads(e, c, chats, leads) {
+      var porNum = {}; leads.forEach(function(l) { if (l.num) porNum[l.num] = 1; });
+      var st = cvLeadsSync(e, c); if (!st.pronto) return;
+      chats.forEach(function(ch) {
+        if (porNum[ch.num] || ch.vazio === 'true') return;
+        var id = cvPre('cv_l', e, c) + ch.num; if (st.rows[id]) return;
+        var lead = cvNovoLead(e, c, { id: ch.num, num: ch.num, nome: ch.nome || '', tel: cvTel(ch.num), origem: 'WhatsApp', data: new Date((Number(ch.ultEm) || Date.now()) - 3 * 3600e3).toISOString().slice(0, 10) });
+        porNum[ch.num] = 1; leads.push(lead);
+      });
+    }
+    function cvRobo(depois) {
+      if (Date.now() - cvEst.vivoLido < 60000) return;
+      cvEst.vivoLido = Date.now();
+      waLinha('robo_vivo').then(function(p) { cvEst.vivoEm = (p && p.em) || 0; if (depois) depois(); }).catch(function() {});
+    }
+    function cvStatusWa(sid, depois) {
+      var w = cvEst.wa[sid] = cvEst.wa[sid] || { st: null, em: 0 };
+      if (Date.now() - w.em < 30000) return w.st;
+      w.em = Date.now();
+      waLinha('wa_s:' + sid).then(function(p) { var novo = p ? { status: p.status, numero: p.numero } : { status: 'disconnected' }; var mud = JSON.stringify(novo) !== JSON.stringify(w.st); w.st = novo; if (mud && depois) depois(); }).catch(function() {});
+      return w.st;
+    }
+    function cvGravarCfgRobo(e, c) {
+      var v = cvCfg(c); if (!v.sid) return Promise.resolve();
+      return waGravar('cv_cfg:' + v.sid, { empresaId: e.id, clienteId: c.id, atender: true, fora: v.fora }).catch(function(err) { showToast('Configuração não chegou ao robô', err.message); });
+    }
+    // ---------- tela ----------
+    function renderConversas(e) {
+      var lista = cvClientes(e);
+      if (!lista.length) return '<div class="ax">' + axVazio('Cadastre um cliente para começar.', '<button type="button" class="ax-btn cta" data-axclientes="1">Ir para Clientes</button>') + '</div>';
+      var c = cvCliente(e), v = cvCfg(c);
+      var abas = [['conversas', 'Conversas'], ['controle', 'Controle'], ['agenda', 'Agendamento']];
+      if (!abas.some(function(a) { return a[0] === cl.cvTab; })) cl.cvTab = 'conversas';
+      var i = abas.map(function(a) { return a[0]; }).indexOf(cl.cvTab);
+      var wa = v.sid ? cvStatusWa(v.sid, cvRedesenhar) : null;
+      var lig = wa && wa.status === 'connected';
+      var stTxt = !v.sid ? 'Sem WhatsApp' : !wa ? 'Verificando…' : lig ? (wa.numero ? cvTel(wa.numero) : 'Conectado') : wa.status === 'connecting' ? 'Reconectando…' : 'Desconectado';
+      var barra = '<div class="ax-bar">' +
+        '<button type="button" class="ax-cli" data-cvcli="1" aria-haspopup="listbox">' + axAv(c) + '<span class="nm">' + esc(c.nome) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
+        '<div class="ax-tabs" style="--i:' + i + ';--n:' + abas.length + ';"><span class="ax-ind"></span>' + abas.map(function(a) { return '<button type="button" class="' + (cl.cvTab === a[0] ? 'on' : '') + '" data-cvtab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="ax-acts">' + (isAdm() ? '<button type="button" class="ax-status' + (lig ? ' lig' : '') + '" data-cvferr="conexao" style="border:0;cursor:pointer;" title="WhatsApp de atendimento"><span class="led"></span>' + esc(stTxt) + '</button>' : '<span class="ax-status' + (lig ? ' lig' : '') + '"><span class="led"></span>' + esc(stTxt) + '</span>') +
+        (isAdm() ? '<button type="button" class="ax-btn" data-cvferr="1" title="Ferramentas e automações">' + svgIc(CV_IC.eng, 15) + 'Ferramentas</button>' : '') + '</div></div>';
+      if (!isAdm()) cl.cvFerr = false;
+      var corpo = cl.cvFerr ? cvFerramentas(e, c) : cl.cvTab === 'controle' ? cvControle(e, c) : cl.cvTab === 'agenda' ? cvAgenda(e, c) : cvConversas(e, c);
+      return '<div class="ax cv">' + barra + corpo + cvModalHtml() + '</div>';
+    }
+    function cvConectarHtml(e, c) {
+      var v = cvCfg(c);
+      if (cl.cvConModo === 'qr') return '<div class="cv-con"><button type="button" class="ax-btn" data-cvconmodo="">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button>' + waQrPainelHtml(cl, 'cv', 'cvWaLive') + '</div>';
+      if (cl.cvConModo === 'ext' || cl.cvConModo === 'api') {
+        var ext = cl.cvConModo === 'ext';
+        return '<div class="cv-con"><button type="button" class="ax-btn" data-cvconmodo="">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button><div class="ax-grupo ax-painel">' +
+          '<b class="ax-tit ax-h">' + (ext ? 'Extensão do Chrome' : 'API oficial da Meta') + '</b>' +
+          (ext ? '<ol class="cv-passos"><li>Instale a extensão Apexx no Chrome</li><li>Abra o WhatsApp Web com o número do cliente</li><li>Deixe a aba aberta: as conversas chegam aqui</li></ol><div class="cv-nota">Só funciona com o computador ligado e a aba aberta.</div>'
+            : '<ol class="cv-passos"><li>Crie o app em developers.facebook.com › WhatsApp</li><li>Copie o Phone Number ID e o token permanente</li><li>Envie para a Apexx ativar o número</li></ol><div class="cv-nota">Oficial e estável. A Meta cobra por conversa.</div>') +
+          '</div></div>';
+      }
+      var achOk = c.achWaConectado;
+      var op = function(k, ic, tit, sub, tag) { return '<button type="button" class="cv-op" data-cvconmodo="' + k + '"><span class="ic">' + svgIc(ic, 20) + '</span><b>' + tit + (tag ? ' <em>' + tag + '</em>' : '') + '</b><span>' + sub + '</span></button>'; };
+      return '<div class="cv-con"><div class="cv-con-h"><b class="ax-tit ax-h">Conecte o WhatsApp de ' + esc(c.nome) + '</b><span>As conversas chegam aqui e na ficha ao lado você preenche o Controle.</span></div><div class="cv-ops">' +
+        (achOk ? op('ach', '<path d="M20.6 13.4 13 21l-9-9 7.6-7.6A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4Z"/><circle cx="16.5" cy="7.5" r="1.5"/>', 'Usar o número dos Achadinhos', (c.achWaNumero ? cvTel(c.achWaNumero) : 'Já conectado') + ' · sem novo QR', 'Mais rápido') : '') +
+        op('qr', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/>', 'QR Code', 'Funciona com o computador desligado', achOk ? '' : 'Recomendado') +
+        op('ext', CV_IC.doc, 'Extensão do Chrome', 'Pelo WhatsApp Web aberto') +
+        op('api', '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>', 'API oficial da Meta', 'Estável, cobrada por conversa') +
+        '</div><div class="cv-nota">Mensagens podem levar até 1 minuto para aparecer.</div></div>';
+    }
+    // ---------- aba Conversas ----------
+    function cvConversas(e, c) {
+      var v = cvCfg(c);
+      if (!v.sid) return isAdm() ? cvConectarHtml(e, c) : axVazio('O WhatsApp de atendimento de ' + esc(c.nome) + ' ainda não foi conectado. Peça ao administrador.');
+      cvRobo();
+      var chSt = cvChats(e, c), lidSt = cvLidos(e, c), fotSt = cvFotos(e, c), leads = cvLeads(e, c);
+      var chats = Object.keys(chSt.rows).map(function(k) { return chSt.rows[k]; }).filter(function(x) { return x.num && x.vazio !== 'true'; });
+      if (cvVejoTudo()) cvGarantirLeads(e, c, chats, leads);
+      var lidoDe = function(num) { var r = lidSt.rows[cvPre('cv_r', e, c) + num]; return r ? Number(r.em) || 0 : 0; };
+      var naoLidas = function(ch) { var ent = []; try { ent = JSON.parse(ch.entra || '[]'); } catch (er) {} var l = lidoDe(ch.num); return ent.filter(function(t) { return t > l; }).length; };
+      var fotoDe = function(num) { var r = fotSt.rows[cvPre('cv_p', e, c) + num]; return r && r.foto ? r.foto : ''; };
+      var filtro = cl.cvFiltro || (cvVejoTudo() ? 'todas' : 'minhas'), q = (cl.cvBusca || '').trim().toLowerCase();
+      var linhas = chats.map(function(ch) { var ld = cvLeadDoNum(leads, ch.num); return { ch: ch, lead: ld, nl: naoLidas(ch), em: Number(ch.ultEm) || 0 }; })
+        .filter(function(x) { return !x.lead || cvVisivel(x.lead) ? (cvVejoTudo() || x.lead) : false; })
+        .filter(function(x) {
+          if (filtro === 'minhas' && !(x.lead && x.lead.atendente === cvEu())) return false;
+          if (filtro === 'semdono' && x.lead && x.lead.atendente) return false;
+          if (filtro === 'naolidas' && !x.nl) return false;
+          if (q) { var nm = ((x.lead && x.lead.nome) || x.ch.nome || '') + ' ' + x.ch.num; if (nm.toLowerCase().indexOf(q) < 0) return false; }
+          return true;
+        }).sort(function(a, b) { return b.em - a.em; });
+      var stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s; });
+      var chips = (cvVejoTudo() ? [['todas', 'Todas'], ['minhas', 'Minhas'], ['semdono', 'Sem dono'], ['naolidas', 'Não lidas']] : [['minhas', 'Minhas'], ['naolidas', 'Não lidas']])
+        .map(function(f) { return '<button type="button" class="ax-chip' + (filtro === f[0] ? ' on' : '') + '" data-cvfiltro="' + f[0] + '">' + f[1] + '</button>'; }).join('');
+      var listaHtml = '<aside class="cv-lista-col"><div class="cv-busca"><span class="cv-search">' + svgIc(AX_IC.busca, 14) + '<input type="search" id="cvBusca" placeholder="Buscar conversa" value="' + esc(cl.cvBusca || '') + '"></span><button type="button" class="cv-ic" data-cvnova="1" title="Nova conversa">' + svgIc(CV_IC.mais, 16) + '</button></div>' +
+        '<div class="ax-filtros cv-filtros">' + chips + '</div><div class="cv-lista" id="cvLista">' +
+        (!chSt.pronto ? '<div class="cv-vazio-l">Carregando…</div>' : linhas.length ? linhas.map(function(x) {
+          var nome = (x.lead && x.lead.nome) || x.ch.nome || cvTel(x.ch.num), st = x.lead && stMap[x.lead.status], foto = fotoDe(x.ch.num);
+          return '<button type="button" class="cv-item' + (cl.cvSel === x.ch.num ? ' on' : '') + (x.nl ? ' nova' : '') + '" data-cvsel="' + esc(x.ch.num) + '">' +
+            (foto ? '<span class="cv-av"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="cv-av" style="background:' + COLORS[nome.length % COLORS.length] + ';">' + esc(initials(nome)) + '</span>') +
+            '<span class="cv-item-m"><span class="l1"><b>' + esc(nome) + '</b><time>' + cvQuando(x.em) + '</time></span><span class="l2">' + (x.ch.ultEu === 'true' ? '<i class="eu">Você: </i>' : '') + esc(x.ch.ult || '') + '</span>' +
+            '<span class="l3">' + (st ? '<em style="--c:' + st.cor + ';">' + esc(st.nome) + '</em>' : '') + (cvVejoTudo() && x.lead && x.lead.atendente ? '<u>' + esc(cvNomeAtend(e, x.lead.atendente).split(' ')[0]) + '</u>' : cvVejoTudo() ? '<u class="sem">Sem dono</u>' : '') + (x.nl ? '<strong>' + x.nl + '</strong>' : '') + '</span></span></button>';
+        }).join('') : '<div class="cv-vazio-l">' + (chats.length ? 'Nada com esse filtro.' : 'As conversas aparecem aqui assim que alguém mandar mensagem.') + '</div>') + '</div></aside>';
+      var sel = linhas.filter(function(x) { return x.ch.num === cl.cvSel; })[0] || (cl.cvSel && chats.filter(function(ch) { return ch.num === cl.cvSel; }).map(function(ch) { return { ch: ch, lead: cvLeadDoNum(leads, ch.num) }; })[0]);
+      var meio, lado = '';
+      if (cl.cvNova) meio = cvNovaHtml();
+      else if (sel) { meio = cvChatHtml(e, c, sel.ch, sel.lead, fotoDe(sel.ch.num)); lado = sel.lead ? cvFichaHtml(e, c, sel.lead) : '<aside class="cv-ficha"><div class="cv-vazio-l">Criando a ficha…</div></aside>'; }
+      else meio = '<section class="cv-chat cv-chat-vazio"><div>' + svgIc('<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5z"/>', 34) + '<span>Escolha uma conversa</span></div></section>';
+      return '<div class="cv-inbox' + (sel || cl.cvNova ? ' aberta' : '') + '">' + listaHtml + meio + lado + '</div>';
+    }
+    function cvNovaHtml() {
+      return '<section class="cv-chat"><div class="cv-chat-h"><button type="button" class="cv-ic cv-volta" data-cvfecha="1">' + svgIc(CV_IC.voltar, 16) + '</button><b>Nova conversa</b></div>' +
+        '<form class="cv-nova" id="cvNovaForm"><label class="ax-campo">Número com DDD<input type="tel" id="cvNovaNum" class="cv-inp" placeholder="11 99999-9999" required></label>' +
+        '<label class="ax-campo">Primeira mensagem<textarea id="cvNovaTxt" class="cv-inp" rows="3" required placeholder="Olá! Tudo bem?"></textarea></label>' +
+        '<button type="submit" class="ax-btn cta">' + svgIc(CV_IC.env, 15) + 'Enviar</button></form></section>';
+    }
+    function cvMidiaHtml(m) {
+      var arq = m.arq && cvEst.arq[m.arq];
+      if (m.tipo === 'imagem' || m.tipo === 'sticker') {
+        var src = arq && arq.url ? arq.url : m.mini ? 'data:image/jpeg;base64,' + m.mini : '';
+        return '<button type="button" class="cv-img' + (m.tipo === 'sticker' ? ' stk' : '') + '" data-cvarq="' + esc(m.arq || '') + '"' + (arq && arq.url ? ' data-cvver="1"' : '') + '>' + (src ? '<img src="' + src + '" alt="">' : '<span>Foto</span>') + (!arq && m.arq ? '<i class="cv-carrega" data-cvload="' + esc(m.arq) + '"></i>' : '') + '</button>';
+      }
+      if (m.tipo === 'audio') {
+        if (arq && arq.url) return '<audio controls preload="metadata" src="' + arq.url + '"></audio>';
+        return m.arq ? '<button type="button" class="cv-aud" data-cvload="' + esc(m.arq) + '">' + svgIc(CV_IC.play, 14) + '<span class="onda"></span><span>' + cvDur(m.dur) + '</span></button>' : '<div class="cv-sem">🎤 Áudio · ouvir no celular</div>';
+      }
+      if (m.tipo === 'video') {
+        if (arq && arq.url) return '<video controls preload="metadata" src="' + arq.url + '"></video>';
+        return m.arq ? '<button type="button" class="cv-img cv-vid" data-cvload="' + esc(m.arq) + '">' + (m.mini ? '<img src="data:image/jpeg;base64,' + m.mini + '" alt="">' : '') + '<span class="pl">' + svgIc(CV_IC.play, 18) + '</span></button>' : '<div class="cv-sem">🎬 Vídeo · ver no celular</div>';
+      }
+      if (m.tipo === 'doc') return m.arq ? '<button type="button" class="cv-doc" data-cvbaixar="' + esc(m.arq) + '" data-nome="' + esc(m.nome || 'arquivo') + '">' + svgIc(CV_IC.doc, 16) + '<span>' + esc(m.nome || 'Documento') + '</span>' + svgIc(CV_IC.baixar, 14) + '</button>' : '<div class="cv-sem">📄 ' + esc(m.nome || 'Documento') + '</div>';
+      if (m.tipo === 'local') return '<div class="cv-sem">📍 Localização</div>';
+      if (m.tipo === 'contato') return '<div class="cv-sem">👤 Contato compartilhado</div>';
+      return '';
+    }
+    function cvDur(s) { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+    function cvChatHtml(e, c, ch, lead, foto) {
+      var v = cvCfg(c), id = cvPre('cv_c', e, c) + ch.num, aberto = cvChatCompleto(id, Number(ch.ultEm) || 0);
+      var nome = (lead && lead.nome) || ch.nome || cvTel(ch.num);
+      var msgs = (aberto && aberto.msgs) || [], pend = (cvEst.pend[id] || []).filter(function(p) { return !msgs.some(function(m) { return m.tmp === p.tmp; }); });
+      cvEst.pend[id] = pend;
+      var dia = '', corpo = '';
+      msgs.concat(pend).forEach(function(m) {
+        var d = new Date(m.t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' });
+        if (d !== dia) { dia = d; corpo += '<div class="cv-dia"><span>' + (new Date(m.t).toDateString() === new Date().toDateString() ? 'Hoje' : d) + '</span></div>'; }
+        corpo += '<div class="cv-msg' + (m.eu ? ' eu' : '') + (m.pend ? ' pend' : '') + (m.falhou ? ' falhou' : '') + '"><div class="cv-bolha">' + (m.autor && m.eu ? '<span class="aut">' + esc(m.autor) + '</span>' : '') + cvMidiaHtml(m) +
+          (m.txt ? '<div class="tx">' + linkifyEsc(m.txt) + '</div>' : '') + '<span class="hr">' + achHora(m.t) + (m.eu ? (m.falhou ? ' · não enviou' : m.pend ? ' · enviando' : ' ✓') : '') + '</span></div></div>';
+      });
+      if (!aberto) corpo = '<div class="cv-vazio-l">Carregando…</div>';
+      var rec = cl.cvGravando;
+      var rap = cl.cvRapOpen ? '<div class="cv-rap">' + (v.rapidas.length ? v.rapidas.map(function(r, i) { return '<button type="button" data-cvrap="' + i + '"><b>' + esc(r.titulo) + '</b><span>' + esc(r.texto) + '</span></button>'; }).join('') : '<div class="cv-vazio-l">Nenhuma resposta rápida.</div>') + (isAdm() ? '<button type="button" class="nova" data-cvferr="rapidas">+ Criar em Ferramentas</button>' : '') + '</div>' : '';
+      return '<section class="cv-chat"><div class="cv-chat-h"><button type="button" class="cv-ic cv-volta" data-cvfecha="1" title="Voltar">' + svgIc(CV_IC.voltar, 16) + '</button>' +
+        (foto ? '<span class="cv-av"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="cv-av" style="background:' + COLORS[nome.length % COLORS.length] + ';">' + esc(initials(nome)) + '</span>') +
+        '<span class="cv-chat-nm"><b>' + esc(nome) + '</b><span>' + esc(cvTel(ch.num)) + '</span></span><button type="button" class="cv-ic cv-fichabtn" data-cvfichamob="1" title="Ficha">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', 16) + '</button></div>' +
+        '<div class="cv-msgs" id="cvMsgs">' + corpo + '</div>' +
+        '<form class="cv-comp' + (rec ? ' rec' : '') + '" id="cvComp">' + rap +
+        (rec ? '<button type="button" class="cv-ic" data-cvrec="cancelar" title="Cancelar">' + svgIc(AX_IC.lixo, 16) + '</button><span class="cv-rec"><i></i><span id="cvRecT">0:00</span> Gravando</span><button type="button" class="cv-env" data-cvrec="parar" title="Enviar áudio">' + svgIc(CV_IC.env, 16) + '</button>'
+          : '<button type="button" class="cv-ic" data-cvanexo="1" title="Foto, vídeo ou arquivo">' + svgIc(CV_IC.clipe, 17) + '</button><button type="button" class="cv-ic" data-cvrapbtn="1" title="Respostas rápidas">' + svgIc(CV_IC.raio, 16) + '</button>' +
+            '<textarea id="cvTxt" rows="1" placeholder="Mensagem" autocomplete="off">' + esc(cl.cvRasc || '') + '</textarea>' +
+            '<button type="button" class="cv-ic" data-cvrec="iniciar" title="Gravar áudio">' + svgIc(CV_IC.mic, 17) + '</button><button type="submit" class="cv-env" title="Enviar">' + svgIc(CV_IC.env, 16) + '</button>') +
+        '<input type="file" id="cvArq" hidden accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"></form></section>';
+    }
+    // Conversa aberta: busca a linha inteira quando muda (a lista avisa pelo horário da última mensagem).
+    var cvAbertos = {};
+    function cvChatCompleto(id, ultEm) {
+      var a = cvAbertos[id];
+      if (a && (a.ultEm >= ultEm || a.busy)) return a.dados;
+      cvAbertos[id] = a = a || { dados: null, ultEm: 0, busy: false };
+      a.busy = true;
+      waLinha(id).then(function(p) { a.dados = p || { msgs: [] }; a.ultEm = Math.max(ultEm, Number(p && p.ultimaEm) || 0); a.busy = false; cvRedesenhar(); }).catch(function() { a.busy = false; });
+      return a.dados;
+    }
+    function cvCarregarArq(arq) {
+      if (!arq || cvEst.arq[arq]) return;
+      cvEst.arq[arq] = { carregando: true };
+      waLinha(arq).then(function(p) {
+        if (!p || !p.b64) { cvEst.arq[arq] = { sumiu: true }; cvRedesenhar(); return; }
+        var bin = atob(p.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        cvEst.arq[arq] = { url: URL.createObjectURL(new Blob([u8], { type: p.mime || 'application/octet-stream' })), mime: p.mime };
+        cvRedesenhar();
+      }).catch(function() { delete cvEst.arq[arq]; });
+    }
+    // ---------- ficha lateral: preenche o Controle sem sair da conversa ----------
+    function cvFichaHtml(e, c, lead) {
+      var v = cvCfg(c), lid = esc(lead._id);
+      var chipsSt = v.status.map(function(s) { return '<button type="button" class="cv-st' + (lead.status === s.id ? ' on' : '') + '" style="--c:' + s.cor + ';" data-cvset="status" data-v="' + esc(s.id) + '">' + esc(s.nome) + '</button>'; }).join('');
+      var chipsLst = function(campo, lst) { return lst.map(function(p) { return '<button type="button" class="ax-chip' + (lead[campo] === p ? ' on' : '') + '" data-cvset="' + campo + '" data-v="' + esc(p) + '">' + esc(p) + '</button>'; }).join(''); };
+      var com = cvNum(lead.valor) * (Number(v.comissao) || 0) / 100;
+      var eq = cvEquipe(e);
+      return '<aside class="cv-ficha" data-lead="' + lid + '"><div class="cv-ficha-h"><b>Ficha</b><button type="button" class="cv-ic cv-fichafecha" data-cvfichamob="1">' + svgIc(AX_IC.lixo, 14) + '</button></div>' +
+        '<label class="cv-f"><span>Nome</span><input type="text" class="cv-inp" data-cvcampo="nome" value="' + esc(lead.nome || '') + '" placeholder="Nome do contato"></label>' +
+        '<div class="cv-f"><span>Status</span><div class="cv-sts">' + chipsSt + '</div></div>' +
+        '<div class="cv-f"><span>Procedimento</span><div class="ax-filtros">' + chipsLst('proc', v.procedimentos) + '<button type="button" class="ax-chip cv-add" data-cvaddop="procedimentos" title="Adicionar">' + svgIc(CV_IC.mais, 12) + '</button></div></div>' +
+        '<div class="cv-f"><span>Agendamento</span><div class="cv-dh"><input type="date" class="cv-inp" data-cvcampo="dataProc" value="' + esc(lead.dataProc || '') + '"><input type="time" class="cv-inp" data-cvcampo="hora" value="' + esc(lead.hora || '') + '" step="900"></div></div>' +
+        '<div class="cv-f"><span>Origem</span><div class="ax-filtros">' + chipsLst('origem', v.origens) + '</div></div>' +
+        '<div class="cv-f cv-valor"><span>Valor fechado</span><input type="text" inputmode="decimal" class="cv-inp" data-cvcampo="valor" value="' + (lead.valor ? cvBRL(lead.valor).slice(3) : '') + '" placeholder="0,00"><small>Comissão ' + (Number(v.comissao) || 0) + '%: <b id="cvCom">' + cvBRL(com) + '</b></small></div>' +
+        (cvVejoTudo() ? '<label class="cv-f"><span>Atendente</span><select class="cv-inp" data-cvcampo="atendente"><option value="">Sem dono</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (lead.atendente === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select></label>'
+          : '<div class="cv-f"><span>Atendente</span><b class="cv-fixo">' + esc(cvNomeAtend(e, lead.atendente) || '—') + '</b></div>') +
+        v.colunas.map(function(col) {
+          var val = (lead.extras || {})[col.id] || '';
+          return '<label class="cv-f"><span>' + esc(col.nome) + '</span>' + (col.opcoes && col.opcoes.length ? '<select class="cv-inp" data-cvextra="' + esc(col.id) + '"><option value=""></option>' + col.opcoes.map(function(o) { return '<option' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '<input type="text" class="cv-inp" data-cvextra="' + esc(col.id) + '" value="' + esc(val) + '">') + '</label>';
+        }).join('') +
+        '<label class="cv-f"><span>Observações</span><textarea class="cv-inp" rows="3" data-cvcampo="obs" placeholder="Anotações internas">' + esc(lead.obs || '') + '</textarea></label>' +
+        '<button type="button" class="ax-btn cv-irctl" data-cvtab="controle">Ver no Controle</button></aside>';
+    }
+    // ---------- aba Controle (a planilha) ----------
+    function cvControle(e, c) {
+      var v = cvCfg(c), st = cvLeadsSync(e, c), todos = cvLeads(e, c).filter(cvVisivel);
+      var stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s; });
+      var mes = cl.cvMes == null ? cvHojeIso().slice(0, 7) : cl.cvMes, q = (cl.cvBuscaCtl || '').trim().toLowerCase();
+      var base = todos.filter(function(l) { return (!mes || (l.data || '').slice(0, 7) === mes) && (!q || ((l.nome || '') + ' ' + (l.tel || '') + ' ' + (l.proc || '')).toLowerCase().indexOf(q) >= 0) && (!cl.cvAtFiltro || l.atendente === cl.cvAtFiltro); });
+      var lst = base.filter(function(l) { return !cl.cvStFiltro || l.status === cl.cvStFiltro; }).sort(function(a, b) { return (b.data || '').localeCompare(a.data || '') || (b.criadoEm || 0) - (a.criadoEm || 0); });
+      var conta = {}; base.forEach(function(l) { conta[l.status] = (conta[l.status] || 0) + 1; });
+      var meses = {}; todos.forEach(function(l) { if (l.data) meses[l.data.slice(0, 7)] = 1; }); meses[cvHojeIso().slice(0, 7)] = 1;
+      var nomeMes = function(m) { var s = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 15)).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+      var total = lst.reduce(function(s, l) { return s + cvNum(l.valor); }, 0), pct = (Number(v.comissao) || 0) / 100;
+      var porAt = {}; lst.forEach(function(l) { if (cvNum(l.valor)) { var k = l.atendente || ''; porAt[k] = (porAt[k] || 0) + cvNum(l.valor); } });
+      var eq = cvEquipe(e);
+      var kpis = '<div class="cv-kpis"><div><b>' + lst.length + '</b><span>Contatos</span></div><div><b>' + lst.filter(function(l) { return l.status === 'agend'; }).length + '</b><span>Agendados</span></div><div><b>' + cvBRL(total) + '</b><span>Valor fechado</span></div><div><b>' + cvBRL(total * pct) + '</b><span>Comissão ' + (Number(v.comissao) || 0) + '%</span></div>' +
+        Object.keys(porAt).map(function(k) { return '<div class="at"><b>' + cvBRL(porAt[k] * pct) + '</b><span>' + esc(cvNomeAtend(e, k) || 'Sem dono') + '</span></div>'; }).join('') + '</div>';
+      var filtros = '<div class="cv-ctl-bar"><span class="cv-search">' + svgIc(AX_IC.busca, 14) + '<input type="search" id="cvBuscaCtl" placeholder="Buscar nome, telefone ou procedimento" value="' + esc(cl.cvBuscaCtl || '') + '"></span>' +
+        '<select class="cv-inp cv-sel" data-cvmes="1"><option value="">Todos os meses</option>' + Object.keys(meses).sort().reverse().map(function(m) { return '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + nomeMes(m) + '</option>'; }).join('') + '</select>' +
+        (cvVejoTudo() ? '<select class="cv-inp cv-sel" data-cvatf="1"><option value="">Toda a equipe</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (cl.cvAtFiltro === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select>' : '') +
+        '<span class="cv-grow"></span><button type="button" class="ax-btn" data-cvexport="1">' + svgIc(CV_IC.baixar, 14) + 'Exportar</button><button type="button" class="ax-btn cta" data-cvnovolead="1">' + svgIc(CV_IC.mais, 14) + 'Novo contato</button></div>' +
+        '<div class="ax-filtros cv-stf"><button type="button" class="ax-chip' + (!cl.cvStFiltro ? ' on' : '') + '" data-cvstf="">Todos <b>' + base.length + '</b></button>' + v.status.map(function(s) { return '<button type="button" class="ax-chip' + (cl.cvStFiltro === s.id ? ' on' : '') + '" data-cvstf="' + s.id + '"><i style="background:' + s.cor + ';"></i>' + esc(s.nome) + ' <b>' + (conta[s.id] || 0) + '</b></button>'; }).join('') + '</div>';
+      var sel = function(campo, lead, ops, vazio) { return '<select class="cv-c" data-cvcampo="' + campo + '"><option value="">' + (vazio || '') + '</option>' + ops.map(function(o) { var val = o.id != null ? o.id : o, tx = o.nome != null ? o.nome : o; return '<option value="' + esc(val) + '"' + (lead[campo] === val ? ' selected' : '') + '>' + esc(tx) + '</option>'; }).join('') + '</select>'; };
+      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data proced.', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado', 'Comissão'].concat(v.colunas.map(function(x) { return x.nome; }));
+      var corpo = lst.map(function(l) {
+        var s = stMap[l.status];
+        return '<tr data-lead="' + esc(l._id) + '"><td><input type="date" class="cv-c" data-cvcampo="data" value="' + esc(l.data || '') + '"></td>' +
+          '<td class="nm"><input type="text" class="cv-c" data-cvcampo="nome" value="' + esc(l.nome || '') + '" placeholder="Nome">' + (l.num ? '<button type="button" class="cv-ic" data-cvabrir="' + esc(l.num) + '" title="Abrir conversa">' + svgIc('<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5z"/>', 13) + '</button>' : '') + '</td>' +
+          '<td><input type="tel" class="cv-c" data-cvcampo="tel" value="' + esc(l.tel || '') + '"></td>' +
+          '<td>' + sel('proc', l, v.procedimentos.indexOf(l.proc) < 0 && l.proc ? v.procedimentos.concat(l.proc) : v.procedimentos) + '</td>' +
+          '<td><input type="date" class="cv-c" data-cvcampo="dataProc" value="' + esc(l.dataProc || '') + '"></td>' +
+          '<td><input type="time" class="cv-c" data-cvcampo="hora" value="' + esc(l.hora || '') + '" step="900"></td>' +
+          '<td>' + sel('origem', l, v.origens.indexOf(l.origem) < 0 && l.origem ? v.origens.concat(l.origem) : v.origens) + '</td>' +
+          '<td><span class="cv-pill" style="--c:' + (s ? s.cor : '#8A94A6') + ';">' + sel('status', l, v.status) + '</span></td>' +
+          '<td>' + (cvVejoTudo() ? sel('atendente', l, eq, 'Sem dono') : esc(cvNomeAtend(e, l.atendente))) + '</td>' +
+          '<td><input type="text" inputmode="decimal" class="cv-c num" data-cvcampo="valor" value="' + (l.valor ? cvBRL(l.valor).slice(3) : '') + '" placeholder="0,00"></td>' +
+          '<td class="num com">' + cvBRL(cvNum(l.valor) * pct) + '</td>' +
+          v.colunas.map(function(col) { var val = (l.extras || {})[col.id] || ''; return '<td>' + (col.opcoes && col.opcoes.length ? '<select class="cv-c" data-cvextra="' + esc(col.id) + '"><option value=""></option>' + col.opcoes.map(function(o) { return '<option' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '<input type="text" class="cv-c" data-cvextra="' + esc(col.id) + '" value="' + esc(val) + '">') + '</td>'; }).join('') +
+          (isAdm() ? '<td><button type="button" class="cv-ic cv-del" data-cvdel="' + esc(l._id) + '" title="Excluir linha">' + svgIc(AX_IC.lixo, 13) + '</button></td>' : '') + '</tr>';
+      }).join('');
+      return '<div class="cv-ctl">' + kpis + filtros + '<div class="cv-tab-wrap cv-tabela"><table><thead><tr>' + cab.map(function(h) { return '<th>' + esc(h) + '</th>'; }).join('') + (isAdm() ? '<th></th>' : '') + '</tr></thead><tbody>' +
+        (corpo || '<tr><td colspan="' + (cab.length + 1) + '" class="cv-vazio-l">' + (st.pronto ? 'Nenhum contato aqui. As conversas do WhatsApp entram sozinhas.' : 'Carregando…') + '</td></tr>') + '</tbody></table></div></div>';
+    }
+    function cvExportar(e, c) {
+      var v = cvCfg(c), stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s.nome; });
+      var pct = (Number(v.comissao) || 0) / 100, lst = cvLeads(e, c).filter(cvVisivel).sort(function(a, b) { return (a.data || '').localeCompare(b.data || ''); });
+      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data do procedimento', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado', 'Comissão'].concat(v.colunas.map(function(x) { return x.nome; }), ['Observações']);
+      var cel = function(x) { x = String(x == null ? '' : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+      var linhas = lst.map(function(l) { return [cvDataBr(l.data), l.nome, l.tel, l.proc, cvDataBr(l.dataProc), l.hora, l.origem, stMap[l.status] || '', cvNomeAtend(e, l.atendente), cvNum(l.valor).toFixed(2).replace('.', ','), (cvNum(l.valor) * pct).toFixed(2).replace('.', ',')].concat(v.colunas.map(function(col) { return (l.extras || {})[col.id] || ''; }), [l.obs]).map(cel).join(';'); });
+      var blob = new Blob(['\ufeff' + [cab.join(';')].concat(linhas).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Controle - ' + c.nome + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function() { URL.revokeObjectURL(a.href); }, 5000);
+    }
+    // ---------- aba Agendamento ----------
+    function cvAgenda(e, c) {
+      var v = cvCfg(c), leads = cvLeads(e, c).filter(cvVisivel), stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s; });
+      var ym = cl.cvAgMes || cvHojeIso().slice(0, 7), ano = +ym.slice(0, 4), mesN = +ym.slice(5, 7) - 1;
+      var pri = new Date(Date.UTC(ano, mesN, 1)), dias = new Date(Date.UTC(ano, mesN + 1, 0)).getUTCDate(), ini = pri.getUTCDay();
+      var porDia = {};
+      leads.forEach(function(l) { if (l.dataProc && l.dataProc.slice(0, 7) === ym) (porDia[l.dataProc] = porDia[l.dataProc] || []).push({ hora: l.hora || '', nome: l.nome || cvTel(l.num) || 'Sem nome', proc: l.proc, cor: (stMap[l.status] || {}).cor || '#8A94A6', lead: l._id, num: l.num, g: !!l.gId }); });
+      var gEv = v.calId ? cvGoogleEventos(e, c, ym) : null;
+      (gEv || []).forEach(function(ev) { if (ev.apexx) return; var d = ev.dia; if (d && d.slice(0, 7) === ym) (porDia[d] = porDia[d] || []).push({ hora: ev.hora, nome: ev.titulo, google: true, cor: '#5A606B' }); });
+      Object.keys(porDia).forEach(function(d) { porDia[d].sort(function(a, b) { return (a.hora || '99').localeCompare(b.hora || '99'); }); });
+      var hoje = cvHojeIso(), selD = cl.cvAgDia && cl.cvAgDia.slice(0, 7) === ym ? cl.cvAgDia : (hoje.slice(0, 7) === ym ? hoje : ym + '-01');
+      var celulas = '';
+      for (var k = 0; k < ini; k++) celulas += '<div class="cv-dia-c fora"></div>';
+      for (var d = 1; d <= dias; d++) {
+        var iso = ym + '-' + ('0' + d).slice(-2), it = porDia[iso] || [];
+        celulas += '<button type="button" class="cv-dia-c' + (iso === hoje ? ' hoje' : '') + (iso === selD ? ' sel' : '') + '" data-cvagdia="' + iso + '"><span class="n">' + d + '</span>' +
+          it.slice(0, 3).map(function(x) { return '<span class="ev' + (x.google ? ' g' : '') + '" style="--c:' + x.cor + ';">' + (x.hora ? '<b>' + esc(x.hora) + '</b> ' : '') + esc(x.nome) + '</span>'; }).join('') + (it.length > 3 ? '<span class="mais">+' + (it.length - 3) + '</span>' : '') + '</button>';
+      }
+      var nomeMes = new Date(Date.UTC(ano, mesN, 15)).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      var doDia = porDia[selD] || [];
+      var gTxt = !v.calId ? '<button type="button" class="ax-btn" data-cvgoogle="conectar">' + svgIc('<path d="M21.8 10.2H12v3.9h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.6 0-.7 0-1.4-.2-2z"/><path d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6a6.2 6.2 0 0 1-9.3-3.3H2.7v2.7A10 10 0 0 0 12 22z"/>', 14) + 'Conectar Google Agenda</button>'
+        : '<button type="button" class="ax-status' + (cvGoogleOk() ? ' lig' : '') + '" data-cvgoogle="' + (cvGoogleOk() ? 'menu' : 'conectar') + '" style="border:0;cursor:pointer;"><span class="led"></span>' + esc(v.calNome || 'Google Agenda') + (cvGoogleOk() ? '' : ' · reconectar') + '</button>';
+      var pendG = v.calId ? leads.filter(function(l) { return l.dataProc && !l.gId; }).length : 0;
+      return '<div class="cv-ag"><div class="cv-ag-cal ax-grupo"><div class="cv-ag-h"><button type="button" class="cv-ic" data-cvagmes="-1">' + svgIc(CV_IC.voltar, 16) + '</button><b>' + nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1) + '</b><button type="button" class="cv-ic" data-cvagmes="1" style="transform:scaleX(-1);">' + svgIc(CV_IC.voltar, 16) + '</button><span class="cv-grow"></span>' + gTxt + '</div>' +
+        '<div class="cv-sem-h">' + ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(function(x) { return '<span>' + x + '</span>'; }).join('') + '</div><div class="cv-mes">' + celulas + '</div>' +
+        (pendG && cvGoogleOk() ? '<button type="button" class="ax-btn" data-cvgoogle="enviar">Enviar ' + pendG + ' agendamento(s) ao Google</button>' : '') + '</div>' +
+        '<aside class="cv-ag-dia ax-grupo"><div class="cv-ag-h"><b>' + cvDataBr(selD).slice(0, 5) + ' · ' + new Date(selD + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }) + '</b><span class="cv-grow"></span><button type="button" class="ax-btn cta" data-cvagnovo="' + selD + '">' + svgIc(CV_IC.mais, 14) + 'Agendar</button></div>' +
+        (doDia.length ? doDia.map(function(x) {
+          return '<button type="button" class="cv-ag-it' + (x.google ? ' g' : '') + '" style="--c:' + x.cor + ';"' + (x.num ? ' data-cvabrir="' + esc(x.num) + '"' : x.lead ? ' data-cvagabrir="' + esc(x.lead) + '"' : '') + '><time>' + esc(x.hora || 'Dia todo') + '</time><span><b>' + esc(x.nome) + '</b>' + (x.proc ? '<small>' + esc(x.proc) + '</small>' : x.google ? '<small>Google Agenda</small>' : '') + '</span>' + (x.g ? '<i title="No Google Agenda">G</i>' : '') + '</button>';
+        }).join('') : '<div class="cv-vazio-l">Nada marcado neste dia.</div>') +
+        (cl.cvAgForm === selD ? cvAgFormHtml(c, selD) : '') + '</aside></div>';
+    }
+    function cvAgFormHtml(c, dia) {
+      var v = cvCfg(c);
+      return '<form class="cv-agform" id="cvAgForm"><input type="text" class="cv-inp" id="cvAgNome" placeholder="Nome" required><input type="tel" class="cv-inp" id="cvAgTel" placeholder="Telefone (opcional)">' +
+        '<select class="cv-inp" id="cvAgProc"><option value="">Procedimento</option>' + v.procedimentos.map(function(p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' +
+        '<div class="cv-dh"><input type="date" class="cv-inp" id="cvAgData" value="' + dia + '" required><input type="time" class="cv-inp" id="cvAgHora" step="900" required></div>' +
+        '<div class="cv-dh"><button type="button" class="ax-btn" data-cvagnovo="">Cancelar</button><button type="submit" class="ax-btn cta">Salvar</button></div></form>';
+    }
+    // ---------- Google Agenda (OAuth no navegador; o cliente compartilha a agenda dele com a conta Google de quem atende) ----------
+    function cvGoogleOk() { return !!cvEst.gTok && Date.now() < cvEst.gTokAte; }
+    function cvGoogleToken(interativo) {
+      return new Promise(function(res, rej) {
+        if (cvGoogleOk()) return res(cvEst.gTok);
+        if (!GOOGLE_CLIENT_ID) return rej(new Error('A Apexx ainda não configurou o acesso ao Google.'));
+        var pronto = function() {
+          var cli = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/calendar', callback: function(r) {
+            if (r.error) return rej(new Error('O Google não autorizou.'));
+            cvEst.gTok = r.access_token; cvEst.gTokAte = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000; res(r.access_token);
+          } });
+          cli.requestAccessToken({ prompt: interativo ? 'consent' : '' });
+        };
+        if (window.google && google.accounts && google.accounts.oauth2) return pronto();
+        var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = pronto; s.onerror = function() { rej(new Error('Não consegui falar com o Google.')); }; document.head.appendChild(s);
+      });
+    }
+    function cvGoogleApi(metodo, caminho, corpo) {
+      return cvGoogleToken(false).then(function(tok) {
+        return fetch('https://www.googleapis.com/calendar/v3' + caminho, { method: metodo, headers: Object.assign({ Authorization: 'Bearer ' + tok }, corpo ? { 'Content-Type': 'application/json' } : {}), body: corpo ? JSON.stringify(corpo) : undefined })
+          .then(function(r) { if (r.status === 401) { cvEst.gTok = null; throw new Error('Reconecte o Google Agenda.'); } if (!r.ok && r.status !== 410 && r.status !== 404) throw new Error('Google respondeu ' + r.status); return r.status === 204 || metodo === 'DELETE' ? null : r.json(); });
+      });
+    }
+    function cvGoogleEventos(e, c, ym) {
+      var v = cvCfg(c), k = v.calId + '|' + ym, g = cvEst.gEventos[k];
+      if (!cvGoogleOk()) return g ? g.lista : null;
+      if (g && (g.busy || Date.now() - g.em < 120000)) return g.lista;
+      g = cvEst.gEventos[k] = g || { lista: null, em: 0 }; g.busy = true;
+      var ano = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1;
+      var de = new Date(Date.UTC(ano, m, 1, 3)).toISOString(), ate = new Date(Date.UTC(ano, m + 1, 1, 3)).toISOString();
+      cvGoogleApi('GET', '/calendars/' + encodeURIComponent(v.calId) + '/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=' + encodeURIComponent(de) + '&timeMax=' + encodeURIComponent(ate)).then(function(r) {
+        g.lista = (r.items || []).map(function(ev) {
+          var st = ev.start || {}, dt = st.dateTime ? new Date(new Date(st.dateTime).getTime() - 3 * 3600e3).toISOString() : '';
+          return { id: ev.id, titulo: ev.summary || '(sem título)', dia: st.date || dt.slice(0, 10), hora: dt ? dt.slice(11, 16) : '', apexx: !!(ev.extendedProperties && ev.extendedProperties.private && ev.extendedProperties.private.apexx) };
+        });
+        g.em = Date.now();
+      }).catch(function() { g.em = Date.now(); }).then(function() { g.busy = false; cvRedesenhar(); });
+      return g.lista;
+    }
+    function cvGoogleCorpo(c, l) {
+      var fim = l.hora ? new Date(new Date(l.dataProc + 'T' + l.hora + ':00-03:00').getTime() + 60 * 60000) : null;
+      var fimTxt = fim ? new Date(fim.getTime() - 3 * 3600e3).toISOString().slice(0, 19) : '';
+      return { summary: (l.proc ? l.proc + ' · ' : '') + (l.nome || 'Contato'), description: (l.tel ? 'Telefone: ' + l.tel + '\n' : '') + (l.obs || '') + '\nAgendado pela Apexx',
+        start: l.hora ? { dateTime: l.dataProc + 'T' + l.hora + ':00', timeZone: 'America/Sao_Paulo' } : { date: l.dataProc },
+        end: l.hora ? { dateTime: fimTxt, timeZone: 'America/Sao_Paulo' } : { date: new Date(Date.parse(l.dataProc + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10) },
+        extendedProperties: { private: { apexx: '1', lead: l.id } } };
+    }
+    // Marcou, mudou ou tirou a data: o Google acompanha sozinho (se a agenda estiver conectada nesta sessão).
+    function cvGoogleSincLead(e, c, l) {
+      var v = cvCfg(c); if (!v.calId || !cvGoogleOk()) return Promise.resolve();
+      var cal = '/calendars/' + encodeURIComponent(v.calId) + '/events', chave = (l.dataProc || '') + '|' + (l.hora || '') + '|' + (l.nome || '') + '|' + (l.proc || '');
+      if (l.gChave === chave && (l.gId || !l.dataProc)) return Promise.resolve();
+      var p;
+      if (!l.dataProc) p = l.gId ? cvGoogleApi('DELETE', cal + '/' + encodeURIComponent(l.gId)).then(function() { l.gId = ''; }) : Promise.resolve();
+      else if (l.gId) p = cvGoogleApi('PATCH', cal + '/' + encodeURIComponent(l.gId), cvGoogleCorpo(c, l));
+      else p = cvGoogleApi('POST', cal, cvGoogleCorpo(c, l)).then(function(r) { l.gId = r.id; });
+      return p.then(function() { l.gChave = chave; cvEst.gEventos = {}; waGravar(l._id, cvLimpo(l)).catch(function() {}); }).catch(function(err) { showToast('Google Agenda', err.message); });
+    }
+    function cvGoogleConectar(e, c) {
+      cvGoogleToken(true).then(function() { return cvGoogleApi('GET', '/users/me/calendarList?minAccessRole=writer'); }).then(function(r) {
+        var lst = (r.items || []).map(function(x) { return { id: x.id, nome: x.summaryOverride || x.summary, pri: !!x.primary }; });
+        cl.cvCalLista = lst; cl.cvModal = 'calendario'; renderClient();
+      }).catch(function(err) { showToast('Google Agenda', err.message); });
+    }
+    // ---------- Ferramentas ----------
+    function cvFerramentas(e, c) {
+      var v = cvCfg(c), sec = cl.cvFerr === true ? 'conexao' : cl.cvFerr;
+      var abas = [['conexao', 'WhatsApp'], ['equipe', 'Distribuição'], ['rapidas', 'Respostas rápidas'], ['fora', 'Fora do horário'], ['planilha', 'Planilha']];
+      var nav = '<nav class="cv-ferr-nav"><button type="button" class="ax-btn" data-cvferr="0">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button>' + abas.map(function(a) { return '<button type="button" class="ax-chip' + (sec === a[0] ? ' on' : '') + '" data-cvferr="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</nav>';
+      var corpo = '', eq = cvEquipe(e);
+      if (sec === 'conexao') {
+        var wa = v.sid ? cvStatusWa(v.sid, cvRedesenhar) : null;
+        corpo = v.sid ? '<div class="ax-grupo ax-painel"><b class="ax-tit ax-h">WhatsApp de atendimento</b><div class="cv-linha"><span class="ax-status' + (wa && wa.status === 'connected' ? ' lig' : '') + '"><span class="led"></span>' + esc(wa ? (wa.status === 'connected' ? (wa.numero ? cvTel(wa.numero) : 'Conectado') : wa.status === 'connecting' ? 'Reconectando…' : 'Desconectado') : 'Verificando…') + '</span>' +
+          '<span class="cv-nota">' + (/^ach_/.test(v.sid) ? 'Mesmo número dos Achadinhos' : 'Número próprio de atendimento') + '</span><span class="cv-grow"></span>' +
+          (wa && wa.status !== 'connected' && !/^ach_/.test(v.sid) ? '<button type="button" class="ax-btn" data-cvreconectar="1">Ler QR de novo</button>' : '') + '<button type="button" class="ax-btn" data-cvdesvincular="1">Trocar número</button></div><div class="cv-nota">Mensagens podem levar até 1 minuto. Conversas ficam 7 dias aqui; o Controle fica guardado para sempre.</div></div>'
+          : cvConectarHtml(e, c);
+      } else if (sec === 'equipe') {
+        corpo = '<div class="ax-grupo ax-painel"><label class="cv-linha"><span class="ax-sw"><input type="checkbox" data-cvopt="rodizio"' + (v.rodizio ? ' checked' : '') + '><span></span></span><b>Rodízio automático</b><span class="cv-nota">Conversa nova vai para quem recebeu menos hoje.</span></label>' +
+          '<div class="cv-f"><span>Quem entra no rodízio</span><div class="ax-filtros">' + eq.map(function(p) { return '<button type="button" class="ax-chip' + (v.equipe.indexOf(p.id) >= 0 ? ' on' : '') + '" data-cveq="' + esc(p.id) + '">' + esc(p.nome) + '</button>'; }).join('') + '</div></div>' +
+          '<div class="cv-nota">Sem rodízio, a conversa nova fica em "Sem dono" até alguém atribuir na ficha. Cada colaborador vê só as conversas dele.</div></div>';
+      } else if (sec === 'rapidas') {
+        corpo = '<div class="ax-grupo ax-painel"><b class="ax-tit ax-h">Respostas rápidas</b>' + v.rapidas.map(function(r, i) { return '<div class="cv-rapl"><b>' + esc(r.titulo) + '</b><span>' + esc(r.texto) + '</span><button type="button" class="cv-ic" data-cvrapdel="' + i + '">' + svgIc(AX_IC.lixo, 13) + '</button></div>'; }).join('') +
+          '<form class="cv-rapnova" id="cvRapForm"><input type="text" class="cv-inp" id="cvRapT" placeholder="Título (ex.: Valores)" required><textarea class="cv-inp" id="cvRapX" rows="2" placeholder="Texto da resposta" required></textarea><button type="submit" class="ax-btn cta">Adicionar</button></form></div>';
+      } else if (sec === 'fora') {
+        var horas = []; for (var h = 0; h <= 24; h++) horas.push(h);
+        corpo = '<div class="ax-grupo ax-painel"><label class="cv-linha"><span class="ax-sw"><input type="checkbox" data-cvfora="on"' + (v.fora.on ? ' checked' : '') + '><span></span></span><b>Resposta automática fora do horário</b></label>' +
+          '<div class="cv-linha"><label class="ax-campo">Atende das<select class="cv-inp" data-cvfora="ini">' + horas.slice(0, 24).map(function(x) { return '<option value="' + x + '"' + (v.fora.ini === x ? ' selected' : '') + '>' + x + 'h</option>'; }).join('') + '</select></label>' +
+          '<label class="ax-campo">às<select class="cv-inp" data-cvfora="fim">' + horas.slice(1).map(function(x) { return '<option value="' + x + '"' + (v.fora.fim === x ? ' selected' : '') + '>' + x + 'h</option>'; }).join('') + '</select></label>' +
+          '<label class="cv-linha"><span class="ax-sw"><input type="checkbox" data-cvfora="uteis"' + (v.fora.uteis ? ' checked' : '') + '><span></span></span>Só dias úteis</label></div>' +
+          '<label class="cv-f"><span>Mensagem</span><textarea class="cv-inp" rows="3" data-cvfora="texto">' + esc(v.fora.texto) + '</textarea></label><div class="cv-nota">Responde uma vez por contato a cada 12 horas.</div></div>';
+      } else {
+        corpo = '<div class="ax-grupo ax-painel"><label class="cv-linha"><b>Comissão</b><input type="number" min="0" max="100" step="0.5" class="cv-inp cv-pct" data-cvopt="comissao" value="' + (Number(v.comissao) || 0) + '">%<span class="cv-nota">sobre o valor fechado</span></label>' +
+          '<div class="cv-f"><span>Status</span><div class="cv-stedit">' + v.status.map(function(s, i) { return '<span class="cv-stl"><input type="color" value="' + s.cor + '" data-cvstcor="' + i + '"><input type="text" class="cv-inp" value="' + esc(s.nome) + '" data-cvstnome="' + i + '">' + (v.status.length > 2 ? '<button type="button" class="cv-ic" data-cvstdel="' + i + '">' + svgIc(AX_IC.lixo, 12) + '</button>' : '') + '</span>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvstnovo="1">' + svgIc(CV_IC.mais, 12) + 'Status</button></div></div>' +
+          ['procedimentos', 'origens'].map(function(k) { return '<div class="cv-f"><span>' + (k === 'procedimentos' ? 'Procedimentos' : 'Origens do lead') + '</span><div class="ax-filtros">' + v[k].map(function(p, i) { return '<span class="ax-chip on cv-tagx">' + esc(p) + '<button type="button" data-cvopdel="' + k + '" data-i="' + i + '">×</button></span>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvaddop="' + k + '">' + svgIc(CV_IC.mais, 12) + '</button></div></div>'; }).join('') +
+          '<div class="cv-f"><span>Colunas extras</span>' + v.colunas.map(function(col, i) { return '<div class="cv-coll"><input type="text" class="cv-inp" value="' + esc(col.nome) + '" data-cvcolnome="' + i + '" placeholder="Nome"><input type="text" class="cv-inp" value="' + esc((col.opcoes || []).join(', ')) + '" data-cvcolops="' + i + '" placeholder="Opções separadas por vírgula (vazio = texto livre)"><button type="button" class="cv-ic" data-cvcoldel="' + i + '">' + svgIc(AX_IC.lixo, 12) + '</button></div>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvcolnova="1">' + svgIc(CV_IC.mais, 12) + 'Coluna</button></div></div>';
+      }
+      return '<div class="cv-ferr">' + nav + corpo + '</div>';
+    }
+    function cvModalHtml() {
+      if (cl.cvModal === 'calendario') {
+        return '<div class="cv-modal-bg" data-cvmodal="0"><div class="cv-modal" role="dialog" aria-label="Escolher agenda"><b class="ax-tit ax-h">Qual agenda usar?</b><div class="cv-nota">Peça ao cliente para compartilhar a agenda dele com o seu e-mail Google (permissão "Fazer alterações nos eventos").</div>' +
+          ((cl.cvCalLista || []).map(function(x) { return '<button type="button" class="cv-calop" data-cvcal="' + esc(x.id) + '" data-nome="' + esc(x.nome) + '">' + esc(x.nome) + (x.pri ? ' <em>sua</em>' : '') + '</button>'; }).join('') || '<div class="cv-vazio-l">Nenhuma agenda com permissão de edição.</div>') +
+          '<button type="button" class="ax-btn" data-cvmodal="0">Fechar</button></div></div>';
+      }
+      if (cl.cvModal === 'gmenu') {
+        return '<div class="cv-modal-bg" data-cvmodal="0"><div class="cv-modal"><b class="ax-tit ax-h">Google Agenda</b><button type="button" class="cv-calop" data-cvgoogle="trocar">Trocar de agenda</button><button type="button" class="cv-calop" data-cvgoogle="tirar">Desconectar</button><button type="button" class="ax-btn" data-cvmodal="0">Fechar</button></div></div>';
+      }
+      return '';
+    }
+    // ---------- envio ----------
+    function cvRoboAcordar() { if (Date.now() - cvEst.vivoEm > 3 * 60 * 1000) waAcordar().catch(function() {}); }
+    function cvEnviar(e, c, num, jid, texto, arquivo) {
+      var v = cvCfg(c), id = cvPre('cv_c', e, c) + num, tmp = 't' + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
+      var p = { tmp: tmp, eu: true, pend: true, t: Date.now(), txt: texto || '', tipo: arquivo ? arquivo.tipo : 'texto', autor: (cl.user && cl.user.nome) || '', nome: arquivo && arquivo.nome, dur: arquivo && arquivo.dur };
+      if (arquivo && arquivo.url) { p.arq = 'tmp:' + tmp; cvEst.arq[p.arq] = { url: arquivo.url }; }
+      (cvEst.pend[id] = cvEst.pend[id] || []).push(p);
+      cvRedesenhar();
+      var jobId = 'wa_j:' + Date.now() + Math.floor(Math.random() * 1e6);
+      var corpo = { jid: jid || (num + '@s.whatsapp.net'), texto: texto || '', tmp: tmp, autor: p.autor, empresaId: e.id, clienteId: c.id };
+      if (arquivo) corpo.arquivo = { b64: arquivo.b64, mime: arquivo.mime, tipo: arquivo.tipo, nome: arquivo.nome, dur: arquivo.dur };
+      return waGravar(jobId, { tipo: 'cvsend', empresaId: v.sid, body: corpo, status: 'pendente', criadoEm: Date.now() }).then(function() {
+        cvRoboAcordar();
+        var ate = Date.now() + 3 * 60 * 1000;
+        (function ver() {
+          setTimeout(function() {
+            waLinha(jobId).then(function(j) {
+              if (j && j.status === 'feito') {
+                if (!j.resultado.ok) { p.falhou = true; p.pend = false; showToast('Não enviou', j.resultado.error || ''); }
+                if (cvAbertos[id]) cvAbertos[id].ultEm = 0;
+                cvEst.sync[cvPre('cv_c', e, c)].em = 0; cvRedesenhar(); return;
+              }
+              if (Date.now() > ate) { p.falhou = true; p.pend = false; waCancelar(jobId); cvRedesenhar(); return; }
+              ver();
+            }).catch(ver);
+          }, 2500);
+        })();
+      }).catch(function(err) { p.falhou = true; p.pend = false; cvRedesenhar(); showToast('Não enviou', err.message); });
+    }
+    function cvLerArquivo(file) {
+      return new Promise(function(res, rej) {
+        var mime = file.type || 'application/octet-stream', tipo = /^image\//.test(mime) ? 'imagem' : /^video\//.test(mime) ? 'video' : /^audio\//.test(mime) ? 'audio' : 'doc';
+        if (file.size > 15 * 1024 * 1024) return rej(new Error('Arquivo acima de 15 MB.'));
+        var fim = function(dataUrl, m) { res({ b64: dataUrl.split(',')[1], mime: m || mime, tipo: tipo, nome: file.name, url: dataUrl }); };
+        var fr = new FileReader();
+        fr.onload = function() {
+          if (tipo !== 'imagem' || mime === 'image/gif') return fim(fr.result);
+          var img = new Image(); img.onload = function() {
+            var k = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); fim(cv.toDataURL('image/jpeg', 0.82), 'image/jpeg');
+          }; img.onerror = function() { fim(fr.result); }; img.src = fr.result;
+        };
+        fr.onerror = function() { rej(new Error('Não consegui ler o arquivo.')); };
+        fr.readAsDataURL(file);
+      });
+    }
+    var cvRec = null;
+    function cvGravar(acao, e, c) {
+      if (acao === 'iniciar') {
+        if (!navigator.mediaDevices || !window.MediaRecorder) { showToast('Seu navegador não grava áudio', ''); return; }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+          var mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' : '';
+          var mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : {}), partes = [];
+          cvRec = { mr: mr, stream: stream, ini: Date.now(), cancelar: false };
+          mr.ondataavailable = function(ev) { if (ev.data.size) partes.push(ev.data); };
+          mr.onstop = function() {
+            stream.getTracks().forEach(function(t) { t.stop(); });
+            var r = cvRec; cvRec = null; clearInterval(r.timer); cl.cvGravando = false; renderClient();
+            if (r.cancelar || !partes.length) return;
+            var blob = new Blob(partes, { type: mr.mimeType || 'audio/webm' }), dur = (Date.now() - r.ini) / 1000;
+            var fr = new FileReader(); fr.onload = function() {
+              var ch = cvChatAtual(e, c); if (!ch) return;
+              cvEnviar(e, c, ch.num, ch.jid, '', { b64: fr.result.split(',')[1], mime: blob.type, tipo: 'audio', nome: 'audio', dur: dur, url: URL.createObjectURL(blob) });
+            }; fr.readAsDataURL(blob);
+          };
+          mr.start(); cl.cvGravando = true; renderClient();
+          cvRec.timer = setInterval(function() { var t = document.getElementById('cvRecT'); if (t) t.textContent = cvDur((Date.now() - cvRec.ini) / 1000); if (Date.now() - cvRec.ini > 5 * 60 * 1000) cvRec.mr.stop(); }, 250);
+        }).catch(function() { showToast('Microfone bloqueado', 'Libere o microfone para gravar.'); });
+        return;
+      }
+      if (!cvRec) { cl.cvGravando = false; renderClient(); return; }
+      cvRec.cancelar = acao === 'cancelar'; cvRec.mr.stop();
+    }
+    function cvChatAtual(e, c) { var st = cvEst.sync[cvPre('cv_c', e, c)]; return st && st.rows[cvPre('cv_c', e, c) + cl.cvSel] || null; }
+    function cvLeadPorId(e, c, id) { var st = cvLeadsSync(e, c), r = st.rows[id]; return r && r.payload ? Object.assign({ _id: id }, r.payload) : null; }
+    function cvMarcarLido(e, c, num) { var id = cvPre('cv_r', e, c) + num, agora = Date.now(); var st = cvLidos(e, c); st.rows[id] = { id: id, em: String(agora), at: st.rows[id] ? st.rows[id].at : '' }; waGravar(id, { em: agora, por: cvEu() }).catch(function() {}); }
+    // ---------- eventos ----------
+    function cvSetCampo(e, c, lead, campo, valor) {
+      var v = cvCfg(c);
+      if (campo === 'valor') valor = cvNum(valor);
+      lead[campo] = valor;
+      if (campo === 'dataProc' && valor && (lead.status === 'novo' || lead.status === 'atend' || !lead.status) && v.status.some(function(s) { return s.id === 'agend'; })) lead.status = 'agend';
+      if (campo === 'nome' && lead.num) { var ch = cvChatAtual(e, c); if (ch && ch.num === lead.num) ch.nome = valor; }
+      cvSalvarLead(e, c, lead, campo !== 'nome' && campo !== 'obs' && campo !== 'valor' && campo !== 'tel');
+    }
+    document.addEventListener('click', function(ev) {
+      if (!cl.emp || cl.view !== 'comercial' || !clShell.classList.contains('active')) return;
+      var t = ev.target, x, e = cl.emp, c = cvCliente(e); if (!c) return;
+      var v = cvCfg(c);
+      if ((x = t.closest('[data-cvcli]'))) {
+        axAbrirClientes(x, { lista: cvClientes(e), todos: false, onPick: function(id) { if (id !== cl.cvCli) { cl.cvCli = id; cl.cvSel = null; cl.cvNova = false; cl.cvWaLive = null; cl.cvConModo = ''; } renderClient(); } });
+        return;
+      }
+      if ((x = t.closest('[data-cvtab]'))) { cl.cvTab = x.getAttribute('data-cvtab'); cl.cvFerr = false; renderClient(); return; }
+      if ((x = t.closest('[data-cvferr]'))) { var f = x.getAttribute('data-cvferr'); cl.cvFerr = f === '0' ? false : f === '1' ? 'conexao' : f; if (f === 'conexao' && !isAdm()) cl.cvFerr = false; renderClient(); return; }
+      if ((x = t.closest('[data-cvfiltro]'))) { cl.cvFiltro = x.getAttribute('data-cvfiltro'); renderClient(); return; }
+      if ((x = t.closest('[data-cvsel]'))) { cl.cvSel = x.getAttribute('data-cvsel'); cl.cvNova = false; cl.cvRasc = ''; cl.cvRapOpen = false; cl.cvFichaMob = false; cvMarcarLido(e, c, cl.cvSel); cvRedesenhar(); var m = document.getElementById('cvMsgs'); if (m) m.scrollTop = m.scrollHeight; return; }
+      if ((x = t.closest('[data-cvabrir]'))) { cl.cvTab = 'conversas'; cl.cvFerr = false; cl.cvSel = x.getAttribute('data-cvabrir'); cvMarcarLido(e, c, cl.cvSel); renderClient(); return; }
+      if (t.closest('[data-cvfecha]')) { cl.cvSel = null; cl.cvNova = false; renderClient(); return; }
+      if (t.closest('[data-cvnova]')) { cl.cvNova = true; cl.cvSel = null; renderClient(); var n = document.getElementById('cvNovaNum'); if (n) n.focus(); return; }
+      if (t.closest('[data-cvfichamob]')) { cl.cvFichaMob = !cl.cvFichaMob; var inb = document.querySelector('.cv-inbox'); if (inb) inb.classList.toggle('ficha', cl.cvFichaMob); return; }
+      if ((x = t.closest('[data-cvconmodo]'))) {
+        var modo = x.getAttribute('data-cvconmodo');
+        if (modo === 'ach') { v.sid = 'ach_' + c.id; persist(); cvGravarCfgRobo(e, c).then(function() { cvRoboAcordar(); }); cl.cvFerr = false; renderClient(); showToast('Pronto', 'O número dos Achadinhos agora também atende.'); return; }
+        cl.cvConModo = modo; renderClient(); return;
+      }
+      if ((x = t.closest('[data-cvwamodo]'))) { waLiveState(cl, 'cvWaLive').modo = x.getAttribute('data-cvwamodo'); renderClient(); return; }
+      if (t.closest('[data-cvwagerar]')) {
+        var lv = waLiveState(cl, 'cvWaLive'), tel = null;
+        if (lv.modo === 'tel') { var ti = document.getElementById('cvWaTelefone'); cl.waTelDraft = ti ? ti.value.trim() : ''; if (!cl.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; } tel = cl.waTelDraft; }
+        var sidNovo = 'cv_' + c.id;
+        waGravar('cv_cfg:' + sidNovo, { empresaId: e.id, clienteId: c.id, atender: true, fora: v.fora }).then(function() {
+          waIniciarSessao(sidNovo, cl, tel, renderClient, function(numero) {
+            v.sid = sidNovo; v.numero = numero || ''; cl.cvWaLive = null; cl.cvConModo = ''; cl.cvFerr = false; cvEst.wa[sidNovo] = { st: { status: 'connected', numero: numero }, em: Date.now() };
+            persist(); renderClient(); showToast('WhatsApp conectado', numero ? cvTel(numero) + ' já está atendendo.' : 'Conectado.');
+          }, 'cvWaLive');
+        });
+        return;
+      }
+      if (t.closest('[data-cvreconectar]')) { var sidR = v.sid; v.sid = ''; cl.cvConModo = 'qr'; persist(); renderClient(); waGravar('cv_cfg:' + sidR, { atender: false }).catch(function() {}); return; }
+      if (t.closest('[data-cvdesvincular]')) {
+        if (!confirm('Trocar o número de atendimento de ' + c.nome + '? As conversas dos últimos 7 dias continuam salvas no banco, mas param de chegar até você conectar outro.')) return;
+        var sidV = v.sid; v.sid = ''; persist(); waGravar('cv_cfg:' + sidV, { atender: false }).catch(function() {});
+        if (/^cv_/.test(sidV)) waDesconectar(sidV, cl, function() {}, 'cvWaLiveX');
+        cl.cvConModo = ''; renderClient(); return;
+      }
+      if ((x = t.closest('[data-cvset]'))) {
+        var fic = x.closest('[data-lead]'), lead = fic && cvLeadPorId(e, c, fic.getAttribute('data-lead')); if (!lead) return;
+        var campo = x.getAttribute('data-cvset'), val = x.getAttribute('data-v');
+        cvSetCampo(e, c, lead, campo, lead[campo] === val && campo !== 'status' ? '' : val); renderClient(); return;
+      }
+      if ((x = t.closest('[data-cvaddop]'))) {
+        var k = x.getAttribute('data-cvaddop'), nome = (prompt(k === 'procedimentos' ? 'Novo procedimento' : 'Nova origem') || '').trim();
+        if (!nome) return; if (v[k].indexOf(nome) < 0) v[k].push(nome); persist();
+        var fic2 = x.closest('[data-lead]'), ld2 = fic2 && cvLeadPorId(e, c, fic2.getAttribute('data-lead'));
+        if (ld2 && k === 'procedimentos') cvSetCampo(e, c, ld2, 'proc', nome);
+        renderClient(); return;
+      }
+      if ((x = t.closest('[data-cvopdel]'))) { v[x.getAttribute('data-cvopdel')].splice(+x.getAttribute('data-i'), 1); persist(); renderClient(); return; }
+      if ((x = t.closest('[data-cvload]'))) { cvCarregarArq(x.getAttribute('data-cvload')); return; }
+      if ((x = t.closest('[data-cvver]'))) { var a1 = cvEst.arq[x.getAttribute('data-cvarq')]; if (a1 && a1.url) window.open(a1.url, '_blank'); return; }
+      if ((x = t.closest('[data-cvbaixar]'))) {
+        var arqId = x.getAttribute('data-cvbaixar'), nomeArq = x.getAttribute('data-nome');
+        var baixar = function() { var a2 = cvEst.arq[arqId]; if (!a2 || !a2.url) return; var l = document.createElement('a'); l.href = a2.url; l.download = nomeArq; document.body.appendChild(l); l.click(); l.remove(); };
+        if (cvEst.arq[arqId] && cvEst.arq[arqId].url) baixar(); else { cvCarregarArq(arqId); var tent = 0, iv = setInterval(function() { if ((cvEst.arq[arqId] && cvEst.arq[arqId].url) || ++tent > 40) { clearInterval(iv); baixar(); } }, 250); }
+        return;
+      }
+      if (t.closest('[data-cvanexo]')) { var inpA = document.getElementById('cvArq'); if (inpA) inpA.click(); return; }
+      if (t.closest('[data-cvrapbtn]')) { cl.cvRapOpen = !cl.cvRapOpen; var ta0 = document.getElementById('cvTxt'); if (ta0) cl.cvRasc = ta0.value; renderClient(); return; }
+      if ((x = t.closest('[data-cvrap]'))) { var r = v.rapidas[+x.getAttribute('data-cvrap')]; cl.cvRapOpen = false; cl.cvRasc = r ? r.texto : ''; renderClient(); var ta = document.getElementById('cvTxt'); if (ta) { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; } return; }
+      if ((x = t.closest('[data-cvrec]'))) { cvGravar(x.getAttribute('data-cvrec'), e, c); return; }
+      if ((x = t.closest('[data-cvstf]'))) { cl.cvStFiltro = x.getAttribute('data-cvstf'); renderClient(); return; }
+      if (t.closest('[data-cvexport]')) { cvExportar(e, c); return; }
+      if (t.closest('[data-cvnovolead]')) { cvNovoLead(e, c, { data: cvHojeIso(), origem: '' }); cl.cvStFiltro = ''; renderClient(); var pri = document.querySelector('.cv-tabela tbody tr input[data-cvcampo="nome"]'); if (pri) pri.focus(); return; }
+      if ((x = t.closest('[data-cvdel]'))) {
+        var ldD = cvLeadPorId(e, c, x.getAttribute('data-cvdel')); if (!ldD) return;
+        if (!confirm('Excluir ' + (ldD.nome || 'este contato') + ' do Controle?')) return;
+        ldD.apagado = true; if (ldD.gId) { var dp = ldD.dataProc; ldD.dataProc = ''; cvGoogleSincLead(e, c, ldD); ldD.dataProc = dp; }
+        cvSalvarLead(e, c, ldD, true); renderClient(); return;
+      }
+      if ((x = t.closest('[data-cvagmes]'))) {
+        var ym = cl.cvAgMes || cvHojeIso().slice(0, 7), dt = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + (+x.getAttribute('data-cvagmes')), 1));
+        cl.cvAgMes = dt.toISOString().slice(0, 7); cl.cvAgDia = ''; renderClient(); return;
+      }
+      if ((x = t.closest('[data-cvagdia]'))) { cl.cvAgDia = x.getAttribute('data-cvagdia'); cl.cvAgForm = ''; renderClient(); return; }
+      if ((x = t.closest('[data-cvagnovo]'))) { cl.cvAgForm = x.getAttribute('data-cvagnovo'); renderClient(); var an = document.getElementById('cvAgNome'); if (an) an.focus(); return; }
+      if ((x = t.closest('[data-cvagabrir]'))) { cl.cvTab = 'controle'; cl.cvStFiltro = ''; cl.cvMes = ''; renderClient(); return; }
+      if ((x = t.closest('[data-cvgoogle]'))) {
+        var g = x.getAttribute('data-cvgoogle');
+        if (g === 'conectar') { cvGoogleConectar(e, c); return; }
+        if (g === 'menu') { cl.cvModal = 'gmenu'; renderClient(); return; }
+        if (g === 'trocar') { cl.cvModal = ''; cvGoogleConectar(e, c); return; }
+        if (g === 'tirar') { v.calId = ''; v.calNome = ''; cl.cvModal = ''; persist(); renderClient(); return; }
+        if (g === 'enviar') { var pend = cvLeads(e, c).filter(function(l) { return l.dataProc && !l.gId; }); pend.reduce(function(p, l) { return p.then(function() { return cvGoogleSincLead(e, c, l); }); }, Promise.resolve()).then(function() { showToast('Google Agenda', pend.length + ' agendamento(s) enviados.'); renderClient(); }); return; }
+      }
+      if ((x = t.closest('[data-cvcal]'))) { v.calId = x.getAttribute('data-cvcal'); v.calNome = x.getAttribute('data-nome'); cl.cvModal = ''; cvEst.gEventos = {}; persist(); renderClient(); showToast('Google Agenda conectado', v.calNome); return; }
+      if ((x = t.closest('[data-cvmodal]')) && (x === t || x.tagName === 'BUTTON')) { cl.cvModal = ''; renderClient(); return; }
+      if ((x = t.closest('[data-cveq]'))) { var idq = x.getAttribute('data-cveq'), ix = v.equipe.indexOf(idq); if (ix >= 0) v.equipe.splice(ix, 1); else v.equipe.push(idq); persist(); renderClient(); return; }
+      if ((x = t.closest('[data-cvrapdel]'))) { v.rapidas.splice(+x.getAttribute('data-cvrapdel'), 1); persist(); renderClient(); return; }
+      if (t.closest('[data-cvstnovo]')) { v.status.push({ id: 's' + Date.now().toString(36), nome: 'Novo status', cor: '#8A94A6' }); persist(); renderClient(); return; }
+      if ((x = t.closest('[data-cvstdel]'))) { v.status.splice(+x.getAttribute('data-cvstdel'), 1); persist(); renderClient(); return; }
+      if (t.closest('[data-cvcolnova]')) { v.colunas.push({ id: 'x' + Date.now().toString(36), nome: 'Nova coluna', opcoes: [] }); persist(); renderClient(); return; }
+      if ((x = t.closest('[data-cvcoldel]'))) { v.colunas.splice(+x.getAttribute('data-cvcoldel'), 1); persist(); renderClient(); return; }
+    });
+    function cvCampoMudou(ev, final) {
+      if (!cl.emp || cl.view !== 'comercial') return;
+      var t = ev.target, e = cl.emp, c = cvCliente(e); if (!c) return;
+      var v = cvCfg(c), row = t.closest('[data-lead]');
+      if (t.id === 'cvBusca') { cl.cvBusca = t.value; if (final) return; clearTimeout(cvEst.tBusca); cvEst.tBusca = setTimeout(cvRedesenharForcado, 200); return; }
+      if (t.id === 'cvBuscaCtl') { cl.cvBuscaCtl = t.value; clearTimeout(cvEst.tBusca); cvEst.tBusca = setTimeout(cvRedesenharForcado, 250); return; }
+      if (t.id === 'cvTxt') { cl.cvRasc = t.value; t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight) + 'px'; return; }
+      if (row && (t.hasAttribute('data-cvcampo') || t.hasAttribute('data-cvextra'))) {
+        var lead = cvLeadPorId(e, c, row.getAttribute('data-lead')); if (!lead) return;
+        var ehTexto = t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|tel|search)$/.test(t.type));
+        if (ehTexto && !final) { // digitação: guarda sem redesenhar
+          if (t.hasAttribute('data-cvextra')) { lead.extras = lead.extras || {}; lead.extras[t.getAttribute('data-cvextra')] = t.value; cvSalvarLead(e, c, lead); }
+          else { lead[t.getAttribute('data-cvcampo')] = t.getAttribute('data-cvcampo') === 'valor' ? cvNum(t.value) : t.value; cvSalvarLead(e, c, lead); }
+          if (t.getAttribute('data-cvcampo') === 'valor') { var cm = document.getElementById('cvCom'); var com = cvNum(t.value) * (Number(v.comissao) || 0) / 100; if (cm) cm.textContent = cvBRL(com); var td = t.closest('tr'); if (td) { var cc = td.querySelector('.com'); if (cc) cc.textContent = cvBRL(com); } }
+          return;
+        }
+        if (ehTexto) { if (t.getAttribute('data-cvcampo') === 'valor' && cl.cvTab === 'controle') setTimeout(cvRedesenharForcado, 0); return; }
+        if (t.hasAttribute('data-cvextra')) { lead.extras = lead.extras || {}; lead.extras[t.getAttribute('data-cvextra')] = t.value; cvSalvarLead(e, c, lead, true); }
+        else cvSetCampo(e, c, lead, t.getAttribute('data-cvcampo'), t.value);
+        renderClient(); return;
+      }
+      if (!final) return;
+      if (t.hasAttribute('data-cvmes')) { cl.cvMes = t.value; renderClient(); return; }
+      if (t.hasAttribute('data-cvatf')) { cl.cvAtFiltro = t.value; renderClient(); return; }
+      if (t.hasAttribute('data-cvopt')) { var o = t.getAttribute('data-cvopt'); v[o] = t.type === 'checkbox' ? t.checked : Number(t.value) || 0; persist(); renderClient(); return; }
+      if (t.hasAttribute('data-cvfora')) { var k = t.getAttribute('data-cvfora'); v.fora[k] = t.type === 'checkbox' ? t.checked : k === 'texto' ? t.value : Number(t.value); persist(); cvGravarCfgRobo(e, c); if (t.type === 'checkbox') renderClient(); return; }
+      if (t.hasAttribute('data-cvstnome')) { v.status[+t.getAttribute('data-cvstnome')].nome = t.value.trim() || 'Status'; persist(); return; }
+      if (t.hasAttribute('data-cvstcor')) { v.status[+t.getAttribute('data-cvstcor')].cor = t.value; persist(); return; }
+      if (t.hasAttribute('data-cvcolnome')) { v.colunas[+t.getAttribute('data-cvcolnome')].nome = t.value.trim() || 'Coluna'; persist(); return; }
+      if (t.hasAttribute('data-cvcolops')) { v.colunas[+t.getAttribute('data-cvcolops')].opcoes = t.value.split(',').map(function(s) { return s.trim(); }).filter(Boolean); persist(); return; }
+      if (t.id === 'cvArq' && t.files && t.files[0]) {
+        var ch = cvChatAtual(e, c), file = t.files[0]; t.value = ''; if (!ch) return;
+        var leg = (document.getElementById('cvTxt') || {}).value || '';
+        cvLerArquivo(file).then(function(a) { cl.cvRasc = ''; cvEnviar(e, c, ch.num, ch.jid, a.tipo === 'audio' ? '' : leg, a); }).catch(function(err) { showToast('Não enviou', err.message); });
+      }
+    }
+    function cvRedesenharForcado() { var a = document.activeElement, id = a && a.id, pos = a && a.selectionStart; renderClient(); if (id) { var n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } } }
+    document.addEventListener('input', function(ev) { cvCampoMudou(ev, false); });
+    document.addEventListener('change', function(ev) { cvCampoMudou(ev, true); });
+    document.addEventListener('keydown', function(ev) {
+      if (ev.target && ev.target.id === 'cvTxt' && ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); var f = document.getElementById('cvComp'); if (f) f.requestSubmit(); }
+      if (ev.key === 'Escape' && cl.cvModal) { cl.cvModal = ''; renderClient(); }
+    });
+    document.addEventListener('submit', function(ev) {
+      if (!cl.emp || cl.view !== 'comercial') return;
+      var f = ev.target, e = cl.emp, c = cvCliente(e); if (!c || !/^cv/.test(f.id || '')) return;
+      ev.preventDefault();
+      var v = cvCfg(c);
+      if (f.id === 'cvComp') {
+        var ta = document.getElementById('cvTxt'), txt = ta ? ta.value.trim() : ''; if (!txt) return;
+        var ch = cvChatAtual(e, c); if (!ch) return;
+        cl.cvRasc = ''; ta.value = ''; cvEnviar(e, c, ch.num, ch.jid, txt);
+        var lead = cvLeadDoNum(cvLeads(e, c), ch.num);
+        if (lead && lead.status === 'novo') { lead.status = 'atend'; if (!lead.atendente) lead.atendente = cvEu(); cvSalvarLead(e, c, lead, true); }
+        setTimeout(function() { var t2 = document.getElementById('cvTxt'); if (t2) t2.focus(); }, 0);
+        return;
+      }
+      if (f.id === 'cvNovaForm') {
+        var num = document.getElementById('cvNovaNum').value.replace(/\D/g, ''), msg = document.getElementById('cvNovaTxt').value.trim();
+        if (num.length < 10) { showToast('Número inválido', 'Use DDD + número.'); return; }
+        if (num.length <= 11) num = '55' + num;
+        cl.cvNova = false; cl.cvSel = num;
+        var st = cvEst.sync[cvPre('cv_c', e, c)]; if (st) st.rows[cvPre('cv_c', e, c) + num] = st.rows[cvPre('cv_c', e, c) + num] || { id: cvPre('cv_c', e, c) + num, num: num, jid: num + '@s.whatsapp.net', nome: '', ult: msg, ultEm: String(Date.now()), ultEu: 'true', entra: '[]' };
+        cvAbertos[cvPre('cv_c', e, c) + num] = { dados: { msgs: [] }, ultEm: Date.now(), busy: false };
+        if (!cvLeadDoNum(cvLeads(e, c), num)) cvNovoLead(e, c, { id: num, num: num, tel: cvTel(num), origem: 'Ativo', status: 'atend', atendente: cvEu() });
+        cvEnviar(e, c, num, num + '@s.whatsapp.net', msg); renderClient(); return;
+      }
+      if (f.id === 'cvRapForm') { v.rapidas.push({ titulo: document.getElementById('cvRapT').value.trim(), texto: document.getElementById('cvRapX').value.trim() }); persist(); renderClient(); return; }
+      if (f.id === 'cvAgForm') {
+        var tel = document.getElementById('cvAgTel').value.replace(/\D/g, ''), numA = tel.length >= 10 ? (tel.length <= 11 ? '55' + tel : tel) : '';
+        var existente = numA && cvLeadDoNum(cvLeads(e, c), numA);
+        var dados = { nome: document.getElementById('cvAgNome').value.trim(), proc: document.getElementById('cvAgProc').value, dataProc: document.getElementById('cvAgData').value, hora: document.getElementById('cvAgHora').value, status: 'agend' };
+        if (existente) { Object.assign(existente, dados); cvSalvarLead(e, c, existente, true); }
+        else cvNovoLead(e, c, Object.assign({ id: numA || undefined, num: numA, tel: numA ? cvTel(numA) : document.getElementById('cvAgTel').value, origem: '', atendente: cvVejoTudo() ? '' : cvEu() }, dados, numA ? {} : { id: 'm' + Date.now().toString(36) }));
+        cl.cvAgForm = ''; cl.cvAgDia = dados.dataProc; renderClient(); showToast('Agendado', dados.nome + ' · ' + cvDataBr(dados.dataProc).slice(0, 5) + ' ' + dados.hora); return;
+      }
+    });
+    // Atualiza sozinho enquanto a aba está aberta (o loop dorme com a aba oculta).
+    setInterval(function() {
+      if (document.hidden || !cl.emp || cl.view !== 'comercial' || !clShell.classList.contains('active') || cl.cvFerr) return;
+      var e = cl.emp, c = cvCliente(e); if (!c || !cvCfg(c).sid) return;
+      cvChats(e, c); cvLidos(e, c); cvLeadsSync(e, c); cvStatusWa(cvCfg(c).sid, cvRedesenhar);
+      if (cl.cvSel) { var ch = cvChatAtual(e, c); if (ch) cvChatCompleto(cvPre('cv_c', e, c) + ch.num, Number(ch.ultEm) || 0); }
+    }, 2500);
     function renderComercial(e) {
       e.crmCols = e.crmCols || crmSeedCols();
       e.crmLeads = e.crmLeads || [];
@@ -9148,7 +10315,7 @@
       },
       projetos: function(e) { return renderProjetos(e); },
       conteudo: function(e) { return renderConteudo(e); },
-      comercial: function(e) { return renderComercial(e); },
+      comercial: function(e) { return renderConversas(e); },
       crmPipeline: function(e) { return renderComercial(e); },
       crmAutom: function(e) { return renderComercial(e); },
       crmAgenda: function(e) { return renderComercial(e); },
@@ -9920,7 +11087,7 @@
         // cada um de dentro de Conversas (pipBtn/agBtn/planBtn) — item repetido no menu.
         // Continuam existindo como view (pra esses botões funcionarem), só não aparecem
         // na navegação lateral: entram em keys mas são filtrados fora de navKeys.
-        mods.forEach(function(m) { if (m === 'comercial') modsExpanded.push('comercial', 'crmPipeline', 'crmAutom', 'crmAgenda', 'crmPlanilha'); else modsExpanded.push(m); });
+        mods.forEach(function(m) { if (m === 'comercial') modsExpanded.push('comercial'); else modsExpanded.push(m); });
         keys = head1.concat(modsExpanded).concat(tail);
       }
       if (keys.indexOf(cl.view) < 0) cl.view = keys[0];
@@ -13581,6 +14748,27 @@
       }
       return '<div class="wa-connect-wrap"><div style="max-width:420px;width:100%;">' + backBtn + painel + '</div></div>';
     }
+    // Cliente vê o resultado do atendimento (só leitura). O WhatsApp fica com a empresa.
+    function renderExAtendimento(e, c) {
+      var v = cvCfg(c);
+      var st = cvSync(cvPre('cv_l', e, c), 'id,payload', 20000, function() { if (ex.view === 'comercial' && ex.cli === c) renderExternal(); });
+      var mes = ex.atMes || cvHojeIso().slice(0, 7);
+      var todos = []; Object.keys(st.rows).forEach(function(k) { var p = st.rows[k].payload; if (p && !p.apagado) todos.push(p); });
+      var meses = {}; todos.forEach(function(l) { if (l.data) meses[l.data.slice(0, 7)] = 1; }); meses[cvHojeIso().slice(0, 7)] = 1;
+      var leads = todos.filter(function(l) { return (l.data || '').slice(0, 7) === mes; }).sort(function(a, b) { return (b.data || '').localeCompare(a.data || ''); });
+      var stDe = function(id) { return v.status.filter(function(x) { return x.id === id; })[0] || { nome: id || '—', cor: '#8A8A92' }; };
+      var fechados = leads.filter(function(l) { return Number(l.valor) > 0; }), total = fechados.reduce(function(s, l) { return s + Number(l.valor); }, 0);
+      var agend = leads.filter(function(l) { return l.status === 'agend'; }).length;
+      var kpi = function(n, t) { return '<div><b>' + n + '</b><span>' + t + '</span></div>'; };
+      if (!st.pronto) return '<div class="ax cv">' + axVazio('<span class="ax-gira" style="display:inline-flex;">' + svgIc(AX_IC.gira, 18) + '</span> Carregando') + '</div>';
+      return '<div class="ax cv"><div class="ax-bar"><b class="cv-ro-tit">Atendimento</b>' +
+        '<div class="ax-acts"><select class="cv-sel cv-ro-mes" data-exatmes="1" aria-label="Mês">' + Object.keys(meses).sort().reverse().map(function(m) { return '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + new Date(m + '-15').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^./, function(x) { return x.toUpperCase(); }) + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="cv-kpis">' + kpi(leads.length, 'Contatos') + kpi(agend, 'Agendados') + kpi(fechados.length, 'Fechados') + kpi(cvBRL(total), 'Valor fechado') + '</div>' +
+        (leads.length ? '<div class="cv-tab-wrap cv-tabela cv-ro"><table><thead><tr><th>Data</th><th>Nome</th><th>Procedimento</th><th>Agendado para</th><th>Origem</th><th>Status</th><th>Valor</th></tr></thead><tbody>' +
+          leads.map(function(l) { var s0 = stDe(l.status); return '<tr><td>' + cvDataBr(l.data) + '</td><td>' + esc(l.nome || cvTel(l.num) || '—') + '</td><td>' + esc(l.proc || '—') + '</td><td>' + (l.dataProc ? cvDataBr(l.dataProc) + (l.hora ? ' · ' + esc(l.hora) : '') : '—') + '</td><td>' + esc(l.origem || '—') + '</td><td><span class="cv-pill" style="--c:' + esc(s0.cor) + ';">' + esc(s0.nome) + '</span></td><td>' + (Number(l.valor) > 0 ? cvBRL(l.valor) : '—') + '</td></tr>'; }).join('') +
+          '</tbody></table></div>' : axVazio('Nenhum contato neste mês.')) + '</div>';
+    }
+    document.addEventListener('change', function(ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-exatmes')) { ex.atMes = ev.target.value; renderExternal(); } });
     function renderExComercial(e, c) {
       if (!c.crmConectado) {
         return exWaConnectHtml(c, 'exwa');
@@ -13820,7 +15008,7 @@
         var empty = (!subfolders.length && !files.length) ? '<div class="cl-empty">Nenhum arquivo compartilhado com você ainda.</div>' : '';
         return (crumb ? '<div class="view-head view-head-row" style="margin-bottom:8px;">' + crumb + '</div>' : '') + '<div class="drv-grid">' + folderCards + fileCards + '</div>' + empty;
       },
-      comercial: function(e, c) { return renderExComercial(e, c); },
+      comercial: function(e, c) { return renderExAtendimento(e, c); },
       achadinhos: function(e, c) {
         var itens = achItens('ach_item:' + e.id + ':' + c.id + ':', renderExternal);
         if (!c.achWaConectado) waConferirCliente(c, renderExternal);

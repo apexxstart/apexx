@@ -10,6 +10,7 @@ var supa = require('./supa');
 var telegram = require('./telegram');
 var achados = require('./achados');
 var enquetes = require('./enquetes');
+var conversas = require('./conversas');
 
 var MINA = 'apexx_mina';                       // WhatsApp da própria Apexx, só lê
 var DURACAO = Number(process.env.ROBO_DURACAO_MS) || 340 * 60 * 1000;                // sai sozinho antes do limite de 6h do GitHub
@@ -65,8 +66,14 @@ async function minerar(motivo) {
     var r = cfg.regras || {}, quantidade = Math.max(5, Math.min(300, r.quantidade || 60));
     var posts = [], relatorio = [];
     var zap = fontes.filter(function (f) { return f.tipo === 'wa'; });
-    if (zap.length && await conectar(MINA, 30000)) {
+    var desligados = {}; (cfg.fontes || []).forEach(function (f) { if (f.tipo === 'wa' && !f.ofertas && !f.cupons) desligados[f.id] = true; });
+    if (wa.estaPareado(MINA) && await conectar(MINA, 30000)) {
       await wa.esperarGrupos(MINA, 10000);
+      // Grupo ou canal do WhatsApp da Apexx entra ligado por padrão; só fica de fora o que foi desligado no painel.
+      var stMina = statusDeSessao(MINA);
+      stMina.grupos.map(function (g) { return { id: g.jid, nome: g.nome }; }).concat(stMina.canais.map(function (c) { return { id: c.jid, nome: c.nome }; })).forEach(function (z) {
+        if (!desligados[z.id] && !zap.some(function (f) { return f.id === z.id; })) zap.push({ tipo: 'wa', id: z.id, nome: z.nome, ofertas: true, cupons: true });
+      });
       for (var i = 0; i < zap.length; i++) {
         try {
           var lido = await wa.lerCanal(MINA, zap[i].id);
@@ -252,7 +259,7 @@ async function cuidarDaFila() {
   });
   // Fecha o WhatsApp de quem não tem envio nos próximos minutos (economiza memória com muitos clientes).
   Object.keys(wa.sessions).forEach(function (sid) {
-    if (sid === MINA || emUso[sid] || pareando[sid] || !/^ach_/.test(sid)) return;
+    if (sid === MINA || emUso[sid] || pareando[sid] || !/^ach_/.test(sid) || conversas.atende(sid)) return;
     var q = proximos[sid];
     if (Object.keys(ocupado).some(function (k) { return 'ach_' + k.split(':')[1] === sid; })) return;
     if (!q || q - Date.now() > FECHA_OCIOSO) wa.encerrar(sid);
@@ -278,6 +285,8 @@ async function executar(job) {
   if (!(await conectar(id, 25000))) throw new Error('Esse WhatsApp não está conectado.');
   await wa.esperarGrupos(id, 10000);
   if (job.tipo === 'send') return wa.sendTo(id, body);
+  if (job.tipo === 'canal') return wa.canalPorLink(id, body.link);
+  if (job.tipo === 'cvsend') { if (!conversas.atende(id)) await atenderConversas(); return conversas.enviar(id, body); }
   throw new Error('Tipo de pedido desconhecido.');
 }
 async function atenderPedidos() {
@@ -296,6 +305,17 @@ async function atenderPedidos() {
   });
 }
 
+// ---------------- conversas: números de atendimento sempre ligados ----------------
+async function atenderConversas() {
+  var sids = await conversas.lerCfgs();
+  await Promise.all(sids.map(async function (sid) {
+    if (!wa.estaPareado(sid)) return;
+    emUso[sid] = true;
+    var s = wa.sessions[sid];
+    if (!s || (!s.sock && s.status !== 'connecting')) { log('ligando atendimento', sid); await conectar(sid, 30000).catch(function () {}); }
+  }));
+}
+
 // ---------------- laço principal ----------------
 async function main() {
   fs.readdirSync(wa.SESSIONS_DIR).forEach(function (id) { if (!wa.estaPareado(id)) fs.rmSync(wa.authDir(id), { recursive: true, force: true }); });
@@ -309,12 +329,14 @@ async function main() {
     setTimeout(function () { if (Date.now() - mineradoEm > 55 * 60 * 1000) minerar('início').catch(function (e) { log('mineração:', e.message); }); }, 20000);
   } catch (e) { log('estoque:', e.message); }
 
+  try { await atenderConversas(); } catch (e) { log('conversas:', e.message); }
   var volta = 0;
   while (Date.now() - inicio < DURACAO) {
     try {
       await atenderPedidos();
       if (volta % 5 === 0) await cuidarDaFila();
       if (volta % 150 === 10) await autoEnquetes(); // a cada ~5 min
+      if (volta % 30 === 15) { atenderConversas().catch(function (e) { log('conversas:', e.message); }); supa.escrever('robo_vivo', { em: Date.now() }).catch(function () {}); } // ~1 min
       var hora = new Date().getUTCHours();
       if (new Date().getUTCMinutes() === 0 && mineradoNaHora !== hora && Date.now() - mineradoEm > 30 * 60 * 1000) { mineradoNaHora = hora; minerar('hora cheia').catch(function (e) { log('mineração:', e.message); }); }
       Object.keys(pareando).forEach(function (id) {

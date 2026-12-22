@@ -18,6 +18,8 @@ var proto = baileys.proto;
 // desatualizada) -- guarda em memória pelo tempo do processo, já que ele
 // roda uma vez e termina (ver run-once.js).
 var versaoCache = null;
+// Quem mais quer ouvir as mensagens (ex.: Conversas): fn(sessão, socket, evento).
+var ouvintes = [];
 function versaoAtual() {
   if (versaoCache) return Promise.resolve(versaoCache);
   return fetchLatestBaileysVersion().then(function (r) { versaoCache = r.version; return versaoCache; }).catch(function () { return undefined; });
@@ -64,6 +66,20 @@ function buscarCanais(s) {
       s.canais[c.id] = { nome: (c.thread_metadata && c.thread_metadata.name && c.thread_metadata.name.text) || 'Canal', membros: Number(c.thread_metadata && c.thread_metadata.subscribers_count) || 0 };
     });
   }).catch(function (e) { s.erroCanais = e.message; });
+}
+// Canal pelo link de convite (whatsapp.com/channel/XXXX): devolve o jid e o nome; segue se ainda não segue.
+function canalPorLink(id, link) {
+  var s = sessions[id];
+  if (!s || !s.sock || s.status !== 'connected') return Promise.reject(new Error('Esse WhatsApp não está conectado.'));
+  var cod = String(link || '').trim().replace(/^https?:\/\/(www\.)?whatsapp\.com\/channel\//i, '').split(/[/?#]/)[0];
+  if (!cod) return Promise.reject(new Error('Link de canal inválido.'));
+  return s.sock.newsletterMetadata('invite', cod).then(function (md) {
+    if (!md || !md.id) throw new Error('Canal não encontrado.');
+    var nome = md.name || (md.thread_metadata && md.thread_metadata.name && md.thread_metadata.name.text) || 'Canal';
+    s.canais = s.canais || {}; s.canais[md.id] = { nome: nome, membros: Number(md.subscribers || 0) };
+    var dono = md.viewer_metadata && /owner|admin/i.test(String(md.viewer_metadata.role || ''));
+    return (dono || !s.sock.newsletterFollow ? Promise.resolve() : s.sock.newsletterFollow(md.id).catch(function () {})).then(function () { return { jid: md.id, nome: nome }; });
+  });
 }
 function textoDe(m) { return (m && (m.conversation || (m.extendedTextMessage && m.extendedTextMessage.text) || (m.imageMessage && m.imageMessage.caption) || (m.videoMessage && m.videoMessage.caption))) || ''; }
 
@@ -132,9 +148,15 @@ function abrirSocket(id, s, phone) {
     sock.ev.on('groups.upsert', function () { buscarGrupos(s); });
     s.mensagensGrupo = s.mensagensGrupo || {};
     sock.ev.on('messages.upsert', function (up) {
+      ouvintes.forEach(function (f) { try { f(id, sock, up); } catch (e) {} });
       (up.messages || []).forEach(function (m) {
         var jid = m.key && m.key.remoteJid;
-        if (!jid || !jid.endsWith('@g.us') || !m.message) return;
+        if (!jid || !(jid.endsWith('@g.us') || jid.endsWith('@newsletter')) || !m.message) return;
+        // Canal que este número publica (ou segue) entra na lista mesmo sem aparecer na busca de inscritos.
+        if (jid.endsWith('@newsletter') && !(s.canais || {})[jid]) {
+          s.canais = s.canais || {}; s.canais[jid] = { nome: 'Canal', membros: 0 };
+          if (sock.newsletterMetadata) sock.newsletterMetadata('jid', jid).then(function (md) { if (md && s.canais[jid]) s.canais[jid].nome = md.name || (md.thread_metadata && md.thread_metadata.name && md.thread_metadata.name.text) || 'Canal'; }).catch(function () {});
+        }
         var texto = textoDe(m.message);
         if (!texto) return;
         var buf = s.mensagensGrupo[jid] = s.mensagensGrupo[jid] || [];
@@ -297,16 +319,18 @@ function lerCanal(id, jid) {
   var pedir = function () { return s.sock.query({ tag: 'iq', attrs: { id: s.sock.generateMessageTag(), type: 'get', xmlns: 'newsletter', to: '@s.whatsapp.net' }, content: [{ tag: 'messages', attrs: { type: 'jid', jid: jid, count: '40' } }] }); };
   return pedir().then(function (resposta) { return acharPublicacoes(resposta); }).catch(function () {
     return s.sock.newsletterFetchMessages(jid, 40).then(function (resposta) { return acharPublicacoes(resposta); });
-  }).then(function (achadas) {
+  }).catch(function () { return []; }).then(function (achadas) {
     var posts2 = achadas.map(function (p) { return { texto: textoDe(p.mensagem).slice(0, 3000), quando: p.quando }; }).filter(function (p) { return p.texto; });
+    // Junta o que chegou ao vivo neste turno (inclui posts do próprio dono do canal).
+    ((s.mensagensGrupo && s.mensagensGrupo[jid]) || []).forEach(function (p) { if (!posts2.some(function (x) { return x.texto === p.texto; })) posts2.push({ texto: p.texto.slice(0, 3000), quando: p.quando }); });
     return { ok: true, posts: posts2 };
   });
 }
 
 module.exports = {
-  sessions: sessions, SESSIONS_DIR: SESSIONS_DIR,
+  sessions: sessions, SESSIONS_DIR: SESSIONS_DIR, ouvintes: ouvintes,
   authDir: authDir, estaPareado: estaPareado, iniciarPareamento: iniciarPareamento, esperarConectar: esperarConectar,
   expirar: expirar, encerrar: encerrar, esperarGrupos: esperarGrupos,
   startSession: startSession, getStatus: getStatus, getDestinos: getDestinos,
-  disconnectSession: disconnectSession, sendTo: sendTo, lerCanal: lerCanal
+  disconnectSession: disconnectSession, sendTo: sendTo, lerCanal: lerCanal, canalPorLink: canalPorLink
 };

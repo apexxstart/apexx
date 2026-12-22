@@ -30,6 +30,8 @@ jobs:
           key: wa-sessions-${{ github.run_id }}
           restore-keys: |
             wa-sessions-
+      - name: ffmpeg (comprime foto, áudio e vídeo das conversas)
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - name: Instala dependências
         working-directory: server
         run: npm install --omit=dev
