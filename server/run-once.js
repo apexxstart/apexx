@@ -2,12 +2,14 @@
 // sempre há outra esperando para entrar logo em seguida, então funciona sem parar:
 //  - minera de hora em hora pelo WhatsApp da Apexx e pelos canais públicos do Telegram;
 //  - envia a fila de cada cliente no horário certo, conectando o WhatsApp dele 2 min antes;
+//  - cupom que aparece em 2+ grupos sai sozinho; enquete do nicho sai nos dias do plano do mês;
 //  - atende os pedidos do painel (gerar QR/código, desconectar, minerar agora).
 var fs = require('fs');
 var wa = require('./wa-core');
 var supa = require('./supa');
 var telegram = require('./telegram');
 var achados = require('./achados');
+var enquetes = require('./enquetes');
 
 var MINA = 'apexx_mina';                       // WhatsApp da própria Apexx, só lê
 var DURACAO = Number(process.env.ROBO_DURACAO_MS) || 340 * 60 * 1000;                // sai sozinho antes do limite de 6h do GitHub
@@ -87,7 +89,7 @@ async function minerar(motivo) {
     Object.keys(vistos).forEach(function (k) { if (agora - vistos[k] > VISTO_DIAS * dia) delete vistos[k]; });
     var anterior = (await supa.ler('ach_estoque')) || {};
     var ofertas = [], cupons = (anterior.cupons || []).filter(function (c) { return agora - (c.lidoEm || 0) < dia; });
-    var cuponsVistos = {}; cupons.forEach(function (c) { cuponsVistos[c.codigo] = 1; });
+    var porCodigo = {}; cupons.forEach(function (c) { c.fontes = c.fontes || [c.fonte]; porCodigo[chaveCupom(c.codigo)] = c; });
     posts.sort(function (a, b) { return b.quando - a.quando; });
     posts.forEach(function (p) {
       if (p.quando && agora / 1000 - p.quando > dia / 1000) return; // só publicações das últimas 24h
@@ -96,17 +98,77 @@ async function minerar(motivo) {
       if (p.f.cupons) {
         var novos = lido.cupons.slice();
         if (lido.oferta && lido.oferta.cupom) novos.push({ id: 'c' + lido.oferta.id, codigo: lido.oferta.cupom, loja: lido.oferta.loja, texto: lido.oferta.texto, fonte: p.fonte, quando: p.quando });
-        novos.forEach(function (c) { if (!cuponsVistos[c.codigo]) { cuponsVistos[c.codigo] = 1; c.lidoEm = agora; cupons.push(c); } });
+        // O mesmo código em vários grupos/canais = cupom mais confiável (conta cada fonte uma vez).
+        novos.forEach(function (c) {
+          var k = chaveCupom(c.codigo), ja = porCodigo[k];
+          if (ja) { if (ja.fontes.indexOf(p.fonte) < 0) ja.fontes.push(p.fonte); return; }
+          c.fonte = p.fonte; c.fontes = [p.fonte]; c.lidoEm = agora; porCodigo[k] = c; cupons.push(c);
+        });
       }
     });
     ofertas = ofertas.slice(0, quantidade);
+    cupons.sort(function (a, b) { return b.fontes.length - a.fontes.length || (b.lidoEm || 0) - (a.lidoEm || 0); });
     ofertas.forEach(function (o) { vistos[o.id] = agora; });
     // Busca nova = lista nova: o que não foi verificado sai (como no Achadinhos da Nexxus).
     await supa.escrever('ach_estoque', { geradoEm: agora, motivo: motivo, ofertas: ofertas, cupons: cupons.slice(0, 150), fontes: relatorio });
     await supa.escrever('ach_vistos', vistos);
     log('mineração', motivo, '→', ofertas.length, 'ofertas,', cupons.length, 'cupons de', relatorio.length, 'fontes');
+    try { await autoCupons(cupons); } catch (e) { log('cupons automáticos:', e.message); }
     return { ok: true, ofertas: ofertas.length, cupons: cupons.length };
   } finally { minerando = false; }
+}
+
+function chaveCupom(cod) { return String(cod || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function hojeBr(t) { return new Date(t + BRASILIA).toISOString().slice(0, 10); }
+function textoCupom(c) {
+  var linha = String(c.texto || '').split('\n').map(function (l) { return l.replace(/https?:\/\/\S+|@\w+/g, '').replace(/\s+/g, ' ').trim(); })
+    .filter(function (l) { return chaveCupom(l).indexOf(chaveCupom(c.codigo)) < 0 && l.replace(new RegExp('cupo(m|ns)|' + (c.loja || '-'), 'gi'), '').replace(/[^\p{L}\p{N}]/gu, '').length > 3; })[0] || '';
+  return '🎟️ CUPOM' + (c.loja ? ' ' + c.loja.toUpperCase() : '') + '\n*' + c.codigo + '*' + (linha ? '\n' + linha.slice(0, 140) : '') + '\n⏳ Use antes que acabe!';
+}
+function alvosAuto() {
+  return Object.keys(envioCfg).map(function (k) { var p = k.split(':'); return { k: k, emp: p[0], cli: p.slice(1).join(':'), cfg: envioCfg[k] }; })
+    .filter(function (a) { return !a.cfg.pausado && (a.cfg.destinos || []).length && wa.estaPareado('ach_' + a.cli); });
+}
+// Cupom que apareceu em N fontes (padrão 2) entra sozinho na fila de cada cliente, até o limite do dia.
+async function autoCupons(cupons) {
+  await lerFila();
+  var agora = Date.now(), hoje = hojeBr(agora);
+  var feitos = await supa.consultar('select=id,cr:payload->>criadoEm&id=like.ach_item:*:ca_*&order=atualizado_em.desc&limit=5000');
+  var ja = {}, noDia = {};
+  feitos.forEach(function (l) { ja[l.id] = 1; var k = l.id.slice(9, l.id.lastIndexOf(':')); if (hojeBr(Number(l.cr) || 0) === hoje) noDia[k] = (noDia[k] || 0) + 1; });
+  var novos = 0;
+  for (var a of alvosAuto()) {
+    if (a.cfg.cupomAuto === false) continue;
+    var min = a.cfg.cupomMin || 2, max = a.cfg.cupomDia || 4, lojas = a.cfg.lojas || [];
+    for (var c of cupons) {
+      if ((noDia[a.k] || 0) >= max) break;
+      if ((c.fontes || []).length < min || (lojas.length && c.loja && lojas.indexOf(c.loja) < 0)) continue;
+      var ref = 'ca_' + chaveCupom(c.codigo), id = 'ach_item:' + a.k + ':' + ref;
+      if (ja[id]) continue;
+      ja[id] = 1; noDia[a.k] = (noDia[a.k] || 0) + 1; novos++;
+      await supa.escrever(id, { status: 'fila', tipo: 'cupom', refId: ref, clienteId: a.cli, empresaId: a.emp, criadoEm: agora, titulo: 'Cupom ' + c.codigo, loja: c.loja || '',
+        mensagem: textoCupom(c), destinos: a.cfg.destinos, prioridade: 2, auto: true, fontes: c.fontes.length });
+    }
+  }
+  if (novos) { log('cupons automáticos na fila:', novos); filaLidaEm = 0; }
+}
+// Enquete do plano do mês: entra na fila no dia e hora marcados, se o calendário do cliente deixar.
+async function autoEnquetes() {
+  var agora = Date.now(), hoje = hojeBr(agora), h = horaBrasilia(agora);
+  var alvos = alvosAuto().filter(function (a) { return a.cfg.enqAuto !== false && dentroDoHorario(a.cfg, agora); });
+  if (!alvos.length) return;
+  var feitos = await supa.consultar('select=id&id=like.ach_item:*:enq_' + hoje + '&limit=5000'), ja = {};
+  feitos.forEach(function (l) { ja[l.id] = 1; });
+  var novos = 0;
+  for (var a of alvos) {
+    var p = enquetes.planoEnquetes(a.cfg, hoje.slice(0, 7), a.cli).filter(function (x) { return x.data === hoje; })[0];
+    var id = 'ach_item:' + a.k + ':enq_' + hoje;
+    if (!p || p.pulada || h < p.hora || ja[id]) continue;
+    novos++;
+    await supa.escrever(id, { status: 'fila', tipo: 'enquete', refId: 'enq_' + hoje, clienteId: a.cli, empresaId: a.emp, criadoEm: agora, titulo: p.pergunta,
+      poll: { pergunta: p.pergunta, opcoes: p.opcoes }, destinos: a.cfg.destinos, prioridade: 2, auto: true });
+  }
+  if (novos) { log('enquetes automáticas na fila:', novos); filaLidaEm = 0; }
 }
 
 // ---------------- fila de envio de cada cliente ----------------
@@ -126,6 +188,13 @@ function proximoHorario(cfg, ultimo, agora) {
   var t = ultimo ? (Math.floor(ultimo / iv) + 1) * iv : Math.floor(agora / iv) * iv;
   for (var n = 0; n < 6000 && !dentroDoHorario(cfg, t); n++) t += iv;
   return dentroDoHorario(cfg, t) ? t : Infinity; // tudo travado: não envia
+}
+// Urgente (cupom, enquete, "enviar agora") fura a fila, mas espera o calendário liberar.
+function proximaJanela(cfg, agora) {
+  if (dentroDoHorario(cfg, agora)) return agora;
+  var t = Math.ceil(agora / 3600e3) * 3600e3;
+  for (var n = 0; n < 24 * 62 && !dentroDoHorario(cfg, t); n++) t += 3600e3;
+  return dentroDoHorario(cfg, t) ? t : Infinity;
 }
 async function lerFila() {
   var cfgs = await supa.listar('id=like.ach_envio:*');
@@ -169,7 +238,7 @@ async function cuidarDaFila() {
     if (cfg.pausado || ocupado[k] || !wa.estaPareado(sid)) return;
     itens.sort(function (a, b) { return (Number(b.pr) || 0) - (Number(a.pr) || 0) || (Number(a.cr) || 0) - (Number(b.cr) || 0); });
     var urgente = Number(itens[0].pr) >= 2;
-    var quando = urgente ? agora : proximoHorario(cfg, ultimoEnvio[k], agora);
+    var quando = urgente ? proximaJanela(cfg, agora) : proximoHorario(cfg, ultimoEnvio[k], agora);
     proximos[sid] = quando;
     if (quando - agora <= ANTECIPA && !wa.sessions[sid]) { log('antecipando conexão do cliente', itens[0].cli); conectar(sid, 30000).catch(function () {}); }
     if (agora < quando) return;
@@ -242,6 +311,7 @@ async function main() {
     try {
       await atenderPedidos();
       if (volta % 5 === 0) await cuidarDaFila();
+      if (volta % 150 === 10) await autoEnquetes(); // a cada ~5 min
       var hora = new Date().getUTCHours();
       if (new Date().getUTCMinutes() === 0 && mineradoNaHora !== hora && Date.now() - mineradoEm > 30 * 60 * 1000) { mineradoNaHora = hora; minerar('hora cheia').catch(function (e) { log('mineração:', e.message); }); }
       Object.keys(pareando).forEach(function (id) {

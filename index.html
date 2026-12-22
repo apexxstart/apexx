@@ -1273,7 +1273,27 @@
   .ax-cli { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 14px 0 7px; border-radius: 12px; border: 1px solid var(--line); background: var(--zenite); color: var(--papel); font-size: 14px; font-weight: 600; cursor: pointer; max-width: 280px; }
   .ax-cli:hover { border-color: var(--grafite-dim); }
   .ax-cli .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ax-av { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center; background: var(--pico); color: #17130A; font-size: 11px; font-weight: 700; }
+  .ax-av { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center; background: var(--pico); color: #17130A; font-size: 11px; font-weight: 700; overflow: hidden; }
+  .ax-av.foto { background: var(--zenite-2); }
+  .ax-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ax-sonar { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; z-index: 1; }
+  .ax-sonar .seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(247,245,241,.08); }
+  .ax-sonar button { border: 0; background: transparent; color: rgba(247,245,241,.6); font: 600 11px Inter, sans-serif; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+  .ax-sonar button.on { background: #F7F5F1; color: #0E0E10; }
+  .ax-busca { display: inline-flex; align-items: center; gap: 8px; }
+  .ax-busca i { width: 8px; height: 8px; border-radius: 50%; background: #3DDC84; animation: axPing 1.2s ease-out infinite; }
+  @keyframes axPing { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+  .ax-grupo.ax-auto { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 14px 18px; }
+  .ax-ticket .pe .ax-btn.ico { width: 28px; height: 28px; min-height: 0; padding: 0; }
+  .ax-auto .ax-campo { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--grafite); }
+  .ax-auto .ax-campo b { color: var(--papel); font-size: 14px; }
+  .ax-auto .ax-filtros { margin: 0; }
+  .ax-auto .ax-sel { margin: 0; width: auto; min-width: 84px; }
+  .ax-ticket .n { flex-shrink: 0; align-self: center; margin-right: 10px; font: 600 11px Inter, sans-serif; padding: 4px 8px; border-radius: 999px; background: rgba(247,245,241,.08); color: var(--grafite); white-space: nowrap; }
+  .ax-ticket .n.top { background: rgba(61,220,132,.16); color: #3DDC84; }
+  .ax-enq-dia { font: 600 12px Inter, sans-serif; color: var(--pico); text-transform: capitalize; }
+  .ax-card.pulada { opacity: .5; }
+  @media (max-width: 600px) { .ax-sonar { position: relative; top: 0; right: 0; justify-content: flex-start; padding: 14px 18px 0; } .ax-hero { flex-direction: column; align-items: stretch; } }
   .ax-tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 42px; padding: 4px; box-sizing: border-box; border-radius: 12px; background: var(--zenite-3); }
   .ax-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 4)); border-radius: 9px; background: var(--zenite); box-shadow: 0 1px 3px rgba(0,0,0,.14); transform: translateX(calc(var(--i) * 100%)); will-change: transform; }
   .ax-tabs button { position: relative; border: 0; background: none; color: var(--grafite); font-size: 13px; font-weight: 500; padding: 0 18px; cursor: pointer; white-space: nowrap; }
@@ -3866,7 +3886,7 @@
         '<label class="ax-campo"><span class="ax-linha">Desconto mínimo<output id="axDescOut">' + (r.descontoMin || 0) + '%</output></span><input type="range" id="admMinDesc" min="0" max="90" value="' + (r.descontoMin || 0) + '"></label>' +
         num('admMinPrecoMin', 'Preço mínimo (R$)', r.precoMin, 'sem mínimo') + num('admMinPrecoMax', 'Preço máximo (R$)', r.precoMax, 'sem máximo') +
         '<div class="ax-campo"><div class="ax-linha">Ofertas por mineração<div class="ax-linha"><button type="button" class="ax-btn ico" data-admminqtd="-10" aria-label="Menos">−</button><output>' + (r.quantidade || 60) + '</output><button type="button" class="ax-btn ico" data-admminqtd="10" aria-label="Mais">+</button></div></div></div>' +
-        '<small class="ax-meta" style="white-space:normal;">O robô minera de hora em hora. Oferta sem preço "de" passa sem filtro de desconto, porque a empresa confere antes de enviar.</small>' +
+        '' +
         '<button type="button" class="ax-btn cta full" data-admminregras="1">Salvar regras</button></div>';
       var linhaFonte = function(f, nome, meta) {
         return '<div class="ax-grupo"><div class="ax-fonte"><div style="min-width:0;"><div class="ax-tit">' + esc(nome) + '</div><div class="ax-meta' + (f && (f.ofertas || f.cupons) ? ' ok' : '') + '">' + esc(meta) + '</div></div>' +
@@ -3875,7 +3895,7 @@
       var tg = cfg.fontes.filter(function(f) { return f.tipo === 'tg'; });
       var tgHtml = '<div class="ax-col"><div class="ax-col-h"><div class="ax-sub">Telegram</div><small>' + tg.length + (tg.length === 1 ? ' canal' : ' canais') + ' · ' + tg.filter(function(f) { return f.ofertas || f.cupons; }).length + ' ligados</small></div>' +
         '<div class="ax-add"><input type="text" id="admMinTg" placeholder="@canal ou t.me/canal" aria-label="Canal do Telegram"><button type="button" class="ax-btn cta" data-admminaddtg="1">Adicionar</button></div>' +
-        '<div class="ax-col-lista">' + (tg.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + tg.map(function(f) { return '<div data-fonte="tg|' + esc(f.id) + '" data-nome="' + esc(f.nome || f.id) + '">' + linhaFonte(f, f.nome || '@' + f.id, 'Canal público · @' + f.id) + '</div>'; }).join('') : axVazio('Cole o @ de um canal público do Telegram.<br><small>Grupo do Telegram não abre sem login: só canais.</small>')) + '</div></div>';
+        '<div class="ax-col-lista">' + (tg.length ? '<div class="ax-fonte ax-fonte-h"><span></span><span>Ofertas</span><span>Cupons</span></div>' + tg.map(function(f) { return '<div data-fonte="tg|' + esc(f.id) + '" data-nome="' + esc(f.nome || f.id) + '">' + linhaFonte(f, f.nome || '@' + f.id, 'Canal público · @' + f.id) + '</div>'; }).join('') : axVazio('Cole o @ de um canal público.')) + '</div></div>';
       var tipoZap = function(g) { return g.comunidade === 'avisos' ? 'Comunidade · avisos' : g.comunidade === 'grupo' ? 'Grupo da comunidade' : 'Grupo'; };
       var zapLista = (wa.grupos || []).map(function(g) { return { id: g.jid, nome: g.nome, tipo: tipoZap(g), membros: g.membros }; }).concat((wa.canais || []).map(function(c) { return { id: c.jid, nome: c.nome, tipo: 'Canal', membros: c.membros }; }));
       cfg.fontes.filter(function(f) { return f.tipo === 'wa' && !zapLista.some(function(z) { return z.id === f.id; }); }).forEach(function(f) { zapLista.push({ id: f.id, nome: f.nome, tipo: 'Salvo' }); });
@@ -5875,6 +5895,7 @@
     function axTodos(e) { return !!cl.achTodos && achClientesElegiveis(e).length > 1 && (cl.achTab === 'ofertas' || cl.achTab === 'cupons'); }
     function axIntervaloEnvioTxt(m) { m = m || 30; return m % 60 ? m + ' min' : (m / 60) + 'h'; }
     function axIntervaloTxt(m) { m = Math.max(60, m || 60); return m % 60 ? m + ' min' : (m / 60) + 'h'; }
+    function axAv(c, txt) { return c && c.foto && txt == null ? '<span class="ax-av foto"><img src="' + esc(c.foto) + '" alt=""></span>' : '<span class="ax-av">' + esc(txt != null ? txt : initials((c && c.nome) || '?')) + '</span>'; }
     function axVazio(texto, botao) { return '<div class="ax-vazio"><div>' + texto + '</div>' + (botao || '') + '</div>'; }
     function renderAchadinhos(e) {
       e.achadinhos = e.achadinhos || []; e.achCupons = e.achCupons || []; e.achEnquetes = e.achEnquetes || []; e.achFila = e.achFila || []; e.conectores = e.conectores || {};
@@ -5886,9 +5907,10 @@
       cl.achClienteSel = cliente.id;
       cliente.achCfg = cliente.achCfg || achCfgDefaults();
       var todos = axTodos(e), env = achEnvioCfg(cliente), enviando = !env.pausado;
+      achEnvioSalvar(e, cliente);
       var i = abas.map(function(a) { return a[0]; }).indexOf(cl.achTab);
       var barra = '<div class="ax-bar">' +
-        '<button type="button" class="ax-cli" data-axcli="1" aria-haspopup="listbox"><span class="ax-av">' + (todos ? elegiveis.length : esc(initials(cliente.nome))) + '</span><span class="nm">' + (todos ? 'Todos os clientes' : esc(cliente.nome)) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
+        '<button type="button" class="ax-cli" data-axcli="1" aria-haspopup="listbox">' + (todos ? axAv(null, elegiveis.length) : axAv(cliente)) + '<span class="nm">' + (todos ? 'Todos os clientes' : esc(cliente.nome)) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
         '<div class="ax-tabs" style="--i:' + i + ';--n:' + abas.length + ';"><span class="ax-ind"></span>' + abas.map(function(a) { return '<button type="button" class="' + (cl.achTab === a[0] ? 'on' : '') + '" data-achtab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' +
         (todos ? '' : '<div class="ax-acts"><button type="button" class="ax-status' + (enviando ? ' lig' : '') + '" data-achtab="envio" style="border:0;cursor:pointer;" title="' + esc(enviando ? 'Envio a cada ' + axIntervaloEnvioTxt(env.intervaloMin) + ' · ' + achJanelaTxt(env) : 'Envio pausado') + '"><span class="led"></span>' + (enviando ? 'A cada ' + axIntervaloEnvioTxt(env.intervaloMin) : 'Pausado') + '</button></div>') +
         '</div>';
@@ -5903,30 +5925,30 @@
       var meus = (itens || []).filter(function(it) { return porId[it.cli]; });
       var fila = meus.filter(function(it) { return it.st === 'fila' || it.st === 'enviando' || it.st === 'erro'; });
       var enviadas = meus.filter(function(it) { return it.st === 'enviado'; });
-      var ver = achParaVerificar(est, clientes, meus);
+      var todosVer = achParaVerificar(est, clientes, meus), son = axSonarPreparar(e, cliente, todos, est, todosVer, sub), ver = son.visiveis;
       var num = function(k, n, t) { return '<button type="button" class="ax-num' + (sub === k ? ' on' : '') + '" data-achsubtab="' + k + '"><b>' + n + '</b><span>' + t + '</span></button>'; };
-      var hero = '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num('verificar', ver.length, 'Para verificar') + num('fila', fila.length, 'Na fila') + num('enviadas', enviadas.length, 'Enviadas') +
+      var hero = '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas>' + son.controles + '<div class="ax-nums">' + num('verificar', ver.length, 'Para verificar') + num('fila', fila.length, 'Na fila') + num('enviadas', enviadas.length, 'Enviadas') +
         '<div class="ax-num fixo"><b>' + ((est && est.ofertas) || []).length + '</b><span>Mineradas agora</span></div></div></section>';
-      axRadarEstado.itens = ver.slice(0, 24).map(function(o) { return achLojaCor(o.loja); });
-      axRadarEstado.ligado = !!(est && est.ofertas && est.ofertas.length);
+      axRadarEstado.itens = son.pontos; axRadarEstado.ligado = true;
       var previsao = {};
       if (sub === 'fila') clientes.forEach(function(c) {
         var deles = fila.filter(function(it) { return it.cli === c.id && it.st === 'fila'; }).sort(function(a, b) { return (b.pr || 0) - (a.pr || 0) || a.cr - b.cr; });
         var ult = enviadas.filter(function(it) { return it.cli === c.id; }).reduce(function(m, it) { return Math.max(m, it.em || 0); }, 0);
         var horas = achPrevisoes(achEnvioCfg(c), ult, deles.length);
-        deles.forEach(function(it, i) { previsao[it.id] = it.pr >= 2 ? Date.now() : horas[i]; });
+        var urg = achProximaJanela(achEnvioCfg(c), Date.now()), nNormal = 0;
+        deles.forEach(function(it) { previsao[it.id] = it.pr >= 2 ? urg : horas[nNormal++]; });
       });
       var base = sub === 'fila' ? fila.slice().sort(function(a, b) { return (previsao[a.id] || 0) - (previsao[b.id] || 0); }) : sub === 'enviadas' ? enviadas.slice().sort(function(a, b) { return (b.em || 0) - (a.em || 0); }) : ver;
       var lojas = ACH_LOJAS_NOMES.filter(function(l) { return base.some(function(x) { return x.loja === l; }); });
       var lista = base.filter(function(x) { return !cl.achCatFiltro || x.loja === cl.achCatFiltro; });
       var filtros = base.length && (lojas.length > 1 || cl.achCatFiltro) ? '<div class="ax-filtros"><button type="button" class="ax-chip' + (!cl.achCatFiltro ? ' on' : '') + '" data-achcatfiltro="">Todas</button>' +
         lojas.map(function(l) { return '<button type="button" class="ax-chip' + (cl.achCatFiltro === l ? ' on' : '') + '" data-achcatfiltro="' + esc(l) + '"><i style="background:' + achLojaCor(l) + ';"></i>' + esc(l) + '</button>'; }).join('') + '</div>' : '';
-      var aviso = !todos && !cliente.achWaConectado ? '<div class="ax-aviso"><span>O WhatsApp de <b>' + esc(cliente.nome) + '</b> não está conectado: a fila só sai depois de conectar.</span><button type="button" class="ax-btn cta" data-achtab="conexao">Conectar</button></div>' :
-        !todos && !achNomesDestino(cliente).length ? '<div class="ax-aviso"><span>Nenhum grupo de destino marcado para <b>' + esc(cliente.nome) + '</b>.</span><button type="button" class="ax-btn cta" data-achtab="conexao">Escolher grupos</button></div>' : '';
+      var aviso = !todos && !cliente.achWaConectado ? '<div class="ax-aviso"><span>WhatsApp de <b>' + esc(cliente.nome) + '</b> desconectado.</span><button type="button" class="ax-btn cta" data-achtab="conexao">Conectar</button></div>' :
+        !todos && !achNomesDestino(cliente).length ? '<div class="ax-aviso"><span>Sem grupo de destino.</span><button type="button" class="ax-btn cta" data-achtab="conexao">Escolher grupos</button></div>' : '';
       var lim = cl.achLimite || AX_PAGINA;
       var vazio = !est || !itens ? axVazio('<span class="ax-gira" style="display:inline-flex;">' + svgIc(AX_IC.gira, 18) + '</span> Carregando ofertas') : base.length ? axVazio('Nada com esse filtro.') :
-        sub === 'verificar' ? axVazio(((est.ofertas || []).length ? 'Tudo verificado.' : 'A Apexx ainda não tem ofertas mineradas.') + ' A próxima mineração sai na hora cheia.') :
-        sub === 'fila' ? axVazio('Fila vazia. Verifique ofertas para elas entrarem aqui.', '<button type="button" class="ax-btn cta" data-achsubtab="verificar">Verificar ofertas</button>') : axVazio('Nada enviado ainda.');
+        sub === 'verificar' ? axVazio(son.faltam ? '<span class="ax-busca"><i></i>Radar buscando ofertas</span>' : son.cotaCheia ? 'Cota completa.' : (est.ofertas || []).length ? 'Tudo verificado.' : 'Sem ofertas mineradas ainda.') :
+        sub === 'fila' ? axVazio('Fila vazia.', '<button type="button" class="ax-btn cta" data-achsubtab="verificar">Verificar ofertas</button>') : axVazio('Nada enviado ainda.');
       var card = sub === 'verificar' ? function(o) { return achEstoqueCardHtml(o, todos); } : function(it) { return achItemCardHtml(it, previsao[it.id], todos ? porId[it.cli] : null); };
       return hero + aviso + filtros + '<div class="ax-grid">' + (lista.length ? lista.slice(0, lim).map(card).join('') : vazio) + '</div>' +
         (lista.length > lim ? '<button type="button" class="ax-btn" style="align-self:center;" data-axmais="1">Mostrar mais ' + Math.min(AX_PAGINA, lista.length - lim) + ' de ' + (lista.length - lim) + '</button>' : '');
@@ -5984,10 +6006,9 @@
       return '<div class="ax-env"><div class="ax-grupo ax-painel">' +
         '<div class="ax-linha"><div><div class="ax-tit" style="font-size:16px;">Envio automático</div><div class="ax-meta' + (c.pausado ? '' : ' ok') + '">' + (c.pausado ? 'Pausado: nada sai da fila' : 'Ligado') + '</div></div><label class="ax-sw"><input type="checkbox" data-axenvligado="1" aria-label="Envio automático"' + (c.pausado ? '' : ' checked') + '><span></span></label></div>' +
         '<div class="ax-campo">Uma oferta a cada<div class="ax-filtros">' + [10, 15, 20, 30, 45, 60, 90, 120].map(function(m) { return '<button type="button" class="ax-chip' + ((c.intervaloMin || 30) === m ? ' on' : '') + '" data-axenviv="' + m + '">' + axIntervaloEnvioTxt(m) + '</button>'; }).join('') + '</div></div>' +
-        '<div class="ax-campo">Horário de envio<div class="ax-meta" style="white-space:normal;">' + esc(achJanelaTxt(c)) + '. Ajuste dia e hora no calendário abaixo.</div></div>' +
+        '<div class="ax-campo">Horário de envio<div class="ax-meta" style="white-space:normal;">' + esc(achJanelaTxt(c)) + '</div></div>' +
         '<div class="ax-campo">Nicho das ofertas' + chips(ACH_CATEGORIAS_NOMES, c.categorias, 'axenvcat') + '</div>' +
-        '<div class="ax-campo">Lojas' + chips(ACH_LOJAS_NOMES.filter(function(l) { return l !== 'Outras'; }), c.lojas, 'axenvloja') + '</div>' +
-        '<small class="ax-meta" style="white-space:normal;">Recomendado: uma oferta a cada 30 min, 24h. Cupom e enquete furam a fila e a oferta espera a próxima vez.</small></div>' +
+        '<div class="ax-campo">Lojas' + chips(ACH_LOJAS_NOMES.filter(function(l) { return l !== 'Outras'; }), c.lojas, 'axenvloja') + '</div></div>' +
         '<div class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0;">Próximos envios de ' + esc(cliente.nome) + '</div>' +
         (c.pausado ? axVazio('Envio pausado.') : '<div class="ax-horas">' + prox.map(function(t, i) { return '<div><span>' + (i < naFila ? 'Oferta ' + (i + 1) + ' da fila' : 'Horário livre') + '</span><b>' + achHora(t) + '</b></div>'; }).join('') + '</div>') +
         '<div class="ax-meta">' + naFila + (naFila === 1 ? ' oferta' : ' ofertas') + ' na fila</div></div></div>' + axCalendario(c);
@@ -6008,7 +6029,7 @@
         var ymd = ano + '-' + String(mes + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0'), off = (c.datasOff || []).indexOf(ymd) >= 0;
         dias += '<button type="button" data-axdia="' + ymd + '" class="' + (off ? 'x' : '') + (ymd === hoje ? ' hoje' : '') + '"' + (ymd < hoje ? ' disabled' : '') + ' aria-pressed="' + off + '" title="' + (off ? 'Travado: clique para liberar' : 'Clique para travar este dia') + '">' + dia + '</button>';
       }
-      return '<section class="ax-grupo ax-painel"><div class="ax-linha" style="flex-wrap:wrap;"><div><div class="ax-tit" style="font-size:16px;">Calendário de envio</div><div class="ax-meta" style="white-space:normal;">Arraste na grade para ligar ou desligar horas. Clique num dia do mês para travar.</div></div>' +
+      return '<section class="ax-grupo ax-painel"><div class="ax-linha" style="flex-wrap:wrap;"><div><div class="ax-tit" style="font-size:16px;">Calendário de envio</div><div class="ax-meta" style="white-space:normal;">Arraste na grade · clique no dia para travar</div></div>' +
         '<div class="ax-filtros" style="margin:0;">' + [['24h', '24h todo dia'], ['comercial', '8h às 22h'], ['uteis', 'Só dias úteis'], ['nada', 'Desligar tudo']].map(function(p) { return '<button type="button" class="ax-chip" data-axgrade="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>' +
         '<div class="ax-cal"><div class="ax-bloco"><div class="ax-grade" id="axGrade">' + cab + linhas + '</div><div class="ax-leg"><span><i class="on"></i>Envia</span><span><i></i>Não envia</span><span><i class="x"></i>Dia travado</span></div></div>' +
         '<div class="ax-bloco"><div class="ax-mes-h"><button type="button" class="ax-btn ico" data-axmes="-1" aria-label="Mês anterior"' + ((cl.achCalMes || 0) <= 0 ? ' disabled' : '') + '>‹</button>' + (function(t) { return t.charAt(0).toUpperCase() + t.slice(1); })(base.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })) + '<button type="button" class="ax-btn ico" data-axmes="1" aria-label="Próximo mês"' + ((cl.achCalMes || 0) >= 11 ? ' disabled' : '') + '>›</button></div><div class="ax-mes">' + dias + '</div></div></div></section>';
@@ -6021,12 +6042,12 @@
       return '<div class="ax-con ax-pers"><div class="ax-grupo ax-painel">' +
         '<label class="ax-campo">Texto principal<textarea class="ax-area" id="axPersTexto" rows="6">' + esc(p.textoModelo || ACH_TEXTO_PADRAO) + '</textarea></label>' +
         '<div class="ax-filtros">' + [['{titulo}', 'Produto'], ['{preco}', 'Preço'], ['{cupom}', 'Cupom'], ['{link}', 'Link']].map(function(t) { return '<button type="button" class="ax-chip" data-axtoken="' + t[0] + '">+ ' + t[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="ax-linha"><div><div class="ax-tit">Variações do texto</div><div class="ax-meta">' + (vars.length ? vars.length + ' variações: cada envio sorteia uma' : 'Escreva o principal e peça as sugestões') + '</div></div><button type="button" class="ax-btn cta" data-axpersvariar="1">' + svgIc(AX_IC.gira, 14) + (vars.length ? 'Sugerir de novo' : 'Sugerir 20') + '</button></div>' +
+        '<div class="ax-linha"><div><div class="ax-tit">Variações do texto</div><div class="ax-meta">' + (vars.length ? vars.length + ' variações' : '') + '</div></div><button type="button" class="ax-btn cta" data-axpersvariar="1">' + svgIc(AX_IC.gira, 14) + (vars.length ? 'Sugerir de novo' : 'Sugerir 20') + '</button></div>' +
         (vars.length ? '<div class="ax-vars">' + vars.map(function(v, i) { return '<div class="ax-var"><b>' + (i + 1) + '</b><textarea class="ax-area" data-axvar="' + i + '" aria-label="Variação ' + (i + 1) + '">' + esc(v) + '</textarea><button type="button" class="ax-btn ico" style="width:32px;height:32px;" data-axvardel="' + i + '" aria-label="Apagar variação ' + (i + 1) + '">' + svgIc(AX_IC.lixo, 13) + '</button></div>'; }).join('') + '</div>' : '') +
         '<div class="ax-campo">Arte base<div class="ax-linha" style="justify-content:flex-start;"><div class="ax-arte">' + (p.arteBase ? '<img src="' + esc(p.arteBase) + '" alt="">' : '') + '</div>' +
         '<label class="ax-btn">' + (p.arteBase ? 'Trocar imagem' : 'Anexar imagem') + '<input type="file" accept="image/*" id="axPersArte" hidden></label>' +
         (p.arteBase ? '<button type="button" class="ax-btn ico" data-axpersartedel="1" aria-label="Remover arte" title="Remover">' + svgIc(AX_IC.lixo, 15) + '</button>' : '') + '</div></div>' +
-        (p.arteBase ? '<div class="ax-campo">' + AX_ARTES + ' versões para envio<div class="ax-meta" style="white-space:normal;">Cada envio sai com uma delas: fundo, moldura e enquadramento diferentes, pra não repetir a mesma imagem.</div><div class="ax-artes" id="axArtes" data-base="' + achArteChave(p.arteBase) + '">' + new Array(AX_ARTES + 1).join('<div></div>') + '</div></div>' : '') +
+        (p.arteBase ? '<div class="ax-campo">' + AX_ARTES + ' versões para envio<div class="ax-meta" style="white-space:normal;">Uma por envio.</div><div class="ax-artes" id="axArtes" data-base="' + achArteChave(p.arteBase) + '">' + new Array(AX_ARTES + 1).join('<div></div>') + '</div></div>' : '') +
         '<button type="button" class="ax-btn cta full" data-axperssalvar="1">Salvar personalidade</button></div>' +
         '<div class="ax-zap"><div class="ax-bolha"><div id="axPersArtePrev">' + (p.arteBase ? '<img src="' + esc(p.arteBase) + '" alt="">' : '') + '</div><div class="tx" id="axPersPrev">' + esc(achRadarTemplateFill(tx, AX_EXEMPLO)) + '</div></div>' +
         '<button type="button" class="ax-btn" style="margin-top:12px;align-self:center;background:rgba(247,245,241,.08);color:#E9EDEF;border-color:rgba(247,245,241,.2);" data-axpersver="1">' + svgIc(AX_IC.troca, 14) + 'Ver outra versão (' + ((k % todosTextos.length) + 1) + '/' + todosTextos.length + ')</button></div></div>';
@@ -6128,8 +6149,8 @@
       var pintar = function() {
         var q = inp.value.trim().toLowerCase();
         var ac = lista.filter(function(c) { return !q || c.nome.toLowerCase().indexOf(q) >= 0; });
-        lst.innerHTML = (o.todos && !q && lista.length > 1 ? '<button type="button" data-id="*"><span class="ax-av">' + lista.length + '</span>Todos os clientes</button>' : '') +
-          ac.slice(0, 50).map(function(c) { return '<button type="button" data-id="' + esc(c.id) + '"><span class="ax-av">' + esc(initials(c.nome)) + '</span>' + esc(c.nome) + (c.achWaConectado ? '<i title="WhatsApp conectado"></i>' : '') + '</button>'; }).join('') +
+        lst.innerHTML = (o.todos && !q && lista.length > 1 ? '<button type="button" data-id="*">' + axAv(null, lista.length) + 'Todos os clientes</button>' : '') +
+          ac.slice(0, 50).map(function(c) { return '<button type="button" data-id="' + esc(c.id) + '">' + axAv(c) + esc(c.nome) + (c.achWaConectado ? '<i title="WhatsApp conectado"></i>' : '') + '</button>'; }).join('') +
           (ac.length > 50 ? '<div style="padding:8px;font-size:12px;color:var(--grafite);">Mais ' + (ac.length - 50) + '. Digite para filtrar.</div>' : ac.length ? '' : '<div style="padding:12px 8px;font-size:13px;color:var(--grafite);">Nenhum cliente encontrado.</div>');
       };
       var fechar = function() { pop.remove(); document.removeEventListener('pointerdown', fora, true); };
@@ -6169,6 +6190,45 @@
       axRadarLigar();
       axArtesPreencher();
     }
+    // Sonar: o estoque minerado entra na lista "Para verificar" aos poucos (1 a 1 ou 10 a 10) até
+    // a cota, e cada oferta achada vira um ponto verde que pulsa no radar.
+    var axSonar = { mapa: {}, atual: null, timer: 0 };
+    function axSonarPreparar(e, cliente, todos, est, lista, sub) {
+      var pref = todos ? { ritmo: 10, cota: 0 } : (cliente.achSonar = cliente.achSonar || { ritmo: 1, cota: 0 });
+      var chave = e.id + '|' + (todos ? '*' : cliente.id) + '|' + ((est && est.geradoEm) || 0);
+      var m = axSonar.mapa[chave] = axSonar.mapa[chave] || { vistos: {}, nasc: {}, n: 0 };
+      var visiveis = lista.filter(function(o) { return m.vistos[o.id]; });
+      var cabe = pref.cota ? Math.max(0, pref.cota - m.n) : Infinity;
+      var faltam = lista.filter(function(o) { return !m.vistos[o.id]; }).slice(0, cabe);
+      axSonar.atual = { chave: chave, m: m, faltam: faltam, ritmo: pref.ritmo, todos: todos, sub: sub };
+      clearTimeout(axSonar.timer); if (faltam.length) axSonar.timer = setTimeout(axSonarPasso, m.n ? 900 : 1600);
+      var seg = function(attr, ops, atual) { return '<div class="seg">' + ops.map(function(o) { return '<button type="button" class="' + (o[0] === atual ? 'on' : '') + '" data-' + attr + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+      return {
+        visiveis: visiveis, faltam: faltam.length, cotaCheia: !!pref.cota && m.n >= pref.cota,
+        pontos: visiveis.slice(0, 60).map(function(o) { return { nasce: m.nasc[o.id] || 0 }; }),
+        controles: todos ? '' : '<div class="ax-sonar">' + seg('axsonritmo', [[1, '1 a 1'], [10, '10 a 10']], pref.ritmo) + seg('axsoncota', [[10, '10'], [20, '20'], [40, '40'], [0, 'Tudo']], pref.cota) + '</div>'
+      };
+    }
+    function axSonarPasso() {
+      var a = axSonar.atual, hero = document.querySelector('#clMain .ax-hero');
+      if (!a || !hero || cl.view !== 'achadinhos' || cl.achTab !== 'ofertas') return;
+      if (document.hidden || document.getElementById('appDialogOv')) { axSonar.timer = setTimeout(axSonarPasso, 1500); return; }
+      var lote = a.faltam.splice(0, a.ritmo), agora = performance.now();
+      var grid = a.sub === 'verificar' ? document.querySelector('#clMain .ax-grid') : null;
+      if (grid && grid.querySelector('.ax-vazio')) grid.innerHTML = '';
+      lote.forEach(function(o, i) {
+        a.m.vistos[o.id] = 1; a.m.nasc[o.id] = agora + i * 90; a.m.n++;
+        axRadarEstado.itens.push({ nasce: agora + i * 90 });
+        if (grid && grid.children.length < (cl.achLimite || AX_PAGINA)) {
+          grid.insertAdjacentHTML('beforeend', achEstoqueCardHtml(o, a.todos));
+          grid.lastElementChild.animate([{ opacity: 0, transform: 'translate3d(0,14px,0) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 60, easing: AX_MOLA, fill: 'backwards' });
+        }
+      });
+      var b = document.querySelector('#clMain [data-achsubtab="verificar"] b'); if (b) b.textContent = +b.textContent + lote.length;
+      axRadarRetomar();
+      if (a.faltam.length) axSonar.timer = setTimeout(axSonarPasso, a.ritmo > 1 ? 3800 : 1300);
+      else if (grid && !grid.children.length) renderClient();
+    }
     var axRadarEstado = { itens: [], ligado: true, ang: 0, quadro: 0, cv: null, visivel: true, pts: null };
     function axRadarLigar() {
       var st = axRadarEstado, cv = document.getElementById('axRadar');
@@ -6204,14 +6264,18 @@
           var brilho = st.ligado ? Math.max(0, 1 - ((st.ang - p.a) % 6.283 + 6.283) % 6.283 / 2.2) : 0;
           cx.fillStyle = 'rgba(247,229,190,' + (.12 + brilho * .6) + ')'; cx.fillRect(X + Math.cos(p.a) * p.d * R, Y + Math.sin(p.a) * p.d * R, p.s, p.s);
         });
-        st.itens.forEach(function(cor, n) {
+        var agora = performance.now();
+        cx.fillStyle = cx.strokeStyle = '#3DDC84';
+        st.itens.forEach(function(p, n) {
           var a = (n * 2.39996) % 6.283, d = (.24 + (n * .137) % .66) * R, x = X + Math.cos(a) * d, y = Y + Math.sin(a) * d;
-          var b = st.ligado ? Math.max(0, 1 - ((st.ang - a) % 6.283 + 6.283) % 6.283 / 3) : .3;
-          cx.fillStyle = cor.indexOf('var') === 0 ? '#E3A83B' : cor;
-          cx.globalAlpha = .4 + b * .6; cx.beginPath(); cx.arc(x, y, 3 + b * 2, 0, 6.283); cx.fill();
-          if (b > .4) { cx.globalAlpha = (b - .4) * .5; cx.beginPath(); cx.arc(x, y, 5 + (1 - b) * 24, 0, 6.283); cx.strokeStyle = cx.fillStyle; cx.stroke(); }
-          cx.globalAlpha = 1;
+          var b = Math.max(0, 1 - ((st.ang - a) % 6.283 + 6.283) % 6.283 / 3), idade = agora - (p.nasce || 0);
+          if (idade < 0) return;
+          var novo = idade < 1800 ? 1 - idade / 1800 : 0, cresce = Math.min(1, idade / 260);
+          cx.globalAlpha = .45 + b * .55; cx.beginPath(); cx.arc(x, y, (2.6 + b * 1.8 + novo * 2.5) * cresce, 0, 6.283); cx.fill();
+          if (novo) { for (var o = 0; o < 2; o++) { var f = Math.min(1, (idade / 1800) + o * .3); cx.globalAlpha = (1 - f) * .8; cx.lineWidth = 1.6; cx.beginPath(); cx.arc(x, y, 4 + f * 34, 0, 6.283); cx.stroke(); } cx.lineWidth = 1; }
+          else if (b > .5) { cx.globalAlpha = (b - .5) * .6; cx.beginPath(); cx.arc(x, y, 5 + (1 - b) * 22, 0, 6.283); cx.stroke(); }
         });
+        cx.globalAlpha = 1;
       }
       st.pedir = pedir; desenhar(0); cancelAnimationFrame(st.quadro); st.quadro = 0; pedir();
     }
@@ -6268,26 +6332,76 @@
       }).join('') + '</div>' : axVazio(cliente.achWaConectado ? 'Nenhum grupo encontrado ainda.' : 'Os grupos aparecem aqui depois de conectar.');
       return '<div class="ax-con"><div class="ax-par">' + lado + '</div><div>' + direita + '</div></div>';
     }
+    function axSeg(attr, ops, atual) { return '<div class="ax-filtros">' + ops.map(function(o) { return '<button type="button" class="ax-chip' + (o[0] === atual ? ' on' : '') + '" data-' + attr + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
     function renderAchCupons(e) {
       var todos = axTodos(e), est = achEstoque(achRedesenhar), itens = achItens('ach_item:' + e.id + ':', achRedesenhar);
       if (!est || !itens) return '<div class="ax-grid">' + axVazio('Carregando cupons') + '</div>';
       var cliente = achClientesElegiveis(e).filter(function(c) { return c.id === cl.achClienteSel; })[0];
-      var lojas = todos || !cliente ? [] : achEnvioCfg(cliente).lojas;
-      var lista = (est.cupons || []).filter(function(c) { return !lojas.length || !c.loja || lojas.indexOf(c.loja) >= 0; });
+      var cfg = todos || !cliente ? null : achEnvioCfg(cliente), lojas = cfg ? cfg.lojas : [], min = cfg ? cfg.cupomMin : 2;
+      var meus = (e.achCupons || []).filter(function(c) { return c.manual && (todos || !c.clienteAlvo || c.clienteAlvo === cliente.id); }).map(function(c) {
+        return { id: 'cm_' + c.id, codigo: c.cupom, loja: c.loja, texto: c.titulo, fontes: [], manual: c.id, quando: c.criadoEm };
+      });
+      var lista = meus.concat((est.cupons || []).filter(function(c) { return !lojas.length || !c.loja || lojas.indexOf(c.loja) >= 0; })
+        .sort(function(a, b) { return ((b.fontes || []).length - (a.fontes || []).length) || ((b.lidoEm || 0) - (a.lidoEm || 0)); }));
       var enviado = {}; itens.forEach(function(it) { if (it.tipo === 'cupom' && it.ref && it.st !== 'cancelado') enviado[it.cli + '|' + it.ref] = it.st; });
-      if (!lista.length) return '<div class="ax-grid">' + axVazio('Nenhum cupom minerado nas últimas 24h.') + '</div>';
-      return '<div class="ax-aviso"><span>Cupons lidos pela Apexx nas últimas 24h. Enviar fura a fila: sai na hora' + (todos ? ' para todos os clientes' : ' para <b>' + esc(cliente.nome) + '</b>') + '.</span><button type="button" class="ax-btn cta" data-achcupomenviarsel="1">Enviar selecionados</button></div><div class="ax-grid">' + lista.map(function(c) {
-        var st = !todos && enviado[cliente.id + '|' + c.id];
-        return '<div class="ax-ticket"><label><span class="cod">' + esc(c.codigo) + '</span><span class="ax-tit">' + esc(achLimparLinha((c.texto || '').split('\n')[0] || 'Cupom')) + '</span><span class="ax-meta' + (st === 'enviado' ? ' ok' : '') + '">' + [c.loja, c.fonte, achHaQuanto(c.quando || c.lidoEm), st === 'enviado' ? 'Enviado' : st ? 'Na fila' : ''].filter(Boolean).map(esc).join(' · ') + '</span></label>' +
-          '<div class="pe"><input type="checkbox" data-achcupomsel="' + esc(c.id) + '" aria-label="Selecionar ' + esc(c.codigo) + '"' + (st ? ' disabled' : '') + '></div></div>';
+      var painel = cfg ? '<div class="ax-grupo ax-painel ax-auto"><label class="ax-campo"><span class="ax-sw"><input type="checkbox" data-axcupauto="1"' + (cfg.cupomAuto ? ' checked' : '') + '><span></span></span><b>Automático</b></label>' +
+        (cfg.cupomAuto ? '<div class="ax-campo">Quando aparece em' + axSeg('axcupmin', [[2, '2 grupos'], [3, '3'], [4, '4+']], cfg.cupomMin) + '</div><div class="ax-campo">Até' + axSeg('axcupdia', [[2, '2'], [4, '4'], [6, '6'], [10, '10']], cfg.cupomDia) + 'por dia</div>' : '') +
+        '<span style="flex:1;"></span><button type="button" class="ax-btn" data-axcupnovo="1">+ Adicionar cupom</button><button type="button" class="ax-btn cta" data-achcupomenviarsel="1">Enviar selecionados</button></div>' :
+        '<div class="ax-aviso"><span>Envio para todos os clientes.</span><button type="button" class="ax-btn" data-axcupnovo="1">+ Adicionar cupom</button><button type="button" class="ax-btn cta" data-achcupomenviarsel="1">Enviar selecionados</button></div>';
+      if (!lista.length) return painel + '<div class="ax-grid">' + axVazio('Nenhum cupom nas últimas 24h.') + '</div>';
+      return painel + '<div class="ax-grid">' + lista.map(function(c) {
+        var st = !todos && (enviado[cliente.id + '|' + c.id] || enviado[cliente.id + '|ca_' + achChaveCupom(c.codigo)]), n = (c.fontes || []).length;
+        var selo = c.manual ? '<span class="n top">Seu</span>' : '<span class="n' + (n >= min ? ' top' : '') + '">' + n + (n > 1 ? ' grupos' : ' grupo') + '</span>';
+        return '<div class="ax-ticket"><label><span class="cod">' + esc(c.codigo) + '</span><span class="ax-tit">' + esc(achLimparLinha((c.texto || '').split('\n')[0] || 'Cupom')) + '</span><span class="ax-meta' + (st === 'enviado' ? ' ok' : '') + '">' + [c.loja, c.manual ? '' : c.fonte, achHaQuanto(c.quando || c.lidoEm || Date.now()), st === 'enviado' ? 'Enviado' : st ? 'Na fila' : ''].filter(Boolean).map(esc).join(' · ') + '</span></label>' + selo +
+          '<div class="pe"><input type="checkbox" data-achcupomsel="' + esc(c.id) + '" aria-label="Selecionar ' + esc(c.codigo) + '"' + (st ? ' disabled' : '') + '>' + (c.manual ? '<button type="button" class="ax-btn ico" data-del="achCupons:' + esc(c.manual) + '" aria-label="Excluir">' + svgIc(AX_IC.lixo, 13) + '</button>' : '') + '</div></div>';
       }).join('') + '</div>';
     }
+    function achCupomMensagem(c) {
+      return '🎟️ CUPOM' + (c.loja ? ' ' + c.loja.toUpperCase() : '') + '\n*' + c.codigo + '*' + (c.texto ? '\n' + c.texto : '') + (c.link ? '\n👉 ' + c.link : '') + (c.validade ? '\n⏳ Válido até ' + c.validade.split('-').reverse().slice(0, 2).join('/') : '\n⏳ Use antes que acabe!');
+    }
+    function achCuponsDaTela(e) {
+      var est = achCentral.estoque || {};
+      return (e.achCupons || []).filter(function(c) { return c.manual; }).map(function(c) { return { id: 'cm_' + c.id, codigo: c.cupom, loja: c.loja, texto: c.titulo, link: c.link, validade: c.validade }; })
+        .concat((est.cupons || []).map(function(c) { return { id: c.id, codigo: c.codigo, loja: c.loja, texto: achCupomResumo(c) }; }));
+    }
+    // Uma linha do texto do canal, sem links nem @ de quem postou (o link de lá é do afiliado de outro).
+    function achCupomResumo(c) {
+      return String(c.texto || '').split('\n').map(function(l) { return l.replace(/https?:\/\/\S+|@\w+/g, '').replace(/\s+/g, ' ').trim(); })
+        .filter(function(l) { return achChaveCupom(l).indexOf(achChaveCupom(c.codigo)) < 0 && l.replace(new RegExp('cupo(m|ns)|' + (c.loja || '-') , 'gi'), '').replace(/[^\p{L}\p{N}]/gu, '').length > 3; })[0] || '';
+    }
+    function achCupomManualEnviar(e, rec) {
+      var alvos = axTodos(e) ? achClientesElegiveis(e) : achClientesElegiveis(e).filter(function(x) { return x.id === cl.achClienteSel; });
+      var c = { codigo: rec.cupom, loja: rec.loja, texto: rec.titulo, link: rec.link, validade: rec.validade }, pedidos = [];
+      alvos.forEach(function(cli) { var d = achNomesDestino(cli); if (d.length) pedidos.push(achEnfileirar(e, cli, 'cm_' + rec.id, { tipo: 'cupom', titulo: 'Cupom ' + c.codigo, loja: c.loja || '', mensagem: achCupomMensagem(c), destinos: d, prioridade: 2 })); });
+      if (!pedidos.length) { showToast('Cupom salvo', 'Sem grupo de destino para enviar.'); return; }
+      Promise.all(pedidos).then(function() { renderClient(); showToast('Cupom na fila', 'Sai no próximo horário liberado.'); }, function(err) { showToast('Não consegui', err.message); });
+    }
+    // ---------- Enquetes: plano automático do mês + as criadas à mão ----------
+    function achPlanoTela(c, cliId) {
+      var hoje = achHojeBr(), ym = hoje.slice(0, 7), d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 1)), prox = d.toISOString().slice(0, 7);
+      return ACH_ENQ.planoEnquetes(c, ym, cliId).concat(ACH_ENQ.planoEnquetes(c, prox, cliId)).filter(function(p) { return p.data >= hoje; }).slice(0, 12);
+    }
     function renderAchEnquetes(e) {
-      var items = (e.achEnquetes || []).filter(function(q) { return q.clienteAlvo === cl.achClienteSel; });
-      return '<div class="ax-aviso"><span>Enquete fura a fila: sai na hora pelos grupos do cliente.</span><button type="button" class="ax-btn cta" data-achenquetenovo="1">Nova enquete</button></div><div class="ax-grid">' + (items.length ? items.map(function(q) {
-        return '<article class="ax-card"><div class="ax-txt"><div class="ax-tit">' + esc(q.pergunta) + '</div><div class="ax-ops">' + [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean).map(function(r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</div><div class="ax-meta' + (q.status === 'enviada' ? ' ok' : '') + '">' + (q.status === 'enviada' ? 'Na fila de envio' : 'Rascunho') + '</div>' +
+      var cliente = achClientesElegiveis(e).filter(function(c) { return c.id === cl.achClienteSel; })[0];
+      var c = achEnvioCfg(cliente), itens = achItens('ach_item:' + e.id + ':', achRedesenhar) || [];
+      var st = {}; itens.forEach(function(it) { if (it.cli === cliente.id && /^enq_/.test(it.ref || '')) st[it.ref.slice(4)] = it.st; });
+      var horas = []; for (var h = 7; h <= 23; h++) horas.push(h);
+      var painel = '<div class="ax-grupo ax-painel ax-auto"><label class="ax-campo"><span class="ax-sw"><input type="checkbox" data-axenqauto="1"' + (c.enqAuto ? ' checked' : '') + '><span></span></span><b>Automáticas</b></label>' +
+        (c.enqAuto ? axSeg('axenqfreq', [['dia', 'Todo dia'], ['3x', '3x semana'], ['1x', '1x semana']], c.enqFreq) +
+          '<label class="ax-campo">às<select class="ax-sel" data-axenqhora="1">' + horas.map(function(h) { return '<option value="' + h + '"' + (h === c.enqHora ? ' selected' : '') + '>' + h + 'h</option>'; }).join('') + '</select></label>' : '') +
+        '<span style="flex:1;"></span><button type="button" class="ax-btn cta" data-achenquetenovo="1">Nova enquete</button></div>';
+      var hoje = achHojeBr();
+      var auto = c.enqAuto ? achPlanoTela(c, cliente.id).map(function(p) {
+        var s = st[p.data], dia = new Date(p.data + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+        var rot = s === 'enviado' ? ['ok', 'Enviada'] : s === 'erro' ? ['bad', 'Não saiu'] : s ? ['', 'Na fila'] : p.pulada ? ['', 'Pulada'] : ['', p.data === hoje ? 'Hoje' : 'Agendada'];
+        return '<article class="ax-card' + (p.pulada ? ' pulada' : '') + '"><div class="ax-txt"><div class="ax-enq-dia">' + esc(dia) + ' · ' + p.hora + 'h</div><div class="ax-tit">' + esc(p.pergunta) + '</div><div class="ax-ops">' + p.opcoes.map(function(r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</div>' +
+          '<div class="ax-meta ' + rot[0] + '">' + rot[1] + '</div>' + (s ? '' : '<div class="ax-pe"><button type="button" class="ax-btn" data-axenqtroca="' + p.data + '">' + svgIc(AX_IC.troca, 13) + 'Trocar</button><button type="button" class="ax-btn" data-axenqpular="' + p.data + '">' + (p.pulada ? 'Voltar' : 'Pular') + '</button></div>') + '</div></article>';
+      }).join('') : '';
+      var manuais = (e.achEnquetes || []).filter(function(q) { return q.clienteAlvo === cliente.id && !q.automatico; }).map(function(q) {
+        return '<article class="ax-card"><div class="ax-txt"><div class="ax-enq-dia">Sua</div><div class="ax-tit">' + esc(q.pergunta) + '</div><div class="ax-ops">' + [q.resposta1, q.resposta2, q.resposta3, q.resposta4].filter(Boolean).map(function(r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</div><div class="ax-meta' + (q.status === 'enviada' ? ' ok' : '') + '">' + (q.status === 'enviada' ? 'Enviada' : 'Rascunho') + '</div>' +
           '<div class="ax-pe">' + (q.status !== 'enviada' ? '<button type="button" class="ax-btn cta" data-achenqueteenviar="' + q.id + '">Enviar</button>' : '') + '<button type="button" class="ax-btn ico" data-achenqueteedit="' + q.id + '" aria-label="Editar">' + svgIc(AX_IC.lapis, 14) + '</button><button type="button" class="ax-btn ico" data-del="achEnquetes:' + q.id + '" aria-label="Excluir">' + svgIc(AX_IC.lixo, 14) + '</button></div></div></article>';
-      }).join('') : axVazio('Nenhuma enquete ainda.')) + '</div>';
+      }).join('');
+      return painel + '<div class="ax-grid">' + (manuais + auto || axVazio('Nenhuma enquete.')) + '</div>';
     }
     // ===================== RADAR AUTOMÁTICO DE ACHADINHOS =====================
     // Mineração e envio rodam no robô (GitHub Actions); a tela só lê o estoque e enfileira.
@@ -6325,42 +6439,6 @@
       var cont = {};
       lista.forEach(function(v) { if (v) cont[v] = (cont[v] || 0) + 1; });
       return Object.keys(cont).sort(function(a, b) { return cont[b] - cont[a]; }).slice(0, n);
-    }
-    // Cada cliente tem seu próprio assunto/nicho (cliente.segmento) e seus próprios
-    // achadinhos minerados (achadinhos.clientesLiberados) — a enquete do mês é por
-    // CLIENTE, com base no que foi minerado/enviado pra esse cliente específico,
-    // não numa mistura de categorias de todo mundo.
-    function achEnqueteMensalCheck(e) {
-      var mesAtual = new Date().toISOString().slice(0, 7);
-      var novas = [];
-      achClientesElegiveis(e).forEach(function(cliente) {
-        if (cliente.achUltimaEnqueteMes === mesAtual) return;
-        cliente.achUltimaEnqueteMes = mesAtual;
-        var recentes = (achCentral.itens['ach_item:' + e.id + ':'] || []).filter(function(a) { return a.cli === cliente.id && a.tipo === 'oferta' && a.categoria; }).slice(0, 40);
-        var opcoes = achTopFrequentes(recentes.map(function(a) { return a.categoria; }), 4);
-        if (opcoes.length < 2) return;
-        e.achEnquetes = e.achEnquetes || [];
-        var nova = {
-          id: 'enq' + Date.now() + Math.floor(Math.random() * 999),
-          clienteAlvo: cliente.id, clienteNome: cliente.nome,
-          pergunta: 'Esse mês, que tipo de oferta de ' + (cliente.segmento || cliente.nome) + ' vocês mais querem ver por aqui?',
-          resposta1: opcoes[0] || '', resposta2: opcoes[1] || '', resposta3: opcoes[2] || '', resposta4: opcoes[3] || '',
-          status: 'rascunho', automatico: true
-        };
-        e.achEnquetes.unshift(nova);
-        novas.push(nova);
-      });
-      if (novas.length) persist();
-      return novas;
-    }
-    // Roda dentro do mesmo ciclo do radar: na hora configurada (achRadar.enqueteHora,
-    // 9h por padrão), cria a enquete do mês de cada cliente (se ainda não criou) e
-    // JÁ DISPARA pros grupos DESSE cliente — não fica esperando alguém clicar em "Enviar".
-    function achEnqueteMensalAutoTick(e) {
-      e.achRadar = e.achRadar || achRadarDefaults();
-      var horaAgora = new Date().getHours();
-      if (horaAgora !== (e.achRadar.enqueteHora != null ? e.achRadar.enqueteHora : 9)) return;
-      achEnqueteMensalCheck(e).forEach(function(nova) { achEnqueteEnviarParaCliente(e, nova); });
     }
     function achEnqueteEnviarParaCliente(e, nova) {
       var cliente = (e.clientes || []).filter(function(c) { return c.id === nova.clienteAlvo; })[0];
@@ -6453,6 +6531,177 @@
     function apexxWaEnviar(cliente, payload) {
       return waPedir('send', 'ach_' + cliente.id, payload).then(waResultado);
     }
+    /* enquetes-auto:inicio (cópia de server/enquetes.js; mudou lá, copie aqui) */
+    // Enquetes automáticas do mês, por nicho. O MESMO código roda no robô e no painel
+    // (copiado para dentro do index.html entre os marcadores "enquetes-auto"), então o
+    // que a empresa vê agendado é exatamente o que o robô envia.
+    (function (raiz) {
+      var GERAIS = [
+        ['Qual dia você mais gosta de receber ofertas? 📅', ['Segunda', 'Quarta', 'Sexta', 'Fim de semana']],
+        ['Que horário você mais olha o grupo? ⏰', ['Manhã', 'Almoço', 'Fim da tarde', 'Noite']],
+        ['O que faz você comprar na hora? 🛒', ['Desconto alto', 'Frete grátis', 'Cupom extra', 'Parcelamento']],
+        ['Onde você mais gosta de comprar? 🏬', ['Mercado Livre', 'Shopee', 'Amazon', 'Magalu']],
+        ['Quanto você costuma gastar por compra online? 💸', ['Até R$ 50', 'R$ 50 a 150', 'R$ 150 a 500', 'Mais de R$ 500']],
+        ['Você prefere mais ofertas ou só as melhores? 🎯', ['Quero muitas', 'Só as top', 'Meio a meio']],
+        ['Já comprou alguma oferta daqui? 😍', ['Sim, várias', 'Uma vez', 'Ainda não', 'Tô de olho']],
+        ['Cupom ou desconto direto? 🎟️', ['Cupom', 'Desconto direto', 'Tanto faz']],
+        ['O que você quer ver mais por aqui? 👀', ['Casa', 'Tecnologia', 'Beleza', 'Mercado']],
+        ['Frete grátis ou preço menor? 🚚', ['Frete grátis', 'Preço menor', 'Depende do produto']],
+        ['Você indica o grupo pros amigos? 🤝', ['Sempre', 'Às vezes', 'Ainda não', 'Vou indicar']],
+        ['Qual sua data favorita pra comprar? 🗓️', ['Black Friday', 'Dia do consumidor', '11.11', 'Qualquer dia com desconto']]
+      ];
+      var NICHO = {
+        'Tecnologia': [
+          ['Qual gadget você quer na próxima oferta? 📱', ['Fone bluetooth', 'Smartwatch', 'Carregador turbo', 'Caixinha de som']],
+          ['Android ou iPhone? 🤳', ['Android', 'iPhone', 'Os dois']],
+          ['Seu próximo upgrade vai ser… 💻', ['Celular', 'Notebook', 'Monitor', 'Tablet']],
+          ['Quanto pagaria num fone bom? 🎧', ['Até R$ 100', 'R$ 100 a 300', 'Mais de R$ 300']],
+          ['O que mais te irrita no celular? 🔋', ['Bateria', 'Pouca memória', 'Câmera', 'Lentidão']],
+          ['Casa inteligente: o que você já tem? 🏠', ['Lâmpada smart', 'Assistente de voz', 'Tomada smart', 'Nada ainda']]
+        ],
+        'Jogos': [
+          ['Qual sua plataforma? 🎮', ['PlayStation', 'Xbox', 'Nintendo', 'PC']],
+          ['Que tipo de oferta gamer você quer? 🕹️', ['Jogos', 'Controles', 'Headset', 'Cadeira']],
+          ['Jogo físico ou digital? 💿', ['Físico', 'Digital', 'Tanto faz']],
+          ['Qual gênero você mais joga? ⚔️', ['Ação', 'Esporte', 'RPG', 'Corrida']],
+          ['Quanto você gasta com jogos por mês? 💰', ['Nada', 'Até R$ 100', 'R$ 100 a 300', 'Mais']],
+          ['Setup gamer: o que falta no seu? 🖥️', ['Monitor', 'Teclado', 'Mouse', 'Iluminação']]
+        ],
+        'Cozinha': [
+          ['Qual item de cozinha você quer em oferta? 🍳', ['Air fryer', 'Panelas', 'Liquidificador', 'Cafeteira']],
+          ['Você cozinha quanto por semana? 👩‍🍳', ['Todo dia', 'Algumas vezes', 'Só fim de semana', 'Quase nunca']],
+          ['Panela antiaderente ou inox? 🥘', ['Antiaderente', 'Inox', 'Cerâmica', 'Ferro']],
+          ['O que não pode faltar na sua cozinha? 🔪', ['Faca boa', 'Air fryer', 'Potes', 'Processador']],
+          ['Café: como você prepara? ☕', ['Coado', 'Cápsula', 'Cafeteira elétrica', 'Prensa francesa']],
+          ['Organização: o que você mais precisa? 🫙', ['Potes', 'Porta-temperos', 'Escorredor', 'Organizador de gaveta']]
+        ],
+        'Eletrodomésticos': [
+          ['Qual eletro você mais quer trocar? 🔌', ['Geladeira', 'Máquina de lavar', 'Micro-ondas', 'Aspirador']],
+          ['Robô aspirador: vale a pena? 🤖', ['Já tenho', 'Quero um', 'Não confio', 'Nunca pensei']],
+          ['Na compra de eletro, o que pesa mais? ⚡', ['Preço', 'Consumo de energia', 'Marca', 'Garantia']],
+          ['Ventilador ou ar-condicionado? 🌬️', ['Ventilador', 'Ar-condicionado', 'Climatizador']],
+          ['Você parcela eletrodoméstico? 💳', ['Sempre', 'Só se for sem juros', 'Prefiro à vista']],
+          ['Qual pequeno eletro faz falta aí? 🧺', ['Ferro a vapor', 'Purificador', 'Mixer', 'Sanduicheira']]
+        ],
+        'Casa e decoração': [
+          ['Que cômodo você quer renovar? 🛋️', ['Sala', 'Quarto', 'Cozinha', 'Banheiro']],
+          ['Seu estilo de decoração é… 🪴', ['Minimalista', 'Aconchegante', 'Moderno', 'Rústico']],
+          ['O que muda a casa por pouco? ✨', ['Iluminação', 'Plantas', 'Almofadas', 'Quadros']],
+          ['Cama: o que você trocaria agora? 🛏️', ['Travesseiro', 'Lençol', 'Edredom', 'Colchão']],
+          ['Luz quente ou fria? 💡', ['Quente', 'Fria', 'Depende do cômodo']],
+          ['Você gosta de oferta de organização? 📦', ['Amo', 'Às vezes', 'Prefiro decoração']]
+        ],
+        'Limpeza': [
+          ['Qual produto de limpeza você mais compra? 🧴', ['Lava-roupas', 'Multiuso', 'Desinfetante', 'Detergente']],
+          ['Faxina: quando você faz? 🧹', ['Todo dia um pouco', 'Fim de semana', 'Quando dá', 'Tenho ajuda']],
+          ['Compra em kit ou unidade? 🛒', ['Kit grande', 'Unidade', 'Depende do preço']],
+          ['O que facilita mais sua limpeza? 🧽', ['Mop', 'Aspirador', 'Vassoura elétrica', 'Lava-jato']],
+          ['Marca famosa ou a mais barata? 🏷️', ['Marca famosa', 'Mais barata', 'Custo-benefício']],
+          ['Cheiro favorito pra casa? 🌸', ['Lavanda', 'Eucalipto', 'Talco', 'Floral']]
+        ],
+        'Ferramentas': [
+          ['Qual ferramenta você quer em oferta? 🔧', ['Parafusadeira', 'Furadeira', 'Kit de chaves', 'Serra']],
+          ['Você faz reparos em casa? 🛠️', ['Sempre', 'Às vezes', 'Chamo alguém']],
+          ['Bateria ou fio? 🔋', ['Bateria', 'Fio', 'Tanto faz']],
+          ['O que falta na sua caixa de ferramentas? 🧰', ['Trena', 'Nível', 'Alicate', 'Brocas']],
+          ['Marca profissional ou doméstica? 👷', ['Profissional', 'Doméstica', 'Custo-benefício']],
+          ['Jardinagem: o que você usa mais? 🌱', ['Mangueira', 'Tesoura de poda', 'Cortador de grama', 'Nada']]
+        ],
+        'Beleza': [
+          ['Qual oferta de beleza você mais quer? 💄', ['Skincare', 'Maquiagem', 'Cabelo', 'Perfume']],
+          ['Sua rotina de skincare tem quantos passos? 🧴', ['Nenhum', '1 a 3', '4 a 6', 'Mais de 6']],
+          ['Perfume importado ou nacional? 🌹', ['Importado', 'Nacional', 'Os dois']],
+          ['O que você não fica sem? ✨', ['Protetor solar', 'Hidratante', 'Máscara de cílios', 'Batom']],
+          ['Secador, chapinha ou modelador? 💇', ['Secador', 'Chapinha', 'Modelador', 'Nenhum']],
+          ['Você compra beleza por… 🛍️', ['Indicação', 'Preço', 'Marca', 'Resenha']]
+        ],
+        'Moda': [
+          ['Que peça você quer em oferta? 👗', ['Tênis', 'Roupas', 'Bolsas', 'Relógios']],
+          ['Seu estilo é mais… 🧢', ['Básico', 'Esportivo', 'Social', 'Streetwear']],
+          ['Compra roupa online sem provar? 👕', ['Sempre', 'Às vezes', 'Nunca']],
+          ['Tênis: o que pesa mais? 👟', ['Conforto', 'Estilo', 'Marca', 'Preço']],
+          ['Quantos pares de tênis você tem? 🥿', ['1 a 2', '3 a 5', '6 a 10', 'Perdi a conta']],
+          ['Acessório favorito? 🕶️', ['Óculos', 'Relógio', 'Boné', 'Bolsa']]
+        ],
+        'Mercado': [
+          ['O que você mais compra no mercado online? 🛒', ['Bebidas', 'Café', 'Higiene', 'Snacks']],
+          ['Compra do mês online ou presencial? 🥫', ['Online', 'Presencial', 'Os dois']],
+          ['Você estoca quando tem promoção? 📦', ['Sempre', 'Às vezes', 'Nunca']],
+          ['Café: qual você prefere? ☕', ['Grão', 'Moído', 'Cápsula', 'Solúvel']],
+          ['Qual bebida você quer em oferta? 🥤', ['Refrigerante', 'Cerveja', 'Água', 'Energético']],
+          ['Lanche favorito? 🍫', ['Chocolate', 'Salgadinho', 'Biscoito', 'Castanhas']]
+        ],
+        'Bebê': [
+          ['O que mais pesa no bolso com bebê? 🍼', ['Fraldas', 'Leite', 'Roupinhas', 'Brinquedos']],
+          ['Fralda: qual marca você usa? 👶', ['Pampers', 'Huggies', 'MamyPoko', 'A mais barata']],
+          ['Você compra fralda em… 📦', ['Pacotão', 'Pacote normal', 'Assinatura']],
+          ['Qual item de bebê você quer em oferta? 🧸', ['Carrinho', 'Cadeirinha', 'Babá eletrônica', 'Banheira']],
+          ['Lenço umedecido: quantos por mês? 🧻', ['1 a 2', '3 a 5', 'Mais de 5']],
+          ['Presente de chá de bebê favorito? 🎁', ['Fraldas', 'Roupinhas', 'Kit higiene', 'Brinquedo']]
+        ],
+        'Pet': [
+          ['Seu pet é… 🐾', ['Cachorro', 'Gato', 'Os dois', 'Outro']],
+          ['O que você mais compra pro pet? 🦴', ['Ração', 'Petiscos', 'Areia', 'Brinquedos']],
+          ['Ração: premium ou econômica? 🥣', ['Premium', 'Super premium', 'Econômica']],
+          ['Qual item pet você quer em oferta? 🐶', ['Cama', 'Arranhador', 'Coleira', 'Bebedouro']],
+          ['Banho e tosa: em casa ou pet shop? 🛁', ['Em casa', 'Pet shop', 'Os dois']],
+          ['Quanto você gasta por mês com pet? 💰', ['Até R$ 100', 'R$ 100 a 300', 'Mais de R$ 300']]
+        ],
+        'Esporte': [
+          ['Qual esporte você pratica? 🏃', ['Corrida', 'Academia', 'Futebol', 'Ciclismo']],
+          ['O que você quer em oferta? 🏋️', ['Tênis', 'Suplementos', 'Roupas', 'Equipamentos']],
+          ['Treina em casa ou na academia? 💪', ['Casa', 'Academia', 'Ao ar livre']],
+          ['Suplemento favorito? 🥤', ['Whey', 'Creatina', 'Pré-treino', 'Nenhum']],
+          ['Garrafa ou squeeze? 🚰', ['Garrafa térmica', 'Squeeze', 'Copo']],
+          ['Relógio esportivo: tem? ⌚', ['Tenho', 'Quero', 'Não preciso']]
+        ],
+        'Automotivo': [
+          ['O que você quer pro carro? 🚗', ['Som', 'Acessórios', 'Limpeza', 'Pneus']],
+          ['Você lava o carro… 🧽', ['Em casa', 'No lava-jato', 'Quase nunca']],
+          ['Item que não pode faltar no carro? 🔦', ['Carregador', 'Suporte de celular', 'Aspirador portátil', 'Câmera']],
+          ['Carro ou moto? 🏍️', ['Carro', 'Moto', 'Os dois', 'Nenhum']],
+          ['Cheirinho de carro favorito? 🌲', ['Novo', 'Baunilha', 'Lavanda', 'Sem cheiro']],
+          ['Manutenção: você faz… 🔧', ['Sozinho', 'Na oficina', 'Na concessionária']]
+        ],
+        'Outros': [
+          ['Qual oferta surpresa você quer? 🎁', ['Presentes', 'Papelaria', 'Viagem', 'Livros']],
+          ['Livro físico ou e-book? 📚', ['Físico', 'E-book', 'Audiobook']],
+          ['Viagem: o que você quer em oferta? ✈️', ['Mala', 'Necessaire', 'Travesseiro de pescoço', 'Adaptador']],
+          ['Presente favorito pra dar? 🎀', ['Perfume', 'Eletrônico', 'Roupa', 'Experiência']]
+        ]
+      };
+      var DIAS_SEMANA = { dia: [0, 1, 2, 3, 4, 5, 6], '3x': [1, 3, 5], '1x': [5] };
+    
+      function semente(txt) { var h = 2166136261; for (var i = 0; i < txt.length; i++) h = Math.imul(h ^ txt.charCodeAt(i), 16777619); return h >>> 0; }
+      function sorteador(s) {
+        return function () { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      }
+      // Plano do mês (ym = 'AAAA-MM') para um cliente: datas pela frequência, pergunta sorteada
+      // sem repetir dentro do mês, sempre do nicho escolhido em Envio + perguntas gerais.
+      function planoEnquetes(cfg, ym, clienteId) {
+        cfg = cfg || {};
+        var cats = (cfg.categorias || []).filter(function (c) { return NICHO[c]; });
+        if (!cats.length) cats = Object.keys(NICHO);
+        var banco = GERAIS.slice();
+        cats.forEach(function (c) { banco = banco.concat(NICHO[c], NICHO[c]); }); // nicho pesa o dobro
+        var vistos = {}, unico = banco.filter(function (q) { if (vistos[q[0]]) return false; vistos[q[0]] = 1; return true; });
+        var r = sorteador(semente(clienteId + '|' + ym + '|' + cats.join(',')));
+        for (var i = unico.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = unico[i]; unico[i] = unico[j]; unico[j] = t; }
+        var ano = +ym.slice(0, 4), mes = +ym.slice(5, 7), dias = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+        var semana = DIAS_SEMANA[cfg.enqFreq] || DIAS_SEMANA['3x'], hora = cfg.enqHora == null ? 19 : cfg.enqHora;
+        var troca = cfg.enqTroca || {}, pular = cfg.enqPular || [], out = [];
+        for (var d = 1; d <= dias; d++) {
+          if (semana.indexOf(new Date(Date.UTC(ano, mes - 1, d)).getUTCDay()) < 0) continue;
+          var data = ym + '-' + (d < 10 ? '0' : '') + d, n = out.length + (troca[data] || 0) * 7;
+          var q = unico[n % unico.length];
+          out.push({ data: data, hora: hora, pergunta: q[0], opcoes: q[1].slice(), pulada: pular.indexOf(data) >= 0 });
+        }
+        return out;
+      }
+      var api = { planoEnquetes: planoEnquetes };
+      if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.ACH_ENQ = api;
+    })(window);
+    /* enquetes-auto:fim */
     // ===== Achadinhos central: a Apexx minera, a empresa verifica, o robô envia =====
     var ACH_MINA = 'apexx_mina';
     var achCentral = { estoque: null, estoqueEm: 0, itens: {}, itensEm: {}, busy: {} };
@@ -6504,6 +6753,8 @@
     function achEnvioCfg(c) {
       c.achEnvio = c.achEnvio || { intervaloMin: 30, horaIni: 0, horaFim: 24, pausado: false, categorias: [], lojas: [] };
       c.achEnvio.categorias = c.achEnvio.categorias || []; c.achEnvio.lojas = c.achEnvio.lojas || [];
+      var pad = { cupomAuto: true, cupomMin: 2, cupomDia: 4, enqAuto: true, enqFreq: '3x', enqHora: 19 };
+      Object.keys(pad).forEach(function(k) { if (c.achEnvio[k] == null) c.achEnvio[k] = pad[k]; });
       return c.achEnvio;
     }
     function achJanelaTxt(c) {
@@ -6513,7 +6764,9 @@
     // O robô lê esta configuração direto do banco (ach_envio:<empresa>:<cliente>).
     var achEnvioGravados = {};
     function achEnvioSalvar(e, cliente) {
-      var cfg = achEnvioCfg(cliente), id = 'ach_envio:' + e.id + ':' + cliente.id, txt = JSON.stringify(cfg);
+      var cfg = achEnvioCfg(cliente), id = 'ach_envio:' + e.id + ':' + cliente.id;
+      cfg.destinos = achNomesDestino(cliente); // o robô usa nos cupons e enquetes automáticos
+      var txt = JSON.stringify(cfg);
       if (achEnvioGravados[id] === txt) return;
       waGravar(id, cfg).then(function() { achEnvioGravados[id] = txt; }).catch(function(err) { showToast('Configuração de envio não salva', err.message); });
     }
@@ -6543,6 +6796,14 @@
       }
       return out;
     }
+    function achProximaJanela(c, agora) {
+      if (achDentroJanela(c, agora)) return agora;
+      var t = Math.ceil(agora / 3600e3) * 3600e3;
+      for (var n = 0; n < 24 * 62 && !achDentroJanela(c, t); n++) t += 3600e3;
+      return achDentroJanela(c, t) ? t : 0;
+    }
+    function achHojeBr(t) { return new Date((t || Date.now()) - 3 * 3600e3).toISOString().slice(0, 10); }
+    function achChaveCupom(cod) { return String(cod || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
     function achServe(c, o) { var cfg = achEnvioCfg(c); return (!cfg.categorias.length || cfg.categorias.indexOf(o.categoria) >= 0) && (!cfg.lojas.length || cfg.lojas.indexOf(o.loja) >= 0); }
     function achParaVerificar(est, clientes, itens) {
       var usados = {}; (itens || []).forEach(function(it) { if (it.ref) usados[it.cli + '|' + it.ref] = 1; });
@@ -6551,6 +6812,7 @@
         return cands.length ? Object.assign({}, o, { cands: cands }) : null;
       }).filter(Boolean);
     }
+    function achPrecoTxt(v) { v = String(v || '').trim(); return v && /^[\d.,\s]+$/.test(v) ? 'R$ ' + v.replace(/\s/g, '') : v; }
     function achPrecoBr(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
     function achContagem(e, cliId) {
       if (!achCentral) return { fila: 0, ofertas: 0, cupons: 0, enquetes: 0 }; // painel desenhado antes deste trecho carregar
@@ -6590,7 +6852,6 @@
         var k = 'ach_item:' + e.id + ':', antes = JSON.stringify(achCentral.itens[k] || null);
         achCentral.itensEm[k] = 0;
         achItens(k, function() { if (JSON.stringify(achCentral.itens[k] || null) !== antes && cl.view === 'achadinhos' && (cl.achTab === 'ofertas' || cl.achTab === 'envio')) renderClient(); });
-        achEnqueteMensalAutoTick(e);
       }, 20000);
     }
     function achRadarStop(e) {
@@ -6625,7 +6886,7 @@
       document.body.appendChild(ov);
       ov.firstChild.animate([{ opacity: 0, transform: 'translateY(10px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.16,1,.3,1)' });
       var $ = function(id) { return document.getElementById(id); };
-      var montar = function() { if (!textoEditado) $('achFilaTexto').value = achRadarTemplateFill(tpl, { titulo: oferta.titulo, preco: $('achFilaPreco').value.trim(), cupom: $('achFilaCupom').value.trim(), link: $('achFilaLink').value.trim() }); };
+      var montar = function() { if (!textoEditado) $('achFilaTexto').value = achRadarTemplateFill(tpl, { titulo: oferta.titulo, preco: achPrecoTxt($('achFilaPreco').value), cupom: $('achFilaCupom').value.trim(), link: $('achFilaLink').value.trim() }); };
       var trocarCliente = function() {
         var p = cliente.achPersonalidade, opcoes = [(p && p.textoModelo) || ACH_TEXTO_PADRAO].concat((p && p.textosVariados) || []);
         tpl = opcoes[Math.floor(Math.random() * opcoes.length)];
@@ -6667,7 +6928,7 @@
         }
       });
       $('appDialogOk').addEventListener('click', function() {
-        var preco = $('achFilaPreco').value.trim(), link = $('achFilaLink').value.trim(), cupom = $('achFilaCupom').value.trim();
+        var preco = achPrecoTxt($('achFilaPreco').value), link = $('achFilaLink').value.trim(), cupom = $('achFilaCupom').value.trim();
         if (!preco) { $('achFilaPreco').focus(); return; }
         if (!/^https?:\/\/\S+$/i.test(link)) { $('achFilaLink').focus(); return; }
         if (oferta.linkReferencia && link.replace(/\/$/, '') === oferta.linkReferencia.replace(/\/$/, '')) { $('achFilaLinkErro').hidden = false; $('achFilaLink').focus(); return; }
@@ -9159,13 +9420,13 @@
         { n: 'cupom', l: 'Cupom (opcional)' },
         { n: 'link', l: 'Seu link de afiliado', t: 'url', full: 1, placeholder: 'https://...' },
         { n: 'descricao', l: 'Descrição', t: 'textarea', full: 1 }] },
-      cupomAch: { title: 'Novo cupom', sub: 'Um cupom pra compartilhar nos grupos do WhatsApp.', list: 'achCupons', fields: [
+      cupomAch: { title: 'Novo cupom', sub: 'Entra na fila do cliente.', list: 'achCupons', fields: [
         { n: 'titulo', l: 'Título *', req: 1, full: 1, placeholder: 'Ex.: 20% off em toda a loja' },
         { n: 'loja', l: 'Loja', optsFn: function() { return [['', 'Selecione']].concat(ACH_LOJAS_NOMES.map(function(nm) { return [nm, nm]; })); } },
         { n: 'cupom', l: 'Código do cupom *', req: 1 },
         { n: 'validade', l: 'Válido até', t: 'date' },
         { n: 'link', l: 'Link (opcional)', t: 'url', full: 1, placeholder: 'https://...' }] },
-      enqueteAch: { title: 'Nova enquete', sub: 'Uma pergunta de múltipla escolha pra mandar pros grupos do WhatsApp.', list: 'achEnquetes', fields: [
+      enqueteAch: { title: 'Nova enquete', sub: '', list: 'achEnquetes', fields: [
         { n: 'pergunta', l: 'Pergunta *', req: 1, full: 1 },
         { n: 'resposta1', l: 'Resposta 1 *', req: 1 },
         { n: 'resposta2', l: 'Resposta 2 *', req: 1 },
@@ -9398,7 +9659,7 @@
       }
       if (curForm.list === 'temas' && !curEditRecord) { data.status = 'pendente'; }
       if (curForm.list === 'achadinhos' && !curEditRecord) { data.criadoEm = Date.now(); data.linkStatus = data.link ? 'nao_verificado' : ''; }
-      if (curForm.list === 'achCupons' && !curEditRecord) { data.criadoEm = Date.now(); data.status = 'ativo'; }
+      if (curForm.list === 'achCupons' && !curEditRecord) { data.criadoEm = Date.now(); data.status = 'ativo'; data.manual = true; data.clienteAlvo = axTodos(emp) ? null : cl.achClienteSel; setTimeout(function() { achCupomManualEnviar(emp, data); }, 0); }
       if (curForm.list === 'achEnquetes' && !curEditRecord) { var cliEnq = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; data.criadoEm = Date.now(); data.status = 'rascunho'; data.clienteAlvo = cliEnq ? cliEnq.id : null; data.clienteNome = cliEnq ? cliEnq.nome : ''; }
       if (curForm.list === 'conteudos' && data.data && (!curEditRecord || !curEditRecord.calStatus)) { data.calStatus = 'pendente'; }
       if (curForm.list === '__processo') {
@@ -9815,6 +10076,15 @@
         return;
       }
       if (ev.target.id === 'axCatProd') { cl.achCatProdFiltro = ev.target.value; renderClient(); return; }
+      if (ev.target.closest('[data-axcupauto],[data-axenqauto],[data-axenqhora]')) {
+        var cliAc = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliAc) return;
+        var cfgAc = achEnvioCfg(cliAc);
+        if (ev.target.hasAttribute('data-axcupauto')) cfgAc.cupomAuto = ev.target.checked;
+        else if (ev.target.hasAttribute('data-axenqauto')) cfgAc.enqAuto = ev.target.checked;
+        else cfgAc.enqHora = +ev.target.value;
+        persist(); achEnvioSalvar(cl.emp, cliAc); renderClient();
+        return;
+      }
       if (ev.target.id === 'axEnvIni' || ev.target.id === 'axEnvFim' || ev.target.closest('[data-axenvligado]')) {
         var cliEv = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliEv) return;
         var cfgEv = achEnvioCfg(cliEv);
@@ -10399,6 +10669,30 @@
         }).catch(function(err) { axRem.disabled = false; showToast('Não consegui', err.message); });
         return;
       }
+      var axAuto = ev.target.closest('[data-axcupmin],[data-axcupdia],[data-axenqfreq],[data-axenqtroca],[data-axenqpular]');
+      if (axAuto) {
+        var cliAu = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliAu) return;
+        var cfgAu = achEnvioCfg(cliAu), v = function(a) { return axAuto.getAttribute(a); };
+        if (axAuto.hasAttribute('data-axcupmin')) cfgAu.cupomMin = +v('data-axcupmin');
+        else if (axAuto.hasAttribute('data-axcupdia')) cfgAu.cupomDia = +v('data-axcupdia');
+        else if (axAuto.hasAttribute('data-axenqfreq')) cfgAu.enqFreq = v('data-axenqfreq');
+        else if (axAuto.hasAttribute('data-axenqtroca')) { cfgAu.enqTroca = cfgAu.enqTroca || {}; cfgAu.enqTroca[v('data-axenqtroca')] = (cfgAu.enqTroca[v('data-axenqtroca')] || 0) + 1; }
+        else { var dp = v('data-axenqpular'); cfgAu.enqPular = cfgAu.enqPular || []; cfgAu.enqPular = cfgAu.enqPular.indexOf(dp) >= 0 ? cfgAu.enqPular.filter(function(x) { return x !== dp; }) : cfgAu.enqPular.concat(dp); }
+        var hojeAu = achHojeBr(); // limpa marcações de dias que já passaram
+        cfgAu.enqPular = (cfgAu.enqPular || []).filter(function(x) { return x >= hojeAu; });
+        Object.keys(cfgAu.enqTroca || {}).forEach(function(k) { if (k < hojeAu) delete cfgAu.enqTroca[k]; });
+        persist(); achEnvioSalvar(cl.emp, cliAu); renderClient();
+        return;
+      }
+      if (ev.target.closest('[data-axcupnovo]')) { openForm('cupomAch'); return; }
+      var axSon = ev.target.closest('[data-axsonritmo],[data-axsoncota]');
+      if (axSon) {
+        var cliSo = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliSo) return;
+        cliSo.achSonar = cliSo.achSonar || { ritmo: 1, cota: 0 };
+        if (axSon.hasAttribute('data-axsonritmo')) cliSo.achSonar.ritmo = +axSon.getAttribute('data-axsonritmo'); else cliSo.achSonar.cota = +axSon.getAttribute('data-axsoncota');
+        persist(); renderClient();
+        return;
+      }
       var axEnv = ev.target.closest('[data-axenviv],[data-axenv24],[data-axenvcat],[data-axenvloja]');
       if (axEnv) {
         var cliE = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; if (!cliE) return;
@@ -10854,7 +11148,7 @@
       }
       else if (b.getAttribute('data-achcupomenviarsel')) {
         var cupomSelIds = Array.from(document.querySelectorAll('[data-achcupomsel]:checked')).map(function(cb) { return cb.getAttribute('data-achcupomsel'); });
-        var cuponsSel = ((achCentral.estoque && achCentral.estoque.cupons) || []).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
+        var cuponsSel = achCuponsDaTela(emp).filter(function(c) { return cupomSelIds.indexOf(c.id) >= 0; });
         if (!cuponsSel.length) { showToast('Selecione ao menos um cupom', ''); }
         else {
           var alvosCup = axTodos(emp) ? achClientesElegiveis(emp) : achClientesElegiveis(emp).filter(function(x) { return x.id === cl.achClienteSel; });
@@ -10863,11 +11157,11 @@
             var nomesCup = achNomesDestino(cliCup);
             if (!nomesCup.length) { semDestino++; return; }
             cuponsSel.forEach(function(c) {
-              pedidos.push(achEnfileirar(emp, cliCup, c.id, { tipo: 'cupom', titulo: 'Cupom ' + c.codigo, loja: c.loja || '', mensagem: '🎟️ Cupom' + (c.loja ? ' ' + c.loja : '') + ': ' + c.codigo, destinos: nomesCup, prioridade: 2 }));
+              pedidos.push(achEnfileirar(emp, cliCup, c.id, { tipo: 'cupom', titulo: 'Cupom ' + c.codigo, loja: c.loja || '', mensagem: achCupomMensagem(c), destinos: nomesCup, prioridade: 2 }));
             });
           });
           if (!pedidos.length) showToast('Sem grupo de destino', 'Marque os grupos em Conexão.');
-          else Promise.all(pedidos).then(function() { renderClient(); showToast('Cupons enviando', pedidos.length + ' envio(s) furando a fila' + (semDestino ? ', ' + semDestino + ' cliente(s) sem grupo' : '') + '.'); }, function(err) { showToast('Não consegui', err.message); });
+          else Promise.all(pedidos).then(function() { renderClient(); showToast('Cupons na fila', pedidos.length + ' envio(s)' + (semDestino ? ', ' + semDestino + ' sem grupo' : '') + '.'); }, function(err) { showToast('Não consegui', err.message); });
         }
       }
       else if (b.getAttribute('data-achenquetenovo')) { openForm('enqueteAch'); }
@@ -13350,10 +13644,10 @@
         enviados.forEach(function(a) { dias.forEach(function(d) { if (a.em >= d.ini && a.em < d.ini + 864e5) d.n++; }); });
         var max = Math.max.apply(null, dias.map(function(d) { return d.n; }).concat(1));
         var num = function(n, t) { return '<div class="ax-num fixo"><b>' + n + '</b><span>' + t + '</span></div>'; };
-        axRadarEstado.itens = ofertas.slice(0, 24).map(function(a) { return achLojaCor(a.loja); }); axRadarEstado.ligado = !!c.achWaConectado;
+        axRadarEstado.itens = ofertas.slice(0, 40).map(function() { return { nasce: 0 }; }); axRadarEstado.ligado = true;
         var lv = waLiveState(ex, 'achWaLive'), pareando = !c.achWaConectado && (lv.status !== 'idle' || ex.achQrAberto);
-        var conexao = c.achWaConectado ? '' : pareando ? '<section class="ax-con"><div class="ax-par">' + axPareamento(ex, 'achWaLive') + '</div><div class="ax-grupo ax-painel"><div class="ax-tit" style="font-size:16px;">Conecte o WhatsApp que envia as ofertas</div><div class="ax-meta" style="white-space:normal;">Abra o WhatsApp no celular, toque em Aparelhos conectados e leia o QR Code. As ofertas saem pelos seus grupos.</div></div></section>' :
-          '<div class="ax-aviso"><span>Seu WhatsApp ainda não está conectado. As ofertas saem por ele.</span><button type="button" class="ax-btn cta" data-exachqr="1">Conectar WhatsApp (QR)</button></div>';
+        var conexao = c.achWaConectado ? '' : pareando ? '<section class="ax-con"><div class="ax-par">' + axPareamento(ex, 'achWaLive') + '</div><div class="ax-grupo ax-painel"><div class="ax-tit" style="font-size:16px;">Conecte o WhatsApp que envia as ofertas</div><div class="ax-meta" style="white-space:normal;">Celular → Aparelhos conectados → ler o QR.</div></div></section>' :
+          '<div class="ax-aviso"><span>WhatsApp desconectado.</span><button type="button" class="ax-btn cta" data-exachqr="1">Conectar WhatsApp (QR)</button></div>';
         return '<div class="ax" data-k="' + (itens ? 1 : 0) + '">' + conexao + '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' + num(ofertas.length, 'Ofertas enviadas') + num(fila, 'Na fila') + num(cupons, 'Cupons enviados') +
           '<div class="ax-num fixo"><div class="ax-on" style="height:46px;margin-bottom:8px;"><i' + (c.achWaConectado ? '' : ' style="background:#9A9AA0;"') + '></i>' + (c.achWaConectado ? 'Ativo' : 'Pausado') + '</div><span>WhatsApp</span></div></div></section>' +
           '<section class="ax-grupo ax-painel"><div class="ax-sub" style="margin:0;">Envios nos últimos 7 dias</div><div class="ax-barras">' + dias.map(function(d, k) {
