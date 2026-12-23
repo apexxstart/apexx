@@ -4557,7 +4557,7 @@
     var logoPrev = document.getElementById('cfLogoPrev');
     function setLogo(d) {
       logoData = d || '';
-      logoPrev.innerHTML = logoData ? '<img src="' + logoData + '" alt="">' : 'Sem logo';
+      logoPrev.innerHTML = logoData ? '<img src="' + esc(logoData) + '" alt="">' : 'Sem logo';
       document.getElementById('cfLogoRm').style.display = logoData ? '' : 'none';
     }
     function openClientModal(emp) {
@@ -5452,9 +5452,9 @@
       var bodyEl = document.getElementById('drvPrevBody');
       var url = f._url || (f._url = URL.createObjectURL(f.blob));
       if (kind === 'imagem') {
-        bodyEl.innerHTML = '<img src="' + url + '" style="max-width:100%;max-height:100%;object-fit:contain;display:block;margin:0 auto;">';
+        bodyEl.innerHTML = '<img src="' + esc(url) + '" style="max-width:100%;max-height:100%;object-fit:contain;display:block;margin:0 auto;">';
       } else if (kind === 'pdf') {
-        bodyEl.innerHTML = '<iframe src="' + url + '" style="width:100%;height:100%;border:none;background:#fff;"></iframe>';
+        bodyEl.innerHTML = '<iframe src="' + esc(url) + '" style="width:100%;height:100%;border:none;background:#fff;"></iframe>';
       } else if (kind === 'docx') {
         loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.7.0/mammoth.browser.min.js').then(function() {
           return f.blob.arrayBuffer();
@@ -5518,7 +5518,7 @@
     function respFoto(e, id) { var r = respList(e).filter(function(x) { return x.id === id; })[0]; return r ? r.foto : ''; }
     function avatarHtml(e, id, cls, style) {
       var foto = respFoto(e, id), nome = respName(e, id), st = style ? ' style="' + style + '"' : '';
-      return foto ? '<span class="' + cls + ' has-photo"' + st + ' title="' + esc(nome) + '"><img src="' + foto + '" alt=""></span>' : '<span class="' + cls + '"' + st + ' title="' + esc(nome) + '">' + esc(initials(nome)) + '</span>';
+      return foto ? '<span class="' + cls + ' has-photo"' + st + ' title="' + esc(nome) + '"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="' + cls + '"' + st + ' title="' + esc(nome) + '">' + esc(initials(nome)) + '</span>';
     }
     function cliName(e, id) { var c = (e.clientes || []).filter(function(x) { return x.id === id; })[0]; return c ? c.nome : ''; }
     function fmtDia(d) { if (!d) return ''; var p = d.split('-'); return p.length === 3 ? p[2] + '/' + p[1] : d; }
@@ -6187,7 +6187,7 @@
       return '<div class="view-head view-head-row"><div><h3 style="margin:0;font-size:15px;">Produtos contratados</h3></div>' + addBtn('processo', 'Novo produto') + '</div>' +
         (procs.length ? '<div class="cl-list">' + procs.map(function(p) {
           return '<div class="cl-item"><div><div class="m"><span class="proc-dot" style="background:' + p.cor + ';margin-right:7px;"></span>' + esc(p.nome) + '</div><div class="s">' + fmtDia(p.inicio) + (p.fim ? ' – ' + fmtDia(p.fim) : '') + (p.chefe ? ' · ' + esc(respName(e, p.chefe)) : '') + (p.periodicidade ? ' · ' + esc(p.periodicidade) : '') + '</div></div><div class="act" style="gap:8px;">' +
-            (p.anexo ? '<a href="' + p.anexo.data + '" download="' + esc(p.anexo.nome) + '" class="cf-mini">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(p.anexo.nome) + '</a><button type="button" class="cf-mini" data-procanexodel="' + p.id + '">Remover anexo</button>' : '<button type="button" class="cf-mini" data-procanexo="' + p.id + '">Anexar arquivo</button>') +
+            (p.anexo ? '<a href="' + esc(p.anexo.data) + '" download="' + esc(p.anexo.nome) + '" class="cf-mini">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(p.anexo.nome) + '</a><button type="button" class="cf-mini" data-procanexodel="' + p.id + '">Remover anexo</button>' : '<button type="button" class="cf-mini" data-procanexo="' + p.id + '">Anexar arquivo</button>') +
             '<button type="button" class="no" data-procdel="' + p.id + '">Excluir</button></div></div>';
         }).join('') + '</div>' : '<div class="cl-empty">Nenhum produto cadastrado ainda. Clique em "Novo produto" para registrar o que esse cliente contratou.</div>') +
         '<input type="file" id="procAnexoFile" hidden>';
@@ -6631,7 +6631,7 @@
         r.foto = url; r.arte = '';
         var linha = document.querySelector('[data-axof="' + oid + '"]'), est = achCentral.estoque || {}, o = (est.ofertas || []).filter(function(x) { return x.id === oid; })[0];
         var cli = achLinhaCliente(e, oid) || {}, p = cli.achPersonalidade;
-        achArteProduto(p && p.arteBase, url, 1080, function(arte) { r.arte = arte; var b = linha && linha.querySelector('.ax-lfoto'); if (b) { b.classList.add('tem'); b.innerHTML = '<img src="' + arte + '" alt="">'; } else renderClient(); });
+        achArteProduto(p && p.arteBase, url, 1080, function(arte) { r.arte = arte; var b = linha && linha.querySelector('.ax-lfoto'); if (b) { b.classList.add('tem'); b.innerHTML = '<img src="' + esc(arte) + '" alt="">'; } else renderClient(); });
       });
     }
     function achLinhaCliente(e, oid) {
@@ -6849,10 +6849,10 @@
         var cache = axArteCache[achArteChave(p.arteBase)];
         if (!cache.thumbs.length) for (var i = 0; i < AX_ARTES; i++) cache.thumbs.push(achArteDesenhar(img, i, 180).toDataURL('image/jpeg', 0.8));
         if (!document.body.contains(box)) return;
-        box.innerHTML = cache.thumbs.map(function(t, i) { return '<img src="' + t + '" alt="Versão ' + (i + 1) + '" loading="lazy">'; }).join('');
+        box.innerHTML = cache.thumbs.map(function(t, i) { return '<img src="' + esc(t) + '" alt="Versão ' + (i + 1) + '" loading="lazy">'; }).join('');
         entrarEmCascata(box.children);
         var prev = document.getElementById('axPersArtePrev'), k = (cl.achPersVer || 0) % AX_ARTES;
-        if (prev) prev.innerHTML = '<img src="' + cache.thumbs[k] + '" alt="">';
+        if (prev) prev.innerHTML = '<img src="' + esc(cache.thumbs[k]) + '" alt="">';
       });
     }
     // Reduz a imagem antes de guardar: foto de celular crua pesava MB em cada gravação.
@@ -8267,7 +8267,7 @@
       return new Promise(function(resolve, reject) {
         var w = window.open('/api/github-oauth-start', 'githubOAuth', 'width=520,height=680');
         function onMsg(ev) {
-          if (!ev.data || ev.data.source !== 'apexx-github-oauth') return;
+          if (ev.origin !== location.origin || !ev.data || ev.data.source !== 'apexx-github-oauth') return;
           window.removeEventListener('message', onMsg);
           if (ev.data.ok) resolve(ev.data.data); else reject(new Error((ev.data.data && ev.data.data.error) || 'Falha na autorização do GitHub.'));
         }
@@ -8281,7 +8281,7 @@
       return new Promise(function(resolve, reject) {
         var w = window.open('/api/canva-oauth-start', 'canvaOAuth', 'width=520,height=680');
         function onMsg(ev) {
-          if (!ev.data || ev.data.source !== 'apexx-canva-oauth') return;
+          if (ev.origin !== location.origin || !ev.data || ev.data.source !== 'apexx-canva-oauth') return;
           window.removeEventListener('message', onMsg);
           if (ev.data.ok) resolve(ev.data.data); else reject(new Error((ev.data.data && ev.data.data.error) || 'Falha na autorização do Canva.'));
         }
@@ -8576,7 +8576,7 @@
       var nomeCliente = cliente ? cliente.nome : e.nome;
       var identidade = cl.driveLoaded ? findIdentidadeAssets(e) : {};
       var logoSrc = (cliente && cliente.foto) || identidade.logoUrl;
-      var logo = logoSrc ? '<img src="' + logoSrc + '" alt="">' : '<span>' + esc((nomeCliente || 'A')[0]) + '</span>';
+      var logo = logoSrc ? '<img src="' + esc(logoSrc) + '" alt="">' : '<span>' + esc((nomeCliente || 'A')[0]) + '</span>';
       var favicon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="' + cor + '"/></svg>');
       var sumarioItens = rel.secoes.map(function(s, i) { return '<button type="button" class="sum-item" data-slide="' + i + '">' + esc(s[0]) + '</button>'; }).join('');
       var slides = rel.secoes.map(function(s, i) {
@@ -8584,7 +8584,7 @@
           '<ul>' + s[1].map(function(l, j) { return '<li style="--d:' + (j * 0.08) + 's">' + esc(l) + '</li>'; }).join('') + '</ul></section>';
       }).join('');
       return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-        '<link rel="icon" href="' + favicon + '">' +
+        '<link rel="icon" href="' + esc(favicon) + '">' +
         '<title>' + esc(rel.titulo) + '</title>' +
         '<style>' +
         ':root{--cor:' + cor + ';--bg:#0B0B0D;--papel:#F7F5F1;--dim:#9A9AA0;}' +
@@ -8784,7 +8784,7 @@
           (lv.erro ? '<div class="cl-note" style="color:#D33;">' + esc(lv.erro) + '</div>' : '') +
           '<button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" data-' + prefixo + 'wagerar="1"' + (gerando ? ' disabled' : '') + '>' + (lv.pairingCode ? 'Gerar novo código' : 'Gerar código') + '</button>';
       } else {
-        corpo = (lv.qr ? '<img src="' + lv.qr + '" width="180" height="180" style="border-radius:8px;" alt="QR Code do WhatsApp">' :
+        corpo = (lv.qr ? '<img src="' + esc(lv.qr) + '" width="180" height="180" style="border-radius:8px;" alt="QR Code do WhatsApp">' :
             '<div style="width:180px;height:180px;margin:0 auto;border-radius:8px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:12px;">' + (gerando ? 'Gerando…' : 'Clique em gerar') + '</div>') +
           (lv.erro ? '<div class="cl-note" style="color:#D33;margin-top:8px;">' + esc(lv.erro) + '</div>' : '') +
           '<button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;" data-' + prefixo + 'wagerar="1"' + (gerando ? ' disabled' : '') + '>' + (lv.qr ? 'Gerar novo QR Code' : 'Gerar QR Code') + '</button>';
@@ -9030,16 +9030,16 @@
     function cvMidiaHtml(m) {
       var arq = m.arq && cvEst.arq[m.arq];
       if (m.tipo === 'imagem' || m.tipo === 'sticker') {
-        var src = arq && arq.url ? arq.url : m.mini ? 'data:image/jpeg;base64,' + m.mini : '';
-        return '<button type="button" class="cv-img' + (m.tipo === 'sticker' ? ' stk' : '') + '" data-cvarq="' + esc(m.arq || '') + '"' + (arq && arq.url ? ' data-cvver="1"' : '') + '>' + (src ? '<img src="' + src + '" alt="">' : '<span>Foto</span>') + (!arq && m.arq ? '<i class="cv-carrega" data-cvload="' + esc(m.arq) + '"></i>' : '') + '</button>';
+        var src = arq && arq.url ? arq.url : m.mini ? 'data:image/jpeg;base64,' + esc(m.mini) : '';
+        return '<button type="button" class="cv-img' + (m.tipo === 'sticker' ? ' stk' : '') + '" data-cvarq="' + esc(m.arq || '') + '"' + (arq && arq.url ? ' data-cvver="1"' : '') + '>' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span>Foto</span>') + (!arq && m.arq ? '<i class="cv-carrega" data-cvload="' + esc(m.arq) + '"></i>' : '') + '</button>';
       }
       if (m.tipo === 'audio') {
-        if (arq && arq.url) return '<audio controls preload="metadata" src="' + arq.url + '"></audio>';
+        if (arq && arq.url) return '<audio controls preload="metadata" src="' + esc(arq.url) + '"></audio>';
         return m.arq ? '<button type="button" class="cv-aud" data-cvload="' + esc(m.arq) + '">' + svgIc(CV_IC.play, 14) + '<span class="onda"></span><span>' + cvDur(m.dur) + '</span></button>' : '<div class="cv-sem">🎤 Áudio · ouvir no celular</div>';
       }
       if (m.tipo === 'video') {
-        if (arq && arq.url) return '<video controls preload="metadata" src="' + arq.url + '"></video>';
-        return m.arq ? '<button type="button" class="cv-img cv-vid" data-cvload="' + esc(m.arq) + '">' + (m.mini ? '<img src="data:image/jpeg;base64,' + m.mini + '" alt="">' : '') + '<span class="pl">' + svgIc(CV_IC.play, 18) + '</span></button>' : '<div class="cv-sem">🎬 Vídeo · ver no celular</div>';
+        if (arq && arq.url) return '<video controls preload="metadata" src="' + esc(arq.url) + '"></video>';
+        return m.arq ? '<button type="button" class="cv-img cv-vid" data-cvload="' + esc(m.arq) + '">' + (m.mini ? '<img src="data:image/jpeg;base64,' + esc(m.mini) + '" alt="">' : '') + '<span class="pl">' + svgIc(CV_IC.play, 18) + '</span></button>' : '<div class="cv-sem">🎬 Vídeo · ver no celular</div>';
       }
       if (m.tipo === 'doc') return m.arq ? '<button type="button" class="cv-doc" data-cvbaixar="' + esc(m.arq) + '" data-nome="' + esc(m.nome || 'arquivo') + '">' + svgIc(CV_IC.doc, 16) + '<span>' + esc(m.nome || 'Documento') + '</span>' + svgIc(CV_IC.baixar, 14) + '</button>' : '<div class="cv-sem">📄 ' + esc(m.nome || 'Documento') + '</div>';
       if (m.tipo === 'local') return '<div class="cv-sem">📍 Localização</div>';
@@ -9760,7 +9760,7 @@
           if (m.tipo === 'nota') {
             return '<div class="crm-note-row"><div class="crm-note-bubble"><div class="crm-note-label">Nota interna · ' + esc(m.autor || '') + '</div><div class="cd-chat-txt">' + linkifyEsc(m.texto) + '</div><div class="cd-chat-hora">' + esc(m.hora || '') + '</div></div></div>';
           }
-          var anexoHtml = m.anexo ? '<a href="' + m.anexo.data + '" download="' + esc(m.anexo.nome) + '" class="crm-chat-anexo">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>' : '';
+          var anexoHtml = m.anexo ? '<a href="' + esc(m.anexo.data) + '" download="' + esc(m.anexo.nome) + '" class="crm-chat-anexo">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>' : '';
           return '<div class="cd-chat-row' + (m.de === 'eu' ? ' mine' : '') + '"><div class="cd-chat-bubble">' + (m.autor ? '<div class="crm-note-label">' + esc(m.autor) + '</div>' : '') + (m.texto ? '<div class="cd-chat-txt">' + linkifyEsc(m.texto) + '</div>' : '') + anexoHtml + '<div class="cd-chat-hora">' + esc(m.hora || '') + '</div></div></div>';
         }).join('') :
           '<div class="cd-msg-empty"><div class="cd-msg-empty-t">Nenhuma mensagem ainda</div><div class="cd-msg-empty-s">Envie a primeira mensagem dessa conversa (simulação).</div></div>';
@@ -10031,7 +10031,7 @@
           if (m0) {
             if (m0.blob && !m0._url) m0._url = URL.createObjectURL(m0.blob);
             var isVideoP = (m0.tipo || '').indexOf('video/') === 0;
-            previewHtml = '<div class="job-card-preview">' + (isVideoP ? '<video src="' + m0._url + '" muted></video>' : '<img src="' + m0._url + '" alt="">') + (nMidias > 1 ? '<span class="job-card-preview-n">+' + (nMidias - 1) + '</span>' : '') + '</div>';
+            previewHtml = '<div class="job-card-preview">' + (isVideoP ? '<video src="' + esc(m0._url) + '" muted></video>' : '<img src="' + esc(m0._url) + '" alt="">') + (nMidias > 1 ? '<span class="job-card-preview-n">+' + (nMidias - 1) + '</span>' : '') + '</div>';
           }
         }
       } else if (c.legenda) {
@@ -10173,7 +10173,7 @@
       var isVideo = curMidia && (curMidia.tipo || '').indexOf('video/') === 0;
       var carousel = '<div class="job-carousel">' +
         (midias.length > 1 ? '<button type="button" class="job-car-arrow left" data-contcarnav="prev">‹</button>' : '') +
-        (hasMidia ? (isVideo ? '<video src="' + curMidia._url + '" controls></video>' : '<img src="' + curMidia._url + '" alt="">') : '<div class="job-car-empty">Nenhuma mídia anexada ainda</div>') +
+        (hasMidia ? (isVideo ? '<video src="' + esc(curMidia._url) + '" controls></video>' : '<img src="' + esc(curMidia._url) + '" alt="">') : '<div class="job-car-empty">Nenhuma mídia anexada ainda</div>') +
         (midias.length > 1 ? '<button type="button" class="job-car-arrow right" data-contcarnav="next">›</button>' : '') +
         (hasMidia ? '<button type="button" class="job-car-del" data-contmidiadel="' + curMidia.id + '" title="Remover esta mídia">&times;</button>' : '') +
         '</div>' +
@@ -10201,7 +10201,7 @@
       if (!colab) { cl.colabDet = null; return CV.equipe(e); }
       var back = '<button type="button" class="btn-ghost" data-colabback="1" style="margin-bottom:14px;">← Voltar à equipe</button>';
       var avCor = isTitular ? 'var(--pico)' : COLORS[colab.nome.length % COLORS.length];
-      var hd = '<div class="cd-profile-head"><div class="cd-profile-av' + (colab.foto ? ' has-photo' : '') + '" style="background:' + avCor + ';">' + (colab.foto ? '<img src="' + colab.foto + '" alt="">' : esc(initials(colab.nome))) + '</div>' +
+      var hd = '<div class="cd-profile-head"><div class="cd-profile-av' + (colab.foto ? ' has-photo' : '') + '" style="background:' + avCor + ';">' + (colab.foto ? '<img src="' + esc(colab.foto) + '" alt="">' : esc(initials(colab.nome))) + '</div>' +
         '<div><div class="cd-profile-name">' + esc(colab.nome) + '</div><div class="cd-profile-sub">' + esc(colab.cargo || 'Colaborador') + ' · ' + esc(colab.email || '') + '</div></div></div>';
       var minhasTasks = (e.tasks || []).filter(function(t) { return t.responsavel === id; });
       var abertas = minhasTasks.filter(function(t) { return t.status !== 'done'; }).sort(function(a, b) { return (a.prazo || '9999') < (b.prazo || '9999') ? -1 : 1; });
@@ -10287,7 +10287,7 @@
       if (!cl.cdMsgCanal || !servidorAtivo.canais.filter(function(x) { return x.id === cl.cdMsgCanal; }).length) cl.cdMsgCanal = servidorAtivo.canais[0].id;
       var canalAtivo = servidorAtivo.canais.filter(function(x) { return x.id === cl.cdMsgCanal; })[0];
       var rail = '<div class="cd-srv-rail">' + servidores.map(function(sv) {
-        return '<button type="button" class="cd-srv-btn' + (sv.id === cl.cdMsgServidor ? ' active' : '') + '" data-srvsel="' + esc(sv.id) + '" title="' + esc(sv.nome) + '">' + (sv.imagem ? '<img src="' + sv.imagem + '" alt="">' : esc(initials(sv.nome))) + '</button>';
+        return '<button type="button" class="cd-srv-btn' + (sv.id === cl.cdMsgServidor ? ' active' : '') + '" data-srvsel="' + esc(sv.id) + '" title="' + esc(sv.nome) + '">' + (sv.imagem ? '<img src="' + esc(sv.imagem) + '" alt="">' : esc(initials(sv.nome))) + '</button>';
       }).join('') + (canManageMsgPerfis() ? '<button type="button" class="cd-srv-add" id="cdSrvAdd" title="Novo servidor">+</button>' : '') + '</div>';
       var sidebar = '<div class="cd-chat-sidebar"><div class="cd-chat-sidebar-h"><span>' + esc(servidorAtivo.nome.toUpperCase()) + '</span>' + (canManageMsgPerfis() ? '<button type="button" id="cdCanalAdd" title="Nova conversa">+</button>' : '') + '</div>' +
         servidorAtivo.canais.map(function(ch) {
@@ -10298,7 +10298,7 @@
       if (msgQ) msgs = msgs.filter(function(m) { return (m.texto || '').toLowerCase().indexOf(msgQ) >= 0; });
       var bubbles = msgs.length ? msgs.map(function(m) {
         return '<div class="cd-chat-row">' +
-          '<div class="cd-chat-bubble"><div class="cd-chat-autor">' + esc(m.autor || '') + '</div><div class="cd-chat-txt">' + linkifyEsc(m.texto) + (m.anexo ? '<div class="cd-chat-anexo">' + (m.anexo.tipo === 'imagem' ? '<img src="' + m.anexo.data + '" alt="' + esc(m.anexo.nome) + '">' : '<a href="' + m.anexo.data + '" download="' + esc(m.anexo.nome) + '">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>') + '</div>' : '') + '</div><div class="cd-chat-hora">' + fmtDataHora(m.data) + '</div></div></div>';
+          '<div class="cd-chat-bubble"><div class="cd-chat-autor">' + esc(m.autor || '') + '</div><div class="cd-chat-txt">' + linkifyEsc(m.texto) + (m.anexo ? '<div class="cd-chat-anexo">' + (m.anexo.tipo === 'imagem' ? '<img src="' + esc(m.anexo.data) + '" alt="' + esc(m.anexo.nome) + '">' : '<a href="' + esc(m.anexo.data) + '" download="' + esc(m.anexo.nome) + '">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>') + '</div>' : '') + '</div><div class="cd-chat-hora">' + fmtDataHora(m.data) + '</div></div></div>';
       }).join('') : '<div class="cd-msg-empty"><div class="cd-msg-empty-t">' + (msgQ ? 'Nada encontrado' : 'Nenhuma mensagem em #' + esc(canalAtivo.nome)) + '</div><div class="cd-msg-empty-s">' + (msgQ ? 'Nenhuma mensagem bate com essa busca.' : 'Envie uma mensagem para alinhar algo com a equipe sobre esse cliente.') + '</div></div>';
       var team = respList(e);
       var partAvs = canalAtivo.participantes.length ? canalAtivo.participantes.slice(0, 4).map(function(id) {
@@ -10352,7 +10352,7 @@
             var ctx = cv.getContext('2d'), side = Math.min(im.width, im.height);
             ctx.drawImage(im, (im.width - side) / 2, (im.height - side) / 2, side, side, 0, 0, 96, 96);
             imgData = cv.toDataURL('image/png');
-            document.getElementById('srvAddPrev').innerHTML = '<img src="' + imgData + '" alt="">';
+            document.getElementById('srvAddPrev').innerHTML = '<img src="' + esc(imgData) + '" alt="">';
           };
           im.src = reader.result;
         };
@@ -10403,7 +10403,7 @@
       var minhasTasks = (e.tasks || []).filter(function(t) { return t.cliente === c.id; });
       var stInfo = CD_STATUS.filter(function(s) { return s[0] === clienteStatusAuto(minhasTasks); })[0];
       var hd = cl.cdTab !== 'visao' ? '' : '<div class="cd-cover" style="' + (c.foto ? 'background-image:url(\'' + c.foto + '\');' : 'background:' + avCor + ';') + '"><div class="cd-cover-shade"></div>' +
-        '<div class="cd-cover-inner"><div class="cd-cover-av' + (c.foto ? ' has-photo' : '') + '" style="background:' + avCor + ';">' + (c.foto ? '<img src="' + c.foto + '" alt="">' : esc(initials(c.nome))) + '</div>' +
+        '<div class="cd-cover-inner"><div class="cd-cover-av' + (c.foto ? ' has-photo' : '') + '" style="background:' + avCor + ';">' + (c.foto ? '<img src="' + esc(c.foto) + '" alt="">' : esc(initials(c.nome))) + '</div>' +
         '<div><div class="cd-cover-name">' + esc(c.nome) + '</div><div class="cd-cover-sub">' + esc(c.segmento || 'Cliente') + '</div></div>' +
         (stInfo ? '<div class="cd-cover-health">' + pill({ ok: 'ok', risco: 'warn', atraso: 'bad' }[stInfo[0]] || 'gray', stInfo[1]) + '</div>' : '') +
         '</div></div>';
@@ -10689,7 +10689,7 @@
         if (cl.colabDet) return renderColabDetalhe(e, cl.colabDet);
         var owner = ['<div class="name-cell" data-abrircolab="titular" style="cursor:pointer;"><div class="avatar-sm" style="background:var(--pico);">' + esc(initials(e.resp)) + '</div><div><div class="cell-main">' + esc(e.resp) + '</div><div class="cell-sub">Responsável da conta</div></div></div>', 'Titular', '<span class="dim">' + esc(e.login) + '</span>', pill('pico', 'Administrador'), pill('ok', 'Ativo'), ''];
         var rows = [owner].concat((e.colabs || []).map(function(c) {
-          var av = c.foto ? '<div class="avatar-sm has-photo"><img src="' + c.foto + '" alt=""></div>' : '<div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div>';
+          var av = c.foto ? '<div class="avatar-sm has-photo"><img src="' + esc(c.foto) + '" alt=""></div>' : '<div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div>';
           var colabStatusPill = c.ativo === false ? pill('bad', 'Inativo') : (!c.senha ? pill('warn', 'Pendente · aguardando a pessoa criar a senha') : pill('ok', 'Ativo'));
           return ['<div class="name-cell" data-abrircolab="' + c.id + '" style="cursor:pointer;">' + av + '<div class="cell-main">' + esc(c.nome) + '</div></div>',
             esc(c.cargo || ''), '<span class="dim">' + esc(c.email) + '</span>', pill(c.perfil === 'Administrador' ? 'pico' : 'gray', esc(c.perfil)), colabStatusPill,
@@ -10845,7 +10845,7 @@
           '<div class="app-dialog-title">Importar um Drive existente</div>' +
           '<div class="cl-note" style="margin:0 0 12px;">Pra clientes que já têm um acervo grande (fotos, vídeos, arquivos de campanha) em outro lugar. A gente traz tudo pro Drive do Apexx sem duplicar o espaço à toa.</div>' +
           '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin-bottom:6px;text-transform:uppercase;">De onde vem</div>' +
-          DMIG_SOURCES.map(function(s) { return '<div class="dmig-opt' + (state.source === s.id ? ' sel' : '') + '" data-dmigsrc="' + s.id + '"><span class="rb"></span><div><div class="tt">' + esc(s.nome) + '</div><div class="ds">' + esc(s.ds) + '</div></div></div>'; }).join('') +
+          DMIG_SOURCES.map(function(s) { return '<div class="dmig-opt' + (state.source === s.id ? ' sel' : '') + '" data-dmigsrc="' + esc(s.id) + '"><span class="rb"></span><div><div class="tt">' + esc(s.nome) + '</div><div class="ds">' + esc(s.ds) + '</div></div></div>'; }).join('') +
           '<div style="font-size:11.5px;font-weight:500;color:var(--grafite);margin:14px 0 6px;text-transform:uppercase;">Compactação</div>' +
           DMIG_COMPRESS.map(function(c) { return '<div class="dmig-opt' + (state.compress === c.id ? ' sel' : '') + '" data-dmigcompress="' + c.id + '"><span class="rb"></span><div><div class="tt">' + esc(c.nome) + '</div><div class="ds">' + esc(c.ds) + '</div></div></div>'; }).join('') +
           '<div class="app-dialog-btns" style="margin-top:14px;"><button type="button" class="app-dialog-cancel" id="dmigCancel">Fechar</button><button type="button" class="app-dialog-ok" id="dmigStart"' + (!state.source ? ' disabled style="opacity:.5;cursor:not-allowed;"' : '') + '>Iniciar migração</button></div>' +
@@ -11108,7 +11108,7 @@
         var isFirstOfGroup = inCliGroup && (fi === 0 || CLI_GROUP_FIELDS.indexOf(visFields[fi - 1].n) < 0);
         var isLastOfGroup = inCliGroup && (fi === visFields.length - 1 || CLI_GROUP_FIELDS.indexOf(visFields[fi + 1].n) < 0);
         if (f.t === 'photo') {
-          return '<div class="full"><label>' + f.l + '</label><div class="photo-field"><div class="photo-prev" data-photoprev>' + (ev ? '<img src="' + ev + '" alt="">' : '') + '</div><label class="cf-mini" style="display:inline-block;">Enviar foto<input type="file" accept="image/*" data-photofile hidden></label><input type="hidden" name="' + f.n + '" value="' + (ev ? esc(ev) : '') + '"></div></div>';
+          return '<div class="full"><label>' + f.l + '</label><div class="photo-field"><div class="photo-prev" data-photoprev>' + (ev ? '<img src="' + esc(ev) + '" alt="">' : '') + '</div><label class="cf-mini" style="display:inline-block;">Enviar foto<input type="file" accept="image/*" data-photofile hidden></label><input type="hidden" name="' + f.n + '" value="' + (ev ? esc(ev) : '') + '"></div></div>';
         }
         if (f.t === 'checks') {
           var items = f.optsFn(cl.emp);
@@ -11260,7 +11260,7 @@
           ctx.drawImage(im, (im.width - side) / 2, (im.height - side) / 2, side, side, 0, 0, 120, 120);
           var data = c.toDataURL('image/png');
           var field = fi.closest('.photo-field');
-          field.querySelector('[data-photoprev]').innerHTML = '<img src="' + data + '" alt="">';
+          field.querySelector('[data-photoprev]').innerHTML = '<img src="' + esc(data) + '" alt="">';
           field.querySelector('input[type="hidden"]').value = data;
         };
         im.src = reader.result;
@@ -13256,9 +13256,9 @@
       var att = t.anexos || [];
       document.getElementById('tdAtt').innerHTML = att.map(function(a) {
         var isImg = a.tipo === 'img' || !a.tipo;
-        var inner = isImg ? '<img src="' + a.data + '" alt="">' :
+        var inner = isImg ? '<img src="' + esc(a.data) + '" alt="">' :
           (function() { var ic = FILE_ICONS[a.tipo] || FILE_ICONS.outro; return '<span class="td-att-file" style="background:' + ic.cor + '22;color:' + ic.cor + ';">' + ic.label + '</span>'; })();
-        return '<a class="td-att-item" href="' + a.data + '" download="' + esc(a.nome || 'arquivo') + '" title="' + esc(a.nome || '') + '">' + inner + '<button type="button" data-attdel="' + a.id + '">&times;</button></a>';
+        return '<a class="td-att-item" href="' + esc(a.data) + '" download="' + esc(a.nome || 'arquivo') + '" title="' + esc(a.nome || '') + '">' + inner + '<button type="button" data-attdel="' + a.id + '">&times;</button></a>';
       }).join('');
     }
     // Cronômetro automático: quando o responsável abre a própria tarefa em aberto, conta o tempo
@@ -13372,7 +13372,7 @@
       document.getElementById('tdRespName').textContent = respName(e, t.responsavel);
       var respAv = document.getElementById('tdRespAv'), respFotoUrl = respFoto(e, t.responsavel);
       respAv.classList.toggle('has-photo', !!respFotoUrl);
-      respAv.innerHTML = respFotoUrl ? '<img src="' + respFotoUrl + '" alt="">' : esc(initials(respName(e, t.responsavel)));
+      respAv.innerHTML = respFotoUrl ? '<img src="' + esc(respFotoUrl) + '" alt="">' : esc(initials(respName(e, t.responsavel)));
       var pz = fmtPrazoLabel(t.prazo);
       document.getElementById('tdPrazoLabel').textContent = pz.label + (t.repeat ? ' · ' + REPEAT_OPTS.filter(function(o) { return o[0] === t.repeat; })[0][1] : '');
       document.getElementById('tdPrazoTok').className = 'td-tok' + (pz.cls ? ' ' + pz.cls : '');
@@ -15096,7 +15096,7 @@
       if (sel) {
         var msgs = sel.waMsgs || [];
         var body = msgs.length ? msgs.map(function(m) {
-          var anexoHtml = m.anexo ? '<a href="' + m.anexo.data + '" download="' + esc(m.anexo.nome) + '" class="crm-chat-anexo">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>' : '';
+          var anexoHtml = m.anexo ? '<a href="' + esc(m.anexo.data) + '" download="' + esc(m.anexo.nome) + '" class="crm-chat-anexo">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>' : '';
           return '<div class="cd-chat-row' + (m.de === 'eu' ? ' mine' : '') + '"><div class="cd-chat-bubble">' + (m.texto ? '<div class="cd-chat-txt">' + linkifyEsc(m.texto) + '</div>' : '') + anexoHtml + '<div class="cd-chat-hora">' + esc(m.hora || '') + '</div></div></div>';
         }).join('') : '<div class="cd-msg-empty"><div class="cd-msg-empty-t">Nenhuma mensagem ainda</div><div class="cd-msg-empty-s">Envie a primeira mensagem dessa conversa (simulação).</div></div>';
         chatHtml = '<div class="wa-main crm-chat-col"><div class="wa-main-head"><span class="avatar-sm" style="background:' + COLORS[sel.nome.length % COLORS.length] + ';">' + esc(initials(sel.nome)) + '</span>' +
@@ -15131,7 +15131,7 @@
       if (sel) {
         var msgs = sel.waMsgs || [];
         var body = msgs.length ? msgs.map(function(m) {
-          var anexoHtml = m.anexo ? '<a href="' + m.anexo.data + '" download="' + esc(m.anexo.nome) + '" class="crm-chat-anexo">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>' : '';
+          var anexoHtml = m.anexo ? '<a href="' + esc(m.anexo.data) + '" download="' + esc(m.anexo.nome) + '" class="crm-chat-anexo">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>' : '';
           return '<div class="cd-chat-row' + (m.de === 'eu' ? ' mine' : '') + '"><div class="cd-chat-bubble">' + (m.texto ? '<div class="cd-chat-txt">' + linkifyEsc(m.texto) + '</div>' : '') + anexoHtml + '<div class="cd-chat-hora">' + esc(m.hora || '') + '</div></div></div>';
         }).join('') : '<div class="cd-msg-empty"><div class="cd-msg-empty-t">Nenhuma mensagem ainda</div><div class="cd-msg-empty-s">Envie a primeira mensagem dessa conversa (simulação).</div></div>';
         chatHtml = '<div class="wa-main crm-chat-col"><div class="wa-main-head"><span class="avatar-sm" style="background:' + COLORS[sel.nome.length % COLORS.length] + ';">' + esc(initials(sel.nome)) + '</span>' +
@@ -15816,7 +15816,7 @@
         var url = m.blob ? URL.createObjectURL(m.blob) : m._url;
         var isVid = (m.tipo || '').indexOf('video/') === 0;
         var extra = midias.length > 1 ? '<div class="cont-media-preview-more">+' + (midias.length - 1) + '</div>' : '';
-        cb('<div class="cont-media-preview">' + (isVid ? '<video src="' + url + '" controls></video>' : '<img src="' + url + '" alt="">') + extra + '</div>');
+        cb('<div class="cont-media-preview">' + (isVid ? '<video src="' + esc(url) + '" controls></video>' : '<img src="' + esc(url) + '" alt="">') + extra + '</div>');
       });
     }
     function appDialog(opts) {

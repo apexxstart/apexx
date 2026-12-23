@@ -3,8 +3,14 @@
 // ao contrário do texto, geração de imagem tem cota grátis bem menor e pode gerar custo
 // com uso maior: por isso fica atrás da mesma GEMINI_API_KEY, e cada chamada aqui conta
 // como uma chamada de imagem de verdade, não é gratuita na mesma escala do texto.
+// Só aceita chamadas feitas pela própria página do Apexx (bloqueia outros sites gastando a cota).
+function mesmaOrigem(req) {
+  var host = String(req.headers.host || '').toLowerCase(), o = String(req.headers.origin || req.headers.referer || '');
+  try { return !!o && new URL(o).host.toLowerCase() === host; } catch (e) { return false; }
+}
 module.exports = async function (req, res) {
   if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'Método não permitido.' }); return; }
+  if (!mesmaOrigem(req)) { res.status(403).json({ ok: false, error: 'Origem não permitida.' }); return; }
   var key = process.env.GEMINI_API_KEY;
   if (!key) { res.status(500).json({ ok: false, error: 'GEMINI_API_KEY não configurada na Vercel.' }); return; }
   var body = req.body || {};

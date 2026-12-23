@@ -1,7 +1,13 @@
 // Só acorda o robô do WhatsApp (GitHub Actions). Fila, status e resultados vão
 // direto do navegador pro Supabase, pra gastar o mínimo de função na Vercel.
+// Só aceita chamadas feitas pela própria página do Apexx (bloqueia outros sites gastando a cota).
+function mesmaOrigem(req) {
+  var host = String(req.headers.host || '').toLowerCase(), o = String(req.headers.origin || req.headers.referer || '');
+  try { return !!o && new URL(o).host.toLowerCase() === host; } catch (e) { return false; }
+}
 module.exports = async function (req, res) {
   if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'Método não permitido.' }); return; }
+  if (!mesmaOrigem(req)) { res.status(403).json({ ok: false, error: 'Origem não permitida.' }); return; }
   var token = process.env.GH_DISPATCH_TOKEN;
   if (!token) { res.status(500).json({ ok: false, error: 'GH_DISPATCH_TOKEN não configurado.' }); return; }
   try {
