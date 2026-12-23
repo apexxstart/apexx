@@ -2806,6 +2806,64 @@
   }
   .dz-tl-c .mes-m { display: none; font: 500 9.5px 'Geist Mono', monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--grafite-dim); }
 
+  /* Painel por métricas: barra do cliente puxado, cards zerados e popup do filtro */
+  .dz-sel { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; flex-shrink: 0; padding: 9px 10px 9px 16px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--zenite-2); font: 400 13px 'Geist', sans-serif; color: var(--grafite); }
+  :root[data-theme="light"] .dz-sel { background: #fff; }
+  .dz-sel b { color: var(--papel); font-weight: 500; }
+  .dz-sel.vazio { border-style: dashed; }
+  .dz-sel .acoes { margin-left: auto; display: flex; gap: 6px; }
+  .dz-mini { height: 32px; padding: 0 14px; border-radius: 9px; font: 500 12.5px 'Geist', sans-serif; border: 1px solid var(--line); cursor: pointer; display: inline-flex; align-items: center; }
+  .btn.dz-mini { border-color: transparent; }
+  .kpi-grid.zerado .kpi-card .val { color: var(--grafite-dim); }
+  .kpi-grid.zerado .kpi-card { border-style: dashed; }
+  .panel-row.dz-um { grid-template-columns: 1fr; }
+  .dz-tl-h .fut-h { color: var(--grafite-dim); letter-spacing: .12em; }
+  .dz-tl-m.fut i { border-style: dashed; background: var(--zenite-2); }
+  .dz-tl-c.fut, :root[data-theme="light"] .dz-tl-c.fut { background: transparent; border-style: dashed; box-shadow: none; }
+  .dz-tl-c.fut.marco, :root[data-theme="light"] .dz-tl-c.fut.marco, :root:not([data-theme="light"]) .dz-tl-c.fut.marco { background: color-mix(in srgb, var(--pico) 8%, transparent); border: 1px dashed color-mix(in srgb, var(--pico) 55%, transparent); color: var(--grafite); }
+  .dz-tl-c.fut.marco b, .dz-tl-c.fut.marco .v strong, .dz-tl-c.fut.marco li em { color: var(--papel); }
+  .dz-pop { position: fixed; z-index: 1300; width: 540px; max-width: calc(100vw - 16px); display: flex; flex-direction: column; background: var(--zenite-2); color: var(--papel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 30px 70px -28px rgba(0,0,0,.55); overflow: hidden; will-change: transform, opacity; }
+  :root[data-theme="light"] .dz-pop { background: #fff; }
+  .dz-pop-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+  .dz-pop-h h3 { margin: 8px 0 0; font: 500 21px/1.1 'Geist', sans-serif; letter-spacing: -.03em; color: var(--papel); }
+  .dz-pop-h h3 em { font: italic 400 1.14em 'Instrument Serif', serif; color: var(--pico); letter-spacing: -.01em; }
+  .dz-pop-x { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--grafite); font-size: 18px; line-height: 1; cursor: pointer; }
+  .dz-pop-b { overflow-y: auto; padding: 2px 20px 6px; overscroll-behavior: contain; }
+  .dz-pop-sec { padding: 14px 0; border-bottom: 1px dashed var(--line); }
+  .dz-pop-sec:last-child { border-bottom: 0; }
+  .dz-pop-sec.falta .dz-pop-t { color: var(--bad, #F04747); }
+  .dz-pop-t { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font: 500 10px 'Geist Mono', monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--grafite); }
+  .dz-pop-t .n { margin-left: auto; color: var(--pico); }
+  .dz-pop-busca { width: 100%; height: 34px; margin-bottom: 8px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--zenite); color: var(--papel); font: 400 13px 'Geist', sans-serif; outline: none; }
+  .dz-pop-busca:focus { border-color: var(--pico); }
+  .dz-pop-clis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 172px; overflow-y: auto; }
+  .dz-cli { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--papel); font: 500 12.5px 'Geist', sans-serif; text-align: left; cursor: pointer; transition: border-color .15s, background-color .15s; }
+  .dz-cli:hover { border-color: color-mix(in srgb, var(--pico) 45%, var(--line)); }
+  .dz-cli span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dz-cli i { width: 22px; height: 22px; flex-shrink: 0; border-radius: 6px; display: grid; place-items: center; font: 600 9.5px 'Geist Mono', monospace; font-style: normal; color: #fff; }
+  .dz-cli.on { border-color: var(--pico); background: color-mix(in srgb, var(--pico) 11%, transparent); }
+  .dz-pop-linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 22px; }
+  .dz-seg { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: var(--zenite); }
+  .dz-seg button { border: 0; background: none; color: var(--grafite); font: 500 12px 'Geist', sans-serif; padding: 6px 12px; border-radius: 7px; cursor: pointer; transition: background-color .15s, color .15s; }
+  .dz-seg button.on { background: var(--papel); color: var(--zenite-2); }
+  .dz-pop-sel { height: 34px; min-width: 180px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--zenite); color: var(--papel); font: 400 12.5px 'Geist', sans-serif; }
+  .dz-pop-g + .dz-pop-g { margin-top: 12px; }
+  .dz-pop-gt { margin-bottom: 6px; font: 500 11.5px 'Geist', sans-serif; color: var(--grafite); }
+  .dz-pop-mets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dz-met { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--grafite); font: 500 12px 'Geist', sans-serif; cursor: pointer; transition: border-color .15s, color .15s; }
+  .dz-met .sw { position: relative; width: 24px; height: 14px; flex-shrink: 0; border-radius: 99px; background: var(--line); transition: background-color .15s; }
+  .dz-met .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--zenite-2); transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+  .dz-met.on { color: var(--papel); border-color: color-mix(in srgb, var(--pico) 50%, var(--line)); }
+  .dz-met.on .sw { background: var(--pico); }
+  .dz-met.on .sw::after { transform: translate3d(10px, 0, 0); background: #fff; }
+  .dz-pop-f { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--zenite); }
+  .dz-pop-f .esq { margin-right: auto; }
+  @media (max-width: 640px) {
+    .dz-pop { left: 8px !important; right: 8px !important; width: auto; }
+    .dz-pop-clis { grid-template-columns: 1fr; }
+    .dz-sel .acoes { margin-left: 0; width: 100%; }
+    .dz-sel .acoes .dz-mini { flex: 1; justify-content: center; }
+  }
 </style>
 
 <script>
@@ -5211,13 +5269,13 @@
     function animateKpis(container) {
       if (!container) return;
       container.querySelectorAll('.kpi-card .val').forEach(function(el) {
-        var m = el.textContent.match(/^(\d+)(.*)$/); if (!m) return;
-        var target = parseInt(m[1], 10), suffix = m[2]; if (!target) return;
+        var m = el.textContent.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?![\d\/])(.*)$/); if (!m) return;
+        var target = parseInt(m[1].replace(/\./g, ''), 10), suffix = m[2]; if (!target) return;
         var start = null, dur = 380;
         function step(ts) {
           if (start === null) start = ts;
           var p = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(target * eased) + suffix;
+          el.textContent = Math.round(target * eased).toLocaleString('pt-BR') + suffix;
           if (p < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
@@ -10502,123 +10560,95 @@
     var CV = {
       dashboard: function(e) {
         if (!isAdm()) return renderColabHome(e);
-        var f = cl.dashFiltro = cl.dashFiltro || { cliente: '', colab: '', dataIni: '', dataFim: '' };
-        var tasks = (e.tasks || []).filter(function(t) {
-          if (f.cliente && t.cliente !== f.cliente) return false;
-          if (f.colab && t.responsavel !== f.colab) return false;
-          if (f.dataIni && (!t.prazo || t.prazo < f.dataIni)) return false;
-          if (f.dataFim && (!t.prazo || t.prazo > f.dataFim)) return false;
-          return true;
-        });
-        var conts = e.conteudos || [];
+        var s = cl.dashSel = cl.dashSel || { cli: null, per: '30', colab: '' };
+        var cfg = dzCfg('emp:' + e.id, { m: dzPadraoEmp(e), b: DZ_BLOCOS.map(function(x) { return x[0]; }) });
+        var mets = DZ_MET.filter(function(m) { return cfg.m.indexOf(m.k) >= 0; });
+        var hora = new Date().getHours();
+        var cab = dzCab('Painel · ' + esc(e.nome), (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite') + ', <em>' + esc(((cl.user && cl.user.nome) || 'equipe').split(' ')[0]) + '.</em>');
+        // Cards zerados até a empresa puxar os dados de um cliente (ou de todos) no filtro
+        if (!s.cli) {
+          return cab + '<div class="dz-sel vazio"><span class="dz-led"></span><span>Cards zerados. <b>Escolha um cliente</b> para puxar os números.</span><span class="acoes"><button type="button" class="btn btn-primary dz-mini" data-dzabrir="emp">Puxar dados</button></span></div>' + dzCardsZerados(mets);
+        }
+        var rer = function() { if (cl.view === 'dashboard' && cl.emp === e && clShell.classList.contains('active')) renderClient(); };
+        var d = dzDados(e, s.cli, s.per, s.colab, rer);
+        if (s.cli !== '*' && !d.cli) { cl.dashSel = null; return CV.dashboard(e); }
+        var on = function(k) { return cfg.b.indexOf(k) >= 0; };
+        var perN = (DZ_PER.filter(function(p) { return p[0] === s.per; })[0] || DZ_PER[1])[1];
+        var barra = '<div class="dz-sel"><span class="dz-eti">Dados de</span><b>' + esc(d.cli ? d.cli.nome : 'Todos os clientes') + '</b><span>· ' + (s.per === 'todos' ? 'todo o período' : 'últimos ' + perN) + '</span>' + (s.colab ? '<span>· ' + esc(respName(e, s.colab)) + '</span>' : '') +
+          '<span class="acoes"><button type="button" class="btn-ghost dz-mini" data-dzzerar="emp">Zerar</button><button type="button" class="btn btn-primary dz-mini" data-dzabrir="emp">Trocar</button></span></div>';
+        var out = cab + barra + dzCards(mets, d, false);
+        if (on('tl') && d.cli) out += exLinhaDoTempo(e, d.cli, { render: rer, nome: d.cli.nome });
+        var tasks = d.tasks, conts = d.conts;
         var abertas = tasks.filter(function(t) { return t.status !== 'done'; });
         var entregues = tasks.filter(function(t) { return t.status === 'done'; });
         var pendAprov = conts.filter(function(c) { return c.etapa === 'aprovacao'; });
-        var atrasadas = tasks.filter(function(t) { var d = daysLeft(t.prazo); return d != null && d < 0 && t.status !== 'done'; });
+        var atrasadas = tasks.filter(function(t) { var dl = daysLeft(t.prazo); return dl != null && dl < 0 && t.status !== 'done'; });
         var semResp = abertas.filter(function(t) { return !t.responsavel; });
-        var prazoTotal = tasks.filter(function(t) { return t.prazo; }).length;
-        var noPrazo = tasks.filter(function(t) { return t.prazo && t.status === 'done' && !(t.concluidoEm && isoOf(new Date(t.concluidoEm)) > t.prazo); }).length;
-        var taxaPrazo = prazoTotal ? Math.round(noPrazo / prazoTotal * 100) : 0;
-        var clientesAtivos = (e.clientes || []).filter(function(c) { return c.status === 'Ativo' && (!f.cliente || c.id === f.cliente); });
-        var equipe = respList(e).filter(function(r) { return !f.colab || r.id === f.colab; });
-        var hoje15 = isoOf(new Date()), lim15 = isoOf(addDays(new Date(), 15));
-        var prox15Tasks = abertas.filter(function(t) { return t.prazo && t.prazo >= hoje15 && t.prazo <= lim15; });
-        var prox15Conts = conts.filter(function(c) { return c.data && c.data >= hoje15 && c.data <= lim15 && (!f.cliente || c.cliente === f.cliente); });
-        var prox15 = prox15Tasks.map(function(t) { return { data: t.prazo, titulo: t.titulo, tipo: 'Tarefa', id: t.id, cliente: t.cliente }; })
-          .concat(prox15Conts.map(function(c) { return { data: c.data, titulo: c.titulo, tipo: 'Conteúdo', id: c.id, cliente: c.cliente }; }))
-          .sort(function(a, b) { return a.data < b.data ? -1 : 1; });
+        var equipe = respList(e).filter(function(r) { return !s.colab || r.id === s.colab; });
+        var linha = function(paineis) { paineis = paineis.filter(Boolean); return paineis.length ? '<div class="panel-row' + (paineis.length === 1 ? ' dz-um' : paineis.length === 2 ? ' panel-row-even' : ' sector-row') + '">' + paineis.join('') + '</div>' : ''; };
+        var painel = function(t, corpo) { return '<div class="panel"><div class="panel-head"><span class="t">' + t + '</span></div>' + corpo + '</div>'; };
         var statusCols = { todo: '#8B93F0', doing: '#E3A83B', review: '#E3A83B', done: '#5FC97F' };
         var statusSegs = taskCols().map(function(c) { return { label: c[1], val: tasks.filter(function(t) { return t.status === c[0]; }).length, cor: statusCols[c[0]] || '#7C89B8' }; });
         var last7 = []; for (var i7 = 6; i7 >= 0; i7--) { var day7 = isoOf(addDays(new Date(), -i7)); last7.push(entregues.filter(function(t) { return t.concluidoEm && isoOf(new Date(t.concluidoEm)) === day7; }).length); }
-        var donutLegend = '<div class="dash-donut-legend">' + statusSegs.map(function(s) { return '<div class="dash-legend-row"><span class="tag-dot" style="background:' + s.cor + ';"></span>' + esc(s.label) + '<b>' + s.val + '</b></div>'; }).join('') + '</div>';
-        var crmLeadsAll = e.crmLeads || [];
-        var crmSemResp = crmLeadsAll.filter(function(l) { return !l.atribuido; });
-        var contsRascunho = conts.filter(function(c) { return c.etapa === 'rascunho'; });
-        var contsAprovado = conts.filter(function(c) { return c.etapa === 'aprovado'; });
-        var achConta = achContagem(e), achEnviados = achConta.ofertas;
-        var achCuponsDisp = achConta.cupons;
-        var achEnqEnviadas = (e.achEnquetes || []).filter(function(q) { return q.status === 'enviada'; }).length;
-        var sectorRow = '<div class="panel-row sector-row">' +
-          '<div class="panel"><div class="panel-head"><span class="t">Tarefas</span></div>' + kpiMiniRow([['Abertas', abertas.length], ['Atrasadas', atrasadas.length], ['Concluídas', entregues.length]]) + '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Comercial</span></div>' + kpiMiniRow([['Contatos', crmLeadsAll.length], ['Sem resp.', crmSemResp.length], ['Em andamento', crmLeadsAll.length - crmSemResp.length]]) + '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Conteúdo</span></div>' + kpiMiniRow([['Rascunho', contsRascunho.length], ['P/ aprovação', pendAprov.length], ['Aprovado', contsAprovado.length]]) + '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Achadinhos · disparos</span></div>' + kpiMiniRow([['Ofertas enviadas', achEnviados], ['Cupons disparados', achCuponsDisp], ['Enquetes enviadas', achEnqEnviadas]]) + '</div>' +
-          '</div>';
-        var semPrazo = abertas.filter(function(t) { return !t.prazo; }).length;
-        var tempoTelaMs = tasks.reduce(function(sum, t) { return sum + (t.tempoLogs || []).reduce(function(s2, l) { return s2 + (l.ms || 0); }, 0); }, 0);
         var mediaDiaria = last7.reduce(function(a, b) { return a + b; }, 0) / 7;
         var proj7 = [1, 2, 3, 4, 5, 6, 7].map(function() { return Math.round(mediaDiaria); });
-        var hora = new Date().getHours();
-        return dzCab('Painel · ' + esc(e.nome), (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite') + ', <em>' + esc(((cl.user && cl.user.nome) || 'equipe').split(' ')[0]) + '.</em>') + kpis(dashboardKpisPorSegmento(e, { clientesAtivos: clientesAtivos, abertas: abertas, atrasadas: atrasadas, pendAprov: pendAprov, entregues: entregues, taxaPrazo: taxaPrazo, prazoTotal: prazoTotal, tempoTelaMs: tempoTelaMs, semPrazo: semPrazo, crmLeadsAll: crmLeadsAll, crmSemResp: crmSemResp })) +
-          sectorRow +
-          '<div class="panel-row">' +
-          '<div class="panel"><div class="panel-head"><span class="t">Status das execuções</span></div>' +
-          (tasks.length ? '<div class="dash-donut-row">' + svgDonut(statusSegs) + donutLegend + '</div>' : '<div class="cl-empty">Nenhuma tarefa ainda.</div>') +
-          '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Indicadores da equipe</span></div>' +
-          table(['Colaborador', 'Abertas', 'Atrasadas', 'Status'], equipe.map(function(r) {
+        out += linha([
+          on('status') && painel('Status das execuções', tasks.length ? '<div class="dash-donut-row">' + svgDonut(statusSegs) + '<div class="dash-donut-legend">' + statusSegs.map(function(sg) { return '<div class="dash-legend-row"><span class="tag-dot" style="background:' + sg.cor + ';"></span>' + esc(sg.label) + '<b>' + sg.val + '</b></div>'; }).join('') + '</div></div>' : '<div class="cl-empty">Nenhuma tarefa ainda.</div>'),
+          on('equipe') && painel('Indicadores da equipe', table(['Colaborador', 'Abertas', 'Atrasadas', 'Status'], equipe.map(function(r) {
             var meus = tasks.filter(function(t) { return t.responsavel === r.id; });
-            var minhasAbertas = meus.filter(function(t) { return t.status !== 'done'; }).length;
-            var minhasAtrasadas = meus.filter(function(t) { var d = daysLeft(t.prazo); return d != null && d < 0 && t.status !== 'done'; }).length;
-            return [esc(r.nome), String(minhasAbertas), minhasAtrasadas ? pill('bad', String(minhasAtrasadas)) : '0', pill(minhasAbertas ? 'warn' : 'ok', minhasAbertas ? 'Em execução' : 'Em dia')];
-          }), 'Ninguém na equipe ainda.') +
-          '</div></div>' +
-          '<div class="panel-row panel-row-even">' +
-          '<div class="panel"><div class="panel-head"><span class="t">Entregas · últimos 7 dias</span></div>' +
-          svgLineMulti([{ vals: last7, cor: '#5FC97F' }], 400, 140, ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'Hoje']) +
-          '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Projeção · próximos 7 dias</span></div>' +
-          svgLineMulti([{ vals: proj7, cor: '#8B93F0' }], 400, 140, ['D+1', 'D+2', 'D+3', 'D+4', 'D+5', 'D+6', 'D+7']) +
-          '</div></div>' +
-          '<div class="panel-row sector-row">' +
-          '<div class="panel"><div class="panel-head"><span class="t">Carga de trabalho (abertas por pessoa)</span></div>' +
-          (function() {
+            var ab = meus.filter(function(t) { return t.status !== 'done'; }).length;
+            var at = meus.filter(function(t) { var dl = daysLeft(t.prazo); return dl != null && dl < 0 && t.status !== 'done'; }).length;
+            return [esc(r.nome), String(ab), at ? pill('bad', String(at)) : '0', pill(ab ? 'warn' : 'ok', ab ? 'Em execução' : 'Em dia')];
+          }), 'Ninguém na equipe ainda.'))
+        ]);
+        out += linha([
+          on('entregas') && painel('Entregas · últimos 7 dias', svgLineMulti([{ vals: last7, cor: '#5FC97F' }], 400, 140, ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'Hoje'])),
+          on('projecao') && painel('Projeção · próximos 7 dias', svgLineMulti([{ vals: proj7, cor: '#8B93F0' }], 400, 140, ['D+1', 'D+2', 'D+3', 'D+4', 'D+5', 'D+6', 'D+7']))
+        ]);
+        out += linha([
+          on('carga') && painel('Carga de trabalho (abertas por pessoa)', (function() {
             var wl = equipe.map(function(r) { return [r.nome, abertas.filter(function(t) { return t.responsavel === r.id; }).length]; }).filter(function(r) { return r[1] > 0; }).sort(function(a, b) { return b[1] - a[1]; });
             if (!wl.length) return '<div class="cl-empty">Sem tarefas em aberto.</div>';
-            var maxW = wl[0][1];
-            return wl.map(function(r) { return pnlBarRow(r[0], r[1], maxW, 'var(--pico)'); }).join('');
-          })() +
-          '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Tempo de execução por pessoa (min)</span></div>' +
-          (function() {
-            var tempoPorPessoa = {};
-            tasks.forEach(function(t) { (t.tempoLogs || []).forEach(function(l) { tempoPorPessoa[l.userId] = (tempoPorPessoa[l.userId] || 0) + l.ms; }); });
-            var uids = Object.keys(tempoPorPessoa);
+            return wl.map(function(r) { return pnlBarRow(r[0], r[1], wl[0][1], 'var(--pico)'); }).join('');
+          })()),
+          on('tempo') && painel('Tempo de execução por pessoa (min)', (function() {
+            var tp = {};
+            tasks.forEach(function(t) { (t.tempoLogs || []).forEach(function(l) { tp[l.userId] = (tp[l.userId] || 0) + l.ms; }); });
+            var uids = Object.keys(tp);
             if (!uids.length) return '<div class="cl-empty">Ninguém concluiu tarefas com cronômetro ainda.</div>';
-            var maxT = Math.round(Math.max.apply(null, Object.values(tempoPorPessoa)) / 60000) || 1;
-            return uids.map(function(uid) { return pnlBarRow(respName(e, uid), Math.round(tempoPorPessoa[uid] / 60000), maxT, '#5FC97F'); }).join('');
-          })() +
-          '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Execuções recentes</span></div>' +
-          (function() {
+            var maxT = Math.round(Math.max.apply(null, Object.values(tp)) / 60000) || 1;
+            return uids.map(function(uid) { return pnlBarRow(respName(e, uid), Math.round(tp[uid] / 60000), maxT, '#5FC97F'); }).join('');
+          })()),
+          on('recentes') && painel('Execuções recentes', (function() {
             var lines = [];
             tasks.forEach(function(t) { (t.tempoLogs || []).forEach(function(l) { lines.push({ task: t, log: l }); }); });
             if (!lines.length) return '<div class="cl-empty">Nenhum registro ainda.</div>';
             lines.sort(function(a, b) { return b.log.fim - a.log.fim; });
             return '<div class="cl-list">' + lines.slice(0, 6).map(function(x) { return '<div class="cl-item"><div><div class="m">' + esc(x.task.titulo) + '</div><div class="s">' + esc(respName(e, x.log.userId)) + '</div></div><div class="act">' + fmtDuracao(x.log.ms) + '</div></div>'; }).join('') + '</div>';
-          })() +
-          '</div></div>' +
-          '<div class="panel-row">' +
-          '<div class="panel"><div class="panel-head"><span class="t">Pendências</span></div>' +
-          (atrasadas.length || pendAprov.length || semResp.length ? '<div class="cl-list">' +
+          })())
+        ]);
+        var hoje15 = isoOf(new Date()), lim15 = isoOf(addDays(new Date(), 15));
+        var prox15 = abertas.filter(function(t) { return t.prazo && t.prazo >= hoje15 && t.prazo <= lim15; }).map(function(t) { return { data: t.prazo, titulo: t.titulo, tipo: 'Tarefa', id: t.id }; })
+          .concat(conts.filter(function(c) { return c.data && c.data >= hoje15 && c.data <= lim15; }).map(function(c) { return { data: c.data, titulo: c.titulo, tipo: 'Conteúdo', id: c.id }; }))
+          .sort(function(a, b) { return a.data < b.data ? -1 : 1; });
+        out += linha([
+          on('pend') && painel('Pendências', atrasadas.length || pendAprov.length || semResp.length ? '<div class="cl-list">' +
             atrasadas.slice(0, 3).map(function(t) { return '<div class="cl-item" data-opentask="' + t.id + '" style="cursor:pointer;"><div><div class="m">' + esc(t.titulo) + '</div></div><div class="act">' + pill('bad', 'Atrasada') + '</div></div>'; }).join('') +
             pendAprov.slice(0, 3).map(function(c) { return '<div class="cl-item" data-contjobopen="' + c.id + '" style="cursor:pointer;"><div><div class="m">' + esc(c.titulo) + '</div></div><div class="act">' + pill('warn', 'Pendente') + '</div></div>'; }).join('') +
             semResp.slice(0, 2).map(function(t) { return '<div class="cl-item" data-opentask="' + t.id + '" style="cursor:pointer;"><div><div class="m">' + esc(t.titulo) + '</div></div><div class="act">' + pill('gray', 'A atribuir') + '</div></div>'; }).join('') +
-            '</div>' : '<div class="cl-empty">Nenhuma pendência agora.</div>') +
-          '</div>' +
-          '<div class="panel"><div class="panel-head"><span class="t">Próximos 15 dias</span></div>' +
-          (prox15.length ? '<div class="cl-list">' + prox15.slice(0, 6).map(function(x) {
+            '</div>' : '<div class="cl-empty">Nenhuma pendência agora.</div>'),
+          on('prox') && painel('Próximos 15 dias', prox15.length ? '<div class="cl-list">' + prox15.slice(0, 6).map(function(x) {
             return '<div class="cl-item"' + (x.tipo === 'Tarefa' ? ' data-opentask="' + x.id + '"' : '') + ' style="cursor:pointer;"><div><div class="m">' + esc(x.titulo) + '</div></div><div class="act">' + fmtDia(x.data) + '</div></div>';
-          }).join('') + '</div>' : '<div class="cl-empty">Nada previsto para os próximos 15 dias.</div>') +
-          '</div></div>' +
-          (f.cliente ? '<div class="panel-row"><div class="panel" style="grid-column:1/-1;"><div class="panel-head"><span class="t">Redes sociais · ' + esc(cliName(e, f.cliente)) + '</span></div>' +
-          (function() {
-            var cSel = (e.clientes || []).filter(function(x) { return x.id === f.cliente; })[0];
-            if (!cSel) return '<div class="cl-empty">Cliente não encontrado.</div>';
-            cSel.contasSociais = cSel.contasSociais || {};
-            var temConta = EX_PLATFORMS.some(function(p) { return (cSel.contasSociais[p.id] || []).length; });
-            return temConta ? '<div class="kpi-grid">' + EX_PLATFORMS.filter(function(p) { return (cSel.contasSociais[p.id] || []).length; }).map(function(p) { return platAccountsCard(p, cSel.contasSociais[p.id] || [], false); }).join('') + '</div>' : '<div class="cl-empty">Esse cliente ainda não conectou nenhuma rede social.</div>';
-          })() + '</div></div>' : '');
+          }).join('') + '</div>' : '<div class="cl-empty">Nada previsto para os próximos 15 dias.</div>')
+        ]);
+        if (on('redes') && d.cli) {
+          var cS = d.cli; cS.contasSociais = cS.contasSociais || {};
+          var temConta = EX_PLATFORMS.some(function(p) { return (cS.contasSociais[p.id] || []).length; });
+          out += '<div class="panel-row"><div class="panel" style="grid-column:1/-1;"><div class="panel-head"><span class="t">Redes sociais · ' + esc(cS.nome) + '</span></div>' +
+            (temConta ? '<div class="kpi-grid">' + EX_PLATFORMS.filter(function(p) { return (cS.contasSociais[p.id] || []).length; }).map(function(p) { return platAccountsCard(p, cS.contasSociais[p.id] || [], false); }).join('') + '</div>' : '<div class="cl-empty">Esse cliente ainda não conectou nenhuma rede social.</div>') +
+            '</div></div>';
+        }
+        return out;
       },
       projetos: function(e) { return renderProjetos(e); },
       conteudo: function(e) { return renderConteudo(e); },
@@ -11411,6 +11441,7 @@
       fitCalendarHeight();
       setupInfiniteCalendar();
       if (cl.view === 'dashboard' && cl._lastView !== 'dashboard') animateKpis(document.getElementById('clMain'));
+      if (cl.view === 'dashboard') dzTlRolar(document.getElementById('clMain'), cl.tlRolo, function(v) { cl.tlRolo = v; });
       cl._lastView = cl.view;
     }
     function fitCalendarHeight() {
@@ -11443,8 +11474,8 @@
     })();
     function clTopbarActionHtml(e, view) {
       if (view === 'dashboard' && isAdm()) {
-        var fd0 = cl.dashFiltro || {};
-        var nd0 = (fd0.cliente ? 1 : 0) + (fd0.colab ? 1 : 0) + (fd0.dataIni ? 1 : 0) + (fd0.dataFim ? 1 : 0);
+        var sd0 = cl.dashSel || {};
+        var nd0 = sd0.cli ? 1 + (sd0.colab ? 1 : 0) : 0;
         return '<button type="button" class="lst-ic-btn" data-dashfilterbtn="1" title="Filtros do dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros' + (nd0 ? ' (' + nd0 + ')' : '') + '</button>';
       }
       if (view === 'clientes' && !cl.cliDet) {
@@ -11542,50 +11573,43 @@
       if (ev.target.id !== 'lstSearchInput') return;
       if (!ev.target.value.trim()) { cl.lstSearchOpen = false; cl.lstSearch = ''; renderClient(); }
     });
+    function dzCatCli(c) { return DZ_MET.filter(function(m) { return m.cli && (!m.acesso || clienteTemAcesso(c, m.acesso)); }); }
     function openDashFilterPop(anchor, e) {
-      var old = document.getElementById('dashFilterPop'); if (old) old.remove();
-      var ar = anchor.getBoundingClientRect();
-      var pop = document.createElement('div'); pop.id = 'dashFilterPop'; pop.className = 'td-assign-pop lst-filter-pop';
-      pop.style.right = (window.innerWidth - ar.right) + 'px'; pop.style.left = 'auto';
-      pop.style.top = (ar.bottom + 6) + 'px';
-      var f = cl.dashFiltro = cl.dashFiltro || { cliente: '', colab: '', dataIni: '', dataFim: '' };
-      var hasFilters = f.cliente || f.colab || f.dataIni || f.dataFim;
-      function selHtml(id, label, opts, val) {
-        return '<div class="lst-qf-lbl">' + label + '</div><select class="cli-filter-sel" id="' + id + '">' + opts.map(function(o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
-      }
-      var presets = [['7', '7 dias'], ['30', '30 dias'], ['90', '90 dias']];
-      pop.innerHTML = '<div class="td-assign-pop-h"><span>Filtros do dashboard</span>' + (hasFilters ? '<button type="button" data-dashfilterclear style="font-size:11.5px;color:var(--pico);background:none;border:none;cursor:pointer;">Apagar</button>' : '') + '</div>' +
-        selHtml('dashFilterCli', 'Cliente', [['', 'Todos os clientes']].concat((e.clientes || []).map(function(c) { return [c.id, c.nome]; })), f.cliente) +
-        selHtml('dashFilterColab', 'Equipe', [['', 'Toda a equipe']].concat(respList(e).map(function(r) { return [r.id, r.nome]; })), f.colab) +
-        '<div class="lst-qf-lbl">Período (calendário)</div>' +
-        '<div class="lst-qf-row">' + presets.map(function(p) { return '<button type="button" class="lst-qf-pill" data-dashperiodopreset="' + p[0] + '">Próx. ' + p[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="dash-date-row"><label>De<input type="date" id="dashFilterDataIni" value="' + esc(f.dataIni || '') + '"></label><label>Até<input type="date" id="dashFilterDataFim" value="' + esc(f.dataFim || '') + '"></label></div>';
-      document.body.appendChild(pop);
-      pop.addEventListener('change', function(ev2) {
-        if (ev2.target.id === 'dashFilterCli') f.cliente = ev2.target.value;
-        else if (ev2.target.id === 'dashFilterColab') f.colab = ev2.target.value;
-        else if (ev2.target.id === 'dashFilterDataIni') f.dataIni = ev2.target.value;
-        else if (ev2.target.id === 'dashFilterDataFim') f.dataFim = ev2.target.value;
-        else return;
-        renderClient();
-      });
-      pop.addEventListener('click', function(ev2) {
-        if (ev2.target.closest('[data-dashfilterclear]')) { cl.dashFiltro = { cliente: '', colab: '', dataIni: '', dataFim: '' }; pop.remove(); renderClient(); }
-        var pr = ev2.target.closest('[data-dashperiodopreset]');
-        if (pr) {
-          var n = parseInt(pr.getAttribute('data-dashperiodopreset'), 10); f.dataIni = isoOf(new Date()); f.dataFim = isoOf(addDays(new Date(), n));
-          var di = document.getElementById('dashFilterDataIni'), dfx = document.getElementById('dashFilterDataFim');
-          if (di) di.value = f.dataIni; if (dfx) dfx.value = f.dataFim;
-          renderClient();
+      var s = cl.dashSel || { cli: null, per: '30', colab: '' };
+      var padrao = { m: dzPadraoEmp(e), b: DZ_BLOCOS.map(function(x) { return x[0]; }) }, cfg = dzCfg('emp:' + e.id, padrao);
+      dzAbrirPop(anchor, {
+        eti: 'Filtro do painel', titulo: 'Puxar dados <em>por cliente.</em>',
+        clientes: (e.clientes || []).filter(function(c) { return clienteVisivelPermitido(c.id); }), equipe: respList(e),
+        sel: { cli: s.cli || '', per: s.per, colab: s.colab }, cat: DZ_MET, on: cfg.m, blocos: DZ_BLOCOS, bOn: cfg.b, padrao: padrao,
+        zerar: s.cli ? function() { cl.dashSel = null; cl.tlRolo = null; renderClient(); } : null,
+        aplicar: function(sel, on, bOn) {
+          dzCfgSalvar('emp:' + e.id, { m: on, b: bOn });
+          cl.dashSel = { cli: sel.cli, per: sel.per, colab: sel.colab }; cl.tlRolo = null;
+          renderClient(); animateKpis(document.getElementById('clMain'));
         }
       });
-      setTimeout(function() {
-        document.addEventListener('click', function closeIt(ev3) { if (!pop.contains(ev3.target) && ev3.target !== anchor) { pop.remove(); document.removeEventListener('click', closeIt); } });
-      }, 0);
     }
+    function exAbrirPainelFiltro(anchor) {
+      var c = ex.cli, s = ex.dashSel || { per: '30' }, cat = dzCatCli(c);
+      var padrao = { m: dzPadraoCli(cat), b: ['tl'] }, cfg = dzCfg('cli:' + c.id, padrao);
+      dzAbrirPop(anchor, {
+        eti: 'Filtro do painel', titulo: 'O que você quer <em>ver.</em>', ehCli: true, botao: 'Aplicar',
+        clientes: null, equipe: null, sel: { per: s.per }, cat: cat, on: cfg.m, blocos: [['tl', 'Linha do tempo']], bOn: cfg.b, padrao: padrao,
+        aplicar: function(sel, on, bOn) {
+          dzCfgSalvar('cli:' + c.id, { m: on, b: bOn });
+          ex.dashSel = { per: sel.per }; ex.tlRolo = null;
+          renderExternal(); animateKpis(document.getElementById('exMain'));
+        }
+      });
+    }
+    document.addEventListener('click', function(ev) {
+      var b = ev.target.closest('[data-dzabrir], [data-dzzerar]'); if (!b) return;
+      if (b.hasAttribute('data-dzzerar')) { cl.dashSel = null; cl.tlRolo = null; renderClient(); return; }
+      if (b.getAttribute('data-dzabrir') === 'cli') exAbrirPainelFiltro(b); else openDashFilterPop(b, cl.emp);
+    });
     window.openClientPortal = function(emp, fromAdmin) {
       if (!cl.emp || cl.emp.id !== emp.id) { cl.driveFiles = []; cl.driveLoaded = false; cl.driveLoading = false; cl.driveFolder = null; }
-      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; applyBrand(emp);
+      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; cl.dashSel = null; cl.tlRolo = null; applyBrand(emp);
       cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp } : (cl.user || { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp });
       loginScreen.style.display = 'none';
       adminShell.classList.remove('active');
@@ -15242,117 +15266,293 @@
     // Linha do tempo do cliente: o que aconteceu mês a mês, com os dados reais
     // de Achadinhos (disparos e pessoas), Atendimento, Postagens e serviços contratados.
     var MESES_CURTO = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    function exLinhaDoTempo(e, c) {
-      var hoje = new Date(), mesAt = hoje.getFullYear() * 12 + hoje.getMonth();
-      var chave = function(n) { var a = Math.floor(n / 12), m = n % 12; return a + '-' + (m < 9 ? '0' : '') + (m + 1); };
+    // ------------------------------------------------------------------
+    // Painel por métricas. A empresa puxa os números por cliente (os cards ficam
+    // zerados até puxar) e escolhe o que aparece; o cliente vê os resultados dele.
+    // As escolhas de métricas e blocos ficam salvas neste navegador.
+    // ------------------------------------------------------------------
+    var DZ_PER = [['7', '7 dias'], ['30', '30 dias'], ['90', '90 dias'], ['todos', 'Tudo']];
+    var DZ_BLOCOS = [['tl', 'Linha do tempo do cliente'], ['status', 'Status das execuções'], ['equipe', 'Indicadores da equipe'], ['entregas', 'Entregas · 7 dias'], ['projecao', 'Projeção · 7 dias'], ['carga', 'Carga de trabalho'], ['tempo', 'Tempo por pessoa'], ['recentes', 'Execuções recentes'], ['pend', 'Pendências'], ['prox', 'Próximos 15 dias'], ['redes', 'Redes sociais']];
+    function dzNum(v) { return Number(v || 0).toLocaleString('pt-BR'); }
+    function dzMoeda(v) { v = Number(v) || 0; return 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : dzNum(Math.round(v))); }
+    function dzPct(a, b) { return b ? Math.round(a / b * 100) + '%' : '0%'; }
+    var DZ_MET = [
+      { k: 'svc_on', g: 'Serviços', n: 'Serviços em execução', cli: 1, f: function(d) { return [d.procs.filter(function(p) { return p.inicio <= d.hoje && (!p.fim || p.fim >= d.hoje); }).length, 'contratados agora']; } },
+      { k: 'svc_fim', g: 'Serviços', n: 'Próxima entrega', cli: 1, zero: '—', f: function(d) { var p = d.procs.filter(function(x) { return x.fim && x.fim >= d.hoje; }).sort(function(a, b) { return a.fim < b.fim ? -1 : 1; })[0]; return p ? [fmtDia(p.fim), esc(p.nome || 'Serviço')] : ['—', 'nada previsto']; } },
+      { k: 'svc_venc', g: 'Serviços', n: 'Serviços vencidos', cli: 1, f: function(d) { var n = d.procs.filter(function(p) { return p.fim && p.fim < d.hoje; }).length; return [n, n ? 'passaram do prazo' : 'nenhum']; } },
+      { k: 't_ab', g: 'Tarefas', n: 'Em aberto', f: function(d) { return [d.tasks.filter(function(t) { return t.status !== 'done'; }).length, 'na fila da equipe']; } },
+      { k: 't_at', g: 'Tarefas', n: 'Atrasadas', f: function(d) { var n = d.tasks.filter(function(t) { return t.status !== 'done' && t.prazo && t.prazo < d.hoje; }).length; return [n, n ? 'precisam de atenção' : 'nenhuma']; } },
+      { k: 't_ok', g: 'Tarefas', n: 'Concluídas', nc: 'Entregas feitas', cli: 1, f: function(d) { return [d.tasks.filter(function(t) { return t.status === 'done' && d.noPer(t.concluidoEm ? isoOf(new Date(t.concluidoEm)) : t.prazo); }).length, d.perTxt]; } },
+      { k: 't_pz', g: 'Tarefas', n: 'Entregues no prazo', f: function(d) { var cp = d.tasks.filter(function(t) { return t.prazo; }), ok = cp.filter(function(t) { return t.status === 'done' && !(t.concluidoEm && isoOf(new Date(t.concluidoEm)) > t.prazo); }).length; return [dzPct(ok, cp.length), cp.length ? 'das tarefas com prazo' : 'sem dados ainda']; } },
+      { k: 't_sp', g: 'Tarefas', n: 'Sem prazo', f: function(d) { return [d.tasks.filter(function(t) { return t.status !== 'done' && !t.prazo; }).length, 'precisam de uma data']; } },
+      { k: 't_sr', g: 'Tarefas', n: 'Sem responsável', f: function(d) { return [d.tasks.filter(function(t) { return t.status !== 'done' && !t.responsavel; }).length, 'a atribuir']; } },
+      { k: 't_tm', g: 'Tarefas', n: 'Tempo de tela', zero: '0 min', f: function(d) { var ms = d.tasks.reduce(function(s, t) { return s + (t.tempoLogs || []).reduce(function(s2, l) { return s2 + (l.ms || 0); }, 0); }, 0); return [ms ? fmtDuracao(ms) : '0 min', 'registrado pela equipe']; } },
+      { k: 'c_ap', g: 'Conteúdo', n: 'Aguardando aprovação', nc: 'Para você aprovar', cli: 1, acesso: 'postagens', f: function(d) { return [d.conts.filter(function(x) { return x.etapa === 'aprovacao'; }).length, 'posts em revisão']; } },
+      { k: 'c_pub', g: 'Conteúdo', n: 'Posts publicados', cli: 1, acesso: 'postagens', f: function(d) { return [d.conts.filter(function(x) { return x.etapa !== 'rascunho' && d.noPer(x.data); }).length, d.perTxt]; } },
+      { k: 'c_prog', g: 'Conteúdo', n: 'Posts programados', cli: 1, acesso: 'postagens', f: function(d) { return [d.conts.filter(function(x) { return x.etapa !== 'rascunho' && x.data && x.data > d.hoje; }).length, 'ainda vão sair']; } },
+      { k: 'c_ra', g: 'Conteúdo', n: 'Em rascunho', f: function(d) { return [d.conts.filter(function(x) { return x.etapa === 'rascunho'; }).length, 'em produção']; } },
+      { k: 'a_ct', g: 'Atendimento', n: 'Contatos', cli: 1, acesso: 'comercial', f: function(d) { return [d.leads.filter(function(l) { return d.noPer(String(l.data || '').slice(0, 10)); }).length, 'chegaram ' + d.perTxt]; } },
+      { k: 'a_fe', g: 'Atendimento', n: 'Vendas fechadas', cli: 1, acesso: 'comercial', f: function(d) { return [d.vendas.length, d.perTxt]; } },
+      { k: 'a_vl', g: 'Atendimento', n: 'Valor fechado', cli: 1, acesso: 'comercial', zero: 'R$ 0', f: function(d) { return [dzMoeda(d.vendas.reduce(function(s, l) { return s + cvNum(l.valor); }, 0)), d.perTxt]; } },
+      { k: 'a_cv', g: 'Atendimento', n: 'Conversão', cli: 1, acesso: 'comercial', zero: '0%', f: function(d) { var ct = d.leads.filter(function(l) { return d.noPer(String(l.data || '').slice(0, 10)); }).length; return [dzPct(d.vendas.length, ct), 'contatos que compraram']; } },
+      { k: 'h_of', g: 'Achadinhos', n: 'Ofertas enviadas', cli: 1, acesso: 'achadinhos', f: function(d) { return [d.achEnv('oferta'), d.perTxt]; } },
+      { k: 'h_cu', g: 'Achadinhos', n: 'Cupons disparados', cli: 1, acesso: 'achadinhos', f: function(d) { return [d.achEnv('cupom'), d.perTxt]; } },
+      { k: 'h_en', g: 'Achadinhos', n: 'Enquetes enviadas', cli: 1, acesso: 'achadinhos', f: function(d) { return [d.achEnv('enquete'), d.perTxt]; } },
+      { k: 'h_pe', g: 'Achadinhos', n: 'Pessoas nos grupos', cli: 1, acesso: 'achadinhos', zero: '—', f: function(d) { if (!d.pes) return ['—', d.cli ? 'sem leitura ainda' : 'escolha um cliente']; return [dzNum(d.pes.t), d.pes.v ? (d.pes.v > 0 ? '+' : '') + dzNum(d.pes.v) + ' ' + d.perTxt : 'nos grupos']; } },
+      { k: 'h_fi', g: 'Achadinhos', n: 'Na fila de envio', acesso: 'achadinhos', f: function(d) { return [d.ach.filter(function(it) { return it.st === 'fila' || it.st === 'enviando' || it.st === 'erro'; }).length, 'esperando o horário']; } },
+      { k: 'g_mes', g: 'Agenda', n: 'Agendamentos', f: function(d) { var l = d.ags.filter(function(a) { return d.noPer(a.data); }); return [l.length, l.filter(function(a) { return a.status === 'realizado'; }).length + ' realizados']; } },
+      { k: 'g_hj', g: 'Agenda', n: 'Agendados hoje', f: function(d) { return [d.ags.filter(function(a) { return a.data === d.hoje; }).length, 'na agenda de hoje']; } },
+      { k: 'g_fa', g: 'Agenda', n: 'Não compareceu', f: function(d) { var l = d.ags.filter(function(a) { return d.noPer(a.data); }), n = l.filter(function(a) { return a.status === 'naocompareceu'; }).length; return [n, l.length ? dzPct(n, l.length) + ' dos agendamentos' : 'sem dados ainda']; } }
+    ];
+    function dzPadraoEmp(e) {
+      var seg = e.segmento || '';
+      if (seg === 'Atendimento/Comercial') return ['svc_on', 'a_ct', 'a_fe', 'a_vl', 'a_cv', 'g_mes'];
+      if (seg === 'Clínica' || seg === 'Mecânica') return ['svc_on', 'g_mes', 'g_hj', 'g_fa', 'a_ct', 't_ab'];
+      if (seg === 'Advocacia') return ['svc_on', 'svc_fim', 't_ab', 't_at', 't_ok', 't_pz'];
+      return ['svc_on', 't_ab', 't_at', 'c_ap', 't_ok', 't_pz', 'h_of', 'a_ct'];
+    }
+    function dzPadraoCli(cat) {
+      var quer = ['h_of', 'h_pe', 'a_ct', 'a_fe', 'a_vl', 'c_pub', 'c_prog', 'svc_on', 'svc_fim', 't_ok'];
+      return quer.filter(function(k) { return cat.some(function(m) { return m.k === k; }); }).slice(0, 8);
+    }
+    function dzCfg(chave, padrao) { try { var all = JSON.parse(localStorage.getItem('apexx_painel_v1') || '{}'); return all[chave] && all[chave].m ? all[chave] : padrao; } catch (x) { return padrao; } }
+    function dzCfgSalvar(chave, v) { try { var all = JSON.parse(localStorage.getItem('apexx_painel_v1') || '{}'); all[chave] = v; localStorage.setItem('apexx_painel_v1', JSON.stringify(all)); } catch (x) {} }
+    // Foto diária do tamanho dos grupos (gravada pelo robô); compartilhada com a linha do tempo.
+    function dzMembros(c, depois) {
+      ex.achMem = ex.achMem || {};
+      var mem = ex.achMem[c.id];
+      if (!mem || (Date.now() - mem.lido > 120000 && !mem.busy)) {
+        mem = ex.achMem[c.id] = Object.assign(mem || { d: null }, { busy: true, lido: Date.now() });
+        waLinha('ach_membros:' + c.id).then(function(p) { mem.d = p || {}; }, function() { mem.d = mem.d || {}; }).then(function() { mem.busy = false; if (depois) depois(); });
+      }
+      return (mem.d && mem.d.dias) || {};
+    }
+    function dzSomaGrupos(c, g) {
+      g = g || {}; var nomes = achNomesDestino(c), ks = Object.keys(g).filter(function(n) { return !nomes.length || nomes.indexOf(n) >= 0; });
+      if (!ks.length) ks = Object.keys(g);
+      return ks.reduce(function(s, n) { return s + (+g[n] || 0); }, 0);
+    }
+    // Junta tudo que as métricas precisam, já filtrado por cliente, equipe e período.
+    function dzDados(e, cliId, per, colab, depois) {
+      var hoje = isoOf(new Date()), ini = per && per !== 'todos' ? isoOf(addDays(new Date(), -parseInt(per, 10))) : '';
+      var msIni = ini ? new Date(ini + 'T00:00:00').getTime() : 0;
+      var cli = cliId && cliId !== '*' ? (e.clientes || []).filter(function(x) { return x.id === cliId; })[0] || null : null;
+      var d = { e: e, cli: cli, hoje: hoje, ini: ini, perTxt: ini ? 'nos últimos ' + per + ' dias' : 'desde o início' };
+      d.noPer = function(iso) { return !!iso && (!ini || iso >= ini) && iso <= hoje; };
+      d.tasks = (e.tasks || []).filter(function(t) { return (!cli || t.cliente === cli.id) && (!colab || t.responsavel === colab); });
+      d.conts = (e.conteudos || []).filter(function(x) { return !cli || x.cliente === cli.id; });
+      d.procs = []; (cli ? [cli] : (e.clientes || [])).forEach(function(c) { (c.processos || []).forEach(function(p) { d.procs.push(p); }); });
+      d.ags = (e.crmAgendamentos || []).filter(function(a) { return !cli || a.clienteId === cli.id; });
+      d.ach = achItens('ach_item:' + e.id + ':' + (cli ? cli.id + ':' : ''), depois) || [];
+      d.achEnv = function(tipo) { return d.ach.filter(function(it) { return it.tipo === tipo && it.st === 'enviado' && (!msIni || (it.em || 0) >= msIni); }).length; };
+      var cv = cvSync('cv_l:' + e.id + ':' + (cli ? cli.id + ':' : ''), 'id,payload', 20000, depois);
+      d.leads = Object.keys(cv.rows).map(function(k) { return cv.rows[k].payload; }).filter(function(l) { return l && !l.apagado; });
+      d.vendas = d.leads.filter(function(l) { return cvNum(l.valor) > 0 && d.noPer(String(l.data || '').slice(0, 10)); });
+      d.pes = null;
+      if (cli && clienteTemAcesso(cli, 'achadinhos')) {
+        var dias = dzMembros(cli, depois), ks = Object.keys(dias).sort();
+        if (ks.length) {
+          var t = dzSomaGrupos(cli, dias[ks[ks.length - 1]].g), base = ks.filter(function(k) { return !ini || k >= ini; })[0] || ks[0];
+          d.pes = { t: t, v: base !== ks[ks.length - 1] ? t - dzSomaGrupos(cli, dias[base].g) : 0 };
+        }
+      }
+      return d;
+    }
+    function dzCards(mets, d, ehCli) {
+      if (!mets.length) return '';
+      return kpis(mets.map(function(m) { var r = m.f(d); return [ehCli && m.nc ? m.nc : m.n, String(r[0]), r[1] || '']; }));
+    }
+    function dzCardsZerados(mets) {
+      if (!mets.length) return '';
+      return kpis(mets.map(function(m) { return [m.n, m.zero || '0', 'aguardando cliente']; })).replace('class="kpi-grid"', 'class="kpi-grid zerado"');
+    }
+    // Popup do filtro: cliente, período, equipe, métricas e blocos. Nada muda até "Puxar dados".
+    function dzAbrirPop(anchor, o) {
+      var old = document.getElementById('dzPop'); if (old) { old._fechar(); if (old._anchor === anchor) return; }
+      var sel = { cli: o.sel.cli || '', per: o.sel.per || '30', colab: o.sel.colab || '' }, on = o.on.slice(), bOn = (o.bOn || []).slice();
+      var grupos = []; o.cat.forEach(function(m) { if (grupos.indexOf(m.g) < 0) grupos.push(m.g); });
+      var pop = document.createElement('div'); pop.id = 'dzPop'; pop.className = 'dz-pop'; pop.setAttribute('role', 'dialog'); pop._anchor = anchor;
+      var html = '<div class="dz-pop-h"><div><div class="dz-eti">' + o.eti + '</div><h3>' + o.titulo + '</h3></div><button type="button" class="dz-pop-x" data-dzx title="Fechar">&times;</button></div><div class="dz-pop-b">';
+      if (o.clientes) {
+        html += '<div class="dz-pop-sec" data-dzsec="cli"><div class="dz-pop-t">Cliente</div>' +
+          (o.clientes.length > 6 ? '<input type="text" class="dz-pop-busca" data-dzbusca placeholder="Buscar cliente">' : '') +
+          '<div class="dz-pop-clis"><button type="button" class="dz-cli' + (sel.cli === '*' ? ' on' : '') + '" data-dzcli="*" data-nome="todos os clientes"><i style="background:var(--tinta, #0E1622);">∗</i><span>Todos os clientes</span></button>' +
+          o.clientes.map(function(c) { return '<button type="button" class="dz-cli' + (sel.cli === c.id ? ' on' : '') + '" data-dzcli="' + esc(c.id) + '" data-nome="' + esc((c.nome || '').toLowerCase()) + '"><i style="background:' + esc(c.cor || COLORS[(c.nome || '').length % COLORS.length]) + ';">' + esc(initials(c.nome || '?')) + '</i><span>' + esc(c.nome) + '</span></button>'; }).join('') +
+          '</div></div>';
+      }
+      html += '<div class="dz-pop-sec dz-pop-linha"><div><div class="dz-pop-t">Período</div><div class="dz-seg">' + DZ_PER.map(function(p) { return '<button type="button" data-dzper="' + p[0] + '"' + (sel.per === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>'; }).join('') + '</div></div>' +
+        (o.equipe ? '<div><div class="dz-pop-t">Equipe</div><select class="dz-pop-sel" data-dzcolab><option value="">Toda a equipe</option>' + o.equipe.map(function(r) { return '<option value="' + esc(r.id) + '"' + (sel.colab === r.id ? ' selected' : '') + '>' + esc(r.nome) + '</option>'; }).join('') + '</select></div>' : '') + '</div>';
+      html += '<div class="dz-pop-sec"><div class="dz-pop-t">Métricas nos cards<span class="n" data-dzcont>' + on.length + '</span></div>' +
+        grupos.map(function(g) {
+          return '<div class="dz-pop-g"><div class="dz-pop-gt">' + g + '</div><div class="dz-pop-mets">' + o.cat.filter(function(m) { return m.g === g; }).map(function(m) {
+            return '<button type="button" class="dz-met' + (on.indexOf(m.k) >= 0 ? ' on' : '') + '" data-dzmet="' + m.k + '"><span class="sw"></span>' + (o.ehCli && m.nc ? m.nc : m.n) + '</button>';
+          }).join('') + '</div></div>';
+        }).join('') + '</div>';
+      if (o.blocos && o.blocos.length) {
+        html += '<div class="dz-pop-sec"><div class="dz-pop-t">Blocos abaixo dos cards</div><div class="dz-pop-mets">' + o.blocos.map(function(b) {
+          return '<button type="button" class="dz-met' + (bOn.indexOf(b[0]) >= 0 ? ' on' : '') + '" data-dzbloco="' + b[0] + '"><span class="sw"></span>' + b[1] + '</button>';
+        }).join('') + '</div></div>';
+      }
+      html += '</div><div class="dz-pop-f"><button type="button" class="btn-ghost dz-mini" data-dzpadrao>Padrão</button><span class="esq"></span>' +
+        (o.zerar ? '<button type="button" class="btn-ghost dz-mini" data-dzzerarpop>Zerar</button>' : '') +
+        '<button type="button" class="btn btn-primary dz-mini" data-dzok>' + (o.botao || 'Puxar dados') + '</button></div>';
+      pop.innerHTML = html;
+      // Dentro do shell ativo, para herdar as cores do tema (Black, Misto ou White)
+      (anchor.closest('#clientShell, #externalShell, #adminShell') || document.querySelector('#clientShell.active, #externalShell.active') || document.body).appendChild(pop);
+      var ar = anchor.getBoundingClientRect(), top = Math.max(56, Math.min(ar.bottom + 8, window.innerHeight - 260));
+      pop.style.top = top + 'px'; pop.style.right = Math.max(8, window.innerWidth - ar.right) + 'px';
+      pop.style.maxHeight = (window.innerHeight - top - 12) + 'px';
+      if (pop.animate) pop.animate([{ opacity: 0, transform: 'translate3d(0,-6px,0) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      pop._fechar = fechar;
+      function fechar() { pop.remove(); document.removeEventListener('mousedown', fora, true); document.removeEventListener('keydown', esc_); }
+      function fora(ev) { if (!pop.contains(ev.target) && !anchor.contains(ev.target)) fechar(); }
+      function esc_(ev) { if (ev.key === 'Escape') fechar(); }
+      setTimeout(function() { document.addEventListener('mousedown', fora, true); document.addEventListener('keydown', esc_); }, 0);
+      pop.addEventListener('input', function(ev) {
+        if (!ev.target.hasAttribute('data-dzbusca')) return;
+        var q = ev.target.value.trim().toLowerCase();
+        pop.querySelectorAll('[data-dzcli]').forEach(function(b) { b.style.display = !q || b.getAttribute('data-nome').indexOf(q) >= 0 ? '' : 'none'; });
+      });
+      pop.addEventListener('change', function(ev) { if (ev.target.hasAttribute('data-dzcolab')) sel.colab = ev.target.value; });
+      pop.addEventListener('click', function(ev) {
+        var b = ev.target.closest('button'); if (!b) return;
+        if (b.hasAttribute('data-dzx')) { fechar(); return; }
+        if (b.hasAttribute('data-dzcli')) { sel.cli = b.getAttribute('data-dzcli'); pop.querySelectorAll('[data-dzcli]').forEach(function(x) { x.classList.toggle('on', x === b); }); return; }
+        if (b.hasAttribute('data-dzper')) { sel.per = b.getAttribute('data-dzper'); pop.querySelectorAll('[data-dzper]').forEach(function(x) { x.classList.toggle('on', x === b); }); return; }
+        if (b.hasAttribute('data-dzmet')) {
+          var k = b.getAttribute('data-dzmet'), i = on.indexOf(k);
+          if (i >= 0) on.splice(i, 1); else on.push(k);
+          b.classList.toggle('on', i < 0); pop.querySelector('[data-dzcont]').textContent = on.length; return;
+        }
+        if (b.hasAttribute('data-dzbloco')) { var kb = b.getAttribute('data-dzbloco'), j = bOn.indexOf(kb); if (j >= 0) bOn.splice(j, 1); else bOn.push(kb); b.classList.toggle('on', j < 0); return; }
+        if (b.hasAttribute('data-dzpadrao')) {
+          on = o.padrao.m.slice(); bOn = (o.padrao.b || []).slice();
+          pop.querySelectorAll('[data-dzmet]').forEach(function(x) { x.classList.toggle('on', on.indexOf(x.getAttribute('data-dzmet')) >= 0); });
+          pop.querySelectorAll('[data-dzbloco]').forEach(function(x) { x.classList.toggle('on', bOn.indexOf(x.getAttribute('data-dzbloco')) >= 0); });
+          pop.querySelector('[data-dzcont]').textContent = on.length; return;
+        }
+        if (b.hasAttribute('data-dzzerarpop')) { fechar(); o.zerar(); return; }
+        if (b.hasAttribute('data-dzok')) {
+          if (o.clientes && !sel.cli) {
+            var sec = pop.querySelector('[data-dzsec="cli"]'); sec.classList.add('falta');
+            if (sec.animate) sec.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-5px,0,0)' }, { transform: 'translate3d(5px,0,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 260 });
+            return;
+          }
+          fechar(); o.aplicar(sel, o.cat.filter(function(m) { return on.indexOf(m.k) >= 0; }).map(function(m) { return m.k; }), bOn);
+        }
+      });
+    }
+    // Linha do tempo: com a rolagem guardada volta onde estava; senão abre com o mês atual à esquerda e o que vem à direita.
+    function dzTlRolar(raiz, guardado, aoRolar) {
+      var rolo = raiz && raiz.querySelector('.dz-tl-rolo'); if (!rolo) return;
+      var agora = rolo.querySelector('.dz-tl-m.agora');
+      rolo.scrollLeft = guardado != null ? guardado : agora ? Math.max(0, agora.offsetLeft + agora.offsetWidth / 2 + 20 - rolo.clientWidth * 0.4) : rolo.scrollWidth;
+      rolo.addEventListener('scroll', function() { aoRolar(rolo.scrollLeft); }, { passive: true });
+    }
+    function exLinhaDoTempo(e, c, opt) {
+      opt = opt || {};
+      var hoje = new Date(), mesAt = hoje.getFullYear() * 12 + hoje.getMonth(), hojeIso = isoOf(hoje);
       var deIso = function(s) { if (!s) return null; var a = +String(s).slice(0, 4), m = +String(s).slice(5, 7); return a && m ? a * 12 + m - 1 : null; };
       var deMs = function(t) { var d = new Date(t); return isNaN(d) ? null : d.getFullYear() * 12 + d.getMonth(); };
-      var meses = {}, reg = function(n) { if (n == null || n > mesAt || n < mesAt - 11) return null; return meses[n] || (meses[n] = { n: n, disp: 0, of: 0, cup: 0, pes: null, cont: 0, fech: 0, valor: 0, posts: 0, servicos: [] }); };
-      var renderSe = function() { if (ex.view === 'dashboard' && ex.cli === c) renderExternal(); };
-      var temAch = clienteTemAcesso(c, 'achadinhos'), temCom = clienteTemAcesso(c, 'comercial');
+      var vazio = function(n) { return { n: n, disp: 0, of: 0, cup: 0, pes: null, cont: 0, fech: 0, valor: 0, posts: 0, servicos: [], prog: 0, entregas: 0, fins: [] }; };
+      var meses = {}, reg = function(n) { if (n == null || n > mesAt + 6 || n < mesAt - 11) return null; return meses[n] || (meses[n] = vazio(n)); };
+      var renderSe = opt.render || function() { if (ex.view === 'dashboard' && ex.cli === c) renderExternal(); };
       // Achadinhos: disparos enviados e pessoas nos grupos (foto diária do robô)
-      if (temAch) {
+      if (clienteTemAcesso(c, 'achadinhos')) {
         (achItens('ach_item:' + e.id + ':' + c.id + ':', renderSe) || []).forEach(function(it) {
-          if (it.st !== 'enviado' || !it.em) return; var r = reg(deMs(it.em)); if (!r) return;
+          if (it.st !== 'enviado' || !it.em) return; var r = reg(deMs(it.em)); if (!r || r.n > mesAt) return;
           r.disp++; if (it.tipo === 'oferta') r.of++; else if (it.tipo === 'cupom') r.cup++;
         });
-        ex.achMem = ex.achMem || {};
-        var mem = ex.achMem[c.id];
-        if (!mem || (Date.now() - mem.lido > 120000 && !mem.busy)) { mem = ex.achMem[c.id] = Object.assign(mem || { d: null }, { busy: true, lido: Date.now() }); waLinha('ach_membros:' + c.id).then(function(p) { mem.d = p || {}; }, function() { mem.d = mem.d || {}; }).then(function() { mem.busy = false; renderSe(); }); }
-        var diasM = (mem.d && mem.d.dias) || {}, nomesDest = achNomesDestino(c);
-        Object.keys(diasM).sort().forEach(function(k) {
-          var r = reg(deIso(k)), g = (diasM[k] && diasM[k].g) || {}; if (!r) return;
-          var ks = Object.keys(g).filter(function(n) { return !nomesDest.length || nomesDest.indexOf(n) >= 0; }); if (!ks.length) ks = Object.keys(g);
-          r.pes = ks.reduce(function(s, n) { return s + (+g[n] || 0); }, 0);
-        });
+        var diasM = dzMembros(c, renderSe);
+        Object.keys(diasM).sort().forEach(function(k) { var r = reg(deIso(k)); if (r && r.n <= mesAt) r.pes = dzSomaGrupos(c, diasM[k] && diasM[k].g); });
       }
       // Atendimento: contatos e fechamentos do mês
-      if (temCom) {
+      if (clienteTemAcesso(c, 'comercial')) {
         var st = cvSync(cvPre('cv_l', e, c), 'id,payload', 20000, renderSe);
         Object.keys(st.rows).forEach(function(k) {
-          var l = st.rows[k].payload; if (!l || l.apagado) return; var r = reg(deIso(l.data)); if (!r) return;
-          r.cont++; if (Number(l.valor) > 0) { r.fech++; r.valor += Number(l.valor); }
+          var l = st.rows[k].payload; if (!l || l.apagado) return; var r = reg(deIso(l.data)); if (!r || r.n > mesAt) return;
+          r.cont++; if (cvNum(l.valor) > 0) { r.fech++; r.valor += cvNum(l.valor); }
         });
       }
-      (e.conteudos || []).forEach(function(x) { if (x.cliente !== c.id || x.etapa === 'rascunho') return; var r = reg(deIso(x.data)); if (r) r.posts++; });
-      (c.processos || []).forEach(function(p) { var r = reg(deIso(p.inicio)); if (r) r.servicos.push(p.nome || 'Serviço'); });
-      // Intervalo: do início do cliente (ou do primeiro dado) até hoje, no máximo 12 meses
+      // Conteúdo: o que já saiu conta como publicado; o que tem data à frente, como programado
+      (e.conteudos || []).forEach(function(x) { if (x.cliente !== c.id || x.etapa === 'rascunho' || !x.data) return; var r = reg(deIso(x.data)); if (!r) return; if (x.data > hojeIso) r.prog++; else r.posts++; });
+      // Serviços: começo de cada um e a entrega final que ainda vem
+      (c.processos || []).forEach(function(p) {
+        var r = reg(deIso(p.inicio)); if (r) r.servicos.push(p.nome || 'Serviço');
+        if (p.fim && p.fim >= hojeIso) { var r2 = reg(deIso(p.fim)); if (r2) r2.fins.push(p.nome || 'Serviço'); }
+      });
+      (e.tasks || []).forEach(function(t) { if (t.cliente !== c.id || t.status === 'done' || !t.prazo || t.prazo < hojeIso) return; var r = reg(deIso(t.prazo)); if (r) r.entregas++; });
+      // Intervalo: do início do cliente (ou do primeiro dado) até o último mês com algo previsto
       var inicio = deMs(c.criado);
-      Object.keys(meses).forEach(function(k) { if (inicio == null || +k < inicio) inicio = +k; });
+      Object.keys(meses).forEach(function(k) { if (+k <= mesAt && (inicio == null || +k < inicio)) inicio = +k; });
       if (inicio == null || inicio > mesAt - 2) inicio = Math.min(inicio == null ? mesAt : inicio, mesAt - 2);
       inicio = Math.max(inicio, mesAt - 11);
-      var lista = []; for (var n = inicio; n <= mesAt; n++) lista.push(meses[n] || { n: n, disp: 0, of: 0, cup: 0, pes: null, cont: 0, fech: 0, valor: 0, posts: 0, servicos: [] });
-      var melhor = null; lista.forEach(function(m) { if (m.disp && (!melhor || m.disp > melhor.disp)) melhor = m; });
-      var fmt = function(v) { return Number(v).toLocaleString('pt-BR'); };
+      var fim = mesAt + 1; Object.keys(meses).forEach(function(k) { if (+k > fim) fim = +k; });
+      var lista = []; for (var n = inicio; n <= fim; n++) lista.push(meses[n] || vazio(n));
+      var melhor = null; lista.forEach(function(m) { if (m.n <= mesAt && m.disp && (!melhor || m.disp > melhor.disp)) melhor = m; });
+      var fmt = dzNum;
       var delta = function(a, b) { if (!b) return ''; var p = Math.round((a - b) / b * 100); return p ? (p > 0 ? '+' : '') + p + '%' : ''; };
-      var lado = 0, cols = lista.length, ant = null;
+      var lado = 0, cols = lista.length, ant = null, futuros = fim - mesAt;
       var corpo = lista.map(function(m, i) {
-        var col = i + 1, agora = m.n === mesAt, temDado = m.disp || m.cont || m.posts || m.pes != null || m.servicos.length;
-        var tag = '', tit = '', marco = false;
-        if (m.servicos.length) { marco = true; tag = i === 0 ? 'Início' : 'Novo serviço'; tit = esc(m.servicos.slice(0, 2).join(' · ')); }
-        else if (agora) { marco = true; tag = 'Agora'; tit = 'Mês em andamento'; }
-        else if (melhor === m && lista.filter(function(x) { return x.disp; }).length > 1) { marco = true; tag = 'Recorde'; tit = 'Melhor mês em disparos'; }
-        else if (i === 0 && temDado) { marco = true; tag = 'Início'; tit = 'Começo com ' + esc(e.nome); }
-        else if (m.pes != null && ant && ant.pes != null && m.pes - ant.pes > 0) tit = '+' + fmt(m.pes - ant.pes) + ' pessoas nos grupos';
-        else if (m.disp && ant && ant.disp && m.disp >= ant.disp * 1.2) tit = 'Ritmo de ofertas subiu';
-        else if (m.disp) tit = 'Ofertas no ar';
-        else if (m.cont) tit = fmt(m.cont) + (m.cont === 1 ? ' contato' : ' contatos') + ' no atendimento';
-        else if (m.posts) tit = 'Conteúdo publicado';
-        var principal = m.disp ? [fmt(m.disp), 'disparos', delta(m.disp, ant && ant.disp)] : m.pes != null ? [fmt(m.pes), 'pessoas', ''] : m.cont ? [fmt(m.cont), 'contatos', delta(m.cont, ant && ant.cont)] : m.posts ? [fmt(m.posts), 'posts', ''] : null;
-        var itens = [];
-        if (m.disp && (m.of || m.cup)) itens.push(['Ofertas · cupons', m.of + ' · ' + m.cup]);
-        if (m.servicos.length && tag !== 'Novo serviço' && tag !== 'Início') itens.push(['Serviço', esc(m.servicos[0])]);
-        if (m.pes != null && principal && principal[1] !== 'pessoas') itens.push(['Pessoas', fmt(m.pes)]);
-        if (m.cont && principal && principal[1] !== 'contatos') itens.push(['Contatos', fmt(m.cont)]);
-        if (m.fech) itens.push(['Fechados', m.fech + (m.valor ? ' · R$ ' + (m.valor >= 1000 ? (m.valor / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : fmt(Math.round(m.valor))) : '')]);
-        if (m.posts && principal && principal[1] !== 'posts') itens.push(['Posts', fmt(m.posts)]);
-        ant = m;
+        var col = i + 1, agora = m.n === mesAt, fut = m.n > mesAt;
+        var temDado = m.disp || m.cont || m.posts || m.pes != null || m.servicos.length || m.prog || m.entregas || m.fins.length;
+        var tag = '', tit = '', marco = false, principal = null, itens = [];
+        if (fut) {
+          if (m.fins.length) { marco = true; tag = 'Entrega'; tit = esc(m.fins.slice(0, 2).join(' · ')); }
+          else if (m.servicos.length) { marco = true; tag = 'Começa'; tit = esc(m.servicos.slice(0, 2).join(' · ')); }
+          else if (m.prog) { tag = 'Previsto'; tit = m.prog + (m.prog > 1 ? ' posts programados' : ' post programado'); }
+          else if (m.entregas) { tag = 'Previsto'; tit = m.entregas + (m.entregas > 1 ? ' entregas previstas' : ' entrega prevista'); }
+          principal = m.prog ? [fmt(m.prog), 'posts', ''] : m.entregas ? [fmt(m.entregas), 'entregas', ''] : null;
+          if (m.prog && m.entregas) itens.push(['Entregas', fmt(m.entregas)]);
+          if (m.fins.length && tag !== 'Entrega') itens.push(['Termina', esc(m.fins[0])]);
+          if (m.servicos.length && tag === 'Entrega') itens.push(['Começa', esc(m.servicos[0])]);
+        } else {
+          if (m.servicos.length) { marco = true; tag = i === 0 ? 'Início' : 'Novo serviço'; tit = esc(m.servicos.slice(0, 2).join(' · ')); }
+          else if (agora) { marco = true; tag = 'Agora'; tit = 'Mês em andamento'; }
+          else if (melhor === m && lista.filter(function(x) { return x.n <= mesAt && x.disp; }).length > 1) { marco = true; tag = 'Recorde'; tit = 'Melhor mês em disparos'; }
+          else if (i === 0 && temDado) { marco = true; tag = 'Início'; tit = 'Começo com ' + esc(e.nome); }
+          else if (m.pes != null && ant && ant.pes != null && m.pes - ant.pes > 0) tit = '+' + fmt(m.pes - ant.pes) + ' pessoas nos grupos';
+          else if (m.disp && ant && ant.disp && m.disp >= ant.disp * 1.2) tit = 'Ritmo de ofertas subiu';
+          else if (m.disp) tit = 'Ofertas no ar';
+          else if (m.cont) tit = m.cont + ' contatos no atendimento';
+          else if (m.posts) tit = 'Conteúdo publicado';
+          principal = m.disp ? [fmt(m.disp), 'disparos', delta(m.disp, ant && ant.disp)] : m.pes != null ? [fmt(m.pes), 'pessoas', ''] : m.cont ? [fmt(m.cont), 'contatos', delta(m.cont, ant && ant.cont)] : m.posts ? [fmt(m.posts), 'posts', ''] : null;
+          if (m.disp && (m.of || m.cup)) itens.push(['Ofertas · cupons', m.of + ' · ' + m.cup]);
+          if (m.servicos.length && tag !== 'Novo serviço' && tag !== 'Início') itens.push(['Serviço', esc(m.servicos[0])]);
+          if (m.pes != null && principal && principal[1] !== 'pessoas') itens.push(['Pessoas', fmt(m.pes)]);
+          if (m.cont && principal && principal[1] !== 'contatos') itens.push(['Contatos', fmt(m.cont)]);
+          if (m.fech) itens.push(['Fechados', m.fech + (m.valor ? ' · ' + dzMoeda(m.valor) : '')]);
+          if (m.posts && principal && principal[1] !== 'posts') itens.push(['Posts', fmt(m.posts)]);
+          if (agora && (m.prog || m.entregas)) itens.push(['Ainda este mês', fmt(m.prog + m.entregas)]);
+          ant = m;
+        }
         var rot = MESES_CURTO[m.n % 12] + (m.n % 12 === 0 || i === 0 ? ' ' + String(Math.floor(m.n / 12)).slice(2) : '');
-        var ponto = '<div class="dz-tl-m' + (agora ? ' agora' : temDado ? ' tem' : '') + (tit ? '' : ' so') + '" style="grid-column:' + col + '"><i></i><span>' + rot + '</span></div>';
+        var ponto = '<div class="dz-tl-m' + (agora ? ' agora' : fut ? ' fut' : temDado ? ' tem' : '') + (tit ? '' : ' so') + '" style="grid-column:' + col + '"><i></i><span>' + rot + '</span></div>';
         if (!tit) return ponto;
-        var card = '<div class="dz-tl-c' + (marco ? ' marco' : '') + (lado++ % 2 ? ' baixo' : '') + '" style="grid-column:' + col + '">' +
+        var card = '<div class="dz-tl-c' + (marco ? ' marco' : '') + (fut ? ' fut' : '') + (lado++ % 2 ? ' baixo' : '') + '" style="grid-column:' + col + '">' +
           '<span class="mes-m">' + MESES_CURTO[m.n % 12] + ' ' + Math.floor(m.n / 12) + '</span>' +
           (tag ? '<span class="tag">' + tag + '</span>' : '') + '<b>' + tit + '</b>' +
           (principal ? '<div class="v"><strong>' + principal[0] + '</strong><small>' + principal[1] + (principal[2] ? ' · ' + principal[2] : '') + '</small></div>' : '') +
           (itens.length ? '<ul>' + itens.map(function(x) { return '<li>' + x[0] + '<em>' + x[1] + '</em></li>'; }).join('') + '</ul>' : '') + '</div>';
         return ponto + card;
       }).join('');
-      var mesNome = MESES_CURTO[mesAt % 12].toUpperCase() + ' ' + Math.floor(mesAt / 12);
-      return '<div class="dz-tl-cab"><div><div class="dz-eti">Linha do tempo · ' + esc(e.nome) + '</div><h2>O que aconteceu, <em>mês a mês.</em></h2></div>' +
-        '<div class="num"><small>' + mesNome + '</small>' + String(cols).padStart(2, '0') + '</div></div>' +
-        '<section class="dz-tl"><div class="dz-tl-h">' + cols + (cols === 1 ? ' mês' : ' meses') + ' de trabalho<span class="vivo"><span class="dz-led"></span>ao vivo</span></div>' +
+      var mesNome = MESES_CURTO[mesAt % 12].toUpperCase() + ' ' + Math.floor(mesAt / 12), passados = mesAt - inicio + 1;
+      return '<div class="dz-tl-cab"><div><div class="dz-eti">Linha do tempo · ' + esc(opt.nome || e.nome) + '</div><h2>O que aconteceu e <em>o que vem.</em></h2></div>' +
+        '<div class="num"><small>' + mesNome + '</small>' + String(passados).padStart(2, '0') + '</div></div>' +
+        '<section class="dz-tl"><div class="dz-tl-h">' + passados + (passados === 1 ? ' mês' : ' meses') + ' de trabalho' + (futuros ? '<span class="fut-h">· ' + futuros + (futuros === 1 ? ' mês' : ' meses') + ' à frente</span>' : '') + '<span class="vivo"><span class="dz-led"></span>ao vivo</span></div>' +
         '<div class="dz-tl-rolo"><div class="dz-tl-g" style="grid-template-columns:repeat(' + cols + ', minmax(168px, 1fr));">' + corpo + '</div></div></section>';
     }
     var EX_CV = {
       dashboard: function(e, c) {
-        var pf = ex.dashPeriodo || 'todos';
-        var today = new Date(); today.setHours(0, 0, 0, 0);
-        var procs = c.processos || [];
-        var cutoff = pf === 'todos' ? null : (function() { var d = new Date(today); d.setDate(d.getDate() - parseInt(pf, 10)); return d; })();
-        var noPeriodo = procs.filter(function(p) {
-          var ini = new Date(p.inicio + 'T00:00:00');
-          return cutoff ? ini >= cutoff && ini <= today : true;
-        });
-        var ativos = procs.filter(function(p) {
-          var ini = new Date(p.inicio + 'T00:00:00'), fim = p.fim ? new Date(p.fim + 'T00:00:00') : null;
-          return today >= ini && (!fim || today <= fim);
-        });
-        var atrasados = procs.filter(function(p) {
-          var fim = p.fim ? new Date(p.fim + 'T00:00:00') : null;
-          return fim && fim < today;
-        });
-        var filtroBar = '<div class="dash-filtros">' + dfilterBtn('exDashPeriodo', [['todos', 'Todo o período'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 90 dias']], pf) + '</div>';
-        var achBloco = '';
-        if (clienteTemAcesso(c, 'achadinhos')) {
-          var achItensC = (achItens('ach_item:' + e.id + ':' + c.id + ':', renderExternal) || []).filter(function(x) { return x.tipo === 'oferta' && x.st === 'enviado'; });
-          var achCuponsC = (achCentral.itens['ach_item:' + e.id + ':' + c.id + ':'] || []).filter(function(x) { return x.tipo === 'cupom' && x.st === 'enviado'; }).map(function(x) { return { enviadoEm: x.em }; });
-          achBloco = '<div class="panel-head" style="margin-top:18px;"><span class="t">Achadinhos</span></div>' +
-            kpis([['Ofertas enviadas', String(achItensC.length), ''], ['Cupons disparados', String(achCuponsC.filter(function(x) { return x.enviadoEm; }).length), ''], ['Enquetes do mês', String((e.achEnquetes || []).filter(function(q) { return q.status === 'enviada'; }).length), '']]);
-        }
-        return exLinhaDoTempo(e, c) + filtroBar +
-          kpis([['Em execução', String(ativos.length), 'contratados com ' + esc(e.nome)], ['Atrasados', String(atrasados.length), atrasados.length ? 'passaram do prazo previsto' : 'nenhum'], ['Novos no período', String(noPeriodo.length), pf === 'todos' ? 'desde o início' : 'nos últimos ' + pf + ' dias']]) +
-          achBloco +
-          renderExternalProcessos(e, c);
+        var s = ex.dashSel = ex.dashSel || { per: '30' };
+        var cat = dzCatCli(c);
+        var cfg = dzCfg('cli:' + c.id, { m: dzPadraoCli(cat), b: ['tl'] });
+        var mets = cat.filter(function(m) { return cfg.m.indexOf(m.k) >= 0; });
+        var d = dzDados(e, c.id, s.per, '', function() { if (ex.view === 'dashboard' && ex.cli === c) renderExternal(); });
+        var perTit = s.per === 'todos' ? 'desde o <em>início.</em>' : 'dos últimos <em>' + s.per + ' dias.</em>';
+        return dzCab('Resultados · ' + esc(c.nome), 'Seus números ' + perTit) + dzCards(mets, d, true) +
+          (cfg.b.indexOf('tl') >= 0 ? exLinhaDoTempo(e, c) : '') +
+          (!mets.length && cfg.b.indexOf('tl') < 0 ? '<div class="cl-empty">Nada escolhido para mostrar. Abra o filtro no canto de cima.</div>' : '');
       },
       postagens: function(e, c) {
         var items = (e.conteudos || []).filter(function(x) { return x.cliente === c.id && (!x.etapa || x.etapa !== 'rascunho'); });
@@ -15494,15 +15694,15 @@
       var exNavKeys = exKeys.filter(function(k) { return k !== 'configuracoes'; });
       document.getElementById('exNav').innerHTML = renderGroupedNav(exNavKeys, ex.view, EX_SECTION, EX_IC, EX_TITLES, EX_LOCK, EX_DOT, ex.collapsedSec || (ex.collapsedSec = {}));
       document.getElementById('exTitle').textContent = EX_TITLES[ex.view];
-      document.getElementById('exTopAction').innerHTML = ex.view === 'equipe' ? '<button type="button" class="btn btn-primary" data-exequipeadd="1" title="Adicionar membro">+</button>' : '';
+      document.getElementById('exTopAction').innerHTML = ex.view === 'equipe' ? '<button type="button" class="btn btn-primary" data-exequipeadd="1" title="Adicionar membro">+</button>' :
+        ex.view === 'dashboard' ? '<button type="button" class="lst-ic-btn" data-dzabrir="cli" title="Escolher o que aparece no painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros</button>' : '';
       trocarHtmlMantendoFoco(document.getElementById('exMain'), EX_CV[ex.view](ex.emp, ex.cli));
       animarTela(document.getElementById('exMain'), 'ex|' + ex.view);
       // Linha do tempo abre no mês atual e mantém a rolagem entre atualizações
-      var rolo = document.querySelector('#exMain .dz-tl-rolo');
-      if (rolo) { rolo.scrollLeft = ex.tlRolo != null ? ex.tlRolo : rolo.scrollWidth; rolo.addEventListener('scroll', function() { ex.tlRolo = rolo.scrollLeft; }, { passive: true }); }
+      dzTlRolar(document.getElementById('exMain'), ex.tlRolo, function(v) { ex.tlRolo = v; });
     }
     window.openExternalPortal = function(emp, cli, fromCompany) {
-      ex.emp = emp; ex.cli = cli; ex.fromCompany = !!fromCompany; ex.view = null; ex.tlRolo = null; ex.procFiltro = ''; ex.postCanal = null; ex.postView = null; ex.ceMode = null; ex.ceRef = null;
+      ex.emp = emp; ex.cli = cli; ex.fromCompany = !!fromCompany; ex.view = null; ex.tlRolo = null; ex.dashSel = null; ex.procFiltro = ''; ex.postCanal = null; ex.postView = null; ex.ceMode = null; ex.ceRef = null;
       ex.driveFolder = null; ex.driveLoaded = false; ex.driveLoading = false; ex.driveFiles = [];
       document.getElementById('exLogo').src = APEXX_LOGO;
       loginScreen.style.display = 'none';
