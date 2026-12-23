@@ -111,10 +111,16 @@ async function minerar(motivo) {
         });
       }
     });
+    // As ofertas da busca anterior que ainda não fizeram 24h continuam na lista (a empresa
+    // não perde o que não verificou); as novas entram no topo. Já enviadas somem no painel.
+    ofertas.forEach(function (o) { o.lidoEm = agora; });
+    (anterior.ofertas || []).forEach(function (o) {
+      var t = o.lidoEm || anterior.geradoEm || 0;
+      if (agora - t < dia && !ofertas.some(function (x) { return x.id === o.id; }) && passaNasRegras(o, r)) ofertas.push(Object.assign(o, { lidoEm: t }));
+    });
     ofertas = ofertas.slice(0, quantidade);
     cupons.sort(function (a, b) { return b.fontes.length - a.fontes.length || (b.lidoEm || 0) - (a.lidoEm || 0); });
     ofertas.forEach(function (o) { vistos[o.id] = agora; });
-    // Busca nova = lista nova: o que não foi verificado sai (como no Achadinhos da Nexxus).
     await supa.escrever('ach_estoque', { geradoEm: agora, motivo: motivo, ofertas: ofertas, cupons: cupons.slice(0, 150), fontes: relatorio });
     await supa.escrever('ach_vistos', vistos);
     log('mineração', motivo, '→', ofertas.length, 'ofertas,', cupons.length, 'cupons de', relatorio.length, 'fontes');
