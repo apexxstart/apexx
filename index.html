@@ -4285,7 +4285,14 @@
       admMinFiltrar();
       if (holder.getAttribute('data-chave') !== 'ok') { holder.setAttribute('data-chave', 'ok'); entrarEmCascata(holder.querySelectorAll('.ax-kpi, .ax-par, .ax-painel, .ax-grupos > *')); }
     }
-    function admMinRender() { renderAdminCanaisView(); }
+    function admMinRender() {
+      var listas = [].map.call(document.querySelectorAll('#admMinera .ax-col-lista'), function(l) { return l.scrollTop; });
+      var pag = document.scrollingElement ? document.scrollingElement.scrollTop : 0, main = document.querySelector('#adminShell .main, #adminShell main'), mainTop = main ? main.scrollTop : 0;
+      renderAdminCanaisView();
+      document.querySelectorAll('#admMinera .ax-col-lista').forEach(function(l, i) { if (listas[i] != null) l.scrollTop = listas[i]; });
+      if (document.scrollingElement) document.scrollingElement.scrollTop = pag; if (main) main.scrollTop = mainTop;
+      if (admMin.busca) admMinFiltrar();
+    }
     function admMinFiltrar() {
       var q = (admMin.busca || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       document.querySelectorAll('#admMinZap [data-nome]').forEach(function(el) { el.hidden = !!q && el.getAttribute('data-nome').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) < 0; });
@@ -4299,7 +4306,8 @@
       var f = admMinFonte(tipo, id);
       if (!f) { f = { tipo: tipo, id: id, nome: linha.getAttribute('data-nome') || id, ofertas: false, cupons: false }; admMin.cfg.fontes.push(f); } // começa desligado: a Apexx escolhe o que minera
       f[sw.getAttribute('data-admminfonte')] = sw.checked;
-      admMinSalvarCfg().then(admMinRender);
+      admMinSalvarCfg();
+      var kAt = document.querySelector('#admMinera .ax-kpi b'); if (kAt) kAt.textContent = admMin.cfg.fontes.filter(function(x) { return x.ofertas || x.cupons; }).length;
     });
     admMinEl.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' && ev.target.id === 'admMinTg') { ev.preventDefault(); admMinEl.querySelector('[data-admminaddtg]').click(); } });
     admMinEl.addEventListener('click', function(ev) {
