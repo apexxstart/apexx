@@ -48,8 +48,10 @@
   próprio painel da Apexx, as seguintes funções — sempre com autorização explícita da pessoa que
   está conectando, através da tela oficial de login do Google:</p>
   <ul>
-    <li><b>Google Agenda</b> (<code>calendar.events</code>): criar, atualizar e remover eventos de
-      agendamentos comerciais feitos dentro da Apexx, para que apareçam na agenda Google da empresa.</li>
+    <li><b>Google Agenda</b> (<code>calendar.events</code>): mostrar os eventos da agenda escolhida e
+      criar, atualizar e remover eventos de agendamentos feitos dentro da Apexx.</li>
+    <li><b>Lista de agendas</b> (<code>calendar.calendarlist.readonly</code>): ler os nomes das agendas
+      da conta, para que a pessoa escolha qual delas usar.</li>
     <li><b>Google Analytics</b> (<code>analytics.readonly</code>): ler métricas de tráfego e audiência
       de uma propriedade do Google Analytics informada pela própria empresa, para exibir esses números
       dentro do painel da Apexx.</li>
@@ -59,8 +61,9 @@
   </ul>
   <p>Esses dados são usados exclusivamente para exibir informações dentro do próprio painel da
   empresa que autorizou a conexão. A Apexx não vende, compartilha ou usa esses dados para
-  publicidade, nem os repassa a terceiros. O token de acesso concedido pelo Google fica associado
-  somente ao registro daquela empresa e pode ser revogado a qualquer momento, tanto pelo botão
+  publicidade, nem os repassa a terceiros. O token de acesso concedido pelo Google fica
+  somente na memória da página aberta, expira em cerca de uma hora, não é gravado no banco de dados
+  da Apexx e pode ser revogado a qualquer momento, tanto pelo botão
   "Desconectar" dentro da Apexx quanto diretamente em
   <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p>
 
