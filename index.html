@@ -1260,6 +1260,13 @@
   .conect-choice .conect-nome { margin-bottom: 2px; }
   .conect-choice .cl-note { margin: 0; font-size: 11.5px; }
   .conect-card:hover { border-color: rgba(227,168,59,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 16px 32px -20px rgba(0,0,0,0.6); }
+  .conect-card.breve:hover { border-color: var(--line); }
+  .selo-breve { position: absolute; top: 14px; right: 14px; z-index: 2; }
+  .conect-card > .selo-breve { position: absolute; }
+  .conect-card .btn-ghost[disabled], .lst-ic-btn[disabled] { opacity: .55; cursor: default; pointer-events: none; }
+  .cv-gbreve { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--grafite); white-space: nowrap; }
+  .plat-sub { display: flex; align-items: center; gap: 8px; min-height: 22px; font-size: 11px; color: var(--grafite-dim); }
+  .cv-gbreve .selo-breve, .plat-sub .selo-breve { position: static; }
   .conect-card.on { border-color: rgba(95,201,127,0.4); }
   .conect-ic { width: 38px; height: 38px; border-radius: 10px; background: var(--zenite-3); display: flex; align-items: center; justify-content: center; color: var(--papel); margin-bottom: 10px; transition: transform 0.22s ease; }
   .conect-card:hover .conect-ic { transform: scale(1.1); }
@@ -8028,6 +8035,11 @@
     }
     function saveApexxConfig(obj) { localStorage.setItem(APEXX_CONFIG_KEY, JSON.stringify(obj)); }
     function extensaoChromeUrl() { return (loadApexxConfig().extensaoUrl || '').trim(); }
+    // Conexões que dependem da validação das plataformas. Aprovou, é só tirar daqui que ela volta em todas as telas.
+    var CONEXOES_EM_BREVE = ['google', 'meta', 'facebook', 'instagram', 'tiktok', 'youtube', 'gmb', 'linkedin', 'linktree', 'hospedagem'];
+    function emBreve(id) { return CONEXOES_EM_BREVE.indexOf(id) >= 0; }
+    function googleLigado(e) { return !emBreve('google') && !!(e.conectores && e.conectores.google && e.conectores.google.ligado); }
+    function seloBreve() { return '<span class="pill pico selo-breve"><i></i>Em breve</span>'; }
     var CONECTORES_DEF = [
       { id: 'github', nome: 'GitHub', desc: 'Repositórios de código e automações de deploy.', cor: '#9CA3AF', icon: '<path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 7l-2 10"/>' },
       { id: 'canva', nome: 'Canva', desc: 'Designs e templates para posts e apresentações.', cor: '#00C4CC', icon: '<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>' },
@@ -8038,14 +8050,15 @@
       e.conectores = e.conectores || {};
       return '<div class="cl-note" style="margin-bottom:14px;">Centralize aqui as ferramentas que a equipe usa: a conta é só pra identificar quem usa o quê. A chave de API de cada integração é controlada direto pela Apexx, de forma central pra toda a plataforma.</div>' +
         '<div class="conect-grid">' + CONECTORES_DEF.map(function(c) {
-          var ligado = !!(e.conectores[c.id] && e.conectores[c.id].ligado);
+          var breve = emBreve(c.id);
+          var ligado = !breve && !!(e.conectores[c.id] && e.conectores[c.id].ligado);
           var contaTxt = e.conectores[c.id] ? e.conectores[c.id].conta : '';
           var ehReal = !!(e.conectores[c.id] && e.conectores[c.id].real);
           var icCor = c.cor || '#7C89B8';
-          return '<div class="conect-card' + (ligado ? ' on' : '') + '"><div class="conect-ic" style="background:' + icCor + '22;color:' + (c.corIc || icCor) + ';">' + (c.icon ? svgIc(c.icon, 22) : googleDriveIcon(22)) + '</div>' +
+          return '<div class="conect-card' + (ligado ? ' on' : '') + (breve ? ' breve' : '') + '">' + (breve ? seloBreve() : '') + '<div class="conect-ic" style="background:' + icCor + '22;color:' + (c.corIc || icCor) + ';">' + (c.icon ? svgIc(c.icon, 22) : googleDriveIcon(22)) + '</div>' +
             '<div class="conect-nome">' + esc(c.nome) + (ligado && ehReal ? ' ' + pill('ok', 'real') : '') + '</div><div class="conect-desc">' + esc(c.desc) + '</div>' +
             (ligado ? '<div class="conect-conta">' + esc(contaTxt || 'Conectado') + '</div>' : '') +
-            '<button type="button" class="' + (ligado ? 'btn-ghost no' : 'btn btn-primary') + '" style="width:100%;margin-top:8px;" data-conectortoggle="' + c.id + '">' + (ligado ? 'Desconectar' : 'Conectar') + '</button>' +
+            (breve ? '<button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" disabled>Conectar</button>' : '<button type="button" class="' + (ligado ? 'btn-ghost no' : 'btn btn-primary') + '" style="width:100%;margin-top:8px;" data-conectortoggle="' + c.id + '">' + (ligado ? 'Desconectar' : 'Conectar') + '</button>') +
             '</div>';
         }).join('') + '</div>';
     }
@@ -8251,6 +8264,7 @@
     ].join(' ');
     var googleTokens = {};
     function googleGarantirToken(e) {
+      if (emBreve('google')) return Promise.reject(new Error('Em breve.'));
       // O token vive só na memória desta aba: nunca vai para o banco.
       var g = googleTokens[e.id];
       if (g && (Date.now() - g.em) < 55 * 60000) return Promise.resolve(g.t);
@@ -8274,6 +8288,11 @@
       // marca chaves que não vivem aqui (GitHub/Canva ficam na Vercel) — o
       // botão Remover delas só explica onde trocar, não apaga nada local.
       function integCard(opts) {
+        if (opts.breve) {
+          return '<div class="conect-card breve">' + seloBreve() + '<div class="conect-ic" style="background:' + opts.cor + '22;color:' + opts.cor + ';">' + opts.icone + '</div>' +
+            '<div class="conect-nome">' + esc(opts.nome) + '</div><div class="conect-desc">' + esc(opts.desc) + '</div>' +
+            '<button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" disabled>Conectar</button></div>';
+        }
         if (opts.configurado) {
           return '<div class="conect-card on"><div class="conect-ic" style="background:' + opts.cor + '22;color:' + opts.cor + ';">' + opts.icone + '</div>' +
             '<div class="conect-nome">' + esc(opts.nome) + '</div><div class="conect-desc">' + esc(opts.desc) + '</div>' +
@@ -8301,11 +8320,11 @@
         cor: '#00C4CC', icone: svgIc('<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>', 22),
         placeholder: 'Chave de API', configurado: true
       }) + integCard({
-        id: 'googleDriveOAuth', nome: 'Google', desc: 'Agenda, Analytics e Search Console.',
+        id: 'googleDriveOAuth', breve: emBreve('google'), nome: 'Google', desc: 'Agenda, Analytics e Search Console.',
         cor: '#4285F4', icone: googleDriveIcon(22),
         placeholder: 'xxxxxxxx.apps.googleusercontent.com', configurado: true
       }) + integCard({
-        id: 'metaAppId', nome: 'Meta', desc: 'Login e contas de anúncio.',
+        id: 'metaAppId', breve: emBreve('meta'), nome: 'Meta', desc: 'Login e contas de anúncio.',
         cor: '#0866FF', icone: svgIc('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12c0-3 1.4-5 3.3-5 1.6 0 2.2 1.4 2.7 3 .5-1.6 1.1-3 2.7-3C18.6 7 20 9 20 12s-1.4 5-3.3 5c-1.6 0-2.2-1.4-2.7-3-.5 1.6-1.1 3-2.7 3C9.4 17 8 15 8 12Z"/>', 22),
         placeholder: '000000000000000', configurado: !!(apexxInteg.metaAppId && apexxInteg.metaAppId.chave)
       });
@@ -8469,6 +8488,7 @@
     };
     function openConectorDialog(id) {
       var def = CONECTORES_DEF.filter(function(x) { return x.id === id; })[0]; if (!def) return;
+      if (emBreve(id)) { showToast(def.nome, 'Em breve.'); return; }
       var e = cl.emp;
       if (e.conectores[id] && e.conectores[id].ligado) {
         appDialog({ title: 'Desconectar ' + def.nome, message: 'A integração com ' + def.nome + ' será desfeita.', okLabel: 'Desconectar', onOk: function() {
@@ -8494,10 +8514,10 @@
       e.crmAgendamentos = e.crmAgendamentos || [];
       cl.agCalRef = cl.agCalRef || new Date();
       var ags = e.crmAgendamentos.slice().sort(function(a, b) { return (a.data + a.hora) < (b.data + b.hora) ? -1 : 1; });
-      var googleOn = !!(e.conectores && e.conectores.google && e.conectores.google.ligado);
+      var googleOn = googleLigado(e);
       var toolbar = '<div class="crm-wa-top">' +
         '<button type="button" class="lst-ic-btn" data-crmagback="1" title="Voltar pra Conversas">‹ Conversas</button>' +
-        '<button type="button" class="lst-ic-btn' + (googleOn ? ' crm-ai-tog on' : '') + '" data-crmagendagcal="1" title="Sincronizar com o Google Agenda">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12) + ' Google Agenda ' + (googleOn ? 'conectado' : 'desconectado') + '</button>' +
+        '<button type="button" class="lst-ic-btn' + (googleOn ? ' crm-ai-tog on' : '') + '" ' + (emBreve('google') ? 'disabled' : 'data-crmagendagcal="1"') + ' title="Sincronizar com o Google Agenda">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 12) + ' Google Agenda ' + (emBreve('google') ? '· em breve' : googleOn ? 'conectado' : 'desconectado') + '</button>' +
         '<button type="button" class="lst-ic-btn" data-crmservicosopen="1">Serviços' + (e.crmServicos.length ? ' (' + e.crmServicos.length + ')' : '') + '</button>' +
         '<div style="margin-left:auto;"><button type="button" class="btn btn-primary" data-crmagendanew="1"' + (e.crmServicos.length ? '' : ' disabled title="Cadastre ao menos um serviço antes de criar agendamentos"') + ' style="height:26px;box-sizing:border-box;padding:0 12px;font-size:12px;">+ Agendamento</button></div>' +
         '</div>';
@@ -8603,7 +8623,7 @@
       if (editRec) document.getElementById('crmAgDelBtn').addEventListener('click', function() {
         emp.crmAgendamentos = emp.crmAgendamentos.filter(function(a) { return a.id !== editRec.id; });
         persist(); close(); renderClient();
-        if (editRec.googleEventId && emp.conectores && emp.conectores.google && emp.conectores.google.ligado) {
+        if (editRec.googleEventId && googleLigado(emp)) {
           googleGarantirToken(emp).then(function(token) {
             return API_REAL.googleAgendaExcluirEvento(token, editRec.googleEventId);
           }).catch(function() {});
@@ -8616,7 +8636,7 @@
         var servicoId = document.getElementById('crmAgServico').value, profissionalId = document.getElementById('crmAgProf').value;
         var clienteNome = presetLead ? presetLead.nome : cliName(emp, clienteId);
         var serv = emp.crmServicos.filter(function(s) { return s.id === servicoId; })[0];
-        var googleOn = !!(emp.conectores && emp.conectores.google && emp.conectores.google.ligado);
+        var googleOn = googleLigado(emp);
         var rec;
         if (editRec) {
           var statusNovo = document.getElementById('crmAgStatus').value, statusMudou = statusNovo !== editRec.status;
@@ -8652,7 +8672,7 @@
             showToast('Agendamento salvo, mas não sincronizou', err.message || 'Falha ao falar com o Google Agenda.');
           });
         } else {
-          showToast(editRec ? 'Agendamento atualizado' : 'Agendamento criado', googleOn ? '' : 'Fica só no Apexx: conecte o Google Agenda em Conectores pra sincronizar de verdade.');
+          showToast(editRec ? 'Agendamento atualizado' : 'Agendamento criado', emBreve('google') ? '' : 'Fica só no Apexx: conecte o Google Agenda em Conectores pra sincronizar de verdade.');
         }
       });
     }
@@ -9616,7 +9636,7 @@
       }
       var nomeMes = new Date(Date.UTC(ano, mesN, 15)).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
       var doDia = porDia[selD] || [];
-      var gTxt = !v.calId ? '<button type="button" class="ax-btn" data-cvgoogle="conectar">' + svgIc('<path d="M21.8 10.2H12v3.9h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.6 0-.7 0-1.4-.2-2z"/><path d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6a6.2 6.2 0 0 1-9.3-3.3H2.7v2.7A10 10 0 0 0 12 22z"/>', 14) + 'Conectar Google Agenda</button>'
+      var gTxt = emBreve('google') ? '<span class="cv-gbreve">Google Agenda' + seloBreve() + '</span>' : !v.calId ? '<button type="button" class="ax-btn" data-cvgoogle="conectar">' + svgIc('<path d="M21.8 10.2H12v3.9h5.6a4.8 4.8 0 0 1-2.1 3.1v2.6h3.4c2-1.8 3.1-4.5 3.1-7.6 0-.7 0-1.4-.2-2z"/><path d="M12 22c2.8 0 5.2-.9 6.9-2.5l-3.4-2.6a6.2 6.2 0 0 1-9.3-3.3H2.7v2.7A10 10 0 0 0 12 22z"/>', 14) + 'Conectar Google Agenda</button>'
         : '<button type="button" class="ax-status' + (cvGoogleOk() ? ' lig' : '') + '" data-cvgoogle="' + (cvGoogleOk() ? 'menu' : 'conectar') + '" style="border:0;cursor:pointer;"><span class="led"></span>' + esc(v.calNome || 'Google Agenda') + (cvGoogleOk() ? '' : ' · reconectar') + '</button>';
       var pendG = v.calId ? leads.filter(function(l) { return l.dataProc && !l.gId; }).length : 0;
       return '<div class="cv-ag"><div class="cv-ag-cal ax-grupo"><div class="cv-ag-h"><button type="button" class="cv-ic" data-cvagmes="-1">' + svgIc(CV_IC.voltar, 16) + '</button><b>' + nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1) + '</b><button type="button" class="cv-ic" data-cvagmes="1" style="transform:scaleX(-1);">' + svgIc(CV_IC.voltar, 16) + '</button><span class="cv-grow"></span>' + gTxt + '</div>' +
@@ -9636,10 +9656,11 @@
         '<div class="cv-dh"><button type="button" class="ax-btn" data-cvagnovo="">Cancelar</button><button type="submit" class="ax-btn cta">Salvar</button></div></form>';
     }
     // ---------- Google Agenda (OAuth no navegador; o cliente compartilha a agenda dele com a conta Google de quem atende) ----------
-    function cvGoogleOk() { return !!cvEst.gTok && Date.now() < cvEst.gTokAte; }
+    function cvGoogleOk() { return !emBreve('google') && !!cvEst.gTok && Date.now() < cvEst.gTokAte; }
     function cvGoogleToken(interativo) {
       return new Promise(function(res, rej) {
         if (cvGoogleOk()) return res(cvEst.gTok);
+        if (emBreve('google')) return rej(new Error('Em breve.'));
         if (!GOOGLE_CLIENT_ID) return rej(new Error('A Apexx ainda não configurou o acesso ao Google.'));
         var pronto = function() {
           var cli = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly', error_callback: function() { rej(new Error('A janela do Google foi fechada antes de autorizar.')); }, callback: function(r) {
@@ -11009,7 +11030,7 @@
           var cS = d.cli; cS.contasSociais = cS.contasSociais || {};
           var temConta = EX_PLATFORMS.some(function(p) { return (cS.contasSociais[p.id] || []).length; });
           out += '<div class="panel-row"><div class="panel" style="grid-column:1/-1;"><div class="panel-head"><span class="t">Redes sociais · ' + esc(cS.nome) + '</span></div>' +
-            (temConta ? '<div class="kpi-grid">' + EX_PLATFORMS.filter(function(p) { return (cS.contasSociais[p.id] || []).length; }).map(function(p) { return platAccountsCard(p, cS.contasSociais[p.id] || [], false); }).join('') + '</div>' : '<div class="cl-empty">Esse cliente ainda não conectou nenhuma rede social.</div>') +
+            (temConta ? '<div class="conect-grid">' + EX_PLATFORMS.filter(function(p) { return (cS.contasSociais[p.id] || []).length; }).map(function(p) { return platAccountsCard(p, cS.contasSociais[p.id] || [], false); }).join('') + '</div>' : '<div class="cl-empty">Esse cliente ainda não conectou nenhuma rede social.</div>') +
             '</div></div>';
         }
         return out;
@@ -11352,7 +11373,7 @@
       if (!e.driveFolders) { e.driveFolders = defaultDriveFolders(); persist(); }
       ensureIdentidadeFolder(e);
       if (!forcedClienteId && (cl.driveFolder || null) === '__google__') {
-        if (!(e.conectores && e.conectores.google && e.conectores.google.ligado)) { cl.driveFolder = null; }
+        if (!googleLigado(e)) { cl.driveFolder = null; }
         else {
           var gfiles = GOOGLE_DRIVE_MOCK_FILES.map(function(f, i) {
             return '<div class="drv-file" data-drivegooglefile="1"><div class="drv-file-thumb">' + driveFileIcon(f.tipo) + '</div><div class="drv-file-n" title="' + esc(f.nome) + '">' + esc(f.nome) + '</div><div class="drv-file-s">' + driveFmtSize(f.tamanho) + '</div></div>';
@@ -11374,7 +11395,7 @@
       }
       var subfolders = curId
         ? (e.driveFolders || []).filter(function(f) { return f.parentId === curId; })
-        : (e.clientes || []).filter(function(c) { return driveClientePermitido(c.id); }).map(function(c) { return { id: 'cli:' + c.id, nome: c.nome, cor: c.cor || '#7C89B8' }; }).concat((e.driveFolders || []).filter(function(f) { return !f.parentId; })).concat((!forcedClienteId && e.conectores && e.conectores.google && e.conectores.google.ligado) ? [{ id: '__google__', nome: 'Google Drive', cor: '#1a73e8', google: true }] : []);
+        : (e.clientes || []).filter(function(c) { return driveClientePermitido(c.id); }).map(function(c) { return { id: 'cli:' + c.id, nome: c.nome, cor: c.cor || '#7C89B8' }; }).concat((e.driveFolders || []).filter(function(f) { return !f.parentId; })).concat((!forcedClienteId && googleLigado(e)) ? [{ id: '__google__', nome: 'Google Drive', cor: '#1a73e8', google: true }] : []);
       var files = (cl.driveFiles || []).filter(function(f) { return (f.folderId || null) === curId; });
       var allFiles = cl.driveFiles || [];
       var folderCards = subfolders.map(function(f) {
@@ -15080,6 +15101,7 @@
       try { var out = decodeURIComponent(escape(atob(b))), s = ''; for (var i = 0; i < out.length; i++) s += String.fromCharCode(out.charCodeAt(i) ^ APEXX_OBF_KEY.charCodeAt(i % APEXX_OBF_KEY.length)); return s; } catch (e) { return ''; }
     }
     function addOauthAccount(pid, c) {
+      if (emBreve(pid)) return;
       var p = EX_PLATFORMS.filter(function(x) { return x.id === pid; })[0]; if (!p) return;
       appDialog({ type: 'prompt', title: 'Nome dessa conta de ' + p.nome, defaultValue: '', okLabel: 'Continuar', onOk: function(nome) {
         appDialog({ type: 'confirm', title: 'Conectar ' + nome, message: 'A Apexx vai solicitar acesso a ' + p.escopo + '. Esta tela simula a autorização. A conexão real com ' + p.nome + ' entra numa próxima etapa.', okLabel: 'Autorizar', onOk: function() {
@@ -15154,12 +15176,13 @@
       var list = accounts.length ? '<ul class="acc-list">' + accounts.map(function(a) {
         return '<li><span class="acc-n">' + esc(a.nome) + '</span><span class="acc-tag">' + (a.tipo === 'oauth' ? 'Autorização' : 'Manual') + '</span>' + (editable ? '<button type="button" class="acc-x" data-accdel="' + p.id + ':' + a.id + '" title="Remover">&times;</button>' : '') + '</li>';
       }).join('') + '</ul>' : '<div class="cl-note" style="margin:2px 0 10px;">Nenhuma conta conectada ainda.</div>';
-      return '<div class="kpi-card" style="text-align:left;padding:18px;">' +
+      var breve = editable && emBreve(p.id);
+      return '<div class="conect-card' + (breve ? ' breve' : '') + '" style="text-align:left;">' +
         '<div style="display:flex;align-items:center;gap:13px;margin-bottom:16px;">' +
         '<span style="width:38px;height:38px;border-radius:10px;background:' + p.cor + '22;color:' + p.cor + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span>' +
-        '<div><div style="font-weight:600;font-size:13.5px;margin-bottom:2px;">' + esc(p.nome) + '</div><div style="font-size:11px;color:var(--grafite-dim);">' + accounts.length + ' conta' + (accounts.length === 1 ? '' : 's') + '</div></div></div>' +
+        '<div><div style="font-weight:600;font-size:13.5px;margin-bottom:2px;">' + esc(p.nome) + '</div><div class="plat-sub">' + accounts.length + ' conta' + (accounts.length === 1 ? '' : 's') + (breve ? seloBreve() : '') + '</div></div></div>' +
         list +
-        (editable ? '<button type="button" class="btn-ghost" style="width:100%;margin-bottom:6px;" data-oauth="' + p.id + '">+ Conectar conta</button><button type="button" class="btn-ghost" style="width:100%;" data-cred="' + p.id + '">+ Acesso manual</button>' : '') +
+        (editable ? '<button type="button" class="btn-ghost" style="width:100%;margin-bottom:6px;" ' + (breve ? 'disabled' : 'data-oauth="' + p.id + '"') + '>' + '+ Conectar conta' + '</button><button type="button" class="btn-ghost" style="width:100%;" data-cred="' + p.id + '">+ Acesso manual</button>' : '') +
         '</div>';
     }
     // ------------------------------------------------------------------
@@ -15817,7 +15840,7 @@
       insights: function(e, c) {
         c.contasSociais = c.contasSociais || {};
         return '<div class="cl-note" style="margin-bottom:14px;">Esse cliente pode ter mais de uma conta na mesma plataforma. Adicione todas que a equipe cuida. A empresa também vê essa lista, no cadastro do cliente.</div>' +
-          '<div class="kpi-grid">' + EX_PLATFORMS.map(function(p) { return platAccountsCard(p, c.contasSociais[p.id] || [], true); }).join('') + '</div>';
+          '<div class="conect-grid">' + EX_PLATFORMS.map(function(p) { return platAccountsCard(p, c.contasSociais[p.id] || [], true); }).join('') + '</div>';
       },
       arquivos: function(e, c) {
         if (!ex.driveLoaded) {
