@@ -267,6 +267,11 @@ create or replace function ax.arquivo_visivel(e jsonb, pasta text, c text) retur
 create or replace function ax.so(lista jsonb, campo text, c text) returns jsonb language sql immutable set search_path = '' as $$
   select coalesce(jsonb_agg(x), '[]') from jsonb_array_elements(case when jsonb_typeof(lista) = 'array' then lista else '[]'::jsonb end) x where x->>campo = c $$;
 
+-- a ficha que o cliente recebe: sem anotações, conversas e projetos da equipe, nem contrato anexado e responsável
+create or replace function ax.ficha(f jsonb) returns jsonb language sql immutable set search_path = '' as $$
+  select (f - array['briefing','servidores','canais','projetos','credenciais']) || jsonb_build_object('processos', coalesce((select jsonb_agg(p - 'anexo' - 'chefe')
+    from jsonb_array_elements(case when jsonb_typeof(f->'processos') = 'array' then f->'processos' else '[]'::jsonb end) p), '[]')) $$;
+
 create or replace function public.ax_portal() returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare m jsonb := ax.eu(); e jsonb; c text; em timestamptz; k text; r jsonb := '{}';
 begin
@@ -277,10 +282,10 @@ begin
     if e ? k then r := r || jsonb_build_object(k, e->k); end if;
   end loop;
   r := r || jsonb_build_object(
-    'clientes', jsonb_build_array(ax.item(e->'clientes', c)), 'colabs', '[]'::jsonb,
+    'clientes', jsonb_build_array(ax.ficha(ax.item(e->'clientes', c))), 'colabs', '[]'::jsonb,
     'conteudos', ax.so(e->'conteudos','cliente',c), 'temas', ax.so(e->'temas','cliente',c),
     'crmAgendamentos', ax.so(e->'crmAgendamentos','clienteId',c),
-    'tasks', coalesce((select jsonb_agg(x - 'comentarios' - 'anexos' - 'descricao' - 'subtarefas' - 'atividade') from jsonb_array_elements(ax.so(e->'tasks','cliente',c)) x where x->>'privada' is distinct from 'true'), '[]'),
+    'tasks', '[]'::jsonb, -- tarefa é da equipe; o cliente acompanha os serviços e as entregas principais
     'driveFolders', coalesce((select jsonb_agg(x || jsonb_build_object('compartilhada', case when x->'compartilhada' ? c then jsonb_build_array(c) else '[]'::jsonb end))
         from jsonb_array_elements(coalesce(e->'driveFolders','[]')) x where ax.pasta_visivel(e, x->>'id', c)), '[]'));
   return jsonb_build_object('emp', r, 'em', em, 'arquivos', coalesce((select jsonb_agg(payload) from public.appexx_store

@@ -138,8 +138,8 @@
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    opacity: 0.05;
-    mix-blend-mode: overlay;
+    opacity: 0.025; /* sem modo de mistura: ele obrigava a recompor a página inteira a cada quadro da pirâmide e fazia as telas piscarem */
+    will-change: transform;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 120px 120px;
   }
@@ -245,7 +245,7 @@
     border-bottom: 1px solid var(--line);
   }
   /* hero-sombra: escurece o lado do texto para a pirâmide não competir */
-  .hero .aurora-glow { opacity: .07; }
+  .hero .aurora-glow { opacity: .07; animation: none; }
   .hero > .aurora-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,8,10,.80) 0%, rgba(7,8,10,.55) 30%, rgba(7,8,10,0) 54%); }
   /* sombra preta suave atrás de cada bloco de texto que passa sobre a pedra */
   #top .section-head::before, .beneficios-list::before, .quote-text::before, .cta-section .wrap::before { content: ''; position: absolute; z-index: -1; inset: -56px -90px; pointer-events: none; background: radial-gradient(closest-side, rgba(7,8,10,.88) 0%, rgba(7,8,10,.72) 45%, rgba(7,8,10,0) 100%); }
@@ -384,7 +384,7 @@
   /* ---------- telas reais do sistema ---------- */
   .tela { display: block; max-width: none; height: auto; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: #0A0B0D; }
   /* cresce para a direita até perto da borda, mas a tela aparece sempre inteira */
-  .tela-hero { position: relative; margin: 0; min-width: 0; width: min(740px, 100% + max(0px, (100vw - 1120px) / 2 - 20px)); animation: telain .7s cubic-bezier(.16,1,.3,1) .15s both; }
+  .tela-hero { position: relative; margin: 0; min-width: 0; width: min(740px, 100% + max(0px, (100vw - 1120px) / 2 - 20px)); animation: telain .7s cubic-bezier(.16,1,.3,1) .15s backwards; will-change: transform; isolation: isolate; backface-visibility: hidden; }
   @keyframes telain { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   .tela-painel { width: 100%; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
   .tela-fone { position: absolute; left: -30px; bottom: 4px; width: 23%; border-radius: 20px; border: 5px solid #1D1F24; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 26px 50px -12px rgba(0,0,0,.9); }
@@ -979,16 +979,6 @@
   .cf-mini { background: var(--zenite-3); border: 1px solid var(--line); color: var(--papel); border-radius: 8px; padding: 10px 12px; font-size: 12px; cursor: pointer; font-family: inherit; white-space: nowrap; }
   .crm-ai-tog.on { background: rgba(95,201,127,0.14); border-color: rgba(95,201,127,0.4); color: #5FC97F; }
   .cf-mini:hover { border-color: var(--pico); color: var(--pico); }
-  .svc-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-  .svc-item { display: flex; align-items: center; gap: 8px; background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
-  .svc-item .n { font-weight: 500; flex: 1; }
-  .svc-item .p { color: var(--grafite-dim); font-size: 11.5px; }
-  .svc-item button { background: none; border: none; color: var(--grafite-dim); cursor: pointer; font-size: 14px; }
-  .svc-item button:hover { color: #F0906B; }
-  .svc-add { display: grid; grid-template-columns: 1.6fr 1fr 1fr auto auto; gap: 6px; align-items: center; }
-  .svc-add input[type="text"], .svc-add input[type="date"] { background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--papel); font-size: 12px; font-family: inherit; }
-  .svc-add input[type="color"] { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--zenite); cursor: pointer; }
-  @media (max-width: 720px) { .svc-add { grid-template-columns: 1fr 1fr; } }
   .cred-add { display: grid; grid-template-columns: 1.4fr 1.2fr 1fr auto; gap: 6px; align-items: center; }
   .cred-add input { background: var(--zenite); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--papel); font-size: 12.5px; font-family: inherit; box-sizing: border-box; }
   .cred-add input:focus { outline: none; border-color: var(--pico); }
@@ -2323,25 +2313,6 @@
   .cd-color-custom:hover { border-color: var(--pico); color: var(--pico); }
   .cd-color-custom input[type=color] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: none; padding: 0; }
   .proc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  .proc-tl-svg-wrap { flex: 1; min-width: 0; }
-  .proc-month-strip { display: flex; gap: 4px; margin-top: 10px; }
-  .proc-month-chip { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 3px; border-radius: 6px; }
-  .proc-month-chip.on { background: rgba(227,168,59,0.12); box-shadow: 0 0 0 1px var(--pico); }
-  .proc-month-bars { display: flex; gap: 2px; height: 7px; }
-  .proc-month-bar { flex: 1; border-radius: 3px; background: var(--line); }
-  .proc-month-bar.off { opacity: .4; }
-  .proc-month-lbl { text-align: center; font-size: 9.5px; color: var(--grafite-dim); }
-  .proc-month-chip.on .proc-month-lbl { color: var(--pico); font-weight: 500; }
-  .proc-legend-simple { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
-  .proc-legend-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--grafite); }
-  .proc-legend-chip .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  .proc-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .proc-legend-col { min-width: 0; }
-  .proc-legend-col .t { font-weight: 500; font-size: 12.5px; margin-bottom: 8px; overflow-wrap: break-word; }
-  .proc-legend-col .bar { height: 7px; border-radius: 999px; margin-bottom: 10px; opacity: .9; }
-  .proc-legend-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .proc-legend-col li { display: flex; align-items: flex-start; gap: 7px; font-size: 11.5px; color: var(--grafite); line-height: 1.4; min-width: 0; overflow-wrap: break-word; }
-  .proc-legend-col .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
   .ig-sec { margin-bottom: 26px; }
   .ig-sec-h { font-size: 13px; font-weight: 500; color: var(--papel); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
@@ -2832,6 +2803,62 @@
   /* Achadinhos / Conversas: o bloco escuro herda a tinta */
   :root[data-theme="light"] :is(#adminShell, #clientShell, #externalShell) .ax-hero { background: var(--tinta, #0E1622); border-color: transparent; }
 
+  /* ---------- contrato do cliente: serviços, prazo e entregas principais ---------- */
+  .pc { flex-shrink: 0; margin-bottom: 22px; padding: 0; border: 0; }
+  .pc-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; margin-bottom: 10px; }
+  .pc-h > b { font: 500 14.5px 'Geist', sans-serif; color: var(--papel); letter-spacing: -.01em; }
+  .pc-g { display: flex; flex-direction: column; gap: 14px; }
+  .pc .panel.pc-c { margin: 0; padding: 16px 18px; border-left: 3px solid var(--c); transform: none; }
+  .pc-t { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pc-t > b { font: 500 15.5px/1.3 'Geist', sans-serif; color: var(--papel); overflow-wrap: anywhere; }
+  .pc-m { font-size: 12.5px; color: var(--grafite); margin-top: 3px; }
+  .pc-f { font-size: 13.5px; color: var(--grafite); margin-top: 10px; } .pc-f b { font-weight: 500; color: var(--papel); }
+  .pc-tl { list-style: none; display: flex; margin: 12px 0 0 -4px; padding: 4px 0 4px 4px; overflow-x: auto; scrollbar-width: thin; }
+  .pc-tl li { position: relative; flex: 1 0 128px; max-width: 280px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding-right: 14px; }
+  .pc-tl li::before { content: ''; position: absolute; left: 22px; right: 0; top: 10px; height: 1px; background: var(--line); }
+  .pc-tl li:last-child::before { display: none; } .pc-tl li.feito::before { background: var(--c); }
+  .pc-d { width: 22px; height: 22px; box-sizing: border-box; padding: 0; margin-bottom: 5px; border-radius: 50%; border: 1.5px solid var(--grafite-dim); background: var(--zenite-2); color: transparent; display: flex; align-items: center; justify-content: center; }
+  button.pc-d { cursor: pointer; } button.pc-d:hover, button.pc-d:focus-visible { border-color: var(--c); color: var(--c); outline: none; }
+  .pc-tl .agora .pc-d { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); }
+  .pc-tl .feito .pc-d { background: var(--c); border-color: var(--c); color: #fff; }
+  .pc-n { font: 500 13px/1.3 'Geist', sans-serif; color: var(--papel); overflow-wrap: anywhere; }
+  .pc-tl li:not(.agora):not(.feito) .pc-n { color: var(--grafite); }
+  .pc-tl small { font-size: 12px; color: var(--grafite); } .pc-tl .tarde small { color: #F0906B; }
+  .pc-ta { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12px; color: var(--grafite); }
+  .pc-ta button { border: 0; background: none; padding: 0; color: var(--pico); font: 500 12px 'Geist', sans-serif; cursor: pointer; }
+  .pc-e { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); } .pc-e > span { font-size: 12px; color: var(--grafite); }
+  .pc-e ul { list-style: none; margin: 7px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 5px 18px; }
+  .pc-e li { position: relative; padding-left: 14px; font-size: 13px; line-height: 1.45; color: var(--papel); overflow-wrap: anywhere; } .pc-e li::before { content: ''; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+  .pc-p { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .pc-p a { text-decoration: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .cli-form { flex-shrink: 0; } .cli-form .ep-pe { bottom: -16px; margin: 4px -16px -16px; padding: 12px 16px; }
+  .cfq { display: flex; gap: 16px; align-items: flex-start; } .cfq .ep-g4 { flex: 1; min-width: 0; } .cf .cfq-s { margin-top: 12px; }
+  .cf .cfq-f { width: 62px; height: 62px; margin-top: 18px; flex-shrink: 0; border-radius: 12px; border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; position: relative; } .cfq-f:hover, .cfq-f:focus-within { border-color: var(--pico); }
+  .cfq-f img { width: 100%; height: 100%; object-fit: cover; } .cfq-f input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .cli-form .panel.cfs { border-left: 3px solid var(--c); display: flex; flex-direction: column; gap: 14px; }
+  .cfs-l1 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 54px auto; gap: 12px; align-items: end; }
+  .cfs-l2 { display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px; gap: 12px; align-items: end; }
+  .cfs-l3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .cfs-rot { font-size: 12px; color: var(--grafite); margin-bottom: 7px; } .cfa { max-width: 360px; margin-bottom: 14px; }
+  .cfs-m { display: grid; grid-template-columns: 11px minmax(0, 1fr) 148px 30px; gap: 8px; align-items: center; margin-bottom: 8px; } .cfs-m i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .cf .cfs-m input { margin: 0; } .cfs-mx { height: 34px; border: 0; background: none; color: var(--grafite); font-size: 17px; cursor: pointer; } .cfs-mx:hover { color: #F0906B; }
+  .gf-n { display: grid; gap: 14px; } .gf-b + .gf-b { margin-top: 16px; } .gf-sub { margin-top: 10px; padding-left: 12px; border-left: 2px solid var(--line); } .gf-tudo { font-size: 13.5px; color: var(--grafite); }
+  .cli-form .ax-filtros { flex-wrap: wrap; } .cfq-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0 6px; font-size: 12px; color: var(--grafite); }
+  .cli-sobre { font-size: 14px; line-height: 1.55; color: var(--papel); max-width: 78ch; margin: 0; overflow-wrap: anywhere; } .cli-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .cli-links a { text-decoration: none; }
+  .cv-esc { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; } .cv-esc button { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--zenite-2); color: var(--papel); text-align: left; cursor: pointer; font: 500 14px 'Geist', sans-serif; min-width: 0; } .cv-esc button:hover, .cv-esc button:focus-visible { border-color: var(--pico); outline: none; }
+  .cv-esc span.n { display: block; min-width: 0; } .cv-esc small { display: block; margin-top: 2px; font: 400 12.5px 'Geist', sans-serif; color: var(--grafite); } .cv-op:disabled { opacity: .55; cursor: default; transform: none; }
+  .cfs-mais { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px dashed var(--line); border-radius: 14px; background: none; color: var(--grafite); font: 500 13.5px 'Geist', sans-serif; cursor: pointer; } .cfs-mais:hover { border-color: var(--pico); color: var(--papel); }
+  :root[data-theme="light"] .cli-form input[type=date] { color-scheme: light; }
+  @media (max-width: 860px) {
+    .cfs-l1 { grid-template-columns: minmax(0, 1fr) 54px; } .cfs-nome, .cfs-resp { grid-column: 1; } .cfs-nome { grid-column: 1 / -1; } .cfs-x { grid-column: 1 / -1; justify-self: start; }
+    .cf .cfs-l2 input[type=date] { padding-inline: 8px 4px; font-size: 13px; }
+    .cfs-l2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cfs-l2 > div { grid-column: 1 / -1; } .cfs-l3 { grid-template-columns: minmax(0, 1fr); }
+    .cfq { flex-direction: column; } .cf .cfq-f { margin-top: 0; } .cfq .ep-g4 { width: 100%; }
+    .cfs-m { grid-template-columns: 11px minmax(0, 1fr) 30px; } .cfs-m input[type=date] { grid-column: 2; grid-row: 2; }
+    .pc-tl { flex-direction: column; overflow: visible; gap: 12px; } .pc-tl li { flex: none; max-width: none; padding: 0 0 0 34px; } .pc-d { position: absolute; left: 0; top: 0; }
+    .pc-tl li::before { left: 10px; right: auto; top: 22px; bottom: -12px; width: 1px; height: auto; }
+  }
+
   /* ---------- Linha do tempo do cliente (mês a mês) ---------- */
   .dz-tl-cab, .dz-tl { flex-shrink: 0; }
   .ch-greet h2 { font: 500 30px/1.05 'Geist', sans-serif; letter-spacing: -.04em; }
@@ -2849,7 +2876,7 @@
   .dz-led { width: 7px; height: 7px; border-radius: 50%; background: #3FB27F; box-shadow: 0 0 0 3px rgba(63,178,127,.16), 0 0 10px rgba(63,178,127,.55); }
   .dz-tl-rolo { overflow-x: auto; scrollbar-width: thin; padding: 0 18px; }
   /* Meses e pontos em cima, na linha; o que aconteceu embaixo. A linha é um item da grade: nunca passa sobre os cartões. */
-  .dz-tl-g { position: relative; width: max-content; min-width: 100%; display: grid; grid-template-rows: 38px auto; column-gap: 10px; }
+  .dz-tl-g { position: relative; width: 100%; display: grid; grid-template-rows: 38px auto; column-gap: 10px; }
   .dz-tl-g::before { content: ''; grid-row: 1; grid-column: 1 / -1; align-self: end; height: 1px; margin-bottom: 5px; background: var(--line); }
   .dz-tl-m { grid-row: 1; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; }
   .dz-tl-m i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--zenite-2); background: var(--line); box-sizing: border-box; }
@@ -2859,9 +2886,11 @@
   .dz-tl-m span { font: 500 12px 'Geist', sans-serif; color: var(--grafite); white-space: nowrap; }
   .dz-tl-m.so span { color: var(--grafite-dim); }
   .dz-tl-m.agora span { color: var(--pico); }
-  .dz-tl-c { grid-row: 2; align-self: start; margin-top: 8px; max-width: 260px; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; color: var(--grafite); }
+  .dz-tl-h select { margin-left: auto; max-width: 240px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--zenite); color: var(--papel); font: 500 12.5px 'Geist', sans-serif; padding: 0 10px; }
+  .dz-tl-c .ent { list-style: none; } .dz-tl-c .ent li { justify-content: flex-start; gap: 7px; font-weight: 500; color: var(--papel); overflow-wrap: anywhere; } .dz-tl-c .ent i { flex: none; width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; border: 1.5px solid var(--pico); } .dz-tl-c .ent .ok i { background: #5FC97F; border-color: #5FC97F; } .dz-tl-c .ent + ul { padding-top: 7px; border-top: 1px solid var(--line); }
+  .dz-tl-c { grid-row: 2; margin-top: 8px; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; color: var(--grafite); }
   .dz-tl-c.agora { border-color: color-mix(in srgb, var(--pico) 55%, var(--line)); background: color-mix(in srgb, var(--pico) 7%, transparent); }
-  .dz-tl-c.fut { border-style: dashed; }
+  .dz-tl-c.fut { border-style: dashed; } .dz-tl-c.so { border-color: transparent; }
   .dz-tl-c b { font: 500 13px/1.3 'Geist', sans-serif; color: var(--papel); }
   .dz-tl-c ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
   .dz-tl-c li { display: flex; justify-content: space-between; gap: 10px; font: 400 12.5px/1.35 'Geist', sans-serif; }
@@ -2872,7 +2901,7 @@
     .dz-tl-rolo { overflow: visible; }
     .dz-tl-g { width: auto; grid-template-columns: 11px minmax(0, 1fr) !important; grid-template-rows: none; gap: 8px 12px; }
     .dz-tl-g::before { position: absolute; left: 5px; top: 16px; bottom: 16px; width: 1px; height: auto; margin: 0; }
-    .dz-tl-m.so, .dz-tl-m span { display: none; }
+    .dz-tl-m.so, .dz-tl-c.so, .dz-tl-m span { display: none; }
     .dz-tl-m { grid-row: auto; grid-column: 1 !important; justify-content: flex-start; padding-top: 14px; }
     .dz-tl-c { grid-row: auto; grid-column: 2 !important; margin: 0; max-width: none; }
     .dz-tl-c .mes-m { display: block; }
@@ -3402,6 +3431,10 @@
       <div class="td-line">
         <span class="td-lbl">Cliente</span>
         <span class="td-resp-chip" id="tdClienteChip"><span id="tdClienteName">Definir cliente</span></span>
+      </div>
+      <div class="td-line" id="tdEntregaLine" style="display:none;">
+        <span class="td-lbl">Faz parte de</span>
+        <span class="td-resp-chip" id="tdEntregaChip"><span id="tdEntregaName">Escolher entrega</span></span>
       </div>
       <div class="td-line" id="tdProjetoLine" style="display:none;">
         <span class="td-lbl">Projetos</span>
@@ -6388,72 +6421,6 @@
       return sub + toolbar + aut + body;
     }
     var MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-    var PROC_MONTH_W = 58, PROC_HEADER_H = 22, PROC_ROW_H = 78, PROC_AMPL = 19;
-    var PROC_STAGES = [
-      { key: 'onboarding', label: 'Onboarding', cor: '#2BB3A3' },
-      { key: 'planejamento', label: 'Planejamento', cor: '#8B93F0' },
-      { key: 'execucao', label: 'Execução', cor: '#F0665B' },
-      { key: 'monitoramento', label: 'Monitoramento', cor: '#7C89B8' },
-      { key: 'encerramento', label: 'Encerramento', cor: '#F0B23B' }
-    ];
-    var PROC_STAGE_DESC = {
-      onboarding: ['Kickoff com o cliente', 'Coleta de materiais', 'Acessos liberados', 'Briefing alinhado'],
-      planejamento: ['Estratégia definida', 'Cronograma', 'Escopo aprovado'],
-      execucao: ['Produção', 'Publicações', 'Ajustes'],
-      monitoramento: ['Status da atividade', 'Prazos', 'Andamento'],
-      encerramento: ['Entregas finais', 'Revisão', 'Relatório']
-    };
-    function renderClienteServicosTimeline(procs) {
-      if (!procs.length) return '<div class="cl-empty">Nenhum serviço cadastrado ainda.</div>';
-      var base = procs.reduce(function(min, p) { return p.inicio < min ? p.inicio : min; }, procs[0].inicio);
-      var anchor = new Date(base + 'T00:00:00');
-      var startYear = anchor.getFullYear(), startMonth = anchor.getMonth();
-      function monthIdx(dateStr) { var d = new Date(dateStr + 'T00:00:00'); return (d.getFullYear() - startYear) * 12 + (d.getMonth() - startMonth); }
-      var ranges = procs.map(function(p) {
-        var s = Math.max(0, Math.min(11, monthIdx(p.inicio)));
-        var en = Math.max(0, Math.min(11, p.fim ? monthIdx(p.fim) : s + 11));
-        return { p: p, s: s, en: en };
-      });
-      var mw = PROC_MONTH_W, totalW = mw * 12, totalH = 54, lineTop = 22;
-      var cy = lineTop + (totalH - lineTop) / 2;
-      var svg = '';
-      for (var g = 1; g < 12; g++) { svg += '<line x1="' + (g * mw) + '" y1="' + lineTop + '" x2="' + (g * mw) + '" y2="' + totalH + '" stroke="var(--line)" stroke-width="1" opacity=".25"/>'; }
-      var stageW = totalW / PROC_STAGES.length;
-      PROC_STAGES.forEach(function(s, si) {
-        var x0 = si * stageW + (si === 0 ? 2 : 1), x1 = (si + 1) * stageW - (si === PROC_STAGES.length - 1 ? 2 : 1);
-        svg += '<line x1="' + x0 + '" y1="' + cy + '" x2="' + x1 + '" y2="' + cy + '" stroke="' + s.cor + '" stroke-width="10" stroke-linecap="round" opacity=".95"><title>' + esc(s.label) + '</title></line>';
-        if (si > 0) svg += '<line x1="' + (si * stageW) + '" y1="' + (cy - 9) + '" x2="' + (si * stageW) + '" y2="' + (cy + 9) + '" stroke="var(--zenite)" stroke-width="2"/>';
-      });
-      for (var pi = 0; pi <= 12; pi++) { svg += '<circle cx="' + (pi * mw) + '" cy="' + cy + '" r="2.5" fill="var(--zenite)" stroke="var(--line)" stroke-width="1.2"/>'; }
-      var today = new Date(), todayIdx = (today.getFullYear() - startYear) * 12 + (today.getMonth() - startMonth);
-      if (todayIdx >= 0 && todayIdx <= 11) {
-        var pinX = todayIdx * mw + mw / 2;
-        svg += '<line x1="' + pinX + '" y1="' + lineTop + '" x2="' + pinX + '" y2="' + totalH + '" stroke="var(--pico)" stroke-width="2"/>';
-        svg += '<circle cx="' + pinX + '" cy="' + cy + '" r="6" fill="var(--pico)" stroke="var(--zenite)" stroke-width="2"/>';
-        svg += '<text x="' + pinX + '" y="13" text-anchor="middle" font-size="10" fill="var(--pico)" font-weight="500">Hoje</text>';
-      }
-      var monthStrip = '<div class="proc-month-strip">' + Array.from({ length: 12 }).map(function(_, i) {
-        var dt = new Date(startYear, startMonth + i, 1);
-        var ativos = ranges.filter(function(r) { return i >= r.s && i <= r.en; });
-        var bars = ativos.length ? ativos.map(function(r) { return '<span class="proc-month-bar" style="background:' + r.p.cor + ';" title="' + esc(r.p.nome) + '"></span>'; }).join('') : '<span class="proc-month-bar off"></span>';
-        return '<div class="proc-month-chip' + (i === todayIdx ? ' on' : '') + '"><div class="proc-month-bars">' + bars + '</div><span class="proc-month-lbl">' + MESES_ABREV[dt.getMonth()] + '</span></div>';
-      }).join('') + '</div>';
-      var legendServicos = '<div class="proc-legend-simple">' + ranges.map(function(r) { return '<span class="proc-legend-chip"><span class="dot" style="background:' + r.p.cor + ';"></span>' + esc(r.p.nome) + '</span>'; }).join('') + '</div>';
-      var legendEtapas = '<div class="proc-legend">' + PROC_STAGES.map(function(s) {
-        return '<div class="proc-legend-col"><div class="t" style="color:' + s.cor + ';">' + esc(s.label) + '</div><div class="bar" style="background:' + s.cor + ';"></div><ul>' + (PROC_STAGE_DESC[s.key] || []).map(function(d) { return '<li><span class="dot" style="background:' + s.cor + ';"></span>' + esc(d) + '</li>'; }).join('') + '</ul></div>';
-      }).join('') + '</div>';
-      return '<div class="proc-tl-svg-wrap"><svg width="100%" height="' + totalH + '" viewBox="0 0 ' + totalW + ' ' + totalH + '" preserveAspectRatio="none">' + svg + '</svg></div>' + monthStrip + legendServicos + legendEtapas;
-    }
-    function renderClienteProcessos(e, c) {
-      var procs = c.processos || [];
-      return '<div class="view-head view-head-row"><div><h3 style="margin:0;font-size:15px;">Produtos contratados</h3></div>' + addBtn('processo', 'Novo produto') + '</div>' +
-        (procs.length ? '<div class="cl-list">' + procs.map(function(p) {
-          return '<div class="cl-item"><div><div class="m"><span class="proc-dot" style="background:' + p.cor + ';margin-right:7px;"></span>' + esc(p.nome) + '</div><div class="s">' + fmtDia(p.inicio) + (p.fim ? ' a ' + fmtDia(p.fim) : '') + (p.chefe ? ' · ' + esc(respName(e, p.chefe)) : '') + (p.periodicidade ? ' · ' + esc(p.periodicidade) : '') + '</div></div><div class="act" style="gap:8px;">' +
-            (p.anexo ? '<a href="' + esc(p.anexo.data) + '" download="' + esc(p.anexo.nome) + '" class="cf-mini">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(p.anexo.nome) + '</a><button type="button" class="cf-mini" data-procanexodel="' + p.id + '">Remover anexo</button>' : '<button type="button" class="cf-mini" data-procanexo="' + p.id + '">Anexar arquivo</button>') +
-            '<button type="button" class="no" data-procdel="' + p.id + '">Excluir</button></div></div>';
-        }).join('') + '</div>' : '<div class="cl-empty">Nenhum produto ainda.</div>') +
-        '<input type="file" id="procAnexoFile" hidden>';
-    }
     var CRM_COL_COLORS = ['#5B9BF5', '#E3A83B', '#5FC97F', '#B48AF0', '#F0906B', '#4FC3C9', '#F06B9B', '#8AA8B4', '#C9E35F', '#F04747'];
     function crmSeedCols() { return [{ id: 'cc1', nome: 'Novo', cor: '#5B9BF5' }, { id: 'cc2', nome: 'Em contato', cor: '#E3A83B' }, { id: 'cc3', nome: 'Fechado', cor: '#5FC97F' }]; }
     function crmListRow(e, l) {
@@ -8926,7 +8893,7 @@
       { k: 'ach', n: 'Achadinhos', acesso: 'achadinhos', mets: ['h_of', 'h_cu', 'h_en', 'h_pe'], serieN: 'Envios por mês' },
       { k: 'aten', n: 'Atendimento', acesso: 'comercial', mets: ['a_ct', 'a_fe', 'a_vl', 'a_cv'], serieN: 'Contatos por mês' },
       { k: 'cont', n: 'Conteúdo', acesso: 'postagens', mets: ['c_pub', 'c_prog', 'c_ap'], serieN: 'Posts por mês' },
-      { k: 'serv', n: 'Serviços', mets: ['t_ok', 'svc_on', 'svc_fim'], serieN: 'Entregas por mês' },
+      { k: 'serv', n: 'Serviços', mets: ['m_ok', 'svc_on', 'svc_fim'], serieN: 'Entregas por mês' },
       { k: 'feito', n: 'O que foi feito' },
       { k: 'vem', n: 'O que vem' }
     ];
@@ -8985,12 +8952,11 @@
       var d = dzDados(e, r.cli ? r.cli.id : '*', r.s.per, '', rer), hoje = new Date(), meses = [];
       for (var i = 5; i >= 0; i--) { var m = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1); meses.push({ k: m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0'), n: MESES_CURTO[m.getMonth()], v: 0 }); }
       var serie = function(datas) { var l = meses.map(function(m) { return { k: m.k, n: m.n, v: 0 }; }); datas.forEach(function(x) { var m = l.filter(function(y) { return y.k === String(x || '').slice(0, 7); })[0]; if (m) m.v++; }); return l; };
-      var fimIso = function(t) { return t.concluidoEm ? isoOf(new Date(t.concluidoEm)) : t.prazo; };
       var series = {
         ach: function() { return d.ach.filter(function(it) { return it.st === 'enviado' && it.em; }).map(function(it) { return isoOf(new Date(it.em)); }); },
         aten: function() { return d.leads.map(function(l) { return l.data; }); },
         cont: function() { return d.conts.filter(function(x) { return x.etapa !== 'rascunho' && x.data && x.data <= d.hoje; }).map(function(x) { return x.data; }); },
-        serv: function() { return d.tasks.filter(function(t) { return t.status === 'done'; }).map(fimIso); }
+        serv: function() { return pcTodas(d.procs).filter(function(m) { return m.ok; }).map(pcOkIso); }
       };
       return REL_SECOES.filter(function(s) { return (!s.acesso || (r.cli ? clienteTemAcesso(r.cli, s.acesso) : temServ(e, OPT_SERV.cliente[s.acesso]))) && (!s.mets || s.mets.some(function(k) { return dzTem(e, DZ_MET.filter(function(x) { return x.k === k; })[0]); })); }).map(function(s) {
         var o = { k: s.k, n: s.n, serieN: s.serieN };
@@ -9002,14 +8968,13 @@
           o.serie = serie(series[s.k]());
           o.tem = o.mets.some(function(m) { return !/^(R\$ )?0%?$/.test(m.v); });
         } else if (s.k === 'feito') {
-          o.itens = d.tasks.filter(function(t) { return t.status === 'done' && d.noPer(fimIso(t)); }).map(function(t) { return { d: fimIso(t), t: t.titulo, x: 'Entrega' }; })
+          o.itens = pcTodas(d.procs).filter(function(m) { return m.ok && d.noPer(pcOkIso(m)); }).map(function(m) { return { d: pcOkIso(m), t: m.nome, x: 'Entrega' }; })
             .concat(d.conts.filter(function(x) { return x.etapa !== 'rascunho' && d.noPer(x.data); }).map(function(x) { return { d: x.data, t: x.titulo, x: x.canal || 'Post' }; }))
             .sort(function(a, b) { return a.d < b.d ? 1 : -1; });
           o.tem = o.itens.length > 0;
         } else {
-          o.itens = d.tasks.filter(function(t) { return t.status !== 'done' && t.prazo && t.prazo >= d.hoje; }).map(function(t) { return { d: t.prazo, t: t.titulo, x: 'Entrega' }; })
+          o.itens = pcTodas(d.procs).filter(function(m) { return !m.ok && m.data >= d.hoje; }).map(function(m) { return { d: m.data, t: m.nome, x: 'Entrega' }; })
             .concat(d.conts.filter(function(x) { return x.etapa !== 'rascunho' && x.data && x.data > d.hoje; }).map(function(x) { return { d: x.data, t: x.titulo, x: x.canal || 'Post' }; }))
-            .concat(d.procs.filter(function(p) { return p.fim && p.fim >= d.hoje; }).map(function(p) { return { d: p.fim, t: p.nome || 'Serviço', x: 'Conclusão' }; }))
             .sort(function(a, b) { return a.d < b.d ? -1 : 1; });
           o.tem = o.itens.length > 0;
         }
@@ -9291,7 +9256,7 @@
       var seg = function(attr, ops, v) { return '<div class="dz-seg">' + ops.map(function(o) { return '<button type="button" data-' + attr + '="' + o[0] + '"' + (o[0] === v ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div>'; };
       return '<div class="rel"><aside class="rel-op">' +
         '<label class="rel-c">Cliente<select class="dz-pop-sel" id="relCli">' + (isAdm() ? '<option value="*"' + (r.cli ? '' : ' selected') + '>Todos (' + esc(e.nome) + ')</option>' : '') + r.clis.map(function(c) { return '<option value="' + esc(c.id) + '"' + (r.cli === c ? ' selected' : '') + '>' + esc(c.nome) + '</option>'; }).join('') + '</select></label>' +
-        '<label class="rel-c">Sobre o cliente<textarea class="dz-pop-sel rel-txt" id="relSobre" rows="4" maxlength="320" placeholder="' + esc(relSobreAuto(e, r)) + '">' + esc(r.alvo.sobre || '') + '</textarea></label>' +
+        '<label class="rel-c">Sobre o cliente<textarea class="dz-pop-sel rel-txt" id="relSobre" rows="4" maxlength="320" placeholder="' + esc(relSobreAuto(e, r)) + '">' + esc(r.alvo.sobre || '') + '</textarea></label>' + (r.cli && (r.cli.site || r.cli.instagram) ? '<button type="button" class="ax-btn" data-relsobreler="1">Ler site e Instagram</button>' : '') +
         '<div class="rel-c">Período' + seg('relper', DZ_PER, r.s.per) + '</div>' +
         '<div class="rel-c">Mostrar<div class="dz-pop-mets" id="relSecs"></div></div>' +
         '<div class="rel-c rel-id">Identidade visual<div class="rel-marca"><label class="rel-logo" title="Trocar a logo">' + (m.logo ? '<img src="' + esc(m.logo) + '" alt="Logo">' : '<span>+ Logo</span>') + '<input type="file" accept="image/*" id="relLogo" hidden></label>' +
@@ -9483,10 +9448,14 @@
       v.fora = v.fora || { on: false, ini: 8, fim: 20, uteis: false, texto: 'Olá! Recebemos sua mensagem e já já respondemos. 😊' };
       return v;
     }
-    function cvClientes(e) { return e.clientes || []; }
+    // A mesma tela de conversas abre no menu Comercial e na aba Comercial de cada cliente.
+    function cvNoCliente() { return cl.view === 'clientes' && !!cl.cliDet && !cl.cliForm && cl.cdTab === 'comercial'; }
+    function cvAberta() { return cl.view === 'comercial' || cvNoCliente(); }
+    function cvClientes(e) { return (e.clientes || []).filter(function(c) { return clienteVisivelPermitido(c.id); }); }
     function cvCliente(e) {
       var l = cvClientes(e);
-      var c = l.filter(function(x) { return x.id === cl.cvCli; })[0] || l[0] || null;
+      if (cvNoCliente() && cl.cvCli !== cl.cliDet) { cl.cvCli = cl.cliDet; cl.cvSel = null; cl.cvNova = false; cl.cvFerr = false; cl.cvWaLive = null; cl.cvConModo = ''; }
+      var c = l.filter(function(x) { return x.id === cl.cvCli; })[0] || (l.length === 1 ? l[0] : null);
       if (c) cl.cvCli = c.id;
       return c;
     }
@@ -9547,7 +9516,7 @@
       return st;
     }
     function cvRedesenhar() {
-      if (!cl.emp || cl.view !== 'comercial' || !clShell.classList.contains('active')) return;
+      if (!cl.emp || !cvAberta() || !clShell.classList.contains('active')) return;
       var a = document.activeElement, id = a && a.id, ini = a && a.selectionStart, fim = a && a.selectionEnd;
       var corpo = document.getElementById('cvMsgs'), noFim = corpo && corpo.scrollHeight - corpo.scrollTop - corpo.clientHeight < 60, topo = corpo && corpo.scrollTop;
       var lista = document.getElementById('cvLista'), topoLista = lista && lista.scrollTop;
@@ -9633,7 +9602,11 @@
     function renderConversas(e) {
       var lista = cvClientes(e);
       if (!lista.length) return '<div class="ax">' + axVazio('Cadastre um cliente para começar.', '<button type="button" class="ax-btn cta" data-axclientes="1">Ir para Clientes</button>') + '</div>';
-      var c = cvCliente(e), v = cvCfg(c);
+      var c = cvCliente(e);
+      if (!c) return '<div class="ax cv">' + dzCab('Comercial', 'De qual <em>cliente?</em>') + '<div class="cv-esc">' + lista.map(function(x) {
+        var w = x.conv || {}; return '<button type="button" data-cvescolher="' + esc(x.id) + '">' + axAv(x) + '<span class="n">' + esc(x.nome) + '<small>' + (w.sid ? (w.numero ? cvTel(w.numero) : 'WhatsApp ligado') : 'Sem WhatsApp') + '</small></span></button>';
+      }).join('') + '</div></div>';
+      var v = cvCfg(c);
       var abas = [['conversas', 'Conversas'], ['controle', 'Controle'], ['agenda', 'Agendamento']].filter(function(a) { return a[0] === 'conversas' || temServ(e, 'conversas.' + a[0]); });
       if (!abas.some(function(a) { return a[0] === cl.cvTab; })) cl.cvTab = 'conversas';
       var i = abas.map(function(a) { return a[0]; }).indexOf(cl.cvTab);
@@ -9641,7 +9614,7 @@
       var lig = wa && wa.status === 'connected';
       var stTxt = !v.sid ? 'Sem WhatsApp' : !wa ? 'Verificando…' : lig ? (wa.numero ? cvTel(wa.numero) : 'Conectado') : wa.status === 'connecting' ? 'Reconectando…' : 'Desconectado';
       var barra = '<div class="ax-bar">' +
-        '<button type="button" class="ax-cli" data-cvcli="1" aria-haspopup="listbox">' + axAv(c) + '<span class="nm">' + esc(c.nome) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
+        (cvNoCliente() ? '' : '<button type="button" class="ax-cli" data-cvcli="1" aria-haspopup="listbox">' + axAv(c) + '<span class="nm">' + esc(c.nome) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>') +
         (abas.length < 2 ? '' : '<div class="ax-tabs" style="--i:' + i + ';--n:' + abas.length + ';"><span class="ax-ind"></span>' + abas.map(function(a) { return '<button type="button" class="' + (cl.cvTab === a[0] ? 'on' : '') + '" data-cvtab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>') +
         '<div class="ax-acts">' + (isAdm() ? '<button type="button" class="ax-status' + (lig ? ' lig' : '') + '" data-cvferr="conexao" style="border:0;cursor:pointer;" title="WhatsApp de atendimento"><span class="led"></span>' + esc(stTxt) + '</button>' : '<span class="ax-status' + (lig ? ' lig' : '') + '"><span class="led"></span>' + esc(stTxt) + '</span>') +
         (isAdm() ? '<button type="button" class="ax-btn" data-cvferr="1" title="Ferramentas e automações">' + svgIc(CV_IC.eng, 15) + 'Ferramentas</button>' : '') + '</div></div>';
@@ -9652,18 +9625,13 @@
     function cvConectarHtml(e, c) {
       var v = cvCfg(c);
       if (cl.cvConModo === 'qr') return '<div class="cv-con"><button type="button" class="ax-btn" data-cvconmodo="">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button>' + waQrPainelHtml(cl, 'cv', 'cvWaLive') + '</div>';
-      if (cl.cvConModo === 'api') {
-        return '<div class="cv-con"><button type="button" class="ax-btn" data-cvconmodo="">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button><div class="ax-grupo ax-painel">' +
-          '<b class="ax-tit ax-h">API oficial da Meta</b>' +
-          '<ol class="cv-passos"><li>Crie o app em developers.facebook.com › WhatsApp</li><li>Copie o Phone Number ID e o token permanente</li><li>Envie para a Apexx ativar o número</li></ol><div class="cv-nota">Oficial e estável. A Meta cobra por conversa.</div>' +
-          '</div></div>';
-      }
       var achOk = c.achWaConectado;
-      var op = function(k, ic, tit, sub, tag) { return '<button type="button" class="cv-op" data-cvconmodo="' + k + '"><span class="ic">' + svgIc(ic, 20) + '</span><b>' + tit + (tag ? ' <em>' + tag + '</em>' : '') + '</b><span>' + sub + '</span></button>'; };
+      var op = function(k, ic, tit, sub, tag) { return '<button type="button" class="cv-op" data-cvconmodo="' + k + '"' + (k === 'api' ? ' disabled' : '') + '><span class="ic">' + svgIc(ic, 20) + '</span><b>' + tit + (tag ? ' <em>' + tag + '</em>' : '') + '</b><span>' + sub + '</span></button>'; };
       return '<div class="cv-con"><div class="cv-con-h"><b class="ax-tit ax-h">Conecte o WhatsApp de ' + esc(c.nome) + '</b><span>As conversas chegam aqui e na ficha ao lado você preenche o Controle.</span></div><div class="cv-ops">' +
         (achOk ? op('ach', '<path d="M20.6 13.4 13 21l-9-9 7.6-7.6A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4Z"/><circle cx="16.5" cy="7.5" r="1.5"/>', 'Usar o número dos Achadinhos', (c.achWaNumero ? cvTel(c.achWaNumero) : 'Já conectado') + ' · sem novo QR', 'Mais rápido') : '') +
-        op('qr', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/>', 'QR Code', 'Funciona com o computador desligado', achOk ? '' : 'Recomendado') +
-        op('api', '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>', 'API oficial da Meta', 'Estável, cobrada por conversa') +
+        op('qr', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/>', 'QR Code', 'Aponte a câmera do celular', achOk ? '' : 'Recomendado') +
+        op('tel', '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', 'Código pelo número', 'Digite o número e receba um código') +
+        op('api', '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>', 'API oficial da Meta', 'Para grandes volumes', 'Em breve') +
         '</div><div class="cv-nota">Mensagens podem levar até 1 minuto para aparecer.</div></div>';
     }
     // ---------- aba Conversas ----------
@@ -10116,7 +10084,7 @@
       cvSalvarLead(e, c, lead, campo !== 'nome' && campo !== 'obs' && campo !== 'valor' && campo !== 'tel');
     }
     document.addEventListener('click', function(ev) {
-      if (!cl.emp || cl.view !== 'comercial' || !clShell.classList.contains('active')) return;
+      if (!cl.emp || !cvAberta() || !clShell.classList.contains('active')) return;
       var t = ev.target, x, e = cl.emp, c = cvCliente(e); if (!c) return;
       var v = cvCfg(c);
       if ((x = t.closest('[data-cvcli]'))) {
@@ -10134,6 +10102,7 @@
       if ((x = t.closest('[data-cvconmodo]'))) {
         var modo = x.getAttribute('data-cvconmodo');
         if (modo === 'ach') { v.sid = 'ach_' + c.id; persist(); cvGravarCfgRobo(e, c).then(function() { cvRoboAcordar(); }); cl.cvFerr = false; renderClient(); showToast('Pronto', 'O número dos Achadinhos agora também atende.'); return; }
+        if (modo === 'qr' || modo === 'tel') { waLiveState(cl, 'cvWaLive').modo = modo; modo = 'qr'; }
         cl.cvConModo = modo; renderClient(); return;
       }
       if ((x = t.closest('[data-cvwamodo]'))) { waLiveState(cl, 'cvWaLive').modo = x.getAttribute('data-cvwamodo'); renderClient(); return; }
@@ -10213,7 +10182,7 @@
       if ((x = t.closest('[data-cvcoldel]'))) { v.colunas.splice(+x.getAttribute('data-cvcoldel'), 1); persist(); renderClient(); return; }
     });
     function cvCampoMudou(ev, final) {
-      if (!cl.emp || cl.view !== 'comercial') return;
+      if (!cl.emp || !cvAberta()) return;
       var t = ev.target, e = cl.emp, c = cvCliente(e); if (!c) return;
       var v = cvCfg(c), row = t.closest('[data-lead]');
       if (t.id === 'cvBusca') { cl.cvBusca = t.value; if (final) return; clearTimeout(cvEst.tBusca); cvEst.tBusca = setTimeout(cvRedesenharForcado, 200); return; }
@@ -10257,7 +10226,7 @@
       }, Promise.resolve());
     }
     (function() {
-      var naConversa = function(t) { return cl.emp && cl.view === 'comercial' && t && t.closest && t.closest('.cv-chat'); };
+      var naConversa = function(t) { return cl.emp && cvAberta() && t && t.closest && t.closest('.cv-chat'); };
       var temArquivo = function(ev) { return ev.dataTransfer && [].indexOf.call(ev.dataTransfer.types || [], 'Files') >= 0; };
       document.addEventListener('dragover', function(ev) { var z = naConversa(ev.target); if (!z || !temArquivo(ev)) return; ev.preventDefault(); z.classList.add('cv-solta'); });
       document.addEventListener('dragleave', function(ev) { var z = naConversa(ev.target); if (z && !z.contains(ev.relatedTarget)) z.classList.remove('cv-solta'); });
@@ -10300,7 +10269,7 @@
       if (ev.key === 'Escape' && cl.cvModal) { cl.cvModal = ''; renderClient(); }
     });
     document.addEventListener('submit', function(ev) {
-      if (!cl.emp || cl.view !== 'comercial') return;
+      if (!cl.emp || !cvAberta()) return;
       var f = ev.target, e = cl.emp, c = cvCliente(e); if (!c || !/^cv/.test(f.id || '')) return;
       ev.preventDefault();
       var v = cvCfg(c);
@@ -10335,7 +10304,7 @@
     });
     // Atualiza sozinho enquanto a aba está aberta (o loop dorme com a aba oculta).
     setInterval(function() {
-      if (document.hidden || !cl.emp || cl.view !== 'comercial' || !clShell.classList.contains('active') || cl.cvFerr) return;
+      if (document.hidden || !cl.emp || !cvAberta() || !clShell.classList.contains('active') || cl.cvFerr) return;
       var e = cl.emp, c = cvCliente(e); if (!c || !cvCfg(c).sid) return;
       cvChats(e, c); cvLidos(e, c); cvLeadsSync(e, c); cvStatusWa(cvCfg(c).sid, cvRedesenhar);
       if (cl.cvSel) { var ch = cvChatAtual(e, c); if (ch) cvChatCompleto(cvPre('cv_c', e, c) + ch.num, Number(ch.ultEm) || 0); }
@@ -10918,8 +10887,10 @@
       var atividade = recentes.length ? '<div class="cl-list">' + recentes.map(function(t) {
         return '<div class="cl-item" data-opentask="' + t.id + '" style="cursor:pointer;"><div><div class="m">' + esc(t.titulo) + '</div><div class="s">' + (t.prazo ? fmtDia(t.prazo) : 'Sem prazo') + '</div></div><div class="act">' + statusPill(t) + '</div></div>';
       }).join('') + '</div>' : '<div class="cl-empty">Nenhuma tarefa criada para esse cliente ainda.</div>';
-      return '<div class="cd-vg-sec"><div class="cd-vg-t">Sobre este cliente</div>' +
-        '<div class="td-desc cd-vg-briefing" id="cdBriefing" contenteditable="true" data-placeholder="Do que se trata esse cliente? Contexto, objetivos, combinados importantes...">' + (c.briefing || '') + '</div></div>' +
+      var links = cliLinks(c), sobre = String(c.sobre || '').trim();
+      return (links || sobre ? '<div class="cd-vg-sec"><div class="cd-vg-t">Sobre o cliente</div>' + (sobre ? '<p class="cli-sobre">' + esc(sobre) + '</p>' : '') + (links ? '<div class="cli-links">' + links + '</div>' : '') + '</div>' : '') +
+        (podeEditarCliente() ? pcContrato(e, c, true) : '') + '<div class="cd-vg-sec"><div class="cd-vg-t">Anotações da equipe</div>' +
+        '<div class="td-desc cd-vg-briefing" id="cdBriefing" contenteditable="true" data-placeholder="Contexto e combinados internos. O cliente não vê.">' + (c.briefing || '') + '</div></div>' +
         (!temServ(e, 'tarefas') ? '' : '<div class="cd-vg-sec">' + kpis + '</div>' +
         '<div class="cd-vg-sec"><div class="cd-vg-t">Trabalhos recentes</div>' + atividade + '</div>');
     }
@@ -11090,6 +11061,7 @@
       var cdServ = CD_TABS.filter(function(t) { return !OPT_SERV.tabs[t[0]] || temServ(e, OPT_SERV.tabs[t[0]]); });
       var cdTabsPermitidas = isAdm() ? cdServ : cdServ.filter(function(t) {
         if (t[0] === 'senhas' && !podeEditarCliente()) return false;
+        if (t[0] === 'comercial' && (cl.user.acessos || []).indexOf('comercial') < 0) return false;
         return !cl.user.clienteTabsVisiveis || !cl.user.clienteTabsVisiveis.length || cl.user.clienteTabsVisiveis.indexOf(t[0]) >= 0;
       });
       if (!cdTabsPermitidas.some(function(t) { return t[0] === cl.cdTab; })) cl.cdTab = (cdTabsPermitidas[0] || CD_TABS[0])[0];
@@ -11111,7 +11083,7 @@
       } else if (cl.cdTab === 'drive') {
         body = renderDrive(e, c.id);
       } else if (cl.cdTab === 'comercial') {
-        body = renderClienteComercial(e, c);
+        body = renderConversas(e);
       } else {
         var dadosBody = '<div class="cf"><div class="cf-grid">' +
           '<div><label>Contato<input type="text" value="' + esc(c.contato || '') + '" disabled></label></div>' +
@@ -11123,11 +11095,10 @@
         var equipeRows = (c.equipe || []).map(function(m) { return [esc(m.nome), esc(m.email), esc(m.papel || '—')]; });
         var usuariosBody = (c.login ? table(['Usuário', 'E-mail de acesso', 'Status'], [[esc(c.nome), esc(c.login), pill('ok', 'Ativo')]], '') : '<div class="cl-empty">Esse cliente ainda não tem acesso ao portal externo.</div>') +
           (equipeRows.length ? '<div class="cl-note" style="margin:10px 0 6px;">Equipe que o próprio cliente cadastrou no portal dele:</div>' + table(['Nome', 'E-mail', 'Função'], equipeRows, '') : '');
-        var processosBody = renderClienteProcessos(e, c);
         body =
           '<div class="cf-sec" style="margin-top:0;"><div class="cf-t">Dados</div>' + dadosBody + '</div>' +
           (temServ(e, 'portal') ? '<div class="cf-sec"><div class="cf-t">Usuários</div>' + usuariosBody + '</div>' : '') +
-          '<div class="cf-sec"><div class="cf-t">Produtos</div>' + processosBody + '</div>';
+          (podeEditarCliente() ? '<div style="margin-top:18px;">' + pcContrato(e, c, true) + '</div>' : '');
       }
       return sub + hd + body;
     }
@@ -11195,7 +11166,7 @@
         if (s.cli !== '*' && !d.cli) { cl.dashSel = null; return CV.dashboard(e); }
         var on = function(k) { return cfg.b.indexOf(k) >= 0 && padB.indexOf(k) >= 0; };
         var out = cab + dzCards(mets, d, false);
-        if (on('tl') && d.cli) out += exLinhaDoTempo(e, d.cli, { render: rer });
+        if (on('tl') && (e.clientes || []).length) out += exLinhaDoTempo(e, d.cli, { render: rer, sel: true, clis: clis0(e) });
         var tasks = d.tasks, conts = d.conts;
         var abertas = tasks.filter(function(t) { return t.status !== 'done'; });
         var entregues = tasks.filter(function(t) { return t.status === 'done'; });
@@ -11315,6 +11286,7 @@
           '</form>';
       },
       clientes: function(e) {
+        if (cl.cliForm && podeEditarCliente()) return cfHtml(e);
         if (cl.cliDet) { var cd = (e.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (cd && clienteVisivelPermitido(cd.id)) return renderClienteDetalhe(e, cd); cl.cliDet = null; }
         var cf = cl.cliFiltro = cl.cliFiltro || { status: '', q: '', segmento: '', cidade: '' };
         var todos = (e.clientes || []).filter(function(c) { return clienteVisivelPermitido(c.id); });
@@ -11339,6 +11311,7 @@
         return table(['Cliente', 'Contato', 'E-mail', 'Telefone', 'Status', ''], rows, todos.length ? 'Nenhum cliente encontrado com esse filtro.' : 'Nenhum cliente ainda. Clique em “Novo cliente” para adicionar o primeiro.');
       },
       equipe: function(e) {
+        if (cl.colForm && isAdm()) return gfHtml(e);
         if (cl.colabDet) return renderColabDetalhe(e, cl.colabDet);
         var owner = ['<div class="name-cell" data-abrircolab="titular" style="cursor:pointer;"><div class="avatar-sm" style="background:var(--pico);">' + esc(initials(e.resp)) + '</div><div><div class="cell-main">' + esc(e.resp) + '</div><div class="cell-sub">Responsável da conta</div></div></div>', 'Titular', '<span class="dim">' + esc(e.login) + '</span>', pill('pico', 'Administrador'), pill('ok', 'Ativo'), ''];
         var rows = [owner].concat((e.colabs || []).map(function(c) {
@@ -11556,35 +11529,9 @@
     }
     function campoFora(f, e) { return !!(f.precisa && !temServ(e, f.precisa)) || !!(f.serv && !optsDe(f, e).length); }
     var FORMS = {
-      cliente: { title: 'Novo cliente', sub: 'Adicione um cliente da sua empresa.', list: 'clientes', fields: [
-        { n: 'foto', l: 'Foto de perfil', t: 'photo', sec: 'Dados do cliente' },
-        { n: 'nome', l: 'Nome do cliente *', req: 1, full: 1, sec: 'Dados do cliente' }, { n: 'contato', l: 'Contato', sec: 'Dados do cliente' }, { n: 'tel', l: 'Telefone', t: 'tel', sec: 'Dados do cliente' },
-        { n: 'email', l: 'E-mail', t: 'email', sec: 'Dados do cliente' }, { n: 'segmento', l: 'Segmento', sec: 'Dados do cliente' },
-        { n: 'sobre', l: 'Sobre o cliente (aparece nas apresentações)', t: 'textarea', full: 1, sec: 'Dados do cliente' },
-        { n: 'cor', l: 'Cor do cliente', t: 'color', def: '#5B9BF5', sec: 'Dados do cliente' },
-        { n: 'status', l: 'Status', opts: ['Ativo', 'Pendente', 'Suspenso'], sec: 'Dados do cliente' },
-        { n: 'login', l: 'E-mail de acesso ao portal *', t: 'email', req: 1, full: 1, sec: 'Acesso ao portal', precisa: 'portal' },
-        { n: 'acessos', l: 'O que esse cliente recebe', serv: 'cliente', t: 'checkspop', full: 1, sec: 'Acesso ao portal', optsFn: function() { return [['postagens', 'Postagens', 1], ['insights', 'Redes sociais', 1], ['drive', 'Drive (arquivos)', 1], ['comercial', 'Conversas (WhatsApp)', 0], ['achadinhos', 'Achadinhos (só acompanhar)', 0]]; } },
-        { n: 'processos', l: 'Produtos contratados *', t: 'services', req: 1, sec: 'Produtos contratados' }] },
-      colab: { title: 'Novo colaborador', sub: 'Ao salvar, sai o link para a pessoa criar a própria senha.', list: 'colabs', fields: [
-        { n: 'foto', l: 'Foto de perfil', t: 'photo', sec: 'Dados do colaborador' },
-        { n: 'nome', l: 'Nome *', req: 1, sec: 'Dados do colaborador' }, { n: 'cargo', l: 'Título do cargo (ex.: Analista de Mídia)', sec: 'Dados do colaborador' },
-        { n: 'email', l: 'E-mail de acesso *', t: 'email', req: 1, full: 1, sec: 'Dados do colaborador' },
-        { n: 'perfil', l: 'Nível de acesso', sec: 'Nível e permissões', def: 'Atendente', opts: ['Administrador', 'CEO', 'Gestor', 'Financeiro', 'Diretor Criativo', 'Gestor de Projetos', 'Coordenador de Conteúdos', 'Criação', 'Programação', 'Atendente', 'Comercial'] },
-        { n: 'acessos', l: 'Abas e funções liberadas para esse colaborador', serv: 'colab', t: 'checkspop', sec: 'Nível e permissões', optsFn: function() { return [['projetos', 'Tarefas', 1], ['conteudo', 'Conteúdo', 1], ['comercial', 'Comercial', 0], ['achadinhos', 'Achadinhos', 0], ['drive', 'Drive', 1], ['conectores', 'Conectores', 0], ['relatoriosia', 'Apresentações', 0]]; }, groups: [['Atendimento e operação', ['projetos', 'conteudo', 'comercial', 'achadinhos']], ['Arquivos e integrações', ['drive', 'conectores', 'relatoriosia']]] },
-        { n: 'clientesVisiveis', precisa: 'clientes', l: 'Clientes visíveis para esse colaborador (nenhum marcado = todos)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function(e) { return (e.clientes || []).map(function(c) { return [c.id, c.nome, 1]; }); } },
-        { n: 'clienteTabsVisiveis', precisa: 'clientes', serv: 'tabs', l: 'Abas liberadas dentro de cada cliente (nenhuma marcada = todas)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function() { return CD_TABS.map(function(t) { return [t[0], t[1], 1]; }); } },
-        { n: 'driveClientes', precisa: 'drive', l: 'Pastas de clientes visíveis no Drive (nenhuma marcada = todas)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function(e) { return (e.clientes || []).map(function(c) { return [c.id, c.nome, 1]; }); } }] },
       link: { title: 'Novo link', sub: 'Aparece para todos os colaboradores.', list: 'links', fields: [
         { n: 'titulo', l: 'Título *', req: 1, full: 1 }, { n: 'url', l: 'Endereço (URL) *', t: 'url', req: 1, full: 1 },
         { n: 'cat', l: 'Categoria', opts: ['Drive', 'Anúncios', 'Site', 'Outro'] }] },
-      processo: { title: 'Novo produto', sub: 'O que esse cliente contratou e por quanto tempo.', list: '__processo', fields: [
-        { n: 'nome', l: 'Produto/serviço contratado *', req: 1, full: 1 },
-        { n: 'chefe', l: 'Chefe de setor responsável', optsFn: function(e) { return [['', 'Nenhum']].concat(respList(e).map(function(r) { return [r.id, r.nome]; })); } },
-        { n: 'periodicidade', l: 'Periodicidade', opts: ['Pontual', 'Mensal', 'Trimestral', 'Anual'] },
-        { n: 'inicio', l: 'Data de aplicação *', t: 'date', req: 1 },
-        { n: 'fim', l: 'Fim (opcional)', t: 'date' },
-        { n: 'cor', l: 'Cor', t: 'color', def: '#5B9BF5' }] },
       chamado: { title: 'Novo chamado', sub: 'Conte o que está acontecendo. A equipe Apexx responde por aqui.', list: '__chamado', fields: [
         { n: 'assunto', l: 'Assunto *', req: 1, full: 1 },
         { n: 'cat', l: 'Categoria', opts: ['Dúvida', 'Bug', 'Sugestão'] },
@@ -11638,10 +11585,12 @@
     };
     var clModal = document.getElementById('clModal'), clmForm = document.getElementById('clmForm'), clmErr = document.getElementById('clmErr'), curForm = null, curEditRecord = null;
     function openForm(key, editRecord) {
+      if (key === 'cliente') { cfAbrir(editRecord); return; }
+      if (key === 'colab') { gfAbrir(editRecord); return; }
       curForm = FORMS[key]; curEditRecord = editRecord || null;
       document.getElementById('clmTitle').textContent = editRecord ? curForm.title.replace(/^Nov[oa]/, 'Editar') : curForm.title;
       document.getElementById('clmSub').textContent = curForm.sub;
-      var visFields = curForm.fields.filter(function(f) { return !(key === 'cliente' && f.n === 'senha' && !podeEditarCliente()) && !campoFora(f, cl.emp); });
+      var visFields = curForm.fields.filter(function(f) { return !campoFora(f, cl.emp); });
       var CLI_GROUP_FIELDS = ['clientesVisiveis', 'clienteTabsVisiveis', 'driveClientes'];
       function fieldHtmlFor(f, fi) {
         var ev = editRecord ? editRecord[f.n] : undefined;
@@ -11692,13 +11641,6 @@
           }
           return fieldHtml;
         }
-        if (f.t === 'services') {
-          var chefeOpts = [['', 'Chefe de setor']].concat(respList(cl.emp).map(function(r) { return [r.id, r.nome]; }));
-          return '<div class="full"><label>' + f.l + '</label>' +
-            '<input type="hidden" name="' + f.n + '" value="' + esc(JSON.stringify(ev || [])) + '">' +
-            '<div class="svc-list" data-svclist></div>' +
-            '<div class="svc-add"><input type="text" placeholder="Nome do produto/serviço" data-svcnome><input type="date" data-svcinicio title="Data de aplicação"><input type="date" data-svcfim title="Data final (opcional)"><select data-svcchefe>' + chefeOpts.map(function(o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select><input type="color" value="#5B9BF5" data-svccor><button type="button" class="cf-mini" data-addsvc="' + f.n + '">Adicionar</button></div></div>';
-        }
         var selVal = ev != null ? String(ev) : (f.def || '');
         var inp = f.optsFn ? '<select name="' + f.n + '">' + optsDe(f, cl.emp).map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === selVal ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'
           : f.opts ? '<select name="' + f.n + '">' + f.opts.map(function(o) { return '<option' + (o === selVal ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'
@@ -11723,20 +11665,12 @@
         flush();
         return out;
       })();
-      Array.from(document.querySelectorAll('[data-svclist]')).forEach(function(w) { renderSvcList(w.closest('.full').querySelector('input[type="hidden"][name]')); });
       clmErr.style.display = 'none'; clModal.classList.add('open'); clModal.scrollTop = 0;
     }
     function closeForm() { clModal.classList.remove('open'); curForm = null; curEditRecord = null; }
     document.getElementById('clmClose').addEventListener('click', closeForm);
     document.getElementById('clmCancel').addEventListener('click', closeForm);
     clModal.addEventListener('click', function(e) { if (e.target === clModal) closeForm(); });
-    function renderSvcList(hidden) {
-      var arr = JSON.parse(hidden.value || '[]');
-      var wrap = hidden.closest('.full').querySelector('[data-svclist]');
-      wrap.innerHTML = arr.map(function(s, i) {
-        return '<div class="svc-item"><span class="proc-dot" style="background:' + s.cor + ';"></span><span class="n">' + esc(s.nome) + '</span><span class="p">' + fmtDia(s.inicio) + (s.fim ? ' a ' + fmtDia(s.fim) : '') + (s.chefe ? ' · ' + esc(respName(cl.emp, s.chefe)) : '') + '</span><button type="button" data-svcdel="' + i + '">&times;</button></div>';
-      }).join('');
-    }
     document.getElementById('clmFields').addEventListener('click', function(ev) {
       var gen = ev.target.closest('[data-gen]');
       if (gen) {
@@ -11744,26 +11678,6 @@
         for (var i = 0; i < 10; i++) s += c[Math.floor(Math.random() * c.length)];
         clmForm.elements['senha'].value = s;
         return;
-      }
-      var addSvc = ev.target.closest('[data-addsvc]');
-      if (addSvc) {
-        var box = addSvc.closest('.full'), hidden = clmForm.elements[addSvc.getAttribute('data-addsvc')];
-        var nome = box.querySelector('[data-svcnome]'), inicio = box.querySelector('[data-svcinicio]'), fim = box.querySelector('[data-svcfim]'), cor = box.querySelector('[data-svccor]'), chefe = box.querySelector('[data-svcchefe]');
-        if (!nome.value.trim() || !inicio.value) { showToast('Preencha o serviço', 'Informe pelo menos o nome e a data de aplicação.'); return; }
-        var arr = JSON.parse(hidden.value || '[]');
-        arr.push({ nome: nome.value.trim(), inicio: inicio.value, fim: fim.value || '', cor: cor.value, chefe: chefe.value || '' });
-        hidden.value = JSON.stringify(arr);
-        nome.value = ''; inicio.value = ''; fim.value = ''; chefe.value = ''; cor.value = COLORS[arr.length % COLORS.length] || '#5B9BF5';
-        renderSvcList(hidden);
-        return;
-      }
-      var delSvc = ev.target.closest('[data-svcdel]');
-      if (delSvc) {
-        var hidden2 = delSvc.closest('.full').querySelector('input[type="hidden"][name]');
-        var arr2 = JSON.parse(hidden2.value || '[]');
-        arr2.splice(Number(delSvc.getAttribute('data-svcdel')), 1);
-        hidden2.value = JSON.stringify(arr2);
-        renderSvcList(hidden2);
       }
       var cpToggle = ev.target.closest('[data-checkspoptoggle]');
       if (cpToggle) {
@@ -11830,43 +11744,17 @@
           }
           continue;
         }
-        if (f.t === 'services') {
-          var svcArr = JSON.parse(clmForm.elements[f.n].value || '[]');
-          if (f.req && !svcArr.length) { clmErr.textContent = 'Adicione ao menos um produto/serviço contratado.'; clmErr.style.display = 'block'; return; }
-          data[f.n] = svcArr.map(function(s, si) { return { id: s.id || ('pr' + Date.now() + si), nome: s.nome, inicio: s.inicio, fim: s.fim, cor: s.cor, chefe: s.chefe || '' }; });
-          continue;
-        }
         var v = clmForm.elements[f.n].value.trim();
         if (f.req && !v) { clmErr.textContent = 'Preencha: ' + f.l.replace(/ \*.*/, '') + '.'; clmErr.style.display = 'block'; return; }
         if (f.t === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) { clmErr.textContent = 'E-mail inválido.'; clmErr.style.display = 'block'; return; }
         if (f.t === 'url' && v) { if (!/^https?:\/\//i.test(v)) v = 'https://' + v; }
         data[f.n] = v;
       }
-      if (curForm.list === 'colabs') {
-        var lg = data.email.toLowerCase();
-        var lgTaken = lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg || (x.colabs || []).some(function(c) { return c.email.toLowerCase() === lg && (!curEditRecord || c.id !== curEditRecord.id); }); });
-        if (lgTaken) { clmErr.textContent = 'Esse e-mail já tem acesso.'; clmErr.style.display = 'block'; return; }
-        data.email = lg; data.ativo = curEditRecord ? curEditRecord.ativo : true; if (!curEditRecord || curEditRecord.email !== lg) convite = ['colab', data.id, lg, data.nome];
-      }
-      if (curForm.list === 'clientes' && !temServ(emp, 'portal')) { if (!curEditRecord) data.projetos = []; }
-      else if (curForm.list === 'clientes') {
-        var lgc = data.login.toLowerCase();
-        var loginTaken = lgc === ADMIN_EMAIL || allLoginsTaken(lgc, curEditRecord ? curEditRecord.id : null);
-        if (loginTaken) { clmErr.textContent = 'Esse e-mail já tem acesso a algum ambiente do Apexx.'; clmErr.style.display = 'block'; return; }
-        data.login = lgc; if (!curEditRecord || curEditRecord.login !== lgc) convite = ['cliente', data.id, lgc, data.contato || data.nome];
-        if (!curEditRecord) data.projetos = [];
-      }
       if (curForm.list === 'temas' && !curEditRecord) { data.status = 'pendente'; }
       if (curForm.list === 'achadinhos' && !curEditRecord) { data.criadoEm = Date.now(); data.linkStatus = data.link ? 'nao_verificado' : ''; }
       if (curForm.list === 'achCupons' && !curEditRecord) { data.criadoEm = Date.now(); data.status = 'ativo'; data.manual = true; data.clienteAlvo = axTodos(emp) ? null : cl.achClienteSel; setTimeout(function() { achCupomManualEnviar(emp, data); }, 0); }
       if (curForm.list === 'achEnquetes' && !curEditRecord) { var cliEnq = achClientesElegiveis(cl.emp).filter(function(c) { return c.id === cl.achClienteSel; })[0]; data.criadoEm = Date.now(); data.status = 'rascunho'; data.clienteAlvo = cliEnq ? cliEnq.id : null; data.clienteNome = cliEnq ? cliEnq.nome : ''; }
       if (curForm.list === 'conteudos' && data.data && (!curEditRecord || !curEditRecord.calStatus)) { data.calStatus = 'pendente'; }
-      if (curForm.list === '__processo') {
-        var cd3 = (emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd3) return;
-        cd3.processos = cd3.processos || [];
-        cd3.processos.push({ id: 'pr' + Date.now(), nome: data.nome, chefe: data.chefe, periodicidade: data.periodicidade, inicio: data.inicio, fim: data.fim, cor: data.cor || COLORS[cd3.processos.length % COLORS.length] });
-        persist(); closeForm(); renderClient(); return;
-      }
       if (curForm.list === '__chamado') {
         var nt = { id: Math.floor(Date.now() / 1000) % 1e6, emp: emp.id, em: Date.now(), cliente: emp.nome, assunto: data.assunto, cat: data.cat, prio: data.prio, status: 'Aberto', data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }), msgs: [{ de: 'cliente', nome: cl.user.nome || emp.resp, txt: data.msg, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) }] };
         tickets.push(nt); saveTickets(); closeForm(); renderClient(); showToast('Chamado aberto', '#' + nt.id + ' · a equipe Apexx vai responder por aqui.'); return;
@@ -11936,7 +11824,7 @@
       document.getElementById('clTitle').textContent = TITLES[cl.view];
       if (cl.view === 'conteudo' && cl._lastView !== 'conteudo') cl.contFiltro = { cliente: null };
       trocarHtmlMantendoFoco(document.getElementById('clMain'), CV[cl.view](e));
-      animarTela(document.getElementById('clMain'), cl.view + '|' + (cl.cliDet || '') + '|' + (cl.cdTab || ''));
+      animarTela(document.getElementById('clMain'), cl.view + '|' + ((cl.view === 'clientes' && cl.cliForm) || (cl.view === 'equipe' && cl.colForm) ? 'cadastro' : cl.cliDet || '') + '|' + (cl.cdTab || ''));
       document.getElementById('clTopbarActions').innerHTML = clTopbarActionHtml(e, cl.view);
       var isDriveView = cl.view === 'drive' || (cl.view === 'clientes' && cl.cliDet && cl.cdTab === 'drive');
       document.getElementById('clTitleCrumb').innerHTML = isDriveView ? driveBreadcrumb(e, cl.driveFolder, cl.view === 'clientes') : '';
@@ -11980,12 +11868,14 @@
         var sd0 = cl.dashSel || { cli: '*', per: '30' }, cd0 = (e.clientes || []).filter(function(c) { return c.id === sd0.cli; })[0];
         return dzBotao('data-dashfilterbtn="1"', [cd0 ? cd0.nome : 'Todos os clientes', dzPerNome(sd0.per), sd0.colab ? respName(e, sd0.colab) : '']);
       }
+      if (view === 'clientes' && cl.cliForm) return '';
       if (view === 'clientes' && !cl.cliDet) {
         var cf0 = cl.cliFiltro || {};
         var n0 = (cf0.status ? 1 : 0) + (cf0.segmento ? 1 : 0) + (cf0.cidade ? 1 : 0) + (cf0.q ? 1 : 0);
         return '<button type="button" class="lst-ic-btn" data-clifilterbtn="1" title="Filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros' + (n0 ? ' (' + n0 + ')' : '') + '</button>' +
           (podeEditarCliente() ? '<button type="button" class="btn btn-primary cli-add-ic" data-add="cliente" title="Novo cliente"><span class="icon" style="width:14px;height:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span></button>' : '');
       }
+      if (view === 'equipe' && cl.colForm) return '';
       if (view === 'equipe' && !cl.colabDet) return isAdm() ? addBtn('colab', 'Novo colaborador') : '';
       if (view === 'suporte') return addBtn('chamado', 'Novo chamado');
       if (view === 'projetos') {
@@ -12094,7 +11984,7 @@
       if (!cl.emp || cl.emp.id !== emp.id) { cl.driveFiles = []; cl.driveLoaded = false; cl.driveLoading = false; cl.driveFolder = null; }
       if (empProprio(emp)) persist();
       if (nv.papel) { acessosLer(emp.id); setTimeout(function() { if (cl.emp === emp) nvSubirDrive(emp.id); }, 4000); }
-      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; cl.cliDet = null; cl.colabDet = null; cl.dashSel = null; cl.tlRolo = null; applyBrand(emp);
+      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; cl.cliDet = null; cl.cliForm = null; cl.colForm = null; cl.colabDet = null; cl.dashSel = null; cl.cvCli = null; cl.rel = null; cl.taskFiltro = null; cl.achClienteSel = null; cl.tlRolo = null; applyBrand(emp);
       cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp } : (cl.user || { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp });
       loginScreen.style.display = 'none';
       adminShell.classList.remove('active');
@@ -12122,6 +12012,12 @@
       var b = ev.target.closest('.sb-item'); if (!b) return;
       if (b.getAttribute('data-locked')) { showToast('Em construção', 'Essa área ainda está em fase de construção.'); return; }
       closeTaskDrawer();
+      if (cl.view === 'clientes' && b.getAttribute('data-k') === 'clientes') cl.cliForm = null; // saiu para outra aba e voltou: o cadastro continua como estava
+      if (cl.view === 'equipe' && b.getAttribute('data-k') === 'equipe') cl.colForm = null;
+      // Cada tela abre sem cliente escolhido. Só o Dashboard guarda o filtro dele.
+      cl.taskFiltro = null; cl.contFiltro = null; if (cl.rel) cl.rel.cli = '';
+      if (!(cl.cvWaLive && cl.cvWaLive.polling)) { cl.cvCli = null; cl.cvSel = null; cl.cvNova = false; cl.cvFerr = false; cl.cvConModo = ''; cl.cvWaLive = null; }
+      if (!(cl.achWaLive && cl.achWaLive.polling)) { cl.achClienteSel = null; cl.achTodos = false; cl.achWaLive = null; }
       cl.view = b.getAttribute('data-k'); cl.cliDet = null; cl.colabDet = null; renderClient();
       clSb.classList.add('collapsed');
     });
@@ -12414,7 +12310,6 @@
       if (ev.target.id === 'crmWaTelefone') { cl.waTelDraft = ev.target.value; return; }
       if (ev.target.id === 'cdMsgInput') { cl.cdMsgDraft = ev.target.value; return; }
       if (ev.target.id === 'crmChatInput') { cl.crmChatDraft = ev.target.value; return; }
-      if (ev.target.id === 'clCrmChatInput') { cl.crmChatDraftOwn = ev.target.value; return; }
       if (ev.target.id !== 'cdBriefing') return;
       var cd2 = (cl.emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd2) return;
       cd2.briefing = ev.target.innerHTML; persist();
@@ -13118,7 +13013,7 @@
       var carDot = ev.target.closest('[data-contcardot]');
       if (carDot) { cl.contCarouselIdx = parseInt(carDot.getAttribute('data-contcardot'), 10) || 0; renderClient(); return; }
       var ac = rowFallback(ev, 'data-abrircli');
-      if (ac) { cl.cliDet = ac.getAttribute('data-abrircli'); cl.cdTab = 'visao'; cl.cdProjSel = null; cl.colabDet = null; cl.view = 'clientes'; renderClient(); return; }
+      if (ac) { cl.cliForm = null; cl.cliDet = ac.getAttribute('data-abrircli'); cl.cdTab = 'visao'; cl.cdProjSel = null; cl.colabDet = null; cl.view = 'clientes'; renderClient(); return; }
       var abc = rowFallback(ev, 'data-abrircolab');
       if (abc) { cl.colabDet = abc.getAttribute('data-abrircolab'); renderClient(); return; }
       var colabBack = ev.target.closest('[data-colabback]');
@@ -13192,19 +13087,12 @@
           persist(); renderClient();
         } });
       }
-      else if (b.getAttribute('data-procdel')) {
-        var delPrId = b.getAttribute('data-procdel');
-        appDialog({ type: 'confirm', title: 'Excluir este serviço?', okLabel: 'Excluir', onOk: function() {
-          var cd4 = (emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd4) return;
-          cd4.processos = (cd4.processos || []).filter(function(p) { return p.id !== delPrId; });
-          persist(); renderClient();
-        } });
-      }
       else if (b.getAttribute('data-procanexo')) {
         var procAnexoId = b.getAttribute('data-procanexo');
         var fileInp = document.getElementById('procAnexoFile');
         fileInp.onchange = function() {
           var file = fileInp.files[0]; if (!file) return;
+          if (file.size > 3 * 1024 * 1024) { showToast('Arquivo grande demais', 'Aqui cabem até 3 MB. Guarde no Drive.'); return; }
           var reader = new FileReader();
           reader.onload = function() {
             var cd5 = (emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cd5) return;
@@ -13229,7 +13117,7 @@
       }
       else if (b.getAttribute('data-editcliente')) {
         var cliRec = (emp.clientes || []).filter(function(x) { return x.id === b.getAttribute('data-editcliente'); })[0];
-        if (cliRec) openForm('cliente', cliRec);
+        if (cliRec) cfAbrir(cliRec);
       }
       else if (b.getAttribute('data-achedit')) {
         var achRec = (emp.achadinhos || []).filter(function(x) { return x.id === b.getAttribute('data-achedit'); })[0];
@@ -13352,18 +13240,6 @@
         cl.crmChatDraft = ''; persist(); renderClient();
         var body = document.getElementById('crmChatBody'); if (body) body.scrollTop = body.scrollHeight;
         var fi = document.getElementById('crmChatInput'); if (fi) fi.focus();
-        return;
-      }
-      if (ev.target.id === 'clCrmChatForm') {
-        ev.preventDefault();
-        var inpOwn = document.getElementById('clCrmChatInput'), txtOwn = (inpOwn.value || '').trim(); if (!txtOwn) return;
-        var cOwnC = (cl.emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cOwnC) return;
-        var leadOwn = (cOwnC.crmLeadsOwn || []).filter(function(x) { return x.id === cl.crmSelOwn; })[0]; if (!leadOwn) return;
-        leadOwn.waMsgs = leadOwn.waMsgs || [];
-        leadOwn.waMsgs.push({ texto: txtOwn, hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), de: 'eu' });
-        cl.crmChatDraftOwn = ''; persist(); renderClient();
-        var bodyOwn = document.getElementById('clCrmChatBody'); if (bodyOwn) bodyOwn.scrollTop = bodyOwn.scrollHeight;
-        var fiOwn = document.getElementById('clCrmChatInput'); if (fiOwn) fiOwn.focus();
         return;
       }
       if (ev.target.id !== 'cfgForm') return;
@@ -13905,7 +13781,7 @@
       for (var i = 0; i < 400 && prazo < hoje; i++) prazo = advanceRepeatDate(prazo, t.repeat, regra);
       var p = JSON.parse(JSON.stringify(regra));
       Object.assign(p, novaTarefa({
-        titulo: t.titulo, cliente: t.cliente, projetos: taskProjetos(t).slice(), responsavel: t.responsavel, prazo: prazo, hora: t.hora || '',
+        titulo: t.titulo, cliente: t.cliente, entrega: t.entrega || '', projetos: taskProjetos(t).slice(), responsavel: t.responsavel, prazo: prazo, hora: t.hora || '',
         prioridade: t.prioridade || '', tipo: t.tipo, repeat: t.repeat, privada: t.privada, descricao: t.descricao || '',
         subtarefas: (t.subtarefas || []).map(function(s) { return { id: 's' + Math.random().toString(36).slice(2, 10), titulo: s.titulo, responsavel: s.responsavel || '', prazo: '', feita: false }; }),
         membros: (t.membros || []).slice(), tags: (t.tags || []).slice(), campos: Object.assign({}, t.campos || {})
@@ -14012,6 +13888,9 @@
       document.getElementById('tdPrazoClear').style.display = t.prazo ? '' : 'none';
       var cli = (e.clientes || []).filter(function(x) { return x.id === t.cliente; })[0];
       document.getElementById('tdClienteName').textContent = cli ? cli.nome : 'Definir cliente';
+      var entAt = pcAcha(cli, t.entrega);
+      document.getElementById('tdEntregaLine').style.display = cli && (cli.processos || []).some(function(p) { return p.nome; }) ? '' : 'none';
+      document.getElementById('tdEntregaName').textContent = entAt ? entAt.nome : 'Escolher entrega';
       renderTdProjeto();
       var desc = document.getElementById('tdDesc');
       if (document.activeElement !== desc) desc.innerHTML = t.descricao || '';
@@ -14496,8 +14375,17 @@
       var items = [{ id: '', nome: 'Nenhum' }].concat(tkClientes(e).map(function(c) { return { id: c.id, nome: c.nome }; }));
       openListPop(this, 'Cliente', items, t.cliente, function(id) {
         if (id !== t.cliente) logActivity(t, actorName() + ' alterou o cliente para ' + (id ? cliName(e, id) : 'nenhum') + '.');
+        if (id !== t.cliente) t.entrega = '';
         t.cliente = id; t.projetos = []; t.projeto = ''; persist(); renderTaskDrawer(); renderClient();
       });
+    });
+    document.getElementById('tdEntregaChip').addEventListener('click', function(ev) {
+      ev.stopPropagation();
+      var t = curTask(), c = t && (cl.emp.clientes || []).filter(function(x) { return x.id === t.cliente; })[0]; if (!c) return;
+      var items = (c.processos || []).filter(function(p) { return p.nome; }).reduce(function(l, p) {
+        return l.concat(p.marcos && p.marcos.length ? p.marcos.map(function(m) { return { id: m.id, nome: p.nome + ' · ' + m.nome }; }) : [{ id: 'fim:' + p.id, nome: p.nome }]);
+      }, [{ id: '', nome: 'Nenhuma' }]);
+      openListPop(this, 'Faz parte de', items, t.entrega || '', function(id) { t.entrega = id; persist(); renderTaskDrawer(); renderClient(); });
     });
     document.getElementById('tdProjetoAddBtn').addEventListener('click', function(ev) {
       ev.stopPropagation();
@@ -15206,49 +15094,6 @@
         }
         return;
       }
-      var clWaConnect = ev.target.closest('[data-clwaconnect]');
-      if (clWaConnect) {
-        var cWa = (cl.emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cWa) return;
-        cWa.crmConectado = true; persist(); renderClient();
-        showToast('WhatsApp conectado', 'Conversas simuladas prontas pra atender.');
-        return;
-      }
-      var clCrmSelBtn = ev.target.closest('[data-clcrmselect]');
-      if (clCrmSelBtn) {
-        cl.crmSelOwn = clCrmSelBtn.getAttribute('data-clcrmselect');
-        var cSelC = (cl.emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0];
-        var selLeadC = cSelC && (cSelC.crmLeadsOwn || []).filter(function(x) { return x.id === cl.crmSelOwn; })[0];
-        if (selLeadC) selLeadC.naoLidas = 0;
-        renderClient();
-        return;
-      }
-      if (ev.target.closest('[data-clcrmclosechat]')) { cl.crmSelOwn = null; renderClient(); return; }
-      var clCrmNewContact = ev.target.closest('[data-clcrmnewcontact]');
-      if (clCrmNewContact) {
-        appDialog({ type: 'prompt', title: 'Novo contato', defaultValue: '', okLabel: 'Criar', onOk: function(nome) {
-          nome = nome.trim(); if (!nome) return;
-          var cNc = (cl.emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cNc) return;
-          cNc.crmLeadsOwn = cNc.crmLeadsOwn || [];
-          var ncLead = { id: 'clcrl' + Date.now(), nome: nome, empresa: '', email: '', telefone: '', tags: [], waMsgs: [] };
-          cNc.crmLeadsOwn.push(ncLead); cl.crmSelOwn = ncLead.id; persist(); renderClient();
-        } });
-        return;
-      }
-      var clCrmSim = ev.target.closest('[data-clcrmsimreceive]');
-      if (clCrmSim) {
-        appDialog({ type: 'prompt', title: 'Simular mensagem recebida de', defaultValue: '', okLabel: 'Simular', onOk: function(nome) {
-          nome = nome.trim(); if (!nome) return;
-          var cSim = (cl.emp.clientes || []).filter(function(x) { return x.id === cl.cliDet; })[0]; if (!cSim) return;
-          cSim.crmLeadsOwn = cSim.crmLeadsOwn || [];
-          var simLead = cSim.crmLeadsOwn.filter(function(x) { return x.nome.toLowerCase() === nome.toLowerCase(); })[0];
-          if (!simLead) { simLead = { id: 'clcrl' + Date.now(), nome: nome, empresa: '', email: '', telefone: '', tags: [], waMsgs: [] }; cSim.crmLeadsOwn.push(simLead); }
-          simLead.waMsgs = simLead.waMsgs || [];
-          simLead.waMsgs.push({ de: 'ele', texto: 'Oi! Mensagem de teste (simulação).', hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
-          if (cl.crmSelOwn !== simLead.id) simLead.naoLidas = (simLead.naoLidas || 0) + 1;
-          persist(); renderClient();
-        } });
-        return;
-      }
       var cja = ev.target.closest('[data-contjobadd]');
       if (cja) { quickCreateJob(cja, cja.getAttribute('data-contjobadd')); return; }
       if (ev.target.closest('[data-taskcolnew]')) {
@@ -15387,13 +15232,6 @@
       (credCli.contasSociais[credPid] = credCli.contasSociais[credPid] || []).push({ id: 'ca' + Date.now(), nome: nome, tipo: 'manual', login: login, senha: obfEncode(senha) });
       persist(); closeCredModal(); renderExternal(); showToast('Conta salva', 'Acesso guardado com segurança para essa plataforma.');
     });
-    function renderExternalProcessos(e, c) {
-      var all = c.processos || [];
-      var fv = ex.procFiltro || '';
-      var procs = fv ? all.filter(function(p) { return p.id === fv; }) : all;
-      var filtroBar = all.length ? '<div class="dash-filtros">' + dfilterBtn('exProcFiltro', [['', 'Todos os serviços']].concat(all.map(function(p) { return [p.id, p.nome]; })), fv) + '</div>' : '';
-      return '<div class="panel" style="margin-top:16px;"><div class="panel-head"><span class="t">Linha do tempo do contrato</span></div>' + filtroBar + renderClienteServicosTimeline(procs) + '</div>';
-    }
     var PLATFORM_ICONS = {
       instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/>',
       facebook: '<path d="M14 21v-7h2.4l.4-3H14V9c0-.9.2-1.5 1.6-1.5H17V4.8c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H8.5v3H11v7z" fill="currentColor" stroke="none"/>',
@@ -15689,51 +15527,6 @@
       }
       return toolbar + '<div class="crm-inbox-layout">' + listHtml + chatHtml + sideHtml + '</div>';
     }
-    function renderClienteComercial(e, c) {
-      if (!c.crmConectado) {
-        return '<div class="wa-connect-wrap"><div class="wa-connect-card">' + waFakeQrSvg() +
-          '<h3>WhatsApp do cliente ainda não conectado</h3>' +
-          '<div class="cl-note" style="margin:10px 0;">O cliente conecta pelo portal, ou vocês conectam por aqui.</div>' +
-          '<button type="button" class="btn btn-primary" data-clwaconnect="1">Simular conexão</button>' +
-          '</div></div>';
-      }
-      c.crmLeadsOwn = c.crmLeadsOwn || [];
-      var leads = c.crmLeadsOwn;
-      var simBtn = '<button type="button" class="lst-ic-btn" data-clcrmsimreceive="1" title="Simular um cliente mandando mensagem pelo WhatsApp">' + svgIc('<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5Z"/>', 12) + ' Simular</button>';
-      var toolbar = '<div class="crm-wa-top">' + simBtn + '<div style="margin-left:auto;"><button type="button" class="btn btn-primary" data-clcrmnewcontact="1" style="height:26px;box-sizing:border-box;padding:0 12px;font-size:12px;">+ Novo contato</button></div></div>';
-      var searchHtml = '<div class="crm-list-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" id="clCrmSearch" placeholder="Buscar conversa…"></div>';
-      var listHtml = '<div class="crm-list-col">' + searchHtml + '<div class="crm-list-scroll" id="clCrmBoard">' + (leads.length ? leads.map(function(l) { return clCrmListRow(l); }).join('') : '<div class="crm-list-empty">Nenhuma conversa ainda.</div>') + '</div></div>';
-      var sel = leads.filter(function(l) { return l.id === cl.crmSelOwn; })[0];
-      var chatHtml, sideHtml = '';
-      if (sel) {
-        var msgs = sel.waMsgs || [];
-        var body = msgs.length ? msgs.map(function(m) {
-          var anexoHtml = m.anexo ? '<a href="' + esc(m.anexo.data) + '" download="' + esc(m.anexo.nome) + '" class="crm-chat-anexo">' + svgIc('<path d="m21.4 11.5-9 9a4.2 4.2 0 0 1-6-6l9-9a2.8 2.8 0 0 1 4 4l-9 9a1.4 1.4 0 0 1-2-2l8-8"/>', 12) + ' ' + esc(m.anexo.nome) + '</a>' : '';
-          return '<div class="cd-chat-row' + (m.de === 'eu' ? ' mine' : '') + '"><div class="cd-chat-bubble">' + (m.texto ? '<div class="cd-chat-txt">' + linkifyEsc(m.texto) + '</div>' : '') + anexoHtml + '<div class="cd-chat-hora">' + esc(m.hora || '') + '</div></div></div>';
-        }).join('') : '<div class="cd-msg-empty"><div class="cd-msg-empty-t">Nenhuma mensagem ainda</div><div class="cd-msg-empty-s">Envie a primeira mensagem dessa conversa (simulação).</div></div>';
-        chatHtml = '<div class="wa-main crm-chat-col"><div class="wa-main-head"><span class="avatar-sm" style="background:' + COLORS[sel.nome.length % COLORS.length] + ';">' + esc(initials(sel.nome)) + '</span>' +
-          '<span class="wa-main-head-name">' + esc(sel.nome) + (sel.empresa ? ' <span class="wa-main-head-sub">· ' + esc(sel.empresa) + '</span>' : '') + '</span>' +
-          '<button type="button" class="cf-mini" data-clcrmclosechat="1" title="Fechar conversa">&times;</button></div>' +
-          '<div class="wa-main-body" id="clCrmChatBody">' + body + '</div>' +
-          '<form class="wa-main-input" id="clCrmChatForm">' +
-          '<input type="text" id="clCrmChatInput" placeholder="Digite uma mensagem (simulação)…" autocomplete="off" value="' + esc(cl.crmChatDraftOwn || '') + '">' +
-          '<button type="submit" class="cf-mini">Enviar</button></form></div>';
-        sideHtml = exCrmContactPanel(e, sel);
-      } else {
-        chatHtml = '<div class="wa-main crm-chat-col"><div class="crm-list-empty" style="margin:auto;">Selecione uma conversa à esquerda</div></div>';
-      }
-      return '<div class="cl-note" style="margin-bottom:10px;">O cliente vê estas conversas no portal.</div>' +
-        toolbar + '<div class="crm-inbox-layout">' + listHtml + chatHtml + sideHtml + '</div>';
-    }
-    function clCrmListRow(l) {
-      var lastMsg = (l.waMsgs && l.waMsgs.length) ? l.waMsgs[l.waMsgs.length - 1] : null;
-      return '<div class="crm-list-row' + (l.id === cl.crmSelOwn ? ' active' : '') + (l.naoLidas ? ' unread' : '') + '" data-id="' + l.id + '" data-clcrmselect="' + l.id + '">' +
-        '<span class="avatar-sm crm-list-row-av" style="background:' + COLORS[l.nome.length % COLORS.length] + ';">' + esc(initials(l.nome)) + '</span>' +
-        '<div class="crm-list-row-body">' +
-        '<div class="crm-list-row-top"><span class="crm-list-row-name">' + esc(l.nome) + '</span>' + (l.naoLidas ? '<span class="crm-unread-dot">' + l.naoLidas + '</span>' : (lastMsg ? '<span class="crm-list-row-time">' + esc(lastMsg.hora || '') + '</span>' : '')) + '</div>' +
-        (lastMsg ? '<div class="crm-list-row-last">' + (lastMsg.de === 'eu' ? '<b>Você:</b> ' : '') + esc(lastMsg.texto ? truncWords(lastMsg.texto, 8) : (lastMsg.anexo ? 'Anexo: ' + lastMsg.anexo.nome : '')) + '</div>' : '<div class="crm-list-row-last crm-list-row-empty">Sem mensagens ainda</div>') +
-        '</div></div>';
-    }
     function exCrmListRow(l) {
       var lastMsg = (l.waMsgs && l.waMsgs.length) ? l.waMsgs[l.waMsgs.length - 1] : null;
       return '<div class="crm-list-row' + (l.id === ex.crmSel ? ' active' : '') + (l.naoLidas ? ' unread' : '') + '" data-id="' + l.id + '" data-excrmselect="' + l.id + '">' +
@@ -15826,16 +15619,347 @@
     // ------------------------------------------------------------------
     var DZ_PER = [['7', '7 dias'], ['30', '30 dias'], ['90', '90 dias'], ['todos', 'Tudo']];
     var DZ_BLOCOS = [['tl', 'Linha do tempo do cliente'], ['status', 'Status das execuções'], ['equipe', 'Indicadores da equipe'], ['entregas', 'Entregas · 7 dias'], ['projecao', 'Projeção · 7 dias'], ['carga', 'Carga de trabalho'], ['tempo', 'Tempo por pessoa'], ['recentes', 'Execuções recentes'], ['pend', 'Pendências'], ['prox', 'Próximos 15 dias'], ['redes', 'Redes sociais']];
+    // ------------------------------------------------------------------
+    // Serviços do contrato: o que foi combinado, o prazo e as entregas principais.
+    // É só isto que o cliente final acompanha; as tarefas são da equipe e não vão para o portal.
+    // ------------------------------------------------------------------
+    var PC_PRAZOS = [['30', '30 dias'], ['90', '90 dias'], ['180', '6 meses'], ['365', '1 ano'], ['data', 'Outra data'], ['', 'Contínuo']];
+    function pcDia(iso) { return new Date(iso + 'T12:00:00'); }
+    function pcMais(iso, meses) { var d = pcDia(iso), dia = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + meses); d.setDate(Math.min(dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return isoOf(d); }
+    function pcFim(ini, prazo) { return !ini ? '' : prazo === '30' || prazo === '90' ? isoOf(addDays(pcDia(ini), +prazo)) : prazo === '180' ? pcMais(ini, 6) : prazo === '365' ? pcMais(ini, 12) : ''; }
+    function pcData(iso) { return !iso ? '' : fmtDia(iso) + (iso.slice(0, 4) !== String(new Date().getFullYear()) ? '/' + iso.slice(0, 4) : ''); }
+    // Espalha as entregas pelo prazo. A data que a pessoa escolheu fica fixa e as outras se ajustam em volta.
+    function pcDistribuir(s) {
+      if (!s.inicio) return;
+      var l = s.marcos, n = l.length, ant = -1, base = s.inicio;
+      if (!s.fim) { l.forEach(function(m, i) { if (m.auto) m.data = pcMais(s.inicio, i + 1); }); return; }
+      for (var i = 0; i < n; i++) {
+        if (l[i].auto && i < n - 1) continue;
+        var alvo = l[i].auto ? s.fim : l[i].data, dias = Math.max(0, Math.round((pcDia(alvo) - pcDia(base)) / 864e5));
+        for (var j = ant + 1; j <= i; j++) if (l[j].auto) l[j].data = isoOf(addDays(pcDia(base), Math.round(dias * (j - ant) / (i - ant))));
+        ant = i; base = alvo;
+      }
+    }
+    // Serviço sem entregas marcadas vale como uma entrega só, no fim do prazo.
+    function pcEntregas(p) { return p.marcos && p.marcos.length ? p.marcos : p.fim ? [{ id: 'fim:' + p.id, nome: p.nome || 'Serviço', data: p.fim, ok: p.ok || null }] : []; }
+    function pcFeito(p) { var l = pcEntregas(p); return l.length > 0 && l.every(function(m) { return m.ok; }); }
+    function pcTodas(procs) { return procs.reduce(function(l, p) { return l.concat(pcEntregas(p)); }, []); }
+    function pcOkIso(m) { return isoOf(new Date(m.ok)); }
+    function pcAcha(c, id) {
+      var r = null;
+      ((c && c.processos) || []).forEach(function(p) {
+        if (id === 'fim:' + p.id) r = { p: p, nome: p.nome };
+        (p.marcos || []).forEach(function(m) { if (m.id === id) r = { p: p, m: m, nome: p.nome + ' · ' + m.nome }; });
+      });
+      return r;
+    }
+    function pcContrato(e, c, gestao) {
+      var hoje = isoOf(new Date()), ps = (c.processos || []).filter(function(p) { return p.nome; }), tar = gestao && temServ(e, 'tarefas') ? (e.tasks || []).filter(function(t) { return t.cliente === c.id && t.entrega; }) : [];
+      if (!ps.length && !gestao) return '';
+      ps = ps.slice().sort(function(a, b) { return pcFeito(a) - pcFeito(b) || ((a.fim || '9') < (b.fim || '9') ? -1 : 1); });
+      return '<section class="pc"><div class="pc-h"><b>O que foi combinado</b>' + (gestao ? '<button type="button" class="ax-btn" data-pcnovo="' + esc(c.id) + '">' + svgIc('<path d="M12 5v14M5 12h14"/>', 13) + 'Serviço</button>' : '') + '</div>' +
+        (ps.length ? '' : '<div class="cl-empty">Nenhum serviço ainda.</div>') + '<div class="pc-g">' + ps.map(function(p) {
+          var ent = pcEntregas(p), feito = pcFeito(p), prox = ent.filter(function(m) { return !m.ok; })[0], futuro = p.inicio > hoje, explicito = p.marcos && p.marcos.length;
+          var atraso = gestao && !feito && ent.some(function(m) { return !m.ok && m.data < hoje; });
+          var escopo = String(p.escopo || '').split('\n').map(function(x) { return x.trim(); }).filter(Boolean);
+          var frase = feito ? '' : futuro ? 'Começa em ' + pcData(p.inicio) : explicito && prox ? '<b>' + esc(prox.nome) + '</b> em andamento · entrega em ' + pcData(prox.data) : p.fim ? 'Entrega em ' + pcData(p.fim) : '';
+          return '<article class="panel pc-c" style="--c:' + esc(p.cor || '#5B9BF5') + ';"><div class="pc-t"><b>' + esc(p.nome) + '</b>' + (feito ? pill('ok', 'Concluído') : atraso ? pill('bad', 'Atrasado') : futuro ? pill('gray', 'Agendado') : pill('pico', p.fim ? 'Em andamento' : 'Contínuo')) + '</div>' +
+            '<div class="pc-m">' + (p.fim ? pcData(p.inicio) + ' a ' + pcData(p.fim) : 'Desde ' + pcData(p.inicio)) + (gestao && p.chefe ? ' · ' + esc(respName(e, p.chefe)) : '') + '</div>' +
+            (frase ? '<div class="pc-f">' + frase + '</div>' : '') +
+            (ent.length && (explicito || gestao) ? '<ol class="pc-tl">' + ent.map(function(m) {
+              var t = tar.filter(function(x) { return x.entrega === m.id; }), ok = t.filter(function(x) { return x.status === 'done'; }).length, cls = m.ok ? 'feito' : m === prox && !futuro ? 'agora' : '';
+              return '<li class="' + cls + (gestao && !m.ok && m.data < hoje ? ' tarde' : '') + '">' + (gestao ? '<button type="button" class="pc-d" data-pcok="' + esc(p.id + '|' + m.id) + '" aria-pressed="' + !!m.ok + '" title="' + (m.ok ? 'Reabrir entrega' : 'Marcar como entregue') + '">' : '<span class="pc-d">') + svgIc('<path d="M20 6 9 17l-5-5"/>', 11) + (gestao ? '</button>' : '</span>') +
+                '<span class="pc-n">' + esc(m.nome) + '</span><small>' + (m.ok ? 'entregue ' + pcData(pcOkIso(m)) : pcData(m.data)) + '</small>' +
+                (gestao && temServ(e, 'tarefas') ? '<span class="pc-ta">' + (t.length ? ok + ' de ' + t.length + (t.length === 1 ? ' tarefa' : ' tarefas') : '') + (m.ok ? '' : '<button type="button" data-pctarefa="' + esc(c.id + '|' + m.id) + '">+ tarefa</button>') + '</span>' : '') + '</li>';
+            }).join('') + '</ol>' : '') +
+            (escopo.length ? '<div class="pc-e"><span>O que está incluso</span><ul>' + escopo.map(function(x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+            (gestao ? '<div class="pc-p"><button type="button" class="ax-btn" data-pcedit="' + esc(c.id) + '">Editar</button>' + (p.anexo ? '<a href="' + esc(p.anexo.data) + '" download="' + esc(p.anexo.nome) + '" class="ax-btn">' + esc(p.anexo.nome) + '</a><button type="button" class="ax-btn" data-procanexodel="' + esc(p.id) + '">Tirar anexo</button>' : '<button type="button" class="ax-btn" data-procanexo="' + esc(p.id) + '">Anexar contrato</button>') + '</div>' : '') + '</article>';
+        }).join('') + '</div>' + (gestao ? '<input type="file" id="procAnexoFile" hidden>' : '') + '</section>';
+    }
+
+    // ---- Cadastro do cliente na própria tela. O que se digita mora em cl.cliForm, então redesenhar não perde nada. ----
+    var CLI_ACESSOS = { n: 'acessos', serv: 'cliente', optsFn: function() { return [['postagens', 'Postagens', 1], ['insights', 'Redes sociais', 1], ['drive', 'Drive', 1], ['comercial', 'Conversas', 0], ['achadinhos', 'Achadinhos', 0]]; } };
+    var cfSeq = 0;
+    function cfId(p) { return p + Date.now().toString(36) + (++cfSeq); }
+    function cfNovoServ(n) { return { id: cfId('pr'), nome: '', escopo: '', prazo: '90', inicio: isoOf(new Date()), fim: pcFim(isoOf(new Date()), '90'), chefe: '', cor: COLORS[n % COLORS.length] || '#5B9BF5', marcos: [] }; }
+    function cfAbrir(rec, novoServ) {
+      if (!podeEditarCliente()) return;
+      var v = rec || { cor: '#5B9BF5', status: 'Ativo' }, d = {};
+      ['foto', 'nome', 'contato', 'tel', 'email', 'segmento', 'site', 'instagram', 'sobre', 'cor', 'status', 'login'].forEach(function(k) { d[k] = v[k] || ''; });
+      d.cor = d.cor || '#5B9BF5'; d.tel = FMT.tel(d.tel);
+      var s = (v.processos || []).map(function(p) {
+        return { id: p.id, nome: p.nome || '', escopo: p.escopo || '', prazo: p.prazo != null ? p.prazo : p.fim ? 'data' : '', inicio: p.inicio || '', fim: p.fim || '', chefe: p.chefe || '', cor: p.cor || '#5B9BF5', marcos: (p.marcos || []).map(function(m) { return { id: m.id, nome: m.nome, data: m.data, auto: !!m.auto, ok: m.ok || null }; }) };
+      });
+      cl.cliForm = { id: rec ? rec.id : null, d: d, acessos: rec ? (rec.acessos || CLI_ACESSOS.optsFn().filter(function(o) { return EX_ACESSO_DEFAULT[o[0]]; }).map(function(o) { return o[0]; })).slice() : CLI_ACESSOS.optsFn().filter(function(o) { return o[2]; }).map(function(o) { return o[0]; }), s: s, s0: s.map(function(x) { return x.id; }), m0: s.reduce(function(l, x) { return l.concat(x.marcos.map(function(m) { return m.id; })); }, []), erro: '' };
+      if (!rec || novoServ) s.push(cfNovoServ(s.length));
+      cl.view = 'clientes'; renderClient(); document.getElementById('clMain').scrollTop = 0;
+      var foco = document.getElementById(novoServ ? 'cfs' + (s.length - 1) + 'nome' : 'cfdnome');
+      if (foco && window.innerWidth > 860 && (!rec || novoServ)) { if (novoServ) foco.closest('.cfs').scrollIntoView({ block: 'center' }); foco.focus({ preventScroll: true }); }
+    }
+    function cfHtml(e) {
+      var f = cl.cliForm, d = f.d, portal = temServ(e, 'portal');
+      var inp = function(id, cam, rot, tipo, val, extra) { return '<label>' + rot + '<input type="' + tipo + '" id="' + id + '" data-cf="' + cam + '" value="' + esc(val || '') + '" ' + (extra || '') + '></label>'; };
+      var dd = function(k, rot, tipo, extra) { return inp('cfd' + k, 'd:' + k, rot, tipo || 'text', d[k], extra); };
+      var ops = optsDe(CLI_ACESSOS, e);
+      return '<form class="cf ep cli-form" id="cliForm" novalidate autocomplete="off"><div class="ep-topo"><button type="button" class="ax-btn" data-cfsair="1">' + svgIc('<path d="m15 18-6-6 6-6"/>', 14) + 'Voltar</button></div>' +
+        dzCab(f.id ? 'Cliente' : 'Novo cliente', f.id ? esc(d.nome) : 'O que foi <em>combinado?</em>') +
+        '<section class="panel"><div class="panel-head"><span class="t">Quem é</span></div><div class="cfq"><label class="cfq-f" title="Foto do cliente">' + (d.foto ? '<img src="' + esc(d.foto) + '" alt="">' : svgIc('<path d="M12 5v14M5 12h14"/>', 16)) + '<input type="file" accept="image/*" data-cffoto="1" aria-label="Foto do cliente"></label><div class="ep-g4">' +
+          dd('nome', 'Nome do cliente') + dd('contato', 'Quem responde') + dd('tel', 'WhatsApp', 'tel', 'data-fmt="tel" placeholder="(11) 90000-0000"') + dd('email', 'E-mail', 'email') + dd('segmento', 'Ramo') + dd('site', 'Site', 'url', 'placeholder="loja.com.br"') + dd('instagram', 'Instagram', 'text', 'placeholder="@loja"') +
+          '<label>Situação<select id="cfdstatus" data-cf="d:status">' + ['Ativo', 'Pendente', 'Suspenso'].map(function(o) { return '<option' + (o === d.status ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>' + dd('cor', 'Cor', 'color') + '</div></div>' +
+          '<div class="cfq-sh"><label for="cfdsobre">Sobre o cliente, usado nas apresentações</label><button type="button" class="ax-btn" data-cfler="1">Ler site e Instagram</button></div><textarea id="cfdsobre" data-cf="d:sobre" rows="3" maxlength="320">' + esc(d.sobre) + '</textarea></section>' +
+        '<div class="dz-eti ep-eti">O que foi combinado</div>' + f.s.map(function(s, i) { return cfServ(e, s, i); }).join('') +
+        '<button type="button" class="cfs-mais" data-cfmais="1">' + svgIc('<path d="M12 5v14M5 12h14"/>', 14) + 'Adicionar serviço</button>' +
+        (!portal && !ops.length ? '' : '<section class="panel"><div class="panel-head"><span class="t">Acesso ao portal</span></div>' + (portal ? '<div class="cfa">' + dd('login', 'E-mail de acesso do cliente', 'email', 'placeholder="nome@cliente.com"') + '</div>' : '') +
+          (ops.length ? '<div class="cfs-rot">O que ele vê além do contrato</div><div class="ax-filtros">' + ops.map(function(o) { var on = f.acessos.indexOf(o[0]) >= 0; return '<button type="button" class="ax-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-cfacesso="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' : '') + '</section>') +
+        '<div class="ep-pe"><span class="ep-res' + (f.erro ? ' erro' : '') + '" id="cfRes" role="status">' + esc(f.erro) + '</span><button type="button" class="ax-btn" data-cfsair="1">Cancelar</button><button type="submit" class="ax-btn cta">' + (f.id ? 'Salvar' : 'Cadastrar cliente') + '</button></div></form>';
+    }
+    function cfServ(e, s, i) {
+      var p = 's:' + i + ':', id = 'cfs' + i;
+      return '<section class="panel cfs" data-cfs="' + i + '" style="--c:' + esc(s.cor) + ';"><div class="cfs-l1"><label class="cfs-nome">Serviço<input type="text" id="' + id + 'nome" data-cf="' + p + 'nome" value="' + esc(s.nome) + '" placeholder="Ex.: Site novo"></label>' +
+          '<label class="cfs-resp">Responsável<select id="' + id + 'chefe" data-cf="' + p + 'chefe"><option value="">Escolher</option>' + respList(e).map(function(r) { return '<option value="' + esc(r.id) + '"' + (r.id === s.chefe ? ' selected' : '') + '>' + esc(r.nome) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="cfs-cor">Cor<input type="color" id="' + id + 'cor" data-cf="' + p + 'cor" value="' + esc(s.cor) + '"></label><button type="button" class="ax-btn cfs-x" data-cfdel="' + i + '">Remover</button></div>' +
+        '<div class="cfs-l2"><div><div class="cfs-rot">Prazo</div><div class="ax-filtros">' + PC_PRAZOS.map(function(x) { return '<button type="button" class="ax-chip' + (s.prazo === x[0] ? ' on' : '') + '" data-cfprazo="' + i + ':' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+          '<label>Começa<input type="date" id="' + id + 'inicio" data-cf="' + p + 'inicio" value="' + esc(s.inicio) + '"></label>' + (s.prazo === '' ? '' : '<label>Termina<input type="date" id="' + id + 'fim" data-cf="' + p + 'fim" value="' + esc(s.fim) + '"></label>') + '</div>' +
+        '<div class="cfs-l3"><label>O que está incluso<textarea id="' + id + 'escopo" data-cf="' + p + 'escopo" rows="' + Math.min(10, Math.max(4, s.escopo.split('\n').length + 1)) + '" placeholder="Um item por linha">' + esc(s.escopo) + '</textarea></label>' +
+          '<div class="cfs-ms"><div class="cfs-rot">Entregas principais</div>' + s.marcos.map(function(m, k) {
+            return '<div class="cfs-m"><i></i><input type="text" id="' + id + 'm' + k + 'nome" data-cf="m:' + i + ':' + k + ':nome" value="' + esc(m.nome) + '" placeholder="Ex.: Layout aprovado" aria-label="Nome da entrega"><input type="date" id="' + id + 'm' + k + 'data" data-cf="m:' + i + ':' + k + ':data" value="' + esc(m.data || '') + '" aria-label="Data da entrega"><button type="button" class="cfs-mx" data-cfmdel="' + i + ':' + k + '" aria-label="Remover entrega">×</button></div>';
+          }).join('') + '<button type="button" class="ax-btn" data-cfmadd="' + i + '">' + svgIc('<path d="M12 5v14M5 12h14"/>', 13) + 'Entrega</button></div></div></section>';
+    }
+    function cfErro(msg, id) { var r = document.getElementById('cfRes'); cl.cliForm.erro = msg; if (r) { r.textContent = msg; r.classList.toggle('erro', !!msg); } var a = id && document.getElementById(id); if (a) a.focus(); }
+    // Acerta só as datas na tela: redesenhar no meio da digitação de uma data atrapalharia.
+    function cfDatas(i) {
+      var s = cl.cliForm.s[i], poe = function(id, v) { var x = document.getElementById(id); if (x && x !== document.activeElement && x.value !== (v || '')) x.value = v || ''; };
+      poe('cfs' + i + 'inicio', s.inicio); poe('cfs' + i + 'fim', s.fim); s.marcos.forEach(function(m, k) { poe('cfs' + i + 'm' + k + 'data', m.data); });
+      document.querySelectorAll('[data-cfprazo^="' + i + ':"]').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-cfprazo') === i + ':' + s.prazo); });
+    }
+    function cfMudou(t) {
+      var f = cl.cliForm, p = t.getAttribute('data-cf').split(':'), v = t.value;
+      if (f.erro) cfErro('');
+      if (p[0] === 'd') { f.d[p[1]] = v; return; }
+      var i = +p[1], s = f.s[i]; if (!s) return;
+      if (p[0] === 'm') {
+        var m = s.marcos[+p[2]]; if (!m) return;
+        if (p[3] === 'nome') { m.nome = v; return; }
+        m.auto = !v; m.data = v; pcDistribuir(s); cfDatas(i); return;
+      }
+      s[p[2]] = v;
+      if (p[2] === 'cor') t.closest('.cfs').style.setProperty('--c', v);
+      if (p[2] === 'inicio' && v) { if (s.prazo && s.prazo !== 'data') s.fim = pcFim(v, s.prazo); }
+      else if (p[2] === 'fim') s.prazo = 'data';
+      else return;
+      pcDistribuir(s); cfDatas(i);
+    }
+    function cfAddMarco(i) {
+      var s = cl.cliForm.s[i]; s.marcos.push({ id: cfId('mc'), nome: '', data: '', auto: true, ok: null }); pcDistribuir(s); renderClient();
+      var n = document.getElementById('cfs' + i + 'm' + (s.marcos.length - 1) + 'nome'); if (n) n.focus();
+    }
+    function cfSalvar() {
+      var f = cl.cliForm, e = cl.emp, d = f.d, rec = f.id ? (e.clientes || []).filter(function(x) { return x.id === f.id; })[0] : null, convite = null, tx = function(k) { return String(d[k] || '').trim(); };
+      if (!podeEditarCliente()) return;
+      if (f.id && !rec) { cl.cliForm = null; cl.cliDet = null; renderClient(); showToast('Esse cliente não existe mais', 'Ele foi excluído em outro lugar.'); return; }
+      if (!tx('nome')) return cfErro('Informe o nome do cliente.', 'cfdnome');
+      if (tx('email') && !/^\S+@\S+\.\S+$/.test(tx('email'))) return cfErro('Confira o e-mail.', 'cfdemail');
+      if (cliSite(d.site) === null) return cfErro('Confira o endereço do site.', 'cfdsite');
+      if (cliInsta(d.instagram) === null) return cfErro('Confira o Instagram.', 'cfdinstagram');
+      if (!f.s.length && !(rec && !(rec.processos || []).length)) return cfErro('Adicione ao menos um serviço.');
+      for (var i = 0; i < f.s.length; i++) {
+        var s = f.s[i], id = 'cfs' + i, nm = s.nome.trim();
+        if (!nm) return cfErro('Dê um nome ao serviço.', id + 'nome');
+        if (!s.inicio) return cfErro(nm + ': informe quando começa.', id + 'inicio');
+        if (s.prazo !== '' && !s.fim) return cfErro(nm + ': informe quando termina.', id + 'fim');
+        if (s.prazo !== '' && s.fim < s.inicio) return cfErro(nm + ': o fim está antes do começo.', id + 'fim');
+        for (var k = 0; k < s.marcos.length; k++) {
+          var m = s.marcos[k]; if (!m.nome.trim() || m.auto) continue;
+          if (m.data < s.inicio || (s.prazo !== '' && m.data > s.fim)) return cfErro(nm + ': "' + m.nome.trim() + '" está fora do prazo.', id + 'm' + k + 'data');
+        }
+      }
+      if (temServ(e, 'portal')) {
+        var lg = tx('login').toLowerCase();
+        if (!/^\S+@\S+\.\S+$/.test(lg)) return cfErro('Informe o e-mail de acesso do cliente.', 'cfdlogin');
+        if (lg === ADMIN_EMAIL || allLoginsTaken(lg, f.id)) return cfErro('Esse e-mail já tem acesso ao Apexx.', 'cfdlogin');
+        if (!rec || rec.login !== lg) convite = lg;
+      }
+      var novo = !rec; if (novo) rec = { id: cfId('i'), projetos: [], criado: Date.now(), processos: [] };
+      ['foto', 'nome', 'contato', 'email', 'segmento', 'sobre', 'cor', 'status'].forEach(function(x) { rec[x] = tx(x); });
+      rec.tel = FMT.tel(tx('tel')); rec.site = cliSite(d.site); rec.instagram = cliInsta(d.instagram); if (temServ(e, 'portal')) rec.login = lg;
+      rec.acessos = f.acessos.slice();
+      // O que outra pessoa fez com esta tela aberta (entrega concluída, anexo, serviço novo) continua valendo.
+      var atuais = {}, naTela = {}; (rec.processos || []).forEach(function(p) { atuais[p.id] = p; });
+      var lista = f.s.map(function(s) {
+        naTela[s.id] = 1; if (s.prazo === '') s.fim = '';
+        s.marcos = s.marcos.filter(function(m) { return m.nome.trim(); }); pcDistribuir(s);
+        var a = atuais[s.id] || {}, am = {}, tem = {}; (a.marcos || []).forEach(function(m) { am[m.id] = m; });
+        var ms = s.marcos.map(function(m) { tem[m.id] = 1; return { id: m.id, nome: m.nome.trim(), data: m.data, auto: m.auto, ok: am[m.id] ? am[m.id].ok || null : null }; })
+          .concat((a.marcos || []).filter(function(m) { return !tem[m.id] && f.m0.indexOf(m.id) < 0; })).sort(function(x, y) { return x.data < y.data ? -1 : x.data > y.data ? 1 : 0; });
+        return Object.assign({}, a, { id: s.id, nome: s.nome.trim(), escopo: s.escopo.trim(), prazo: s.prazo, inicio: s.inicio, fim: s.fim, chefe: s.chefe, cor: s.cor, marcos: ms });
+      });
+      rec.processos = lista.concat((rec.processos || []).filter(function(p) { return !naTela[p.id] && f.s0.indexOf(p.id) < 0; }));
+      if (novo) (e.clientes = e.clientes || []).push(rec);
+      persist(); cl.cliForm = null; cl.cliDet = clienteVisivelPermitido(rec.id) ? rec.id : null; cl.cdTab = 'visao'; renderClient(); document.getElementById('clMain').scrollTop = 0;
+      showToast(novo ? 'Cliente cadastrado' : 'Cliente atualizado', rec.nome);
+      if (convite) acessoGerar('cliente', e.id, rec.id, convite, rec.contato || rec.nome);
+    }
+    (function() {
+      var main = document.getElementById('clMain');
+      var cliDe = function(id) { return (cl.emp.clientes || []).filter(function(x) { return x.id === id; })[0]; };
+      main.addEventListener('input', function(ev) { if (cl.cliForm && ev.target.hasAttribute('data-cf')) cfMudou(ev.target); });
+      main.addEventListener('focusout', function(ev) { if (cl.cliForm && ev.target.getAttribute && ev.target.getAttribute('data-cf') === 'd:tel') cl.cliForm.d.tel = FMT.tel(ev.target.value); });
+      main.addEventListener('submit', function(ev) { if (ev.target.id !== 'cliForm') return; ev.preventDefault(); cfSalvar(); });
+      main.addEventListener('keydown', function(ev) {
+        var cam = ev.key === 'Enter' && cl.cliForm && ev.target.getAttribute('data-cf'); if (!cam || ev.target.tagName !== 'INPUT') return;
+        ev.preventDefault(); if (/^m:\d+:\d+:nome$/.test(cam) && ev.target.value.trim()) cfAddMarco(+cam.split(':')[1]);
+      });
+      main.addEventListener('change', function(ev) {
+        if (!cl.cliForm || !ev.target.hasAttribute('data-cffoto') || !ev.target.files[0]) return;
+        cfFoto(ev.target.files[0], function(u) { if (cl.cliForm) { cl.cliForm.d.foto = u; renderClient(); } });
+      });
+      main.addEventListener('click', function(ev) {
+        var b = ev.target.closest('button'), f = cl.cliForm, x; if (!b) return;
+        var at = function(k) { return b.getAttribute(k); };
+        if ((x = at('data-pcnovo')) || (x = at('data-pcedit'))) { var c0 = cliDe(x); if (c0) cfAbrir(c0, !!at('data-pcnovo')); return; }
+        if ((x = at('data-pcok'))) {
+          if (!podeEditarCliente()) return;
+          var q = x.split('|'), c1 = cliDe(cl.cliDet), p = c1 && (c1.processos || []).filter(function(y) { return y.id === q[0]; })[0]; if (!p) return;
+          var alvo = q[1] === 'fim:' + p.id ? p : (p.marcos || []).filter(function(y) { return y.id === q[1]; })[0]; if (!alvo) return;
+          alvo.ok = alvo.ok ? null : Date.now(); persist(); renderClient(); showToast(alvo.ok ? 'Entregue' : 'Entrega reaberta', alvo.nome); return;
+        }
+        if ((x = at('data-pctarefa'))) { var z = x.split('|'), c2 = cliDe(z[0]), a = pcAcha(c2, z[1]); if (a) criarTarefa({ cliente: z[0], entrega: z[1], prazo: a.m ? a.m.data : a.p.fim || '' }, true); return; }
+        if (!f) return;
+        if (at('data-cfsair')) { cl.cliForm = null; renderClient(); return; }
+        if (at('data-cfmais')) { f.s.push(cfNovoServ(f.s.length)); renderClient(); var n = document.getElementById('cfs' + (f.s.length - 1) + 'nome'); if (n) n.focus(); return; }
+        if ((x = at('data-cfdel'))) { if (!f.s[+x].nome.trim() || confirmaNoBotao(b, 'Remover?')) { f.s.splice(+x, 1); renderClient(); } return; }
+        if ((x = at('data-cfprazo'))) {
+          var y = x.split(':'), s = f.s[+y[0]]; s.prazo = y[1];
+          if (y[1] === '') s.fim = ''; else if (y[1] !== 'data') s.fim = pcFim(s.inicio, y[1]); else if (!s.fim) s.fim = pcFim(s.inicio, '90');
+          pcDistribuir(s); renderClient(); if (y[1] === 'data') { var fi = document.getElementById('cfs' + y[0] + 'fim'); if (fi) fi.focus(); } return;
+        }
+        if ((x = at('data-cfmadd'))) { cfAddMarco(+x); return; }
+        if ((x = at('data-cfmdel'))) { var w = x.split(':'); f.s[+w[0]].marcos.splice(+w[1], 1); pcDistribuir(f.s[+w[0]]); renderClient(); return; }
+        if ((x = at('data-cfacesso'))) { var j = f.acessos.indexOf(x); if (j < 0) f.acessos.push(x); else f.acessos.splice(j, 1); renderClient(); }
+      });
+    })();
+    // Links do cliente: ficam à vista de quem trabalha com ele.
+    function cliSite(v) { v = String(v || '').trim(); if (!v) return ''; if (!/^https?:\/\//i.test(v)) v = 'https://' + v; try { var u = new URL(v); return u.hostname.indexOf('.') > 0 ? u.href : null; } catch (e) { return null; } }
+    function cliInsta(v) { v = String(v || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0]; return !v ? '' : /^[\w.]{1,30}$/.test(v) ? v : null; }
+    function cliLinks(c) {
+      var s = cliSite(c.site), i = cliInsta(c.instagram), l = '';
+      if (s) l += '<a class="ax-btn" target="_blank" rel="noopener noreferrer" href="' + esc(s) + '">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', 14) + esc(new URL(s).hostname.replace(/^www\./, '')) + '</a>';
+      if (i) l += '<a class="ax-btn" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/' + esc(i) + '/">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>', 14) + '@' + esc(i) + '</a>';
+      return l;
+    }
+    // Lê o site e o Instagram e sugere o texto do "Sobre". Quem decide se fica é a pessoa.
+    function cliLerLinks(btn, site, insta, pronto) {
+      var s = cliSite(site), i = cliInsta(insta);
+      if (!s && !i) { showToast('Falta o link', 'Preencha o site ou o Instagram do cliente.'); return; }
+      if (AMBIENTE_LOCAL || location.protocol === 'file:') { showToast('Só no site publicado', 'A leitura de links não roda no computador.'); return; }
+      var txt = btn.textContent; btn.disabled = true; btn.textContent = 'Lendo…';
+      supa.auth.getSession().then(function(r) {
+        var t = r.data && r.data.session && r.data.session.access_token;
+        return fetch('/api/ler-links', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_ANON_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ site: s || '', instagram: i || '' }) });
+      }).then(function(r) { return r.json(); }).then(function(j) {
+        if (!j.ok) throw new Error(j.error || 'Tente de novo.');
+        pronto(j.texto); showToast('Texto sugerido', 'Li ' + j.fontes.map(function(x) { return x === 'site' ? 'o site' : 'o Instagram'; }).join(' e ') + (i && j.fontes.indexOf('instagram') < 0 ? '. O Instagram não abriu sem conexão' : '') + '. Confira antes de usar.');
+      }).catch(function(err) { showToast('Não consegui ler', err.message); }).then(function() { btn.disabled = false; btn.textContent = txt; });
+    }
+    function cfFoto(file, pronto) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function() {
+        var c = document.createElement('canvas'), l = Math.min(im.width, im.height); c.width = c.height = 120;
+        c.getContext('2d').drawImage(im, (im.width - l) / 2, (im.height - l) / 2, l, l, 0, 0, 120, 120); URL.revokeObjectURL(url); pronto(c.toDataURL('image/png'));
+      };
+      im.onerror = function() { showToast('Não abri a imagem', 'Tente outro arquivo.'); };
+      im.src = url;
+    }
+
+    // ---- Cadastro do colaborador na própria tela. O rascunho mora em cl.colForm. ----
+    var GF_PERFIS = [['Gestão', ['Administrador', 'CEO', 'Gestor', 'Financeiro', 'Diretor Criativo']], ['Equipe', ['Gestor de Projetos', 'Coordenador de Conteúdos', 'Criação', 'Programação', 'Atendente', 'Comercial']]];
+    var GF_ACESSOS = { serv: 'colab', optsFn: function() { return [['projetos', 'Tarefas'], ['conteudo', 'Conteúdo'], ['comercial', 'Comercial'], ['achadinhos', 'Achadinhos'], ['drive', 'Drive'], ['conectores', 'Conectores'], ['relatoriosia', 'Apresentações']]; } };
+    var GF_ABAS = { serv: 'tabs', optsFn: function() { return CD_TABS.map(function(t) { return [t[0], t[1]]; }); } };
+    // O nível já sugere o que a pessoa usa. Quem cadastra só ajusta.
+    var GF_SUGESTAO = { Administrador: 'projetos conteudo comercial achadinhos drive conectores relatoriosia', CEO: 'projetos conteudo comercial achadinhos drive relatoriosia', Gestor: 'projetos conteudo comercial achadinhos drive relatoriosia', Financeiro: 'projetos drive relatoriosia', 'Diretor Criativo': 'projetos conteudo drive relatoriosia', 'Gestor de Projetos': 'projetos conteudo drive relatoriosia', 'Coordenador de Conteúdos': 'projetos conteudo drive', 'Criação': 'projetos conteudo drive', 'Programação': 'projetos drive', Atendente: 'projetos comercial', Comercial: 'projetos comercial relatoriosia' };
+    function gfAbrir(rec) {
+      if (!isAdm()) return;
+      var v = rec || { perfil: 'Atendente', acessos: GF_SUGESTAO.Atendente.split(' ') }, d = {};
+      ['foto', 'nome', 'cargo', 'email', 'perfil'].forEach(function(k) { d[k] = v[k] || ''; });
+      cl.colForm = { id: rec ? rec.id : null, d: d, acessos: (v.acessos || []).slice(), mexeu: !!rec, cli: (v.clientesVisiveis || []).slice(), cliOn: !!(v.clientesVisiveis || []).length, abas: (v.clienteTabsVisiveis || []).slice(), abasOn: !!(v.clienteTabsVisiveis || []).length, erro: '' };
+      cl.view = 'equipe'; renderClient(); document.getElementById('clMain').scrollTop = 0;
+      var n = document.getElementById('gfnome'); if (n && !rec && window.innerWidth > 860) n.focus({ preventScroll: true });
+    }
+    function gfHtml(e) {
+      var f = cl.colForm, d = f.d, adm = d.perfil === 'Administrador';
+      var inp = function(k, rot, tipo, extra) { return '<label>' + rot + '<input type="' + (tipo || 'text') + '" id="gf' + k + '" data-gf="' + k + '" value="' + esc(d[k]) + '" ' + (extra || '') + '></label>'; };
+      var chip = function(attr, v, rot, on) { return '<button type="button" class="ax-chip' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" ' + attr + '="' + esc(v) + '">' + esc(rot) + '</button>'; };
+      var ops = optsDe(GF_ACESSOS, e), abas = optsDe(GF_ABAS, e), clis = temServ(e, 'clientes') ? e.clientes || [] : [];
+      var escolha = function(rot, campo, on, todos, itens) {
+        return '<div class="gf-b"><div class="cfs-rot">' + rot + '</div><div class="ax-filtros">' + chip('data-gfmodo', campo + ':', todos, !on) + chip('data-gfmodo', campo + ':1', 'Escolher', on) + '</div>' + (on ? '<div class="ax-filtros gf-sub">' + itens + '</div>' : '') + '</div>';
+      };
+      return '<form class="cf ep cli-form" id="colForm" novalidate autocomplete="off"><div class="ep-topo"><button type="button" class="ax-btn" data-gfsair="1">' + svgIc('<path d="m15 18-6-6 6-6"/>', 14) + 'Voltar</button></div>' +
+        dzCab(f.id ? 'Colaborador' : 'Novo colaborador', f.id ? esc(d.nome) : 'Quem entra <em>na equipe?</em>') +
+        '<section class="panel"><div class="panel-head"><span class="t">Quem é</span></div><div class="cfq"><label class="cfq-f" title="Foto">' + (d.foto ? '<img src="' + esc(d.foto) + '" alt="">' : svgIc('<path d="M12 5v14M5 12h14"/>', 16)) + '<input type="file" accept="image/*" data-gffoto="1" aria-label="Foto do colaborador"></label><div class="ep-g4">' +
+          inp('nome', 'Nome') + inp('cargo', 'Cargo', 'text', 'placeholder="Ex.: Analista de mídia"') + inp('email', 'E-mail de acesso', 'email') + '</div></div></section>' +
+        '<section class="panel"><div class="panel-head"><span class="t">Nível</span></div><div class="gf-n">' + GF_PERFIS.map(function(g) {
+          return '<div><div class="cfs-rot">' + g[0] + (g[0] === 'Gestão' ? ': cadastra e edita clientes' : '') + '</div><div class="ax-filtros">' + g[1].map(function(p) { return chip('data-gfperfil', p, p, d.perfil === p); }).join('') + '</div></div>';
+        }).join('') + '</div></section>' +
+        (adm ? '<section class="panel"><div class="gf-tudo">Administrador vê e muda tudo na empresa.</div></section>' :
+          '<section class="panel"><div class="panel-head"><span class="t">O que pode abrir</span></div>' + (ops.length ? '<div class="gf-b"><div class="cfs-rot">Telas</div><div class="ax-filtros">' + ops.map(function(o) { return chip('data-gfacesso', o[0], o[1], f.acessos.indexOf(o[0]) >= 0); }).join('') + '</div></div>' : '') +
+          (clis.length ? escolha('Clientes e pastas do Drive', 'cli', f.cliOn, 'Todos', clis.map(function(c) { return chip('data-gfcli', c.id, c.nome, f.cli.indexOf(c.id) >= 0); }).join('')) : '') +
+          (temServ(e, 'clientes') ? escolha('Dentro de cada cliente', 'abas', f.abasOn, 'Tudo', abas.map(function(o) { return chip('data-gfaba', o[0], o[1], f.abas.indexOf(o[0]) >= 0); }).join('')) : '') + '</section>') +
+        '<div class="ep-pe"><span class="ep-res' + (f.erro ? ' erro' : '') + '" id="gfRes" role="status">' + esc(f.erro || (f.id ? '' : 'Ao salvar, sai o link para a pessoa criar a senha.')) + '</span><button type="button" class="ax-btn" data-gfsair="1">Cancelar</button><button type="submit" class="ax-btn cta">' + (f.id ? 'Salvar' : 'Cadastrar') + '</button></div></form>';
+    }
+    function gfErro(msg, id) { var r = document.getElementById('gfRes'), a = id && document.getElementById(id); cl.colForm.erro = msg; if (r) { r.textContent = msg; r.classList.toggle('erro', !!msg); } if (a) a.focus(); }
+    function gfSalvar() {
+      var f = cl.colForm, e = cl.emp, d = f.d, rec = f.id ? (e.colabs || []).filter(function(x) { return x.id === f.id; })[0] : null, em = d.email.trim().toLowerCase(), novo = !rec;
+      if (!isAdm()) return;
+      if (f.id && !rec) { cl.colForm = null; renderClient(); showToast('Essa pessoa não está mais na equipe', 'Ela foi excluída em outro lugar.'); return; }
+      if (!d.nome.trim()) return gfErro('Informe o nome.', 'gfnome');
+      if (!/^\S+@\S+\.\S+$/.test(em)) return gfErro('Informe o e-mail de acesso.', 'gfemail');
+      if (em === ADMIN_EMAIL || allLoginsTaken(em, f.id)) return gfErro('Esse e-mail já tem acesso ao Apexx.', 'gfemail');
+      var adm = d.perfil === 'Administrador';
+      if (!adm && f.cliOn && !f.cli.length) return gfErro('Escolha ao menos um cliente ou marque Todos.');
+      if (!adm && f.abasOn && !f.abas.length) return gfErro('Escolha ao menos uma parte do cliente ou marque Tudo.');
+      var convite = novo || rec.email !== em, clis = f.cliOn ? f.cli.slice() : [];
+      if (novo) rec = { id: cfId('i'), ativo: true };
+      if (novo || JSON.stringify(clis) !== JSON.stringify(rec.clientesVisiveis || [])) rec.driveClientes = clis.slice();
+      rec.foto = d.foto; rec.nome = d.nome.trim(); rec.cargo = d.cargo.trim(); rec.email = em; rec.perfil = d.perfil;
+      rec.acessos = f.acessos.slice(); rec.clientesVisiveis = clis; rec.clienteTabsVisiveis = f.abasOn ? f.abas.slice() : [];
+      if (novo) (e.colabs = e.colabs || []).push(rec);
+      persist(); cl.colForm = null; cl.colabDet = null; renderClient(); showToast(novo ? 'Colaborador cadastrado' : 'Colaborador atualizado', rec.nome);
+      if (convite) acessoGerar('colab', e.id, rec.id, em, rec.nome);
+    }
+    (function() {
+      var main = document.getElementById('clMain');
+      main.addEventListener('input', function(ev) { var k = cl.colForm && ev.target.getAttribute('data-gf'); if (!k) return; cl.colForm.d[k] = ev.target.value; if (cl.colForm.erro) gfErro(''); });
+      main.addEventListener('submit', function(ev) { if (ev.target.id !== 'colForm') return; ev.preventDefault(); gfSalvar(); });
+      main.addEventListener('change', function(ev) {
+        if (ev.target.hasAttribute('data-tlcli')) { var s = cl.dashSel = cl.dashSel || { cli: '*', per: '30', colab: '' }; s.cli = ev.target.value; cl.tlRolo = null; renderClient(); return; }
+        if (cl.colForm && ev.target.hasAttribute('data-gffoto') && ev.target.files[0]) cfFoto(ev.target.files[0], function(u) { if (cl.colForm) { cl.colForm.d.foto = u; renderClient(); } });
+      });
+      main.addEventListener('click', function(ev) {
+        var b = ev.target.closest('button'), f = cl.colForm, x; if (!b) return;
+        var at = function(k) { return b.getAttribute(k); }, troca = function(l, v) { var i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); };
+        if (at('data-cvescolher')) { cl.cvCli = at('data-cvescolher'); renderClient(); return; }
+        if (at('data-relsobreler')) { var alvo = relEstado(cl.emp).alvo; cliLerLinks(b, alvo.site, alvo.instagram, function(t) { alvo.sobre = t; persist(); if (cl.view === 'relatoriosia') renderClient(); }); return; }
+        if (at('data-cfler') && cl.cliForm) { var d0 = cl.cliForm.d; cliLerLinks(b, d0.site, d0.instagram, function(t) { d0.sobre = t; if (cl.cliForm && cl.cliForm.d === d0) renderClient(); }); return; }
+        if (!f) return;
+        if (at('data-gfsair')) { cl.colForm = null; renderClient(); return; }
+        if ((x = at('data-gfperfil'))) { f.d.perfil = x; if (!f.mexeu) f.acessos = GF_SUGESTAO[x].split(' '); renderClient(); return; }
+        if ((x = at('data-gfacesso'))) { f.mexeu = true; troca(f.acessos, x); renderClient(); return; }
+        if ((x = at('data-gfmodo'))) { x = x.split(':'); f[x[0] + 'On'] = !!x[1]; if (f.erro) f.erro = ''; renderClient(); return; }
+        if ((x = at('data-gfcli'))) { troca(f.cli, x); renderClient(); return; }
+        if ((x = at('data-gfaba'))) { troca(f.abas, x); renderClient(); }
+      });
+    })();
     function dzNum(v) { return Number(v || 0).toLocaleString('pt-BR'); }
     function dzMoeda(v) { v = Number(v) || 0; return 'R$ ' + (v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : dzNum(Math.round(v))); }
     function dzPct(a, b) { return b ? Math.round(a / b * 100) + '%' : '0%'; }
     var DZ_MET = [
-      { k: 'svc_on', g: 'Serviços', n: 'Serviços em execução', cli: 1, f: function(d) { return [d.procs.filter(function(p) { return p.inicio <= d.hoje && (!p.fim || p.fim >= d.hoje); }).length, 'contratados agora']; } },
-      { k: 'svc_fim', g: 'Serviços', n: 'Próxima entrega', cli: 1, zero: '—', f: function(d) { var p = d.procs.filter(function(x) { return x.fim && x.fim >= d.hoje; }).sort(function(a, b) { return a.fim < b.fim ? -1 : 1; })[0]; return p ? [fmtDia(p.fim), esc(p.nome || 'Serviço')] : ['—', 'nada previsto']; } },
-      { k: 'svc_venc', g: 'Serviços', n: 'Serviços vencidos', cli: 1, f: function(d) { var n = d.procs.filter(function(p) { return p.fim && p.fim < d.hoje; }).length; return [n, n ? 'passaram do prazo' : 'nenhum']; } },
+      { k: 'svc_on', g: 'Serviços', n: 'Serviços em execução', cli: 1, f: function(d) { return [d.procs.filter(function(p) { return p.inicio <= d.hoje && !pcFeito(p) && (!p.fim || p.fim >= d.hoje); }).length, 'contratados agora']; } },
+      { k: 'svc_fim', g: 'Serviços', n: 'Próxima entrega', cli: 1, zero: '—', f: function(d) { var p = pcTodas(d.procs).filter(function(x) { return !x.ok && x.data >= d.hoje; }).sort(function(a, b) { return a.data < b.data ? -1 : 1; })[0]; return p ? [fmtDia(p.data), esc(p.nome)] : ['—', 'nada previsto']; } },
+      { k: 'svc_venc', g: 'Serviços', n: 'Serviços vencidos', cli: 1, f: function(d) { var n = d.procs.filter(function(p) { return p.fim && p.fim < d.hoje && !pcFeito(p); }).length; return [n, n ? 'passaram do prazo' : 'nenhum']; } },
+      { k: 'm_ok', g: 'Serviços', n: 'Entregas feitas', cli: 1, f: function(d) { return [pcTodas(d.procs).filter(function(m) { return m.ok && d.noPer(pcOkIso(m)); }).length, d.perTxt]; } },
       { k: 't_ab', g: 'Tarefas', n: 'Em aberto', f: function(d) { return [d.tasks.filter(function(t) { return t.status !== 'done'; }).length, 'na fila da equipe']; } },
       { k: 't_at', g: 'Tarefas', n: 'Atrasadas', f: function(d) { var n = d.tasks.filter(function(t) { return t.status !== 'done' && t.prazo && t.prazo < d.hoje; }).length; return [n, n ? 'precisam de atenção' : 'nenhuma']; } },
-      { k: 't_ok', g: 'Tarefas', n: 'Concluídas', nc: 'Entregas feitas', cli: 1, f: function(d) { return [d.tasks.filter(function(t) { return t.status === 'done' && d.noPer(t.concluidoEm ? isoOf(new Date(t.concluidoEm)) : t.prazo); }).length, d.perTxt]; } },
+      { k: 't_ok', g: 'Tarefas', n: 'Concluídas', f: function(d) { return [d.tasks.filter(function(t) { return t.status === 'done' && d.noPer(t.concluidoEm ? isoOf(new Date(t.concluidoEm)) : t.prazo); }).length, d.perTxt]; } },
       { k: 't_pz', g: 'Tarefas', n: 'Entregues no prazo', f: function(d) { var cp = d.tasks.filter(function(t) { return t.prazo; }), ok = cp.filter(function(t) { return t.status === 'done' && !(t.concluidoEm && isoOf(new Date(t.concluidoEm)) > t.prazo); }).length; return [dzPct(ok, cp.length), cp.length ? 'das tarefas com prazo' : 'sem dados ainda']; } },
       { k: 't_sp', g: 'Tarefas', n: 'Sem prazo', f: function(d) { return [d.tasks.filter(function(t) { return t.status !== 'done' && !t.prazo; }).length, 'precisam de uma data']; } },
       { k: 't_sr', g: 'Tarefas', n: 'Sem responsável', f: function(d) { return [d.tasks.filter(function(t) { return t.status !== 'done' && !t.responsavel; }).length, 'a atribuir']; } },
@@ -15881,7 +16005,7 @@
       return ['svc_on', 't_ab', 't_at', 'c_ap', 't_ok', 't_pz', 'h_of', 'a_ct'];
     }
     function dzPadraoCli(cat) {
-      var quer = ['h_of', 'h_pe', 'a_ct', 'a_fe', 'a_vl', 'c_pub', 'c_prog', 'svc_on', 'svc_fim', 't_ok'];
+      var quer = ['h_of', 'h_pe', 'a_ct', 'a_fe', 'a_vl', 'c_pub', 'c_prog', 'svc_on', 'svc_fim', 'm_ok'];
       return quer.filter(function(k) { return cat.some(function(m) { return m.k === k; }); }).slice(0, 8);
     }
     function dzCfg(chave, padrao) { try { var all = JSON.parse(localStorage.getItem('apexx_painel_v1') || '{}'); return all[chave] && all[chave].m ? all[chave] : padrao; } catch (x) { return padrao; } }
@@ -16005,17 +16129,19 @@
       rolo.scrollLeft = guardado != null ? guardado : agora ? Math.max(0, agora.offsetLeft - rolo.clientWidth * 0.4) : rolo.scrollWidth;
       rolo.addEventListener('scroll', function() { aoRolar(rolo.scrollLeft); }, { passive: true });
     }
+    function clis0(e) { return (e.clientes || []).filter(function(c) { return clienteVisivelPermitido(c.id); }); }
     function exLinhaDoTempo(e, c, opt) {
       opt = opt || {};
       if (!temServ(e, 'linha')) return '';
+      var clis = c ? [c] : opt.clis || [], daVez = {}; clis.forEach(function(x) { daVez[x.id] = 1; });
       var hoje = new Date(), mesAt = hoje.getFullYear() * 12 + hoje.getMonth(), hojeIso = isoOf(hoje);
       var deIso = function(s) { if (!s) return null; var a = +String(s).slice(0, 4), m = +String(s).slice(5, 7); return a && m ? a * 12 + m - 1 : null; };
       var deMs = function(t) { var d = new Date(t); return isNaN(d) ? null : d.getFullYear() * 12 + d.getMonth(); };
-      var vazio = function(n) { return { n: n, disp: 0, of: 0, cup: 0, pes: null, cont: 0, fech: 0, valor: 0, posts: 0, servicos: [], prog: 0, entregas: 0, fins: [], enq: 0 }; };
-      var meses = {}, reg = function(n) { if (n == null || n > mesAt + 6 || n < mesAt - 11) return null; return meses[n] || (meses[n] = vazio(n)); };
+      var vazio = function(n) { return { n: n, disp: 0, of: 0, cup: 0, pes: null, cont: 0, fech: 0, valor: 0, posts: 0, servicos: [], prog: 0, ents: [], enq: 0 }; };
+      var meses = {}, reg = function(n) { if (n == null || n > mesAt + 12 || n < mesAt - 11) return null; return meses[n] || (meses[n] = vazio(n)); };
       var renderSe = opt.render || function() { if (ex.view === 'dashboard' && ex.cli === c) renderExternal(); };
       // Achadinhos: disparos enviados e pessoas nos grupos (foto diária do robô)
-      if (clienteTemAcesso(c, 'achadinhos')) {
+      if (c && clienteTemAcesso(c, 'achadinhos')) {
         (achItens('ach_item:' + e.id + ':' + c.id + ':', renderSe) || []).forEach(function(it) {
           if (it.st !== 'enviado' || !it.em) return; var r = reg(deMs(it.em)); if (!r || r.n > mesAt) return;
           r.disp++; if (it.tipo === 'oferta') r.of++; else if (it.tipo === 'cupom') r.cup++; else if (it.tipo === 'enquete') r.enq++;
@@ -16024,7 +16150,7 @@
         Object.keys(diasM).sort().forEach(function(k) { var r = reg(deIso(k)); if (r && r.n <= mesAt) r.pes = dzSomaGrupos(c, diasM[k] && diasM[k].g); });
       }
       // Atendimento: contatos e fechamentos do mês
-      if (clienteTemAcesso(c, 'comercial')) {
+      if (c && clienteTemAcesso(c, 'comercial')) {
         var st = cvSync(cvPre('cv_l', e, c), 'id,payload', 20000, renderSe);
         Object.keys(st.rows).forEach(function(k) {
           var l = st.rows[k].payload; if (!l || l.apagado) return; var r = reg(deIso(l.data)); if (!r || r.n > mesAt) return;
@@ -16032,39 +16158,37 @@
         });
       }
       // Conteúdo: o que já saiu conta como publicado; o que tem data à frente, como programado
-      (temServ(e, 'conteudo') ? e.conteudos || [] : []).forEach(function(x) { if (x.cliente !== c.id || x.etapa === 'rascunho' || !x.data) return; var r = reg(deIso(x.data)); if (!r) return; if (x.data > hojeIso) r.prog++; else r.posts++; });
+      (temServ(e, 'conteudo') ? e.conteudos || [] : []).forEach(function(x) { if (!daVez[x.cliente] || x.etapa === 'rascunho' || !x.data) return; var r = reg(deIso(x.data)); if (!r) return; if (x.data > hojeIso) r.prog++; else r.posts++; });
       // Serviços: começo de cada um e a entrega final que ainda vem
-      (c.processos || []).forEach(function(p) {
-        var r = reg(deIso(p.inicio)); if (r) r.servicos.push(p.nome || 'Serviço');
-        if (p.fim && p.fim >= hojeIso) { var r2 = reg(deIso(p.fim)); if (r2) r2.fins.push(p.nome || 'Serviço'); }
-      });
-      (temServ(e, 'tarefas') ? e.tasks || [] : []).forEach(function(t) { if (t.cliente !== c.id || t.status === 'done' || !t.prazo || t.prazo < hojeIso) return; var r = reg(deIso(t.prazo)); if (r) r.entregas++; });
+      clis.forEach(function(q) { (q.processos || []).forEach(function(p) {
+        var de = c ? '' : q.nome + ': ', r = reg(deIso(p.inicio)); if (r) r.servicos.push(de + (p.nome || 'Serviço'));
+        // Entrega concluída fica no mês em que saiu; a que falta, no mês previsto.
+        pcEntregas(p).forEach(function(m) { var r2 = reg(deIso(m.ok ? pcOkIso(m) : m.data)); if (r2) r2.ents.push({ nome: de + m.nome, ok: m.ok }); });
+      }); });
       // Intervalo: do início do cliente (ou do primeiro dado) até o último mês com algo previsto
-      var inicio = deMs(c.criado);
+      var inicio = c ? deMs(c.criado) : null;
       Object.keys(meses).forEach(function(k) { if (+k <= mesAt && (inicio == null || +k < inicio)) inicio = +k; });
       if (inicio == null || inicio > mesAt - 2) inicio = Math.min(inicio == null ? mesAt : inicio, mesAt - 2);
       inicio = Math.max(inicio, mesAt - 11);
       var fim = mesAt + 1; Object.keys(meses).forEach(function(k) { if (+k > fim) fim = +k; });
+      fim = Math.max(fim, inicio + 5); // sempre ao menos 6 meses à vista
       var lista = []; for (var n = inicio; n <= fim; n++) lista.push(meses[n] || vazio(n));
-      var larg = [];
       var corpo = lista.map(function(m, i) {
         var agora = m.n === mesAt, fut = m.n > mesAt, itens = [], tit = '';
         var poe = function(rot, v) { if (v) itens.push([rot, typeof v === 'number' ? dzNum(v) : v]); };
-        if (m.fins.length) tit = 'Entrega: ' + esc(m.fins.slice(0, 2).join(', '));
-        else if (m.servicos.length) tit = 'Começa: ' + esc(m.servicos.slice(0, 2).join(', '));
+        var ent = m.ents.map(function(x) { return [x.nome, x.ok]; }).concat(m.servicos.map(function(x) { return ['Começa: ' + x, 0]; }));
+        if (ent.length) tit = '<ul class="ent">' + ent.slice(0, 4).map(function(x) { return '<li' + (x[1] ? ' class="ok"' : '') + '><i></i><span>' + esc(x[0]) + '</span></li>'; }).join('') + (ent.length > 4 ? '<li><span>e mais ' + (ent.length - 4) + '</span></li>' : '') + '</ul>';
         poe('Ofertas', m.of); poe('Cupons', m.cup); poe('Enquetes', m.enq);
         poe('Pessoas nos grupos', m.pes); poe('Contatos', m.cont); poe('Vendas', m.fech); poe('Valor vendido', m.valor ? dzMoeda(m.valor) : '');
-        poe('Posts publicados', m.posts); poe('Posts programados', m.prog); poe('Entregas previstas', m.entregas);
+        poe('Posts publicados', m.posts); poe('Posts programados', m.prog);
         var tem = tit || itens.length;
-        larg.push(tem ? 'minmax(186px, 1fr)' : 'minmax(58px, .3fr)');
         var rot = MESES_CURTO[m.n % 12] + (m.n % 12 === 0 || i === 0 ? ' ' + Math.floor(m.n / 12) : '');
         var ponto = '<div class="dz-tl-m' + (agora ? ' agora' : fut ? ' fut' : tem ? ' tem' : '') + (tem ? '' : ' so') + '" style="grid-column:' + (i + 1) + '"><span>' + rot + (agora ? ' · agora' : '') + '</span><i></i></div>';
-        if (!tem) return ponto;
-        return ponto + '<div class="dz-tl-c' + (agora ? ' agora' : fut ? ' fut' : '') + '" style="grid-column:' + (i + 1) + '"><span class="mes-m">' + MESES_CURTO[m.n % 12] + ' ' + Math.floor(m.n / 12) + (agora ? ' · agora' : '') + '</span>' + (tit ? '<b>' + tit + '</b>' : '') +
+        return ponto + '<div class="dz-tl-c' + (tem ? '' : ' so') + (agora ? ' agora' : fut ? ' fut' : '') + '" style="grid-column:' + (i + 1) + '"><span class="mes-m">' + MESES_CURTO[m.n % 12] + ' ' + Math.floor(m.n / 12) + (agora ? ' · agora' : '') + '</span>' + tit +
           (itens.length ? '<ul>' + itens.map(function(x) { return '<li>' + x[0] + '<em>' + x[1] + '</em></li>'; }).join('') + '</ul>' : '') + '</div>';
       }).join('');
-      return '<section class="dz-tl"><div class="dz-tl-h"><b>Linha do tempo</b></div>' +
-        '<div class="dz-tl-rolo"><div class="dz-tl-g" style="grid-template-columns:' + larg.join(' ') + ';">' + corpo + '</div></div></section>';
+      return '<section class="dz-tl"><div class="dz-tl-h"><b>Linha do tempo</b>' + (opt.sel && clis0(e).length > 1 ? '<select data-tlcli="1" id="dzTlCli" aria-label="Cliente da linha do tempo"><option value="*">Todos os clientes</option>' + clis0(e).map(function(x) { return '<option value="' + esc(x.id) + '"' + (c && c.id === x.id ? ' selected' : '') + '>' + esc(x.nome) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
+        '<div class="dz-tl-rolo"><div class="dz-tl-g" style="grid-template-columns:repeat(' + lista.length + ', minmax(max(128px, calc((100% - 50px) / 6)), 1fr));">' + corpo + '</div></div></section>';
     }
     var EX_CV = {
       dashboard: function(e, c) {
@@ -16074,7 +16198,7 @@
         var mets = cat.filter(function(m) { return cfg.m.indexOf(m.k) >= 0; });
         var d = dzDados(e, c.id, s.per, '', function() { if (ex.view === 'dashboard' && ex.cli === c) renderExternal(); });
         var perTit = s.per === 'todos' ? 'desde o <em>início.</em>' : 'dos últimos <em>' + s.per + ' dias.</em>';
-        return dzCab('Resultados · ' + esc(c.nome), 'Seus números ' + perTit) + dzCards(mets, d, true) +
+        return pcContrato(e, c, false) + dzCab('Resultados · ' + esc(c.nome), 'Seus números ' + perTit) + dzCards(mets, d, true) +
           (cfg.b.indexOf('tl') >= 0 ? exLinhaDoTempo(e, c) : '') +
           (!mets.length && cfg.b.indexOf('tl') < 0 ? '<div class="cl-empty">Nada escolhido para mostrar. Abra o filtro no canto de cima.</div>' : '');
       },
@@ -16283,10 +16407,9 @@
       var edf = ev.target.closest('[data-dfilter]');
       if (edf) {
         var edfId = edf.id, edfTitle = '', edfItems = [], edfVal = '';
-        if (edfId === 'exProcFiltro') { edfTitle = 'Serviço'; edfItems = [['', 'Todos os serviços']].concat((ex.cli.processos || []).map(function(p) { return [p.id, p.nome]; })); edfVal = ex.procFiltro || ''; }
-        else if (edfId === 'exDashPeriodo') { edfTitle = 'Período'; edfItems = [['todos', 'Todo o período'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 90 dias']]; edfVal = ex.dashPeriodo || 'todos'; }
+        if (edfId === 'exDashPeriodo') { edfTitle = 'Período'; edfItems = [['todos', 'Todo o período'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 90 dias']]; edfVal = ex.dashPeriodo || 'todos'; }
         openListPop(edf, edfTitle, edfItems.map(function(o) { return { id: o[0], nome: o[1] }; }), edfVal, function(val) {
-          if (edfId === 'exProcFiltro') ex.procFiltro = val; else ex.dashPeriodo = val;
+          ex.dashPeriodo = val;
           renderExternal();
         });
         return;
