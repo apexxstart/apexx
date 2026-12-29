@@ -329,7 +329,7 @@ revoke all on function public.ax_sessao(), public.ax_convidar(text,text,text,tex
 grant execute on function public.ax_sessao(), public.ax_convidar(text,text,text,text,text), public.ax_tirar_acesso(text,text,text), public.ax_acessos(text), public.ax_portal(), public.ax_portal_gravar(jsonb) to authenticated;
 grant execute on function public.ax_convite_ver(text), public.ax_convite_aceitar(text,text), public.ax_interesse(text,text,text,text) to anon, authenticated;
 
-grant select, insert, update, delete on public.appexx_store to authenticated;
+grant select, insert, update, delete on public.appexx_store to authenticated, service_role; -- service_role = robô
 drop policy if exists ax_ler on public.appexx_store; drop policy if exists ax_criar on public.appexx_store;
 drop policy if exists ax_mudar on public.appexx_store; drop policy if exists ax_apagar on public.appexx_store;
 create policy ax_ler on public.appexx_store for select to authenticated using (ax.pode(id, payload, false, (select ax.eu())));
