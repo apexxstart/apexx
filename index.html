@@ -259,14 +259,13 @@
   .hero-grid {
     position: relative;
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 56px;
     align-items: center;
   }
   @media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
     .hero-grid > div:first-child { order: 1; }
-    .hero-grid > .mock { order: 2; }
   }
   .eyebrow {
     display: inline-flex;
@@ -310,43 +309,6 @@
   .hero-meta span { display: flex; align-items: center; gap: 7px; }
   .hero-meta .pip { width: 5px; height: 5px; border-radius: 50%; background: var(--grafite-dim); }
 
-  /* ---------- product mock ---------- */
-  .mock {
-    background: var(--zenite-2);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 30px 60px -24px rgba(0,0,0,0.55);
-    position: relative;
-    animation: mockin 0.7s cubic-bezier(.16,1,.3,1) both;
-    animation-delay: 0.15s;
-  }
-  .mock::before {
-    content: '';
-    position: absolute;
-    inset: -8px;
-    border: 1px solid rgba(227,168,59,0.18);
-    border-radius: 18px;
-    pointer-events: none;
-  }
-  .mock-corner { position: absolute; width: 14px; height: 14px; border-color: var(--pico); opacity: 0.7; z-index: 2; }
-  .mock-corner.tl { top: -8px; left: -8px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 4px; }
-  .mock-corner.br { bottom: -8px; right: -8px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 4px; }
-  @keyframes mockin { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  .mock::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0;
-    height: 90px;
-    background: linear-gradient(180deg, transparent, rgba(227,168,59,0.06), transparent);
-    animation: scan 5s linear infinite;
-    pointer-events: none;
-  }
-  @keyframes scan { 0% { top: -90px; } 100% { top: 100%; } }
-  @media (prefers-reduced-motion: reduce) {
-    .mock { animation: none; }
-    .mock::after { animation: none; display: none; }
-  }
   .live-dot {
     width: 6px; height: 6px; border-radius: 50%; background: var(--pico);
     display: inline-block; margin-right: 5px;
@@ -358,72 +320,6 @@
     70% { box-shadow: 0 0 0 6px rgba(227,168,59,0); }
     100% { box-shadow: 0 0 0 0 rgba(227,168,59,0); }
   }
-  .mock-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  .mock-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-  .mock-stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
-  .mock-stat { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--zenite), var(--zenite-2)); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-  .mock-stat::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--mc, var(--pico)); box-shadow: 0 0 10px var(--mc, var(--pico)); }
-  .mock-stat:nth-child(1) { --mc: #2BB3A3; }
-  .mock-stat:nth-child(2) { --mc: #8B93F0; }
-  .mock-stat:nth-child(3) { --mc: #E3A83B; }
-  .mock-stat:nth-child(4) { --mc: #F0665B; }
-  .mock-stat .ic { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: var(--mc, var(--pico)); color: #15110A; margin-bottom: 7px; box-shadow: 0 4px 10px -3px var(--mc, var(--pico)); position: relative; }
-  .mock-stat .lbl { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; color: var(--grafite-dim); }
-  .mock-stat .val { font-family: 'Geist', sans-serif; font-size: 20px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .mock-stat .delta { font-size: 9.5px; color: var(--grafite-dim); margin-top: 3px; }
-  .mock-stat.a { border-top: 2px solid var(--pico); }
-
-  /* ---------- hero mock: agency admin screen (clients, not "governance") ---------- */
-  .mock-shell { display: flex; }
-  .mock-rail {
-    width: 50px;
-    flex-shrink: 0;
-    border-right: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 16px 0;
-    gap: 10px;
-  }
-  .mock-rail-item {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Geist', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--grafite-dim);
-  }
-  .mock-rail-item.active { background: rgba(227,168,59,0.14); color: var(--pico); }
-  .mock-rail-dot { margin-top: auto; width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
-  .mock-main { flex: 1; min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
-  .mock-toolbar { display: flex; align-items: center; gap: 10px; }
-  .mock-toolbar h4 { font-family: 'Geist', sans-serif; font-size: 14px; font-weight: 500; margin: 0; flex-shrink: 0; }
-  .mock-search {
-    flex: 1;
-    background: var(--zenite);
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 7px 10px;
-    font-size: 11px;
-    color: var(--grafite-dim);
-    font-family: 'Geist Mono', ui-monospace, monospace;
-  }
-  @media (max-width: 640px) { .mock-rail { display: none; } }
-
-  .mock-chart-card { background: var(--zenite); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
-  .mock-chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .mock-chart-head .t { font-size: 11.5px; color: var(--grafite); }
-  .mock-chart-svg { width: 100%; height: 76px; display: block; overflow: visible; }
 
   /* ---------- section shell ---------- */
   section { padding-block: 84px; border-bottom: 1px solid var(--line); }
@@ -473,29 +369,41 @@
   .problem-item .d { font-size: 13.5px; color: var(--grafite); line-height: 1.6; }
   @media (max-width: 860px) { .problem-grid { grid-template-columns: 1fr; } }
 
-  /* ---------- beneficios: list + unified-screen mockup ---------- */
-  .beneficios-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 52px; align-items: center; }
+  /* ---------- beneficios: etapas + telas reais ---------- */
+  .beneficios-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 48px; align-items: center; }
   .beneficios-list { display: flex; flex-direction: column; gap: 24px; }
   .beneficio-item { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
   .beneficio-item:last-child { border-bottom: none; padding-bottom: 0; }
   .beneficio-item .mark { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
   .beneficio-item h3 { font-size: 16px; margin-bottom: 6px; }
   .beneficio-item p { font-size: 13.5px; color: var(--grafite); line-height: 1.6; }
-  @media (max-width: 900px) { .beneficios-grid { grid-template-columns: 1fr; } .beneficios-mock { order: -1; } }
+  @media (max-width: 900px) { .beneficios-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
-  /* single unified performance panel: what the tool is doing for the business as one
-     view, instead of splitting it into separate feature cards */
-  .unified-panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-  .unified-head { display: flex; align-items: center; justify-content: space-between; }
-  .unified-head .t { font-family: 'Geist', sans-serif; font-size: 14px; font-weight: 500; color: var(--papel); }
-  .unified-badge { font-size: 12px; font-weight: 500; color: var(--pico); font-family: 'Geist', sans-serif; }
-  .unified-chart { width: 100%; height: 110px; display: block; overflow: visible; }
-  .unified-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11px; color: var(--grafite-dim); font-family: 'Geist Mono', ui-monospace, monospace; }
-  .unified-legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .unified-legend i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
-  .unified-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 4px; border-top: 1px solid var(--line); }
-  .unified-stats .v { font-family: 'Geist', sans-serif; font-size: 19px; font-weight: 500; color: var(--papel); }
-  .unified-stats .l { font-size: 10.5px; color: var(--grafite-dim); margin-top: 3px; line-height: 1.4; }
+  /* ---------- telas reais do sistema ---------- */
+  .tela { display: block; max-width: none; height: auto; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: #0A0B0D; }
+  .tela-hero { position: relative; margin: 0; min-width: 0; animation: telain .7s cubic-bezier(.16,1,.3,1) .15s both; }
+  @keyframes telain { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .tela-painel { width: 790px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
+  .tela-fone { position: absolute; left: -34px; bottom: 4px; width: 176px; border-radius: 22px; border: 5px solid #1D1F24; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 26px 50px -12px rgba(0,0,0,.9); }
+  .tela-hero figcaption { margin: 14px 0 0 164px; font-size: 12px; color: var(--grafite); }
+  .etapas-telas { position: relative; aspect-ratio: 1640 / 1079; min-width: 0; border-radius: 12px; background: #0A0B0D; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
+  .etapas-telas .tela { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0; transition: opacity 0s .6s; }
+  .etapas-telas .tela.on { opacity: 1; z-index: 1; transition: opacity .6s ease; }
+  .beneficio-item { position: relative; cursor: pointer; }
+  .beneficio-item > div:last-child { opacity: .78; transition: opacity .4s ease; }
+  .beneficio-item.on > div:last-child, .beneficio-item:hover > div:last-child { opacity: 1; }
+  .beneficio-item:focus-visible { outline: 2px solid var(--pico); outline-offset: 6px; border-radius: 6px; }
+  .beneficio-item::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--pico); transform: scaleX(0); transform-origin: left; }
+  .beneficio-item.on::after { transform: scaleX(1); transition: transform 5s linear; }
+  .manual .beneficio-item.on::after { transition-duration: .3s; }
+  .int-card .sol-tela { width: 100%; border-radius: 10px; }
+  @media (max-width: 860px) {
+    .tela-hero { order: 2; margin-top: 8px; }
+    .tela-painel { width: 640px; }
+    .tela-fone { left: auto; right: 0; bottom: -18px; width: 128px; border-width: 4px; border-radius: 18px; }
+    .tela-hero figcaption { margin-left: 0; max-width: 55%; }
+    .etapas-telas { aspect-ratio: 1.05; }
+  }
 
   /* ---------- soluções (cards) ---------- */
   .int-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -555,33 +463,7 @@
   .int-card ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .int-card li { position: relative; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: var(--papel); }
   .int-card li::before { content: ''; position: absolute; left: 0; top: .62em; width: 8px; height: 1px; background: var(--pico); }
-  .cena { background: var(--zenite); border: 1px solid var(--line); border-radius: 10px; padding: 14px; height: 124px; display: flex; flex-direction: column; justify-content: center; gap: 10px; font-size: 12.5px; }
-  .cena b { font-weight: 500; color: var(--papel); }
-  .cena span { color: var(--grafite); }
-  .cena em { font-style: normal; }
-  .cena-l { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-  .cena-l i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .cena-l span { overflow: hidden; text-overflow: ellipsis; }
-  .cena-l em { margin-left: auto; font-size: 12px; }
-  .cena-ap { display: flex; align-items: center; gap: 16px; }
-  .cena-ap b, .cena-ap span { display: block; line-height: 1.5; }
-  .cena-arte { width: 92px; height: 92px; border-radius: 8px; flex-shrink: 0; background: linear-gradient(150deg, transparent 49.6%, rgba(10,11,13,.35) 50%), radial-gradient(circle at 70% 28%, #F6DDA4 0 15%, transparent 16%), linear-gradient(160deg, #E3A83B, #C4691F 60%, #6B2F1B); }
-  .cena-bt { display: flex; gap: 8px; margin-top: 10px; }
-  .cena-bt em { padding: 5px 11px; border-radius: 6px; border: 1px solid var(--line); color: var(--papel); font-size: 12px; white-space: nowrap; }
-  .cena-bt .ok { background: var(--pico); border-color: var(--pico); color: #241804; }
-  .cena-tl, .cena-h { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
-  .cena-tl::before { content: ''; position: absolute; left: 4px; right: 12%; top: 4px; height: 1px; background: linear-gradient(90deg, var(--line), #4FC3C9); }
-  .cena-tl div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .cena-tl i { width: 9px; height: 9px; border-radius: 50%; background: var(--grafite-dim); margin-bottom: 9px; position: relative; }
-  .cena-tl .on i { background: #4FC3C9; }
-  .cena-tl span { font-size: 12px; }
-  .cena-h { gap: 8px; }
-  .cena-h div { border: 1px solid var(--line); border-radius: 8px; padding: 12px 8px; text-align: center; display: flex; flex-direction: column; gap: 3px; }
-  .cena-h .feito { opacity: .5; }
-  .cena-h .on { border-color: #B48AF0; background: rgba(180,138,240,.1); }
-  .cena-h span { font-size: 12px; }
   @media (max-width: 860px) { .sol-grid { grid-template-columns: 1fr; } .sol-card { padding: 20px; } }
-  @media (max-width: 480px) { .cena { padding: 12px; } .cena-ap { gap: 12px; } .cena-arte { width: 74px; height: 86px; } .cena-bt { gap: 6px; } .cena-bt em { padding: 5px 9px; } }
   .duv-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 48px; align-items: start; }
   .duv { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 14px; padding: 4px 24px; }
   .duv details + details { border-top: 1px solid var(--line); }
@@ -2713,7 +2595,7 @@
   }
 
   /* ---------- menos negrito nos títulos (ajuste geral) ---------- */
-  .unified-head .t, .panel-head .t,
+  .panel-head .t,
   .job-detail-title, .drv-preview-head, .drv-preview-sheet-name,
   .crm-list-row-name, .wa-main-head, .crm-contact-name, .app-dialog-title,
   .cd-profile-name, .cd-cover-name, .cd-chat-head, .clmTitle, #clmTitle, #cdMsgModalTitle,
@@ -2735,15 +2617,6 @@
   main section .section-head::after { content: counter(secao, decimal-leading-zero); position: absolute; display: none; }
   @media (min-width: 1100px) { main section .section-head { max-width: none; padding-right: 30%; } main section .section-head::after { display: block; right: 0; top: 0; font: 300 46px/1 'Geist', sans-serif; letter-spacing: -.05em; color: var(--grafite-dim); opacity: .6; } }
   .problem-item .n { font-family: 'Geist Mono', monospace; letter-spacing: .14em; color: var(--pico); }
-  /* Prévia do painel no topo do site: mesmo acabamento do sistema */
-  .mock-stat { background: var(--zenite-2); }
-  .mock-stat::after { left: auto; top: 12px; right: 12px; bottom: auto; width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--mc) 20%, transparent); }
-  .mock-stat:first-child { background: linear-gradient(160deg, #1A2233, #0E1622); border-color: color-mix(in srgb, var(--pico) 28%, transparent); }
-  .mock-stat .ic { background: transparent; color: var(--mc); border: 1px solid color-mix(in srgb, var(--mc) 40%, transparent); box-shadow: none; }
-  .mock-stat .lbl { text-transform: uppercase; letter-spacing: .12em; font-size: 8.5px; }
-  .mock-stat .lbl .pip, .mock-stat .lbl > span:first-child:empty { display: none; }
-  .mock-stat .val { font-weight: 500; letter-spacing: -.03em; font-size: 22px; }
-
   /* =====================================================================
      DESIGN v2 · editorial técnico (Black / Misto / White)
      Cenário estático: grade fina, rótulos em mono, números grandes,
@@ -3050,62 +2923,11 @@
         </div>
       </div>
 
-      <div class="mock">
-        <div class="mock-corner tl"></div>
-        <div class="mock-corner br"></div>
-        <div class="mock-bar">
-          <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
-        </div>
-        <div class="mock-shell">
-          <div class="mock-rail">
-            <div class="mock-rail-item active" title="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg></div>
-            <div class="mock-rail-item" title="Clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
-            <div class="mock-rail-item" title="Operação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 2l9 5-9 5-9-5 9-5Z"/><path d="M3 12l9 5 9-5"/></svg></div>
-            <div class="mock-rail-item" title="Comercial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5Z"/></svg></div>
-            <span class="mock-rail-dot"></span>
-          </div>
-          <div class="mock-main">
-          <div class="mock-toolbar">
-            <span class="avatar-sm" style="width:20px;height:20px;font-size:9px;background:var(--pico);margin-right:2px;">AB</span>
-            <h4>Grupo Bússola</h4>
-            <div class="mock-search">Últimos 30 dias</div>
-          </div>
-          <div class="mock-stats">
-            <div class="mock-stat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div><div class="lbl"><span class="live-dot"></span>Clientes ativos</div><div class="val" data-count="18">0</div><div class="delta">cadastrados na empresa</div></div>
-            <div class="mock-stat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="lbl">Tarefas em aberto</div><div class="val" data-count="24">0</div><div class="delta">na fila da equipe</div></div>
-            <div class="mock-stat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M20 6 9 17l-5-5"/></svg></div><div class="lbl">Atrasadas</div><div class="val" data-count="0">0</div><div class="delta">nenhuma</div></div>
-            <div class="mock-stat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg></div><div class="lbl">Aprovações pendentes</div><div class="val" data-count="6">0</div><div class="delta">aguardando revisão</div></div>
-          </div>
-          <div class="mock-chart-card">
-            <div class="mock-chart-head">
-              <span class="t">Entregas · últimos 7 dias</span>
-            </div>
-            <svg class="mock-chart-svg" viewBox="0 0 300 100" preserveAspectRatio="none">
-              <g stroke="var(--line)" stroke-width="1">
-                <line x1="14" y1="8" x2="300" y2="8"/>
-                <line x1="14" y1="43" x2="300" y2="43"/>
-                <line x1="14" y1="78" x2="300" y2="78"/>
-              </g>
-              <path d="M14,70 L61.7,64 L109.3,58 L157,60 L204.7,42 L252.3,38 L300,14" fill="none" stroke="#5FC97F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="14" cy="70" r="2.6" fill="#5FC97F"/>
-              <circle cx="61.7" cy="64" r="2.6" fill="#5FC97F"/>
-              <circle cx="109.3" cy="58" r="2.6" fill="#5FC97F"/>
-              <circle cx="157" cy="60" r="2.6" fill="#5FC97F"/>
-              <circle cx="204.7" cy="42" r="2.6" fill="#5FC97F"/>
-              <circle cx="252.3" cy="38" r="2.6" fill="#5FC97F"/>
-              <circle cx="300" cy="14" r="2.6" fill="#5FC97F"/>
-              <text x="14" y="96" font-size="9" fill="var(--grafite-dim)" text-anchor="middle">D-6</text>
-              <text x="61.7" y="96" font-size="9" fill="var(--grafite-dim)" text-anchor="middle">D-5</text>
-              <text x="109.3" y="96" font-size="9" fill="var(--grafite-dim)" text-anchor="middle">D-4</text>
-              <text x="157" y="96" font-size="9" fill="var(--grafite-dim)" text-anchor="middle">D-3</text>
-              <text x="204.7" y="96" font-size="9" fill="var(--grafite-dim)" text-anchor="middle">D-2</text>
-              <text x="252.3" y="96" font-size="9" fill="var(--grafite-dim)" text-anchor="middle">D-1</text>
-              <text x="300" y="96" font-size="9" fill="var(--grafite-dim)" text-anchor="middle">Hoje</text>
-            </svg>
-          </div>
-          </div>
-        </div>
-      </div>
+      <figure class="tela-hero">
+        <img class="tela tela-painel" src="./assets/telas/painel.webp?v=80" width="1770" height="1200" fetchpriority="high" decoding="async" alt="Painel da agência no Apexx: tarefas em aberto, atrasadas e concluídas, contatos e situação de cada pessoa da equipe">
+        <img class="tela tela-fone" src="./assets/telas/cliente-celular.webp?v=80" width="560" height="1120" decoding="async" alt="Portal do cliente no celular, com os números dos últimos 30 dias">
+        <figcaption>Telas do sistema com dados de demonstração</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -3165,61 +2987,27 @@
         <p>O que acontece em uma etapa já aparece na seguinte. Ninguém copia, ninguém avisa duas vezes.</p>
       </div>
       <div class="beneficios-grid">
-        <div class="mock beneficios-mock reveal-io" style="--d:0">
-          <div class="mock-corner tl"></div>
-          <div class="mock-corner br"></div>
-          <div class="mock-bar">
-            <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
-          </div>
-          <div class="unified-panel">
-            <div class="unified-head">
-              <span class="t">Mês do cliente</span>
-              <span class="unified-badge">Em dia</span>
-            </div>
-            <svg class="unified-chart" viewBox="0 0 320 110" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="beneficiosChartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#E3A83B" stop-opacity="0.4"/>
-                  <stop offset="1" stop-color="#E3A83B" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <g stroke="var(--line)" stroke-width="1">
-                <line x1="0" y1="26" x2="320" y2="26"/>
-                <line x1="0" y1="60" x2="320" y2="60"/>
-                <line x1="0" y1="94" x2="320" y2="94"/>
-              </g>
-              <path d="M0,92 L45,86 L90,74 L135,78 L180,52 L225,44 L270,22 L320,10 L320,110 L0,110 Z" fill="url(#beneficiosChartFill)"/>
-              <path d="M0,92 L45,86 L90,74 L135,78 L180,52 L225,44 L270,22 L320,10" fill="none" stroke="var(--pico)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="320" cy="10" r="4" fill="var(--pico)"/>
-            </svg>
-            <div class="unified-legend">
-              <span><i style="background:#5B9BF5;"></i>Contatos</span>
-              <span><i style="background:#F0906B;"></i>Produção</span>
-              <span><i style="background:var(--pico);"></i>Aprovação</span>
-              <span><i style="background:#5FC97F;"></i>Entregue</span>
-            </div>
-            <div class="unified-stats">
-              <div><div class="v">32</div><div class="l">contatos atendidos</div></div>
-              <div><div class="v">12</div><div class="l">entregas feitas</div></div>
-              <div><div class="v">2</div><div class="l">esperando aprovação</div></div>
-            </div>
-          </div>
+        <div class="etapas-telas reveal-io" style="--d:0">
+          <img class="tela on" src="./assets/telas/conversas.webp?v=80" width="1640" height="1079" loading="lazy" decoding="async" alt="Conversas: fila de contatos, atendimento e ficha com agendamento e valor">
+          <img class="tela" src="./assets/telas/tarefas.webp?v=80" width="1640" height="1079" loading="lazy" decoding="async" alt="Quadro de tarefas da equipe, por etapa, com dono e prazo">
+          <img class="tela" src="./assets/telas/aprovacao.webp?v=80" width="1640" height="1079" loading="lazy" decoding="async" alt="Peças de um cliente separadas em rascunho, para aprovação, em ajustes e aprovado">
+          <img class="tela" src="./assets/telas/resultados.webp?v=80" width="1640" height="1079" loading="lazy" decoding="async" alt="Portal do cliente com números do mês e linha do tempo">
         </div>
 
         <div class="beneficios-list">
-          <div class="beneficio-item reveal-io" style="--d:0">
+          <div class="beneficio-item reveal-io on" role="button" tabindex="0" data-etapa="0" style="--d:0">
             <div class="mark" style="background:rgba(227,168,59,0.12);color:var(--pico);">1</div>
             <div><h3>O contato chega</h3><p>Entra na fila com responsável definido. Vira agendamento, vira venda e o valor fica anotado.</p></div>
           </div>
-          <div class="beneficio-item reveal-io" style="--d:1">
+          <div class="beneficio-item reveal-io" role="button" tabindex="0" data-etapa="1" style="--d:1">
             <div class="mark" style="background:rgba(196,105,31,0.14);color:var(--alvo);">2</div>
             <div><h3>A equipe produz</h3><p>Cada pessoa abre o dia já sabendo o que é seu, para quando e para qual cliente.</p></div>
           </div>
-          <div class="beneficio-item reveal-io" style="--d:2">
+          <div class="beneficio-item reveal-io" role="button" tabindex="0" data-etapa="2" style="--d:2">
             <div class="mark" style="background:rgba(227,168,59,0.12);color:var(--pico);">3</div>
             <div><h3>O cliente aprova</h3><p>No portal dele, com a peça na frente: aprova ou escreve o ajuste. A equipe já sabe o que fazer.</p></div>
           </div>
-          <div class="beneficio-item reveal-io" style="--d:2">
+          <div class="beneficio-item reveal-io" role="button" tabindex="0" data-etapa="3" style="--d:2">
             <div class="mark" style="background:rgba(95,201,127,0.14);color:#5FC97F;">4</div>
             <div><h3>O resultado aparece</h3><p>Tudo o que foi entregue vira uma linha do tempo e uma apresentação com a cara do cliente.</p></div>
           </div>
@@ -3239,25 +3027,25 @@
         <div class="int-card sol-card reveal-io" style="--d:0">
           <div class="sol-topo"><div class="mark" style="background:#5B9BF51f;color:#5B9BF5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5Z"/></svg></div><h3>Atender e vender</h3></div>
           <p class="sol-frase">Todo contato tratado como oportunidade, do “oi” ao valor fechado.</p>
-          <div class="cena" aria-hidden="true"><div class="cena-l"><i style="background:#5B9BF5"></i><b>Marina</b><span>quer agendar para quinta</span><em style="color:#5B9BF5">Em conversa</em></div><div class="cena-l"><i style="background:#E3A83B"></i><b>Rafael</b><span>visita marcada, 14h</span><em style="color:#E3A83B">Agendado</em></div><div class="cena-l"><i style="background:#5FC97F"></i><b>Lívia</b><span>fechou o plano</span><em style="color:#5FC97F">Venda</em></div></div>
+          <img class="tela sol-tela" src="./assets/telas/r-atender.webp?v=80" width="1160" height="516" loading="lazy" decoding="async" alt="Conversas com situação e responsável de cada contato">
           <ul><li>Conversas divididas entre a equipe</li><li>Aviso automático fora do horário</li><li>Agenda e valor de cada venda</li></ul>
         </div>
         <div class="int-card sol-card reveal-io" style="--d:1">
           <div class="sol-topo"><div class="mark" style="background:#E3A83B1f;color:#E3A83B;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Produzir e aprovar</h3></div>
           <p class="sol-frase">A equipe produz com prazo e o cliente decide sem atrasar ninguém.</p>
-          <div class="cena" aria-hidden="true"><div class="cena-ap"><div class="cena-arte"></div><div><b>Campanha de março</b><span>Enviada para aprovação</span><div class="cena-bt"><em class="ok">Aprovar</em><em>Pedir ajuste</em></div></div></div></div>
+          <img class="tela sol-tela" src="./assets/telas/r-aprovar.webp?v=80" width="1160" height="516" loading="lazy" decoding="async" alt="Peças de conteúdo em cada etapa da aprovação">
           <ul><li>Tarefas com dono, prazo e comentários</li><li>Calendário de conteúdo por cliente</li><li>Arquivos de cada cliente no lugar certo</li></ul>
         </div>
         <div class="int-card sol-card reveal-io" style="--d:0">
           <div class="sol-topo"><div class="mark" style="background:#4FC3C91f;color:#4FC3C9;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg></div><h3>Mostrar o valor</h3></div>
           <p class="sol-frase">A reunião deixa de ser defesa e vira conversa sobre o próximo passo.</p>
-          <div class="cena" aria-hidden="true"><div class="cena-tl"><div><i></i><b>Sem. 1</b><span>Plano</span></div><div><i></i><b>Sem. 2</b><span>6 peças</span></div><div><i></i><b>Sem. 3</b><span>Campanha</span></div><div class="on"><i></i><b>Sem. 4</b><span>Reunião</span></div></div></div>
+          <img class="tela sol-tela" src="./assets/telas/r-valor.webp?v=80" width="1160" height="516" loading="lazy" decoding="async" alt="Linha do tempo mês a mês do que foi entregue ao cliente">
           <ul><li>Linha do tempo do que foi entregue</li><li>Apresentação animada, pronta para abrir</li><li>Cores e logo do cliente</li></ul>
         </div>
         <div class="int-card sol-card reveal-io" style="--d:1">
           <div class="sol-topo"><div class="mark" style="background:#B48AF01f;color:#B48AF0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20.6 13.4 13 21l-9-9 7.6-7.6A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4Z"/><circle cx="16.5" cy="7.5" r="1.5"/></svg></div><h3>Manter grupos ativos</h3></div>
           <p class="sol-frase">Um serviço a mais para oferecer, sem uma pessoa presa ao celular.</p>
-          <div class="cena" aria-hidden="true"><div class="cena-h"><div class="feito"><b>09h</b><span>Oferta</span></div><div class="feito"><b>12h</b><span>Cupom</span></div><div class="on"><b>15h</b><span>Oferta</span></div><div><b>19h</b><span>Enquete</span></div></div></div>
+          <img class="tela sol-tela" src="./assets/telas/r-grupos.webp?v=80" width="1160" height="516" loading="lazy" decoding="async" alt="Envios por dia e pessoas nos grupos">
           <ul><li>Ofertas, cupons e enquetes do nicho</li><li>Arte com a identidade do cliente</li><li>Envio nos horários que você define</li></ul>
         </div>
       </div>
@@ -5625,7 +5413,7 @@
       return '<div class="subnav' + (variant ? ' subnav-' + variant : '') + '">' + items.map(function(it) { return '<button type="button" class="subnav-i' + (it[0] === sel ? ' active' : '') + '" data-' + attr + '="' + it[0] + '">' + it[1] + '</button>'; }).join('') + '</div>';
     }
     function taskCard(e, t) {
-      var dl = daysLeft(t.prazo), dlBadge = dl == null ? '' : (dl < 0 ? pill('bad', 'atrasado') : dl === 0 ? pill('warn', 'hoje') : dl <= 3 ? pill('warn', dl + 'd') : dl <= 90 ? pill('gray', dl + 'd') : pill('gray', fmtDia(t.prazo)));
+      var dl = daysLeft(t.prazo), dlBadge = dl == null || t.status === 'done' ? '' : (dl < 0 ? pill('bad', 'atrasado') : dl === 0 ? pill('warn', 'hoje') : dl <= 3 ? pill('warn', dl + 'd') : dl <= 90 ? pill('gray', dl + 'd') : pill('gray', fmtDia(t.prazo)));
       return '<div class="kcard" draggable="true" data-id="' + t.id + '" data-store="tasks" style="' + taskColorStyle(e, t) + '">' +
         (t.customId ? '<div class="k-cid">' + esc(t.customId) + '</div>' : '') +
         '<div class="kcard-t">' + esc(t.titulo) + '</div>' +
@@ -16831,41 +16619,32 @@
     items.forEach(function(el) { io.observe(el); });
   })();
 
-  // count-up stats in the hero mock
+  // Como funciona: cada etapa mostra a tela real correspondente
   (function() {
-    var vals = document.querySelectorAll('.mock .val[data-count]');
-    if (!vals.length) return;
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function run() {
-      vals.forEach(function(el) {
-        var target = parseInt(el.getAttribute('data-count'), 10) || 0;
-        var suffix = el.getAttribute('data-suffix') || '';
-        if (reduced) { el.textContent = target + suffix; return; }
-        var start = null;
-        var dur = 900;
-        function step(ts) {
-          if (start === null) start = ts;
-          var p = Math.min(1, (ts - start) / dur);
-          var eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(eased * target) + suffix;
-          if (p < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      });
+    var itens = [].slice.call(document.querySelectorAll('.beneficio-item[data-etapa]'));
+    var telas = document.querySelectorAll('.etapas-telas .tela');
+    var area = document.querySelector('.beneficios-grid');
+    if (!itens.length || itens.length !== telas.length) return;
+    var atual = 0, timer = 0, visivel = false, manual = false;
+    function mostra(n) {
+      atual = n;
+      itens.forEach(function(el, i) { el.classList.toggle('on', i === n); el.setAttribute('aria-pressed', i === n); });
+      telas.forEach(function(el, i) { el.classList.toggle('on', i === n); });
     }
-
-    var mock = document.querySelector('.mock');
-    if (mock && 'IntersectionObserver' in window) {
-      var mio = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) { run(); mio.unobserve(entry.target); }
-        });
-      }, { threshold: 0.4 });
-      mio.observe(mock);
-    } else {
-      run();
+    function ritmo() {
+      clearInterval(timer);
+      if (visivel && !manual && !document.hidden) timer = setInterval(function() { mostra((atual + 1) % itens.length); }, 5000);
     }
+    itens.forEach(function(el, i) {
+      function escolhe() { manual = true; area.classList.add('manual'); ritmo(); mostra(i); }
+      el.addEventListener('click', escolhe);
+      el.addEventListener('keydown', function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); escolhe(); } });
+    });
+    document.addEventListener('visibilitychange', ritmo);
+    mostra(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(en) { visivel = en[en.length - 1].isIntersecting; if (visivel) telas.forEach(function(t) { t.loading = 'eager'; }); ritmo(); }, { threshold: 0.25 }).observe(area);
+    } else { visivel = true; ritmo(); }
   })();
 
 </script>
