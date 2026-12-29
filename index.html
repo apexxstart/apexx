@@ -524,17 +524,78 @@
   @media (max-width: 860px) { .int-grid { grid-template-columns: repeat(2,1fr); } }
   @media (max-width: 480px) { .int-grid { grid-template-columns: 1fr; } }
 
+  /* ---------- conteúdo da página: custo, comparação, cenas e dúvidas ---------- */
+  .problem-item .custo { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--pico); }
+  .virada { position: relative; background: var(--zenite-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .virada-linha { display: grid; grid-template-columns: 1.05fr 1.2fr 1.35fr; }
+  .virada-linha + .virada-linha { border-top: 1px solid var(--line); }
+  .virada-linha > * { padding: 18px 22px; font-size: 14px; line-height: 1.5; }
+  .virada-linha b { font-weight: 500; color: var(--papel); }
+  .virada-linha span { color: var(--grafite); }
+  .virada-linha .sim { color: var(--papel); background: rgba(227,168,59,.07); }
+  .virada-topo > * { padding-block: 12px; font-size: 12.5px; }
+  .virada-topo span:last-child { color: var(--pico); background: rgba(227,168,59,.07); }
+  @media (max-width: 760px) {
+    .virada-topo { display: none; }
+    .virada-linha { grid-template-columns: 1fr; }
+    .virada-topo + .virada-linha { border-top: none; }
+    .virada-linha > * { padding: 6px 18px; }
+    .virada-linha b { padding-top: 18px; font-size: 15px; }
+    .virada-linha .sim { padding-block: 12px 16px; margin-top: 8px; }
+    .virada-linha span::before { content: attr(data-r); display: block; font-size: 12px; color: var(--grafite-dim); margin-bottom: 2px; }
+    .virada-linha .sim::before { color: var(--pico); }
+  }
+  .beneficio-item .mark { background: var(--zenite-2) !important; border: 1px solid var(--line); }
+  @media (max-width: 960px) { .nav-links a[href="#virada"], .nav-links a[href="#duvidas"] { display: none; } .nav-links { gap: 20px; } }
+  .sol-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .sol-card { padding: 26px; gap: 14px; }
+  .sol-topo { display: flex; align-items: center; gap: 12px; }
+  .sol-topo h3 { font-size: 18px; }
+  .int-card .sol-frase { font-size: 14.5px; }
+  .int-card ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .int-card li { position: relative; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: var(--papel); }
+  .int-card li::before { content: ''; position: absolute; left: 0; top: .62em; width: 8px; height: 1px; background: var(--pico); }
+  .cena { background: var(--zenite); border: 1px solid var(--line); border-radius: 10px; padding: 14px; height: 124px; display: flex; flex-direction: column; justify-content: center; gap: 10px; font-size: 12.5px; }
+  .cena b { font-weight: 500; color: var(--papel); }
+  .cena span { color: var(--grafite); }
+  .cena em { font-style: normal; }
+  .cena-l { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .cena-l i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .cena-l span { overflow: hidden; text-overflow: ellipsis; }
+  .cena-l em { margin-left: auto; font-size: 12px; }
+  .cena-ap { display: flex; align-items: center; gap: 16px; }
+  .cena-ap b, .cena-ap span { display: block; line-height: 1.5; }
+  .cena-arte { width: 92px; height: 92px; border-radius: 8px; flex-shrink: 0; background: linear-gradient(150deg, transparent 49.6%, rgba(10,11,13,.35) 50%), radial-gradient(circle at 70% 28%, #F6DDA4 0 15%, transparent 16%), linear-gradient(160deg, #E3A83B, #C4691F 60%, #6B2F1B); }
+  .cena-bt { display: flex; gap: 8px; margin-top: 10px; }
+  .cena-bt em { padding: 5px 11px; border-radius: 6px; border: 1px solid var(--line); color: var(--papel); font-size: 12px; white-space: nowrap; }
+  .cena-bt .ok { background: var(--pico); border-color: var(--pico); color: #241804; }
+  .cena-tl, .cena-h { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
+  .cena-tl::before { content: ''; position: absolute; left: 4px; right: 12%; top: 4px; height: 1px; background: linear-gradient(90deg, var(--line), #4FC3C9); }
+  .cena-tl div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .cena-tl i { width: 9px; height: 9px; border-radius: 50%; background: var(--grafite-dim); margin-bottom: 9px; position: relative; }
+  .cena-tl .on i { background: #4FC3C9; }
+  .cena-tl span { font-size: 12px; }
+  .cena-h { gap: 8px; }
+  .cena-h div { border: 1px solid var(--line); border-radius: 8px; padding: 12px 8px; text-align: center; display: flex; flex-direction: column; gap: 3px; }
+  .cena-h .feito { opacity: .5; }
+  .cena-h .on { border-color: #B48AF0; background: rgba(180,138,240,.1); }
+  .cena-h span { font-size: 12px; }
+  @media (max-width: 860px) { .sol-grid { grid-template-columns: 1fr; } .sol-card { padding: 20px; } }
+  @media (max-width: 480px) { .cena { padding: 12px; } .cena-ap { gap: 12px; } .cena-arte { width: 74px; height: 86px; } .cena-bt { gap: 6px; } .cena-bt em { padding: 5px 9px; } }
+  .duv-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 48px; align-items: start; }
+  .duv { background: var(--zenite-2); border: 1px solid var(--line); border-radius: 14px; padding: 4px 24px; }
+  .duv details + details { border-top: 1px solid var(--line); }
+  .duv summary { list-style: none; cursor: pointer; padding: 18px 28px 18px 0; font-size: 15px; font-weight: 500; position: relative; }
+  .duv summary::-webkit-details-marker { display: none; }
+  .duv summary::after { content: '+'; position: absolute; right: 2px; top: 14px; font-size: 20px; font-weight: 400; color: var(--pico); }
+  .duv details[open] summary::after { content: '\2212'; }
+  .duv p { padding: 0 28px 20px 0; font-size: 14px; line-height: 1.6; color: var(--grafite); }
+  @media (max-width: 860px) { .duv-grid { grid-template-columns: 1fr; gap: 0; } .duv { padding-inline: 18px; } }
 
   /* ---------- quote / positioning ---------- */
-  .quote {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-  }
-  .quote svg { flex-shrink: 0; }
-  .quote-text { font-size: clamp(22px, 2.6vw, 30px); font-weight: 500; font-family: 'Geist', sans-serif; line-height: 1.3; letter-spacing: -0.3px; }
+  .quote { max-width: 760px; margin-inline: auto; text-align: center; }
+  .quote-text { font-size: clamp(22px, 2.6vw, 30px); font-weight: 500; font-family: 'Geist', sans-serif; line-height: 1.3; letter-spacing: -0.3px; text-wrap: balance; }
   .quote-text .hi { color: var(--pico); }
-  @media (max-width: 720px) { .quote { flex-direction: column; text-align: center; gap: 24px; } }
 
   /* ---------- final cta ---------- */
   .cta-section { text-align: center; padding-block: 96px; }
@@ -2953,9 +3014,11 @@
     </a>
     <nav class="nav-links">
       <a href="#problema">O problema</a>
+      <a href="#virada">O que muda</a>
       <a href="#beneficios">Como funciona</a>
       <a href="#solucoes">Soluções</a>
       <a href="#para-quem">Para quem</a>
+      <a href="#duvidas">Dúvidas</a>
     </nav>
     <div class="nav-actions">
       <button class="btn btn-ghost" onclick="openAdminAccess()">Entrar</button>
@@ -2974,16 +3037,16 @@
         <div class="eyebrow"><span class="dot"></span>Para quem cuida de vários clientes</div>
         <h1>Toda a sua operação,<br>numa <span class="accent">tela só</span>.</h1>
         <p class="hero-sub">
-          Atenda, produza, aprove e mostre resultado. Cada cliente no seu espaço,
-          cada pessoa da equipe sabendo o que fazer, e você enxergando tudo.
+          A Apexx liga quem atende, quem produz e quem aprova. O trabalho não se perde
+          no caminho, e o cliente enxerga o valor do que você entrega.
         </p>
         <div class="hero-cta">
           <a href="#adquirir" class="btn btn-primary btn-lg pulse">Adquirir agora</a>
-          <a href="#beneficios" class="btn btn-ghost btn-lg">Ver como funciona</a>
+          <a href="#virada" class="btn btn-ghost btn-lg">Ver como funciona</a>
         </div>
         <div class="hero-meta">
           <span><span class="pip"></span>Do primeiro contato à entrega</span>
-          <span><span class="pip"></span>O cliente aprova e acompanha sozinho</span>
+          <span><span class="pip"></span>Cliente aprovando e acompanhando sozinho</span>
         </div>
       </div>
 
@@ -3050,25 +3113,46 @@
     <div class="wrap">
       <div class="section-head reveal-io">
         <div class="eyebrow"><span class="dot"></span>O problema</div>
-        <h2>Quanto mais clientes, <em>mais coisa se perde.</em></h2>
-        <p>O trabalho cresce, mas a organização fica na cabeça de alguém.</p>
+        <h2>Trabalho que o cliente não vê <em>parece trabalho que não foi feito.</em></h2>
+        <p>A empresa cresce, os clientes aumentam e a operação continua na memória das pessoas. É aí que o dinheiro escapa.</p>
       </div>
       <div class="problem-grid">
         <div class="problem-item reveal-io" style="--d:0">
           <div class="n">01</div>
-          <div class="t">Contato que esfria sem resposta</div>
-          <p class="d">Ninguém sabe quem ficou de responder, o que foi combinado e o que virou venda.</p>
+          <div class="t">A venda que esfriou</div>
+          <p class="d">O contato chegou, alguém ia responder, e ninguém respondeu.</p>
+          <p class="custo">Você paga para atrair e perde na hora de atender.</p>
         </div>
         <div class="problem-item reveal-io" style="--d:1">
           <div class="n">02</div>
-          <div class="t">Entrega parada esperando aprovação</div>
-          <p class="d">O material está pronto, mas o "pode publicar" se perdeu no meio da conversa.</p>
+          <div class="t">A entrega que parou</div>
+          <p class="d">O material ficou pronto na terça. O “pode publicar” veio na sexta, perdido numa conversa.</p>
+          <p class="custo">A equipe refaz a agenda e o prazo estoura.</p>
         </div>
         <div class="problem-item reveal-io" style="--d:2">
           <div class="n">03</div>
-          <div class="t">Trabalho feito que o cliente não vê</div>
-          <p class="d">Você entrega o mês inteiro e, na hora da reunião, precisa provar tudo de novo.</p>
+          <div class="t">O valor que não apareceu</div>
+          <p class="d">Foram dezenas de entregas no mês, mas na reunião só se lembra das últimas.</p>
+          <p class="custo">O cliente acha caro porque não viu tudo o que recebeu.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="virada">
+    <div class="wrap">
+      <div class="section-head reveal-io">
+        <div class="eyebrow"><span class="dot"></span>O que muda</div>
+        <h2>As mesmas perguntas. <em>Outra resposta.</em></h2>
+        <p>Cinco perguntas que travam o dia de quem cuida de vários clientes.</p>
+      </div>
+      <div class="virada reveal-io">
+        <div class="virada-linha virada-topo"><span></span><span>Hoje</span><span>Com a Apexx</span></div>
+        <div class="virada-linha"><b>Quem ficou de responder?</b><span data-r="Hoje">Pergunta no grupo e espera alguém assumir.</span><span class="sim" data-r="Com a Apexx">Cada conversa tem responsável, situação e valor.</span></div>
+        <div class="virada-linha"><b>Em que pé está essa entrega?</b><span data-r="Hoje">Procura em mensagem, planilha e pasta.</span><span class="sim" data-r="Com a Apexx">A tarefa mostra dono, prazo, etapa e comentários.</span></div>
+        <div class="virada-linha"><b>O cliente aprovou?</b><span data-r="Hoje">Rola a conversa até achar o “ok”.</span><span class="sim" data-r="Com a Apexx">A aprovação ou o ajuste fica registrado no próprio material.</span></div>
+        <div class="virada-linha"><b>O que fizemos neste mês?</b><span data-r="Hoje">Alguém para um dia inteiro para montar a apresentação.</span><span class="sim" data-r="Com a Apexx">A linha do tempo já está pronta e vira apresentação.</span></div>
+        <div class="virada-linha"><b>Quanto entrou de venda?</b><span data-r="Hoje">Cada um tem um número.</span><span class="sim" data-r="Com a Apexx">Valor fechado por cliente e por mês, na mesma tela.</span></div>
       </div>
     </div>
   </section>
@@ -3078,7 +3162,7 @@
       <div class="section-head reveal-io">
         <div class="eyebrow"><span class="dot"></span>Como funciona</div>
         <h2>Um caminho só, <em>do contato ao resultado.</em></h2>
-        <p>Cada etapa alimenta a próxima. Nada precisa ser copiado de um lugar para outro.</p>
+        <p>O que acontece em uma etapa já aparece na seguinte. Ninguém copia, ninguém avisa duas vezes.</p>
       </div>
       <div class="beneficios-grid">
         <div class="mock beneficios-mock reveal-io" style="--d:0">
@@ -3125,19 +3209,19 @@
         <div class="beneficios-list">
           <div class="beneficio-item reveal-io" style="--d:0">
             <div class="mark" style="background:rgba(227,168,59,0.12);color:var(--pico);">1</div>
-            <div><h3>O contato chega</h3><p>A conversa cai na fila certa, com um responsável, e segue até virar agendamento ou venda.</p></div>
+            <div><h3>O contato chega</h3><p>Entra na fila com responsável definido. Vira agendamento, vira venda e o valor fica anotado.</p></div>
           </div>
           <div class="beneficio-item reveal-io" style="--d:1">
             <div class="mark" style="background:rgba(196,105,31,0.14);color:var(--alvo);">2</div>
-            <div><h3>A equipe produz</h3><p>Tarefas e conteúdos com dono, prazo e etapa. Todo mundo sabe o que é para hoje.</p></div>
+            <div><h3>A equipe produz</h3><p>Cada pessoa abre o dia já sabendo o que é seu, para quando e para qual cliente.</p></div>
           </div>
           <div class="beneficio-item reveal-io" style="--d:2">
             <div class="mark" style="background:rgba(227,168,59,0.12);color:var(--pico);">3</div>
-            <div><h3>O cliente aprova</h3><p>Ele entra no próprio portal, vê o material e aprova ou pede ajuste ali mesmo.</p></div>
+            <div><h3>O cliente aprova</h3><p>No portal dele, com a peça na frente: aprova ou escreve o ajuste. A equipe já sabe o que fazer.</p></div>
           </div>
           <div class="beneficio-item reveal-io" style="--d:2">
             <div class="mark" style="background:rgba(95,201,127,0.14);color:#5FC97F;">4</div>
-            <div><h3>O resultado aparece</h3><p>A linha do tempo mostra o que foi feito, e a apresentação sai na identidade do cliente.</p></div>
+            <div><h3>O resultado aparece</h3><p>Tudo o que foi entregue vira uma linha do tempo e uma apresentação com a cara do cliente.</p></div>
           </div>
         </div>
       </div>
@@ -3148,16 +3232,34 @@
     <div class="wrap">
       <div class="section-head reveal-io">
         <div class="eyebrow"><span class="dot"></span>Soluções</div>
-        <h2>O que a Apexx <em>resolve por você.</em></h2>
-        <p>Use tudo ou só o que a sua empresa precisa hoje.</p>
+        <h2>Quatro frentes. <em>Uma operação só.</em></h2>
+        <p>Comece pela que mais dói hoje e ligue as outras quando fizer sentido.</p>
       </div>
-      <div class="int-grid">
-        <div class="int-card reveal-io" style="--d:0"><div class="mark" style="background:#5B9BF51f;color:#5B9BF5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5Z"/></svg></div><h3>Nenhum contato esquecido</h3><p>Conversas divididas pela equipe, respostas prontas e aviso automático fora do horário.</p></div>
-        <div class="int-card reveal-io" style="--d:1"><div class="mark" style="background:#5FC97F1f;color:#5FC97F;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div><h3>Venda com valor e responsável</h3><p>Cada contato com status, agendamento e valor fechado, mês a mês.</p></div>
-        <div class="int-card reveal-io" style="--d:2"><div class="mark" style="background:#E3A83B1f;color:#E3A83B;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Aprovação sem vai e volta</h3><p>O cliente aprova ou pede ajuste no portal, e a equipe já sabe o que fazer.</p></div>
-        <div class="int-card reveal-io" style="--d:0"><div class="mark" style="background:#F0906B1f;color:#F0906B;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Produção com prazo</h3><p>Tarefas e calendário de conteúdo por cliente, com dono e data em cada item.</p></div>
-        <div class="int-card reveal-io" style="--d:1"><div class="mark" style="background:#B48AF01f;color:#B48AF0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20.6 13.4 13 21l-9-9 7.6-7.6A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4Z"/><circle cx="16.5" cy="7.5" r="1.5"/></svg></div><h3>Grupos de ofertas que andam sozinhos</h3><p>Ofertas do nicho do cliente, na arte dele, enviadas nos horários que você define.</p></div>
-        <div class="int-card reveal-io" style="--d:2"><div class="mark" style="background:#4FC3C91f;color:#4FC3C9;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg></div><h3>Reunião pronta em minutos</h3><p>Uma apresentação animada com o que foi feito, nas cores e na logo do cliente.</p></div>
+      <div class="sol-grid">
+        <div class="int-card sol-card reveal-io" style="--d:0">
+          <div class="sol-topo"><div class="mark" style="background:#5B9BF51f;color:#5B9BF5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5Z"/></svg></div><h3>Atender e vender</h3></div>
+          <p class="sol-frase">Todo contato tratado como oportunidade, do “oi” ao valor fechado.</p>
+          <div class="cena" aria-hidden="true"><div class="cena-l"><i style="background:#5B9BF5"></i><b>Marina</b><span>quer agendar para quinta</span><em style="color:#5B9BF5">Em conversa</em></div><div class="cena-l"><i style="background:#E3A83B"></i><b>Rafael</b><span>visita marcada, 14h</span><em style="color:#E3A83B">Agendado</em></div><div class="cena-l"><i style="background:#5FC97F"></i><b>Lívia</b><span>fechou o plano</span><em style="color:#5FC97F">Venda</em></div></div>
+          <ul><li>Conversas divididas entre a equipe</li><li>Aviso automático fora do horário</li><li>Agenda e valor de cada venda</li></ul>
+        </div>
+        <div class="int-card sol-card reveal-io" style="--d:1">
+          <div class="sol-topo"><div class="mark" style="background:#E3A83B1f;color:#E3A83B;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Produzir e aprovar</h3></div>
+          <p class="sol-frase">A equipe produz com prazo e o cliente decide sem atrasar ninguém.</p>
+          <div class="cena" aria-hidden="true"><div class="cena-ap"><div class="cena-arte"></div><div><b>Campanha de março</b><span>Enviada para aprovação</span><div class="cena-bt"><em class="ok">Aprovar</em><em>Pedir ajuste</em></div></div></div></div>
+          <ul><li>Tarefas com dono, prazo e comentários</li><li>Calendário de conteúdo por cliente</li><li>Arquivos de cada cliente no lugar certo</li></ul>
+        </div>
+        <div class="int-card sol-card reveal-io" style="--d:0">
+          <div class="sol-topo"><div class="mark" style="background:#4FC3C91f;color:#4FC3C9;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg></div><h3>Mostrar o valor</h3></div>
+          <p class="sol-frase">A reunião deixa de ser defesa e vira conversa sobre o próximo passo.</p>
+          <div class="cena" aria-hidden="true"><div class="cena-tl"><div><i></i><b>Sem. 1</b><span>Plano</span></div><div><i></i><b>Sem. 2</b><span>6 peças</span></div><div><i></i><b>Sem. 3</b><span>Campanha</span></div><div class="on"><i></i><b>Sem. 4</b><span>Reunião</span></div></div></div>
+          <ul><li>Linha do tempo do que foi entregue</li><li>Apresentação animada, pronta para abrir</li><li>Cores e logo do cliente</li></ul>
+        </div>
+        <div class="int-card sol-card reveal-io" style="--d:1">
+          <div class="sol-topo"><div class="mark" style="background:#B48AF01f;color:#B48AF0;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20.6 13.4 13 21l-9-9 7.6-7.6A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4Z"/><circle cx="16.5" cy="7.5" r="1.5"/></svg></div><h3>Manter grupos ativos</h3></div>
+          <p class="sol-frase">Um serviço a mais para oferecer, sem uma pessoa presa ao celular.</p>
+          <div class="cena" aria-hidden="true"><div class="cena-h"><div class="feito"><b>09h</b><span>Oferta</span></div><div class="feito"><b>12h</b><span>Cupom</span></div><div class="on"><b>15h</b><span>Oferta</span></div><div><b>19h</b><span>Enquete</span></div></div></div>
+          <ul><li>Ofertas, cupons e enquetes do nicho</li><li>Arte com a identidade do cliente</li><li>Envio nos horários que você define</li></ul>
+        </div>
       </div>
     </div>
   </section>
@@ -3166,13 +3268,13 @@
     <div class="wrap">
       <div class="section-head reveal-io">
         <div class="eyebrow"><span class="dot"></span>Para quem</div>
-        <h2>Cada um vê <em>o que precisa ver.</em></h2>
+        <h2>Cada um ganha <em>o seu tempo de volta.</em></h2>
         <p>Feito para agências e empresas que atendem vários clientes ao mesmo tempo.</p>
       </div>
       <div class="int-grid">
-        <div class="int-card reveal-io" style="--d:0"><div class="mark" style="background:#E3A83B1f;color:#E3A83B;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 2l9 5-9 5-9-5 9-5Z"/><path d="M3 12l9 5 9-5"/></svg></div><h3>Você, que decide</h3><p>Todos os clientes numa tela: o que está em dia, o que atrasou e o que espera aprovação.</p></div>
-        <div class="int-card reveal-io" style="--d:1"><div class="mark" style="background:#5B9BF51f;color:#5B9BF5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4a6 6 0 0 1 3 5.6"/></svg></div><h3>Sua equipe, que executa</h3><p>Cada pessoa vê só os clientes e as áreas que são dela.</p></div>
-        <div class="int-card reveal-io" style="--d:2"><div class="mark" style="background:#5FC97F1f;color:#5FC97F;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Seu cliente, que acompanha</h3><p>Um portal próprio para aprovar, baixar arquivos e ver o que já foi entregue.</p></div>
+        <div class="int-card reveal-io" style="--d:0"><div class="mark" style="background:#E3A83B1f;color:#E3A83B;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 2l9 5-9 5-9-5 9-5Z"/><path d="M3 12l9 5 9-5"/></svg></div><h3>Você, que decide</h3><p>Para de ser o ponto de encontro de todas as dúvidas.</p><ul><li>O que está atrasado, de qualquer cliente</li><li>Quem está com o quê</li><li>Vendas e entregas do mês</li></ul></div>
+        <div class="int-card reveal-io" style="--d:1"><div class="mark" style="background:#5B9BF51f;color:#5B9BF5;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4a6 6 0 0 1 3 5.6"/></svg></div><h3>Sua equipe, que executa</h3><p>Menos tempo perguntando, mais tempo entregando.</p><ul><li>A lista do dia já organizada</li><li>O pedido completo dentro da tarefa</li><li>Só as áreas e os clientes de cada um</li></ul></div>
+        <div class="int-card reveal-io" style="--d:2"><div class="mark" style="background:#5FC97F1f;color:#5FC97F;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Seu cliente, que acompanha</h3><p>Sente que tem uma empresa organizada cuidando dele.</p><ul><li>Portal próprio para aprovar e pedir</li><li>Arquivos sempre à mão</li><li>O histórico do que já recebeu</li></ul></div>
       </div>
     </div>
   </section>
@@ -3180,42 +3282,24 @@
   <section>
     <div class="wrap">
       <div class="quote reveal-io">
-        <svg width="136" height="104" viewBox="0 0 400 260">
-          <defs>
-            <linearGradient id="quotePyramidL" x1="40" y1="230" x2="200" y2="18" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#8A5A1F"/>
-              <stop offset="1" stop-color="#C4691F"/>
-            </linearGradient>
-            <linearGradient id="quotePyramidR" x1="360" y1="230" x2="200" y2="18" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#C4691F"/>
-              <stop offset="1" stop-color="#F0C066"/>
-            </linearGradient>
-            <radialGradient id="quoteGlow" cx="50%" cy="0%" r="65%">
-              <stop offset="0" stop-color="#E3A83B" stop-opacity="0.55"/>
-              <stop offset="1" stop-color="#E3A83B" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <ellipse cx="200" cy="234" rx="150" ry="10" fill="#000000" opacity="0.35"/>
-          <circle cx="200" cy="18" r="46" fill="url(#quoteGlow)"/>
-          <polygon points="200,18 40,230 200,230" fill="url(#quotePyramidL)"/>
-          <polygon points="200,18 360,230 200,230" fill="url(#quotePyramidR)"/>
-          <polygon points="200,18 40,230 200,230" fill="none" stroke="#0E0E10" stroke-width="1" opacity="0.25"/>
-          <polygon points="200,18 360,230 200,230" fill="none" stroke="#0E0E10" stroke-width="1" opacity="0.15"/>
-          <line x1="8" y1="230" x2="392" y2="230" stroke="#6B6B70" stroke-width="1.5" opacity="0.5"/>
-          <g stroke="#0E0E10" stroke-width="1" opacity="0.16">
-            <line x1="160" y1="72.5" x2="240" y2="72.5"/>
-            <line x1="136" y1="104" x2="264" y2="104"/>
-            <line x1="112" y1="135.5" x2="288" y2="135.5"/>
-            <line x1="88" y1="167" x2="312" y2="167"/>
-            <line x1="64" y1="198.5" x2="336" y2="198.5"/>
-          </g>
-          <circle cx="200" cy="18" r="4.5" fill="#F7F5F1"/>
-          <circle cx="200" cy="18" r="4.5" fill="none" stroke="#E3A83B" stroke-width="1.5" opacity="0.6"/>
-        </svg>
-        <div class="quote-text">
-          "Apex" é o ponto mais alto de qualquer estrutura: o único lugar de onde se vê <span class="hi">tudo</span> o que está abaixo.
-          O Apexx te coloca exatamente aí, no topo, cuidando de cada cliente com uma visão só.
-        </div>
+        <div class="quote-text">Ápice é o único lugar de onde se vê <span class="hi">tudo</span> o que está abaixo. É para lá que a Apexx leva você.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="duvidas">
+    <div class="wrap duv-grid">
+      <div class="section-head reveal-io">
+        <div class="eyebrow"><span class="dot"></span>Dúvidas</div>
+        <h2>Antes de você <em>decidir.</em></h2>
+        <p>O que costuma pesar na hora de trocar o jeito de trabalhar.</p>
+      </div>
+      <div class="duv reveal-io">
+        <details open><summary>Preciso usar tudo de uma vez?</summary><p>Não. O seu acesso é montado com as frentes que a empresa usa. As outras podem ser ligadas depois.</p></details>
+        <details><summary>Meu cliente vai conseguir usar?</summary><p>Sim. Ele entra direto no que importa: o que precisa aprovar, os arquivos e o que já foi entregue.</p></details>
+        <details><summary>Minha equipe precisa instalar alguma coisa?</summary><p>Não. Abre no navegador, no computador ou no celular.</p></details>
+        <details><summary>Todo mundo da equipe vê tudo?</summary><p>Só se você quiser. Você define as áreas e os clientes que aparecem para cada pessoa.</p></details>
+        <details><summary>Como eu começo?</summary><p>Deixe seu contato logo abaixo. A equipe da Apexx entende como a sua empresa trabalha e prepara o seu acesso.</p></details>
       </div>
     </div>
   </section>
@@ -3223,8 +3307,8 @@
   <section id="adquirir" class="cta-section reveal-io" style="border-bottom:none;">
     <div class="wrap">
       <div class="eyebrow" style="justify-content:center;"><span class="dot"></span>Comece agora</div>
-      <h2 style="margin-top:14px;">Pronto para ver tudo de um lugar só?</h2>
-      <p>Deixe seu contato: a equipe do Apexx fala com você sobre o acesso.</p>
+      <h2 style="margin-top:14px;">Mostre o valor do que você já faz.</h2>
+      <p>Conte quem é você. A gente entende a sua operação e prepara o seu acesso.</p>
 
       <form class="cta-form" id="leadForm">
         <div class="cta-row">
@@ -3237,7 +3321,7 @@
         </div>
       </form>
       <div class="cta-success" id="leadSuccess">
-        <b>Recebido.</b> Assim que o acesso abrir, avisamos você por e-mail.
+        <b>Recebido.</b> A equipe da Apexx vai falar com você por e-mail.
       </div>
       <div class="cta-note">Sem cartão agora. Sem compromisso.</div>
     </div>
@@ -16547,19 +16631,20 @@
       var an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
       gl.enable(gl.DEPTH_TEST);
       resize(); pronto = true;
-      if (semPlaca()) { leve = true; lote = 0; }
+      if (semPlaca() && window.createImageBitmap) leve = true;
     }
 
     // ---- roteiro: câmera, sol e sombreamento conforme a rolagem ----
     // t = giro, e = altura, r = distância, y = para onde olha, s = sol em relação à câmera, a = altura do sol
     // l = força da luz, b = brilho do topo, d = claridade geral, x = sombra no lado do texto, m = sombra no miolo
     var cenas = [
-      { p: 0,   t: 24,  e: 30,  r: 640, y: 126, s: 136, a: 13, l: 1.1, b: .20, d: 1,   x: .82, m: 0 },
-      { p: .16, t: 40,  e: 44,  r: 560, y: 122, s: 112, a: 17, l: 1,   b: .12, d: .56, x: .45, m: .35 },
-      { p: .42, t: 60,  e: 66,  r: 450, y: 120, s: 90,  a: 22, l: 1,   b: .12, d: .44, x: .30, m: .40 },
-      { p: .68, t: 116, e: 84,  r: 410, y: 132, s: 82,  a: 24, l: 1,   b: .20, d: .44, x: .30, m: .40 },
-      { p: .86, t: 142, e: 62,  r: 385, y: 150, s: 80,  a: 19, l: 1,   b: .45, d: .50, x: .25, m: .45 },
-      { p: 1,   t: 196, e: 26,  r: 360, y: 132, s: 76,  a: 14, l: .85, b: 1,   d: .82, x: 0,   m: .90 }
+      { p: 0,   t: 22,  e: 32,  r: 640, y: 126, s: 137, a: 13, l: 1.1, b: .20, d: 1,   x: .82, m: 0 },
+      { p: .15, t: 60,  e: 72,  r: 540, y: 116, s: 104, a: 19, l: 1,   b: .14, d: .54, x: .40, m: .35 },
+      { p: .33, t: 104, e: 58,  r: 420, y: 112, s: 86,  a: 21, l: 1,   b: .12, d: .46, x: .30, m: .40 },
+      { p: .50, t: 148, e: 104, r: 320, y: 132, s: 80,  a: 24, l: 1,   b: .18, d: .44, x: .25, m: .40 },
+      { p: .67, t: 192, e: 150, r: 310, y: 152, s: 78,  a: 24, l: 1,   b: .30, d: .46, x: .25, m: .40 },
+      { p: .84, t: 230, e: 108, r: 430, y: 146, s: 78,  a: 18, l: 1,   b: .55, d: .52, x: .20, m: .45 },
+      { p: 1,   t: 264, e: 26,  r: 360, y: 132, s: 84,  a: 14, l: .9,  b: 1,   d: .82, x: 0,   m: .90 }
     ];
     var campos = ['t', 'e', 'r', 'y', 's', 'a', 'l', 'b', 'd', 'x', 'm'], cena = {};
     function lerCena(p) {
@@ -16583,49 +16668,73 @@
 
     var cam = [0, 0, 0], sol = [0, 1, 0], brilho = 0;
 
-    // ---- modo leve: sem placa de vídeo, a cena vira 8 quadros prontos que se fundem com a rolagem ----
-    var FOTOS = 8, fotos = [], leve = false, lote = 0, vista = '';
+    // ---- modo leve: sem placa de vídeo, toca o mesmo percurso em quadros já prontos ----
+    // (assets/piramide-1.js traz 1 a cada 8; piramide-2.js, o restante)
+    var FILME = 160, FW = 1120, FH = 630, leve = false, tela = null, tx = null, guarda = {}, pedindo = 0, vistaA = -1, vistaK = -1, passo = 0, estilo = '';
     function semPlaca() {
       var i = gl.getExtension('WEBGL_debug_renderer_info'), n = '';
       try { n = String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) {}
       return /basic render|swiftshader|llvmpipe|softpipe|software/i.test(n);
     }
     function ligarLeve() {
-      leve = true; escala = Math.min(1, .8 / dpr); resize(); vista = '';
-      fotos.forEach(function(f) { f.remove(); }); fotos = [];
-      var vez = ++lote, ordem = [], agora = Math.round((pS < 0 ? 0 : pS) * (FOTOS - 1));
-      for (var i = 0; i < FOTOS; i++) ordem.push(i);
-      ordem.sort(function(a, b) { return Math.abs(a - agora) - Math.abs(b - agora); });
-      canvas.style.display = '';
-      (function proxima() {
-        if (vez !== lote || !pronto || !W || !A) return;
-        if (!ordem.length) { canvas.style.display = 'none'; vista = ''; mostrar(pS); return; }
-        var n = ordem.shift(), f = document.createElement('canvas');
-        mx = my = 0; quadro(n / (FOTOS - 1), 0);
-        f.width = canvas.width; f.height = canvas.height;
-        f.getContext('2d').drawImage(canvas, 0, 0);
-        f.style.cssText = 'position:absolute;inset:0;opacity:0;will-change:opacity';
-        canvas.parentNode.appendChild(f); fotos[n] = f; vista = ''; mostrar(pS);
-        setTimeout(proxima, 140);
-      })();
+      leve = true;
+      // primeira imagem na hora, desenhada aqui mesmo; o filme entra por cima quando chegar
+      escala = Math.min(1, .8 / dpr); resize(); if (W && A) quadro(Math.max(0, pS), 0);
+      function baixar(n, depois) { var sc = document.createElement('script'); sc.src = './assets/piramide-' + n + '.js?v=1'; sc.onload = depois; document.head.appendChild(sc); }
+      baixar(1, function() {
+        tela = document.createElement('canvas'); tela.width = FW; tela.height = FH;
+        tela.style.cssText = 'position:absolute;inset:0;object-fit:cover;will-change:transform;transform:scale(1.05)';
+        tx = tela.getContext('2d', { alpha: false });
+        baixar(2, function() {});
+      });
     }
-    function mostrar(p) {
-      var x = Math.max(0, Math.min(1, p)) * (FOTOS - 1), a = Math.min(FOTOS - 2, Math.floor(x)), k = x - a, i;
-      k = Math.max(0, Math.min(1, (k - .2) / .6)); k = Math.round(k * k * (3 - 2 * k) * 50) / 50;
-      // enquanto as vizinhas não ficam prontas, mostra a mais próxima
-      if (!fotos[a] || !fotos[a + 1]) {
-        var perto = -1; for (i = 0; i < FOTOS; i++) if (fotos[i] && (perto < 0 || Math.abs(i - x) < Math.abs(perto - x))) perto = i;
-        if (perto < 0) return; a = perto; k = 0;
+    // quadros abertos ficam só na vizinhança da rolagem, para não encher a memória
+    function abrir(n, centro) {
+      var f = window.apexxPiramide; if (guarda[n] || !f || !f[n] || pedindo > 3) return;
+      guarda[n] = 1; pedindo++;
+      var b = atob(f[n]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      createImageBitmap(new Blob([u], { type: 'image/webp' })).then(function(im) { pedindo--; guarda[n] = im; vistaA = -1; }, function() { pedindo--; delete guarda[n]; });
+    }
+    function perto(x) {
+      var m = -1; for (var n in guarda) if (guarda[n] !== 1 && (m < 0 || Math.abs(n - x) < Math.abs(m - x))) m = +n;
+      return m;
+    }
+    function filme(p) {
+      if (!tela) return;
+      var agora = performance.now();
+      var alvo = Math.max(0, Math.min(1, p)) * (FILME - 1), x = pS * (FILME - 1), dif = alvo - x, i;
+      // anda macio atrás da rolagem e para sempre num quadro inteiro
+      if (Math.abs(dif) < .6) { alvo = Math.round(alvo); dif = alvo - x; }
+      x = Math.abs(dif) < .02 ? alvo : x + dif * (1 - Math.exp(-Math.min(80, agora - ant) * .0095)); ant = agora; pS = x / (FILME - 1);
+      var a = Math.floor(x), k = x - a, sentido = dif < 0 ? -1 : 1;
+      for (i = 0; i < 9; i++) { abrir(Math.max(0, Math.min(FILME - 1, a + i * sentido))); if (i < 4) abrir(Math.max(0, Math.min(FILME - 1, a - i * sentido))); }
+      for (i = Math.round(x / 8) - 2; i <= Math.round(x / 8) + 2; i++) if (i >= 0 && i * 8 < FILME) abrir(i * 8);
+      for (var n in guarda) if (guarda[n] !== 1 && Math.abs(n - x) > 26) { guarda[n].close(); delete guarda[n]; }
+      var A0 = guarda[a], B0 = guarda[a + 1], ia = a;
+      if (!A0 || A0 === 1) { ia = perto(x); if (ia < 0) return; A0 = guarda[ia]; k = 0; }
+      if (!B0 || B0 === 1) k = 0;
+      var parado = ia === vistaA && Math.abs(k - vistaK) < .01;
+      passo++; if (parado && passo % 3) return;
+      if (tela.parentNode !== canvas.parentNode) { canvas.parentNode.appendChild(tela); canvas.style.display = 'none'; }
+      vistaA = ia; vistaK = k;
+      var t = (performance.now() - t0) / 1000;
+      tx.globalAlpha = 1; tx.drawImage(A0, 0, 0);
+      if (k > .02) { tx.globalAlpha = k; tx.drawImage(B0, 0, 0); }
+      // poeira no ar
+      tx.fillStyle = '#FFC27A';
+      for (i = 0; i < 34; i++) {
+        var z = .4 + (i * 37 % 100) / 100, px = ((i * 197.3 + t * (4 + z * 5) - x * 5 * z) % (FW + 40) + FW + 40) % (FW + 40) - 20, py = FH - ((i * 89.7 + t * (3 + z * 6)) % FH);
+        tx.globalAlpha = (.10 + .22 * z) * (.6 + .4 * Math.sin(t * .8 + i)); tx.fillRect(px, py, 1 + z, 1 + z);
       }
-      if (vista === a + ':' + k) return; vista = a + ':' + k;
-      for (i = 0; i < FOTOS; i++) if (fotos[i]) fotos[i].style.opacity = i === a ? 1 : i === a + 1 ? k : 0;
+      // balanço lento + mouse
+      mx += (alvoX - mx) * .12; my += (alvoY - my) * .12;
+      var e = 'translate3d(' + (Math.sin(t * .22) * 7 - mx * 11).toFixed(1) + 'px,' + (Math.sin(t * .31) * 4 - my * 7).toFixed(1) + 'px,0) scale(1.05)';
+      if (e !== estilo) { estilo = e; tela.style.transform = e; }
     }
-    var esperaLeve = 0;
-    window.addEventListener('resize', function() { if (!leve) return; clearTimeout(esperaLeve); esperaLeve = setTimeout(function() { var c = canvas.parentNode; if (c.clientWidth !== W || Math.abs(c.clientHeight - A) > 120) ligarLeve(); }, 350); });
 
     function render(p) {
       if (!pronto) return;
-      if (leve) { if (!lote) { pS = p; ligarLeve(); } pS += (p - pS) * .25; mostrar(pS); return; }
+      if (leve) { if (pS < 0) { pS = p; ligarLeve(); } filme(p); return; }
       if (canvas.clientWidth !== W || canvas.clientHeight !== A) resize();
       if (!W || !A || !canvas.clientWidth) return;
       var agora = performance.now(), dt = Math.min(60, agora - ant || 16); ant = agora;
@@ -16659,8 +16768,8 @@
       R.set([d[0], d[1], d[2], c[0], c[1], c[2], f[0], f[1], f[2]]);
 
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND); gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
       comuns(pr.p); gl.uniformMatrix4fv(pr.p.u.uM, false, M);
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.p);
       liga(pr.p, 'aP', 3, 12, 0); liga(pr.p, 'aN', 3, 12, 3); liga(pr.p, 'aU', 2, 12, 6); liga(pr.p, 'aD', 2, 12, 8); liga(pr.p, 'aR', 2, 12, 10);
