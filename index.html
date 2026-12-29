@@ -4721,7 +4721,7 @@
       completo: '<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/>', agencia: '<path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 7"/>',
       mecanica: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5L3 17.600 6.400 21l6.300-6.300a4 4 0 0 0 5-5.400L15 12l-3-3z"/>', lanchonete: '<path d="M4 11a8 6 0 0 1 16 0zM4 15h16M5 19h14"/>',
       ecommerce: '<path d="M5 8h14l1 13H4z"/><path d="M8.500 8V7a3.500 3.500 0 0 1 7 0v1"/>', clinica: '<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>',
-      extensao: '<path d="M21 11.500a8.400 8.400 0 0 1-8.400 8.400 8.300 8.300 0 0 1-3.800-.9L3 21l1.900-5.800a8.300 8.300 0 0 1-.9-3.700 8.400 8.400 0 1 1 17 0z"/>', meu: '<path d="M6 3h12v18l-6-4-6 4z"/>'
+      atendimento: '<path d="M21 11.500a8.400 8.400 0 0 1-8.400 8.400 8.300 8.300 0 0 1-3.800-.9L3 21l1.900-5.800a8.300 8.300 0 0 1-.9-3.700 8.400 8.400 0 1 1 17 0z"/>', meu: '<path d="M6 3h12v18l-6-4-6 4z"/>'
     };
     function epS() { return Array.prototype.reduce.call(arguments, function(l, x) { var p = x.split(':'); return l.concat(p[0], p[1] ? p[1].split(',').map(function(s) { return p[0] + '.' + s; }) : []); }, []); }
     var MODELOS_PAD = [
@@ -4731,7 +4731,7 @@
       { id: 'ecommerce', nome: 'E-commerce', d: 'Vendas, postagens e ofertas', seg: 'E-commerce', s: epS('conversas:controle,rapidas,fora', 'achadinhos:cupons,enquetes', 'conteudo') },
       { id: 'clinica', nome: 'Clínica', d: 'Atendimento, agenda e comissão', seg: 'Clínica', s: epS('conversas:controle,agenda,comissao,rapidas,fora') },
       { id: 'completo', nome: 'Operação completa', d: 'Tudo o que a Apexx tem', seg: 'Agência', s: SERV_TODOS },
-      { id: 'extensao', nome: 'Extensão', d: 'Só o atendimento no WhatsApp', seg: 'Atendimento/Comercial', s: SERV_TODOS.filter(function(x) { return x.split('.')[0] === 'conversas'; }) }
+      { id: 'atendimento', nome: 'Atendimento', d: 'Só o atendimento no WhatsApp', seg: 'Atendimento/Comercial', s: SERV_TODOS.filter(function(x) { return x.split('.')[0] === 'conversas'; }) }
     ];
     function modelosSalvos() {
       try {
@@ -7568,10 +7568,6 @@
       });
       return Promise.all(envios);
     }
-    // Ponte com a extensão Apexx (chrome.runtime.sendMessage externo — exige
-    // "externally_connectable" no manifest dela liberando o domínio da Apexx).
-    // Ela guarda a campanha em appex_campaigns e o próprio alarme dela (1/1 min)
-    // dispara de verdade pelo WhatsApp Web já logado — nenhum servidor nosso.
     function apexxDataUrlParaArquivo(dataUrl, nomePadrao) {
       if (!dataUrl || dataUrl.indexOf('data:') !== 0) return null;
       var m = /^data:([^;]+);base64,([\s\S]*)$/.exec(dataUrl);
@@ -7580,7 +7576,7 @@
     }
     // Disparo real do Achadinhos: usa a conexão PRÓPRIA (Baileys, sessão
     // "ach_<clienteId>" — CADA CLIENTE tem o próprio número conectado,
-    // separado tanto da extensão quanto da conexão de Comercial › Conversas.
+    // separado da conexão de Comercial › Conversas.
     // O navegador fala direto com o Supabase; a Vercel só recebe um toque pra acordar o robô.
     var WA_REST = (AMBIENTE_LOCAL ? '/__local' : SUPA_URL) + '/rest/v1/' + SUPA_STORE_TABLE;
     function waFetch(url, op) {
@@ -8237,15 +8233,11 @@
         showToast('Achadinho compartilhado', a.clientesLiberados.length + ' cliente(s)' + (gruposEscolhidos.length ? ' · ' + gruposEscolhidos.length + ' grupo(s) do WhatsApp (simulado)' : '') + '.');
       });
     }
-    // Link da extensão na Chrome Web Store: configurado pelo Super Admin em Integrações
-    // assim que a extensão for publicada. Sem link configurado, não tem o que baixar aqui —
-    // a extensão não é distribuída solta em .zip, só pela loja oficial do Google.
     var APEXX_CONFIG_KEY = 'apexx_config_v1';
     function loadApexxConfig() {
       try { return JSON.parse(localStorage.getItem(APEXX_CONFIG_KEY)) || {}; } catch (e) { return {}; }
     }
     function saveApexxConfig(obj) { localStorage.setItem(APEXX_CONFIG_KEY, JSON.stringify(obj)); if (!AMBIENTE_LOCAL) waGravar('cfg_publica', obj).catch(function(e) { showToast('Não salvou', e.message); }); }
-    function extensaoChromeUrl() { return (loadApexxConfig().extensaoUrl || '').trim(); }
     // Conexões que dependem da validação das plataformas. Aprovou, é só tirar daqui que ela volta em todas as telas.
     var CONEXOES_EM_BREVE = ['google', 'meta', 'facebook', 'instagram', 'tiktok', 'youtube', 'gmb', 'linkedin', 'linktree', 'hospedagem', 'canva'];
     function emBreve(id) { return CONEXOES_EM_BREVE.indexOf(id) >= 0; }
@@ -8518,10 +8510,6 @@
           '</div>';
       }
       grid.innerHTML = integCard({
-        id: 'extensaoUrl', configKey: true, nome: 'Extensão Apexx', desc: 'Link da extensão na Chrome Web Store.',
-        cor: '#F0906B', icone: svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 22),
-        placeholder: 'https://chromewebstore.google.com/detail/...', configurado: !!extensaoChromeUrl()
-      }) + integCard({
         id: 'github', naoRemovivel: true, nome: 'GitHub', desc: 'Código e publicações.',
         cor: '#9CA3AF', icone: svgIc('<path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 7l-2 10"/>', 22),
         placeholder: 'Personal Access Token', configurado: true
@@ -9653,12 +9641,10 @@
     function cvConectarHtml(e, c) {
       var v = cvCfg(c);
       if (cl.cvConModo === 'qr') return '<div class="cv-con"><button type="button" class="ax-btn" data-cvconmodo="">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button>' + waQrPainelHtml(cl, 'cv', 'cvWaLive') + '</div>';
-      if (cl.cvConModo === 'ext' || cl.cvConModo === 'api') {
-        var ext = cl.cvConModo === 'ext';
+      if (cl.cvConModo === 'api') {
         return '<div class="cv-con"><button type="button" class="ax-btn" data-cvconmodo="">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button><div class="ax-grupo ax-painel">' +
-          '<b class="ax-tit ax-h">' + (ext ? 'Extensão do Chrome' : 'API oficial da Meta') + '</b>' +
-          (ext ? '<ol class="cv-passos"><li>Instale a extensão Apexx no Chrome</li><li>Abra o WhatsApp Web com o número do cliente</li><li>Deixe a aba aberta: as conversas chegam aqui</li></ol><div class="cv-nota">Só funciona com o computador ligado e a aba aberta.</div>'
-            : '<ol class="cv-passos"><li>Crie o app em developers.facebook.com › WhatsApp</li><li>Copie o Phone Number ID e o token permanente</li><li>Envie para a Apexx ativar o número</li></ol><div class="cv-nota">Oficial e estável. A Meta cobra por conversa.</div>') +
+          '<b class="ax-tit ax-h">API oficial da Meta</b>' +
+          '<ol class="cv-passos"><li>Crie o app em developers.facebook.com › WhatsApp</li><li>Copie o Phone Number ID e o token permanente</li><li>Envie para a Apexx ativar o número</li></ol><div class="cv-nota">Oficial e estável. A Meta cobra por conversa.</div>' +
           '</div></div>';
       }
       var achOk = c.achWaConectado;
@@ -9666,7 +9652,6 @@
       return '<div class="cv-con"><div class="cv-con-h"><b class="ax-tit ax-h">Conecte o WhatsApp de ' + esc(c.nome) + '</b><span>As conversas chegam aqui e na ficha ao lado você preenche o Controle.</span></div><div class="cv-ops">' +
         (achOk ? op('ach', '<path d="M20.6 13.4 13 21l-9-9 7.6-7.6A2 2 0 0 1 13 4h6a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4Z"/><circle cx="16.5" cy="7.5" r="1.5"/>', 'Usar o número dos Achadinhos', (c.achWaNumero ? cvTel(c.achWaNumero) : 'Já conectado') + ' · sem novo QR', 'Mais rápido') : '') +
         op('qr', '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/>', 'QR Code', 'Funciona com o computador desligado', achOk ? '' : 'Recomendado') +
-        op('ext', CV_IC.doc, 'Extensão do Chrome', 'Pelo WhatsApp Web aberto') +
         op('api', '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>', 'API oficial da Meta', 'Estável, cobrada por conversa') +
         '</div><div class="cv-nota">Mensagens podem levar até 1 minuto para aparecer.</div></div>';
     }
@@ -10348,8 +10333,8 @@
       e.crmCols = e.crmCols || crmSeedCols();
       e.crmLeads = e.crmLeads || [];
       if (!e.crmConectado) {
-        cl.crmConnStatus = cl.crmConnStatus || { ext: 'idle', api: 'idle' };
-        var stExt = cl.crmConnStatus.ext, stApi = cl.crmConnStatus.api;
+        cl.crmConnStatus = cl.crmConnStatus || { api: 'idle' };
+        var stApi = cl.crmConnStatus.api;
         var checkBadge = function(st) {
           if (st === 'checking') return '<div class="conect-checkrow checking">' + svgIc('<path d="M21 12a9 9 0 1 1-6.219-8.56"/>', 13) + ' Verificando…</div>';
           if (st === 'ok') return '<div class="conect-checkrow ok">' + svgIc('<path d="M20 6 9 17l-5-5"/>', 13) + ' Conectado e confirmado</div>';
@@ -10358,10 +10343,6 @@
         };
         var escolha = cl.crmConnectChoice || '';
         if (!escolha) {
-          var choiceExt = '<button type="button" class="conect-choice" data-crmconnectchoice="ext">' +
-            '<div class="conect-ic">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 20) + '</div>' +
-            '<div class="conect-nome">Pela extensão</div>' +
-            '<div class="cl-note">Espelha seu WhatsApp Web no navegador.</div></button>';
           var choiceApi = '<button type="button" class="conect-choice" data-crmconnectchoice="api">' +
             '<div class="conect-ic">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 20) + '</div>' +
             '<div class="conect-nome">Direto com a Meta ' + pill('ok', 'Recomendado') + '</div>' +
@@ -10371,24 +10352,11 @@
             '<div class="conect-nome">QR Code direto</div>' +
             '<div class="cl-note">Pelo celular. Mais rápido, fora dos Termos da Meta.</div></button>';
           return '<div class="wa-connect-wrap"><div style="max-width:720px;width:100%;"><h3 style="text-align:center;margin-bottom:4px;">Conecte o WhatsApp</h3><div class="cl-note" style="text-align:center;margin-bottom:20px;">Sem risco de bloqueio: direto com a Meta.</div>' +
-            '<div class="conect-grid" style="grid-template-columns:1fr 1fr 1fr;">' + choiceExt + choiceApi + choiceQr + '</div></div></div>';
+            '<div class="conect-grid" style="grid-template-columns:1fr 1fr;">' + choiceApi + choiceQr + '</div></div></div>';
         }
         var backBtn = '<button type="button" class="lst-ic-btn" data-crmconnectback="1" style="margin-bottom:14px;">‹ Escolher outro jeito</button>';
         var painel;
-        if (escolha === 'ext') {
-          var extUrl = extensaoChromeUrl();
-          painel = '<div class="conect-card" style="text-align:center;">' +
-            '<div class="conect-ic" style="margin:0 auto 10px;">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 20) + '</div>' +
-            '<div class="conect-nome">Pela extensão</div>' +
-            '<ol class="conect-steps"><li>Instale a extensão Apexx pela Chrome Web Store</li><li>Abra o WhatsApp Web e faça login normalmente</li><li>Clique em "Verificar conexão" aqui embaixo</li></ol>' +
-            (extUrl ?
-              '<button type="button" class="btn-ghost" style="width:100%;margin-top:10px;" data-crmextinstall="1">Abrir na Chrome Web Store</button>' :
-              '<div class="cl-note" style="margin-top:10px;">Extensão disponível em breve.</div>') +
-            (stExt === 'ok' ?
-              checkBadge('ok') + '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-crmconectar="1">Concluir conexão</button>' :
-              '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-crmverificarext="1"' + (stExt === 'checking' ? ' disabled' : '') + '>' + (stExt === 'checking' ? 'Verificando…' : 'Verificar conexão') + '</button>' + checkBadge(stExt)) +
-            '</div>';
-        } else if (escolha === 'api') {
+        if (escolha === 'api') {
           painel = '<div class="conect-card" style="text-align:center;">' +
             '<div class="conect-ic" style="margin:0 auto 10px;">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 20) + '</div>' +
             '<div class="conect-nome">Direto com a Meta</div>' +
@@ -10491,7 +10459,7 @@
     // simples pra começar: dá pra contar o que já temos salvo (mensagens, quem respondeu quem,
     // conversas sem resposta). Tempo médio de resposta ainda não dá pra calcular de verdade
     // porque "hora" hoje é só texto pra mostrar (tipo "14:32"), sem data completa — isso é o
-    // que falta refinar quando o mirror real da extensão estiver registrando timestamp de verdade.
+    // que falta refinar quando o espelho real das conversas estiver registrando timestamp de verdade.
     function crmMetricasHtml(leads) {
       var conversas = leads.length;
       var msgsTime = 0, msgsCliente = 0, semResposta = 0;
@@ -12883,18 +12851,6 @@
       var crmChoice = ev.target.closest('[data-crmconnectchoice]');
       if (crmChoice) { cl.crmConnectChoice = crmChoice.getAttribute('data-crmconnectchoice'); renderClient(); return; }
       if (ev.target.closest('[data-crmconnectback]')) { cl.crmConnectChoice = ''; renderClient(); return; }
-      if (ev.target.closest('[data-crmverificarext]')) {
-        cl.crmConnStatus = cl.crmConnStatus || { ext: 'idle', api: 'idle' };
-        cl.crmConnStatus.ext = 'checking'; renderClient();
-        setTimeout(function() { cl.crmConnStatus.ext = 'ok'; renderClient(); }, 1300);
-        return;
-      }
-      if (ev.target.closest('[data-crmconectar]')) {
-        cl.emp.crmConectado = true; cl.emp.crmConexaoTipo = 'ext'; cl.crmConnStatus = null;
-        persist(); renderClient();
-        showToast('WhatsApp conectado', 'As conversas chegam aqui.');
-        return;
-      }
       var crmWaModo = ev.target.closest('[data-crmwamodo]');
       if (crmWaModo) { waLiveState(cl).modo = crmWaModo.getAttribute('data-crmwamodo'); renderClient(); return; }
       if (ev.target.closest('[data-crmwagerar]')) {
@@ -12921,16 +12877,11 @@
         });
         return;
       }
-      if (ev.target.closest('[data-crmextinstall]')) {
-        var extUrlClick = extensaoChromeUrl();
-        if (extUrlClick) window.open(extUrlClick, '_blank', 'noopener,noreferrer');
-        return;
-      }
       if (ev.target.closest('[data-crmverificarapi]')) {
         var apiUrlInp0 = document.getElementById('crmApiUrl'), apiTokenInp0 = document.getElementById('crmApiToken');
         cl.crmApiUrlDraft = apiUrlInp0 ? apiUrlInp0.value.trim() : ''; cl.crmApiTokenDraft = apiTokenInp0 ? apiTokenInp0.value.trim() : '';
         if (!cl.crmApiUrlDraft || !cl.crmApiTokenDraft) { showToast('Preencha os dois campos', 'Phone Number ID e token são obrigatórios pra verificar a conexão.'); return; }
-        cl.crmConnStatus = cl.crmConnStatus || { ext: 'idle', api: 'idle' };
+        cl.crmConnStatus = cl.crmConnStatus || { api: 'idle' };
         cl.crmConnStatus.api = 'checking'; renderClient();
         API_REAL.whatsappVerificar(cl.crmApiUrlDraft, cl.crmApiTokenDraft).then(function(info) {
           cl.crmConnStatus.api = 'ok'; renderClient();
@@ -15624,12 +15575,12 @@
       }
       return false;
     }
-    // Mesmo fluxo de 3 opções do lado empresa (extensão / API oficial da Meta / QR direto),
+    // Mesmo fluxo de 2 opções do lado empresa (API oficial da Meta / QR direto),
     // reaproveitado aqui pro próprio cliente conectar o WhatsApp dele no portal dele
     // (cenário: empresa + cliente cada um espelhando o próprio número).
     function exWaConnectHtml(c) {
-      ex.crmConnStatus = ex.crmConnStatus || { ext: 'idle', api: 'idle' };
-      var stExt = ex.crmConnStatus.ext, stApi = ex.crmConnStatus.api;
+      ex.crmConnStatus = ex.crmConnStatus || { api: 'idle' };
+      var stApi = ex.crmConnStatus.api;
       var checkBadge = function(st) {
         if (st === 'checking') return '<div class="conect-checkrow checking">' + svgIc('<path d="M21 12a9 9 0 1 1-6.219-8.56"/>', 13) + ' Verificando…</div>';
         if (st === 'ok') return '<div class="conect-checkrow ok">' + svgIc('<path d="M20 6 9 17l-5-5"/>', 13) + ' Conectado e confirmado</div>';
@@ -15638,10 +15589,6 @@
       };
       var escolha = ex.crmConnectChoice || '';
       if (!escolha) {
-        var choiceExt = '<button type="button" class="conect-choice" data-exconnectchoice="ext">' +
-          '<div class="conect-ic">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 20) + '</div>' +
-          '<div class="conect-nome">Pela extensão</div>' +
-          '<div class="cl-note">Espelha seu WhatsApp Web no navegador.</div></button>';
         var choiceApi = '<button type="button" class="conect-choice" data-exconnectchoice="api">' +
           '<div class="conect-ic">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 20) + '</div>' +
           '<div class="conect-nome">Direto com a Meta ' + pill('ok', 'Recomendado') + '</div>' +
@@ -15651,24 +15598,11 @@
           '<div class="conect-nome">QR Code direto</div>' +
           '<div class="cl-note">Pelo celular. Mais rápido, fora dos Termos da Meta.</div></button>';
         return '<div class="wa-connect-wrap"><div style="max-width:720px;width:100%;"><h3 style="text-align:center;margin-bottom:4px;">Conecte o WhatsApp</h3><div class="cl-note" style="text-align:center;margin-bottom:20px;">Sem risco de bloqueio: direto com a Meta.</div>' +
-          '<div class="conect-grid" style="grid-template-columns:1fr 1fr 1fr;">' + choiceExt + choiceApi + choiceQr + '</div></div></div>';
+          '<div class="conect-grid" style="grid-template-columns:1fr 1fr;">' + choiceApi + choiceQr + '</div></div></div>';
       }
       var backBtn = '<button type="button" class="lst-ic-btn" data-exconnectback="1" style="margin-bottom:14px;">‹ Escolher outro jeito</button>';
       var painel;
-      if (escolha === 'ext') {
-        var extUrl = extensaoChromeUrl();
-        painel = '<div class="conect-card" style="text-align:center;">' +
-          '<div class="conect-ic" style="margin:0 auto 10px;">' + svgIc('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 20) + '</div>' +
-          '<div class="conect-nome">Pela extensão</div>' +
-          '<ol class="conect-steps"><li>Instale a extensão Apexx pela Chrome Web Store</li><li>Abra o WhatsApp Web e faça login normalmente</li><li>Clique em "Verificar conexão" aqui embaixo</li></ol>' +
-          (extUrl ?
-            '<button type="button" class="btn-ghost" style="width:100%;margin-top:10px;" data-exextinstall="1">Abrir na Chrome Web Store</button>' :
-            '<div class="cl-note" style="margin-top:10px;">Extensão disponível em breve.</div>') +
-          (stExt === 'ok' ?
-            checkBadge('ok') + '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-exconectar="1">Concluir conexão</button>' :
-            '<button type="button" class="btn btn-primary" style="width:100%;margin-top:6px;" data-exverificarext="1"' + (stExt === 'checking' ? ' disabled' : '') + '>' + (stExt === 'checking' ? 'Verificando…' : 'Verificar conexão') + '</button>' + checkBadge(stExt)) +
-          '</div>';
-      } else if (escolha === 'api') {
+      if (escolha === 'api') {
         painel = '<div class="conect-card" style="text-align:center;">' +
           '<div class="conect-ic" style="margin:0 auto 10px;">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 20) + '</div>' +
           '<div class="conect-nome">Direto com a Meta</div>' +
@@ -16422,23 +16356,6 @@
       var exChoice = b.getAttribute('data-exconnectchoice');
       if (exChoice) { ex.crmConnectChoice = exChoice; renderExternal(); return; }
       if (b.getAttribute('data-exconnectback')) { ex.crmConnectChoice = ''; renderExternal(); return; }
-      if (b.getAttribute('data-exextinstall')) {
-        var exExtUrl = extensaoChromeUrl();
-        if (exExtUrl) window.open(exExtUrl, '_blank', 'noopener,noreferrer');
-        return;
-      }
-      if (b.getAttribute('data-exverificarext')) {
-        ex.crmConnStatus = ex.crmConnStatus || { ext: 'idle', api: 'idle' };
-        ex.crmConnStatus.ext = 'checking'; renderExternal();
-        setTimeout(function() { ex.crmConnStatus.ext = 'ok'; renderExternal(); }, 1300);
-        return;
-      }
-      if (b.getAttribute('data-exconectar')) {
-        ex.cli.crmConectado = true; ex.cli.crmConexaoTipo = 'ext'; ex.crmConnStatus = null; ex.crmConnectChoice = '';
-        persist(); renderExternal();
-        showToast('WhatsApp conectado', 'As conversas chegam aqui.');
-        return;
-      }
       if (b.getAttribute('data-exwamodo')) { waLiveState(ex).modo = b.getAttribute('data-exwamodo'); renderExternal(); return; }
       if (b.getAttribute('data-exwagerar')) {
         var lvEx = waLiveState(ex);
@@ -16468,7 +16385,7 @@
         var exApiUrlInp = document.getElementById('exApiUrl'), exApiTokenInp = document.getElementById('exApiToken');
         ex.crmApiUrlDraft = exApiUrlInp ? exApiUrlInp.value.trim() : ''; ex.crmApiTokenDraft = exApiTokenInp ? exApiTokenInp.value.trim() : '';
         if (!ex.crmApiUrlDraft || !ex.crmApiTokenDraft) { showToast('Preencha os dois campos', 'Phone Number ID e token são obrigatórios pra verificar a conexão.'); return; }
-        ex.crmConnStatus = ex.crmConnStatus || { ext: 'idle', api: 'idle' };
+        ex.crmConnStatus = ex.crmConnStatus || { api: 'idle' };
         ex.crmConnStatus.api = 'checking'; renderExternal();
         API_REAL.whatsappVerificar(ex.crmApiUrlDraft, ex.crmApiTokenDraft).then(function(info) {
           ex.crmConnStatus.api = 'ok'; renderExternal();
