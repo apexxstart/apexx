@@ -4,7 +4,8 @@
 //   ach_cfg fontes e regras da Apexx · ach_estoque ofertas mineradas · ach_vistos repetidas
 //   ach_envio:<empresa>:<cliente> fila do cliente · ach_item:<empresa>:<cliente>:<id> cada envio
 var SUPA_URL = process.env.SUPA_URL || 'https://avfoowmhgaphopjbpdkr.supabase.co';
-var SUPA_KEY = process.env.SUPA_ANON_KEY || 'sb_publishable_S8ZOFVHNjmI4j6r-nddY0g_1bpXXzhE';
+// Com o banco fechado, só a chave própria do robô (segredo do GitHub) lê e grava.
+var SUPA_KEY = process.env.SUPA_SERVICE_KEY || process.env.SUPA_ANON_KEY || 'sb_publishable_S8ZOFVHNjmI4j6r-nddY0g_1bpXXzhE';
 var BASE = SUPA_URL + '/rest/v1/appexx_store';
 var HEADERS = { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY };
 

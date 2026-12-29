@@ -665,6 +665,14 @@
     margin-top: 6px;
   }
   .login-btn:hover { filter: brightness(1.06); }
+  #loginScreen.abrindo .login-card { opacity: 0; pointer-events: none; }
+  #loginScreen.abrindo::after { content: 'Abrindo…'; position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: var(--grafite); font-size: 14px; }
+  .login-card input[readonly] { opacity: .7; }
+  .ac-link { position: fixed; z-index: 100000; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 24px); padding: 12px 12px 12px 18px; border-radius: 14px; background: #0E1622; border: 1px solid rgba(255,255,255,.14); color: #EEECE7; box-shadow: 0 20px 44px -14px rgba(0,0,0,.6); }
+  .ac-link b { display: block; font-size: 14px; font-weight: 500; } .ac-link small { color: rgba(238,236,231,.62); font-size: 12px; }
+  .ac-link .ac-x { background: none; border: 0; color: inherit; font-size: 20px; line-height: 1; padding: 6px 8px; cursor: pointer; }
+  #clMain [data-tkabre=""] { justify-self: start; align-self: flex-start; width: auto; }
+  .tk-emp { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; }
   .login-error {
     display: none;
     margin-top: 12px;
@@ -3057,7 +3065,7 @@
       </div>
 
       <figure class="tela-hero">
-        <img class="tela tela-painel" src="./assets/telas/painel.webp?v=80" width="1770" height="1200" fetchpriority="high" decoding="async" alt="Painel da agência no Apexx: tarefas em aberto, atrasadas e concluídas, contatos e situação de cada pessoa da equipe">
+        <img class="tela tela-painel" src="./assets/telas/painel.webp?v=80" width="1770" height="1200" fetchpriority="high" decoding="sync" alt="Painel da agência no Apexx: tarefas em aberto, atrasadas e concluídas, contatos e situação de cada pessoa da equipe">
         <img class="tela tela-fone" src="./assets/telas/cliente-celular.webp?v=80" width="560" height="1120" decoding="async" alt="Portal do cliente no celular, com os números dos últimos 30 dias">
         <figcaption>Telas do sistema com dados de demonstração</figcaption>
       </figure>
@@ -3281,7 +3289,7 @@
         <img src="data:image/png;base64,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" alt="">
         <span class="word">PE<b>XX</b></span>
       </div>
-      <h2>Acessar painel</h2>
+      <h2 id="loginTit">Acessar painel</h2>
       <form id="adminLoginForm">
         <div class="field">
           <label>E-mail</label>
@@ -3299,25 +3307,22 @@
         <button type="submit" class="login-btn">Entrar</button>
         <div class="login-error" id="adminLoginError">E-mail ou senha incorretos. Tente novamente.</div>
       </form>
+      <form id="conviteForm" style="display:none;">
+        <div class="field"><label>E-mail</label><input type="email" id="conviteEmail" autocomplete="username" readonly></div>
+        <div class="field"><label>Nova senha</label><input type="password" id="conviteSenha" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Mínimo de 8 caracteres" required></div>
+        <button type="submit" class="login-btn">Criar senha e entrar</button>
+        <div class="login-error" id="conviteErro"></div>
+      </form>
       <button type="button" class="admin-back" id="forgotPassBtn" style="margin-top:2px;">Esqueci minha senha</button>
     </div>
 
     <div class="sys-modal" id="forgotModal">
       <div class="sys-box" style="max-width:420px;">
         <div class="sys-head">
-          <div><h3>Recuperar senha</h3><p>Digite o e-mail de acesso e a equipe Apexx envia um novo link.</p></div>
+          <div><h3>Recuperar senha</h3><p>Peça um link novo a quem criou o seu acesso. Com ele você escolhe outra senha.</p></div>
           <button class="sys-x" id="forgotClose" type="button" aria-label="Fechar">&times;</button>
         </div>
-        <form id="forgotForm" class="cf" novalidate>
-          <div class="sys-body">
-            <div class="cf-grid"><div class="full"><label>E-mail<input type="email" id="forgotEmail" placeholder="voce@empresa.com" required></label></div></div>
-            <div class="modal-success" id="forgotOk">Se esse e-mail tiver acesso ao Apexx, você recebe um link em instantes. (Envio real entra numa próxima etapa.)</div>
-          </div>
-          <div class="sys-foot">
-            <button type="button" class="btn-ghost" id="forgotCancel">Fechar</button>
-            <button type="submit" class="login-btn">Enviar link</button>
-          </div>
-        </form>
+        <div class="sys-foot"><button type="button" class="login-btn" id="forgotCancel">Entendi</button></div>
       </div>
     </div>
   </div>
@@ -3780,7 +3785,6 @@
                 <div class="cf-grid">
                   <div class="full"><label>Nome *<input type="text" name="nome"></label></div>
                   <div class="full"><label>E-mail de acesso *<input type="email" name="email"></label></div>
-                  <div class="full"><label>Senha * (mín. 6)<input type="text" name="senha"></label></div>
                 </div>
               </div>
               <div class="cf-sec">
@@ -3918,20 +3922,15 @@
   (function() {
     document.getElementById('leadForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      try {
-        var nome = document.getElementById('leadName').value.trim();
-        var empresa = document.getElementById('leadCompany').value.trim();
-        var email = document.getElementById('leadEmail').value.trim();
-        var LEADS_KEY = 'apexx_leads_v1';
-        var leads = JSON.parse(localStorage.getItem(LEADS_KEY)) || [];
-        leads.unshift({
-          id: 'ld' + Date.now(), nome: nome, empresa: empresa, email: email, telefone: '', obs: '',
-          coluna: 'lc1', data: (function() { var d = new Date(), m = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']; return String(d.getDate()).padStart(2, '0') + ' ' + m[d.getMonth()]; })()
-        });
-        localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
-      } catch (err) {}
-      document.getElementById('leadForm').style.display = 'none';
-      document.getElementById('leadSuccess').style.display = 'block';
+      var bt = this.querySelector('button[type=submit]'), v = function(i) { return document.getElementById(i).value.trim(); }, msg = document.getElementById('leadErro');
+      if (bt.disabled) return; bt.disabled = true; if (msg) msg.remove();
+      window.apexxInteresse({ nome: v('leadName'), empresa: v('leadCompany'), email: v('leadEmail') }).then(function() {
+        document.getElementById('leadForm').style.display = 'none';
+        document.getElementById('leadSuccess').style.display = 'block';
+      }).catch(function(err) {
+        var p = document.createElement('p'); p.id = 'leadErro'; p.setAttribute('role', 'alert'); p.style.cssText = 'color:#F0906B;font-size:13px;margin:10px 0 0;';
+        p.textContent = /fetch|network/i.test(err.message) ? 'Sem conexão. Tente de novo.' : err.message; document.getElementById('leadForm').appendChild(p);
+      }).then(function() { bt.disabled = false; });
     });
   })();
 
@@ -3940,25 +3939,13 @@
   // Super admin autentica via Supabase (auth.users + profiles.role).
   // ---------------------------------------------------------------------
   (function() {
-    // Supabase: reservado para empresas/colaboradores/clientes (dados reais,
-    // isolados por RLS) — ver supabase_schema.sql. O super admin NÃO usa
-    // Supabase Auth: a senha dele vive só em variável de ambiente na Vercel,
-    // conferida por uma function serverless (api/admin-login.js), nunca no
-    // navegador.
+    // Todo mundo entra pelo Supabase Auth. O que cada um lê e grava é decidido no banco
+    // (server/banco/01_preparar.sql); esta chave é pública e sozinha não abre nada.
     var SUPA_URL = 'https://avfoowmhgaphopjbpdkr.supabase.co';
     var SUPA_ANON_KEY = 'sb_publishable_S8ZOFVHNjmI4j6r-nddY0g_1bpXXzhE';
     var supa = window.supabase.createClient(SUPA_URL, SUPA_ANON_KEY);
     // Mantido só pra checagem de e-mail duplicado em formulários abaixo.
     var ADMIN_EMAIL = 'admin@apexx.com';
-    function vercelAdminLogin(email, pass) {
-      return fetch('/api/admin-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email, pass: pass })
-      }).then(function(r) { return r.json(); }).then(function(data) {
-        return !!(data && data.ok);
-      }).catch(function() { return false; });
-    }
     var isLoggedIn = false;
     var currentAdmMember = null;
 
@@ -4020,22 +4007,14 @@
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 3l18 18"/><path d="M10.6 10.6a3 3 0 0 0 4.2 4.2"/><path d="M9.9 4.2A11 11 0 0 1 12 4c7 0 11 7 11 7a13.4 13.4 0 0 1-3.1 3.8M6.1 6.1A13.4 13.4 0 0 0 1 11s4 7 11 7a10.8 10.8 0 0 0 4.2-.8"/></svg>';
     });
 
-    // recuperar senha (visual — envio real de e-mail entra numa próxima etapa)
     var forgotModal = document.getElementById('forgotModal');
     document.getElementById('forgotPassBtn').addEventListener('click', function() {
-      document.getElementById('forgotOk').style.display = 'none';
-      document.getElementById('forgotForm').reset();
       forgotModal.classList.add('open');
     });
     function closeForgot() { forgotModal.classList.remove('open'); }
     document.getElementById('forgotClose').addEventListener('click', closeForgot);
     document.getElementById('forgotCancel').addEventListener('click', closeForgot);
     forgotModal.addEventListener('click', function(e) { if (e.target === forgotModal) closeForgot(); });
-    document.getElementById('forgotForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      document.getElementById('forgotOk').style.display = 'block';
-    });
-
     function autoCollapseSidebarIfNarrow() {
       if (window.innerWidth > 860) return;
       ['sidebar', 'clSidebar', 'exSidebar'].forEach(function(id) {
@@ -4050,34 +4029,12 @@
       setTimeout(autoCollapseSidebarIfNarrow, 0);
       var email = document.getElementById('adminLoginEmail').value.trim();
       var pass = document.getElementById('adminLoginPass').value;
-      var loginRes = window.apexxClientLogin && window.apexxClientLogin(email, pass);
-      if (loginRes === 'pending') { loginError.style.display = 'none'; openCriarSenhaDialog(); return; }
-      if (loginRes && loginRes.bloqueado) { loginErro(loginRes.bloqueado); return; }
-      if (loginRes === true) { loginError.style.display = 'none'; return; }
-      var member = admTeam.filter(function(m) { return m.email === email && m.senha === pass && m.ativo !== false; })[0];
-      if (member) {
-        isLoggedIn = true;
-        currentAdmMember = member;
-        loginError.style.display = 'none';
-        loginScreen.style.display = 'none';
-        adminShell.classList.add('active');
-        applyAdmAccess();
-        salvarSessao({ tipo: 'admmember', email: member.email });
-        return;
-      }
-      vercelAdminLogin(email, pass).then(function(ok) {
-        if (ok) {
-          isLoggedIn = true;
-          currentAdmMember = null;
-          loginError.style.display = 'none';
-          loginScreen.style.display = 'none';
-          adminShell.classList.add('active');
-          applyAdmAccess();
-          salvarSessao({ tipo: 'admin' });
-        } else {
-          loginErro();
-        }
-      });
+      if (AMBIENTE_LOCAL) { loginErro('Este endereço é só de teste.'); return; }
+      var bt = loginForm.querySelector('.login-btn'); bt.disabled = true; loginError.style.display = 'none';
+      supa.auth.signInWithPassword({ email: email.toLowerCase(), password: pass }).then(function(r) {
+        if (r.error) throw r.error;
+        return nvEntrar(r.data.user);
+      }).catch(function(err) { loginErro(/invalid|credentials/i.test(err.message || '') ? 'E-mail ou senha incorretos.' : /fetch|network/i.test(err.message || '') ? 'Sem conexão. Tente de novo.' : err.message); }).then(function() { bt.disabled = false; });
     });
     function applyAdmAccess() {
       var allowed = currentAdmMember ? currentAdmMember.acessos || [] : null;
@@ -4131,6 +4088,7 @@
       sidebar.classList.add('collapsed');
       if (target === 'clientes') epFechar();
       if (target === 'integracoes') renderApexxIntegGrid();
+      if (target === 'equipe' && nv.papel === 'admin') acessosLer('');
       if (target === 'suporte') { renderSuporteList(); renderSuporteChat(); }
       if (target === 'canaisref') renderAdminCanaisView();
     }
@@ -4163,85 +4121,286 @@
     // ------------------------------------------------------------------
     var STORE_KEY = 'apexx_empresas_v1';
     var COLORS = ['#5B9BF5', '#5FC97F', '#F0906B', '#E3A83B', '#B48AF0', '#4FC3C9'];
-    function loadEmpresas() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; } }
-    var SUPA_STORE_TABLE = 'appexx_store';
-    // Só libera o upload de uma lista vazia pro Supabase depois que a leitura inicial
-    // (abaixo) já confirmou o que existe lá — sem isso, fechar/recarregar a aba rápido
-    // (antes dessa leitura assíncrona terminar) manda um "payload:[]" que apaga pra
-    // sempre os dados reais de outro navegador/aparelho que já tinham sido salvos.
-    var syncInicialOk = false;
     // Teste em localhost não pode gravar nem ler os dados de produção.
     var AMBIENTE_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    // Quando outra aba grava, a memória desta fica velha: em segundo plano ela não
-    // grava mais por cima, e recarrega ao voltar a ser vista.
-    var STORE_TS_KEY = 'apexx_empresas_ts';
-    var memoriaVelha = false;
-    window.addEventListener('storage', function(ev) { if (ev.key === STORE_KEY && document.hidden) memoriaVelha = true; });
-    document.addEventListener('visibilitychange', function() { if (!document.hidden && memoriaVelha) location.reload(); });
-    // O envio leva a base inteira (com fotos): agrupa as alterações em vez de subir tudo a cada clique.
-    var nuvemPendente = null, nuvemTimer = null;
-    // Cada empresa leva a hora da própria mudança. Assim uma aba antiga nunca apaga o que
-    // outra pessoa gravou em outra empresa: na hora de subir, vence a versão mais nova de cada uma.
-    var FORA_KEY = 'apexx_empresas_fora', NUVEM_TS_KEY = 'apexx_empresas_nuvem', empTxt = {};
-    function empTexto(e) { var a = e.alteradoEm; delete e.alteradoEm; var t = JSON.stringify(e); if (a) e.alteradoEm = a; return t; }
-    function empCarimbar(list) {
-      list.forEach(function(e) { var t = empTexto(e); if (empTxt[e.id] !== t) { empTxt[e.id] = t; e.alteradoEm = Date.now(); } });
+    function loadEmpresas() { if (!AMBIENTE_LOCAL) return []; try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch (e) { return []; } }
+    var SUPA_STORE_TABLE = 'appexx_store';
+    // Versões antigas guardavam a base inteira (com senhas) neste navegador: apaga ao abrir.
+    if (!AMBIENTE_LOCAL) [STORE_KEY, 'apexx_empresas_ts', 'apexx_empresas_fora', 'apexx_empresas_nuvem', 'apexx_sessao_v1'].forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} });
+    // ---- Cada empresa é uma linha (emp:<id>). base = última versão que o banco confirmou:
+    // comparando base, tela e banco, duas pessoas mexem na mesma empresa sem uma apagar a outra.
+    var nv = { papel: '', s: null, base: {}, at: {}, t: {}, indo: {}, denovo: {}, cof: {}, acessos: {}, drv: {}, arquivos: [], redes: false, avisou: 0 };
+    var NV_PEND = 'apexx_pendente';
+    function nvCopia(e) { return JSON.parse(JSON.stringify(e, function(k, v) { return k === 'credenciais' ? undefined : v; })); }
+    function nvObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+    function nvIgual(a, b) {
+      if (a === b) return true;
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+      if (Array.isArray(a)) return a.length === b.length && a.every(function(x, i) { return nvIgual(x, b[i]); });
+      var ka = Object.keys(a).filter(function(k) { return a[k] !== undefined; }), kb = Object.keys(b).filter(function(k) { return b[k] !== undefined; });
+      return ka.length === kb.length && ka.every(function(k) { return nvIgual(a[k], b[k]); });
     }
-    function empForaLer() { try { return JSON.parse(localStorage.getItem(FORA_KEY)) || []; } catch (e) { return []; } }
-    function empForaAnotar(id) { try { localStorage.setItem(FORA_KEY, JSON.stringify(empForaLer().concat(id).slice(-200))); } catch (e) {} }
-    // remoto = o que está na nuvem; local = esta aba; vistoEm = última versão da nuvem que esta aba conheceu.
-    function empMesclar(remoto, local, fora, vistoEm) {
-      var porId = {}, out = [];
-      local.forEach(function(l) { porId[l.id] = l; });
-      remoto.forEach(function(r) {
-        var l = porId[r.id]; delete porId[r.id];
-        if (fora.indexOf(r.id) >= 0) return;
-        if (!l || (r.alteradoEm || 0) > (l.alteradoEm || 0)) { if (l) contratoAplicar(r, l); out.push(r); return; }
-        contratoAplicar(l, r); out.push(l);
+    function nvComId(l) { return Array.isArray(l) && l.every(function(x) { return nvObj(x) && x.id != null; }); }
+    function nvJuntar(b, l, r) {
+      if (nvIgual(l, b)) return r;
+      if (nvIgual(r, b) || nvIgual(l, r)) return l;
+      if (nvObj(l) && nvObj(r)) {
+        var o = {}, bb = nvObj(b) ? b : {};
+        Object.keys(Object.assign({}, r, l)).forEach(function(k) { var v = nvJuntar(bb[k], l[k], r[k]); if (v !== undefined) o[k] = v; });
+        return o;
+      }
+      if (nvComId(l) && nvComId(r)) {
+        var por = function(x) { var m = {}; (Array.isArray(x) ? x : []).forEach(function(i) { if (i) m[i.id] = i; }); return m; }, mb = por(b), ml = por(l), mr = por(r), out = [];
+        l.forEach(function(x) { if (mr[x.id]) out.push(nvJuntar(mb[x.id], x, mr[x.id])); else if (!mb[x.id] || !nvIgual(x, mb[x.id])) out.push(x); });
+        r.forEach(function(x, i) { if (!ml[x.id] && (!mb[x.id] || !nvIgual(x, mb[x.id]))) out.splice(Math.min(i, out.length), 0, x); });
+        return out;
+      }
+      return l;
+    }
+    // Atualiza no lugar: a tela aberta continua apontando para os mesmos objetos.
+    function nvAplicar(d, n) {
+      if (Array.isArray(d)) {
+        var velho = {}; if (nvComId(d)) d.forEach(function(x) { velho[x.id] = x; });
+        var l = n.map(function(x) { var v = nvObj(x) && x.id != null && velho[x.id]; return v ? nvAplicar(v, x) : x; });
+        d.length = 0; l.forEach(function(x) { d.push(x); }); return d;
+      }
+      Object.keys(d).forEach(function(k) { if (n[k] === undefined && k !== 'credenciais') delete d[k]; });
+      Object.keys(n).forEach(function(k) { var a = d[k], b = n[k]; if ((nvObj(a) && nvObj(b)) || (Array.isArray(a) && Array.isArray(b))) nvAplicar(a, b); else d[k] = b; });
+      return d;
+    }
+    function nvEmp(id) { return empresas.filter(function(x) { return x.id === id; })[0]; }
+    function nvErro(r) { return r.json().catch(function() { return {}; }).then(function(j) { var er = new Error(j.message || 'Falha ' + r.status); er.fixo = r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 408 && r.status !== 429; throw er; }); }
+    function nvRpc(nome, args) { return supa.rpc(nome, args || {}).then(function(r) { if (r.error) { var er = new Error(r.error.message || 'Falhou.'); er.fixo = !/fetch|network/i.test(er.message); throw er; } return r.data; }); }
+    function nvCofre(e) { var o = {}; (e.clientes || []).forEach(function(c) { if (c.credenciais && c.credenciais.length) o[c.id] = c.credenciais; }); return JSON.stringify(o); }
+    function nvPendente(e) { return !nv.base[e.id] || !nvIgual(nv.base[e.id], nvCopia(e)) || (nv.cof[e.id] !== undefined && nv.cof[e.id] !== nvCofre(e)); }
+    function nvPuxar(id) {
+      var ler = nv.papel === 'cliente' ? nvRpc('ax_portal').then(function(p) { if (p) nv.arquivos = p.arquivos || []; return p && { payload: p.emp, atualizado_em: p.em }; })
+        : waListar('id=eq.' + encodeURIComponent('emp:' + id), 'payload,atualizado_em').then(function(l) { return l[0]; });
+      return ler.then(function(lin) {
+        var e = nvEmp(id); if (!lin || !e) return false;
+        var antes = nvCopia(e), junto = nvJuntar(nv.base[id], antes, lin.payload), mudou = !nvIgual(antes, junto);
+        nv.base[id] = JSON.parse(JSON.stringify(lin.payload)); nv.at[id] = lin.atualizado_em;
+        if (mudou) { nvAplicar(e, JSON.parse(JSON.stringify(junto))); servMigrar(e); }
+        return mudou;
       });
-      // Só existe aqui: ou nasceu depois da última leitura, ou alguém excluiu em outro lugar.
-      local.forEach(function(l) { if (porId[l.id] && (!vistoEm || (l.criado || 0) > vistoEm)) out.push(l); });
-      return out;
     }
-    function nuvemEnviar() {
-      clearTimeout(nuvemTimer);
-      if (!nuvemPendente) return;
-      var envio = nuvemPendente; nuvemPendente = null;
-      var falhou = function() { if (!nuvemPendente) { nuvemPendente = envio; nuvemTimer = setTimeout(nuvemEnviar, 30000); } };
-      var visto = localStorage.getItem(NUVEM_TS_KEY) || '';
-      var subir = function(lista) {
-        envio.payload = lista;
-        return supa.from(SUPA_STORE_TABLE).upsert(envio).then(function(r) { if (r && r.error) return falhou(); try { localStorage.setItem(NUVEM_TS_KEY, envio.atualizado_em); } catch (e) {} });
-      };
-      supa.from(SUPA_STORE_TABLE).select('atualizado_em').eq('id', 'empresas').maybeSingle().then(function(r) {
-        if (!r || r.error) return falhou();
-        if (!r.data || (visto && Date.parse(r.data.atualizado_em) === Date.parse(visto))) return subir(empresas);
-        return supa.from(SUPA_STORE_TABLE).select('payload').eq('id', 'empresas').maybeSingle().then(function(r2) {
-          if (!r2 || r2.error || !r2.data) return falhou();
-          var lista = empMesclar(Array.isArray(r2.data.payload) ? r2.data.payload : [], empresas, empForaLer(), Date.parse(visto) || 0);
-          var aberta = cl.emp || ex.emp;
-          // Troca a lista da memória, sem mexer no objeto da empresa que está aberta na tela.
-          empresas = lista.map(function(x) { if (aberta && x.id === aberta.id && x !== aberta) { contratoAplicar(aberta, x); return aberta; } return x; });
-          empresas.forEach(function(x) { servMigrar(x); empTxt[x.id] = empTexto(x); });
-          try { localStorage.setItem(STORE_KEY, JSON.stringify(empresas)); } catch (e) {}
-          if (adminShell.classList.contains('active')) renderEmpresas();
-          return subir(empresas);
-        });
-      }).then(null, falhou);
+    function nvEnviar(id, volta) {
+      clearTimeout(nv.t[id]); nv.t[id] = 0;
+      if (nv.indo[id] && !volta) { nv.denovo[id] = true; return nv.indo[id].then(function() { return nv.denovo[id] ? (nv.denovo[id] = false, nvEnviar(id)) : null; }); }
+      var e = nvEmp(id); if (!e) return Promise.resolve();
+      var copia = nvCopia(e), p, url = WA_REST + '?select=atualizado_em';
+      if (nv.base[id] && nvIgual(nv.base[id], copia)) p = Promise.resolve();
+      else if (nv.papel === 'cliente') p = nvRpc('ax_portal_gravar', { p: { cliente: copia.clientes[0], conteudos: copia.conteudos || [], temas: copia.temas || [] } }).then(function() { nv.base[id] = copia; });
+      else p = waFetch(nv.base[id] ? url + '&id=eq.' + encodeURIComponent('emp:' + id) + '&atualizado_em=eq.' + encodeURIComponent(nv.at[id]) : url, {
+        method: nv.base[id] ? 'PATCH' : 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(nv.base[id] ? { payload: copia } : [{ id: 'emp:' + id, payload: copia }])
+      }).then(function(r) { return r.ok ? r.json() : nvErro(r); }).then(function(l) {
+        if (l.length) { nv.base[id] = copia; nv.at[id] = l[0].atualizado_em; return; }
+        // Alguém gravou antes: junta as duas versões e tenta de novo.
+        if ((volta || 0) > 5) throw new Error('Muita gente salvando ao mesmo tempo.');
+        return nvPuxar(id).then(function(mudou) { if (mudou) nvRedesenhar(); return nvEnviar(id, (volta || 0) + 1); });
+      });
+      if (volta) return p;
+      nv.indo[id] = p.then(function() {
+        var c = nvCofre(e); if (nv.cof[id] === undefined || nv.cof[id] === c) return;
+        return waGravar('cof:' + id, JSON.parse(c)).then(function() { nv.cof[id] = c; });
+      }).catch(function(err) {
+        if (err.fixo) { showToast('Não salvou', err.message); throw err; }
+        if (Date.now() - nv.avisou > 60000) { nv.avisou = Date.now(); showToast('Sem conexão', 'Guardei aqui e vou tentar de novo.'); }
+        nv.t[id] = setTimeout(function() { nvEnviar(id).catch(function() {}); }, 15000);
+        throw err;
+      }).then(function() { nv.indo[id] = null; }, function(err) { nv.indo[id] = null; throw err; });
+      return nv.indo[id];
     }
-    document.addEventListener('visibilitychange', function() { if (document.hidden) { persistFlush(); nuvemEnviar(); } });
-    window.addEventListener('pagehide', function() { persistFlush(); nuvemEnviar(); });
     function saveEmpresas(list) {
-      if (memoriaVelha) return;
-      empCarimbar(list);
-      var agora = new Date().toISOString();
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); localStorage.setItem(STORE_TS_KEY, agora); } catch (e) {}
-      if (AMBIENTE_LOCAL) return;
-      if (list.length === 0 && !syncInicialOk) return;
-      nuvemPendente = { id: 'empresas', payload: list, atualizado_em: agora };
-      clearTimeout(nuvemTimer);
-      nuvemTimer = setTimeout(nuvemEnviar, 6000);
+      if (AMBIENTE_LOCAL) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch (e) {} return; }
+      if (!nv.papel) return;
+      list.forEach(function(e) { if (nvPendente(e)) { clearTimeout(nv.t[e.id]); nv.t[e.id] = setTimeout(function() { nvEnviar(e.id).catch(function() {}); }, 1200); } });
     }
+    // Fechou a página com algo por enviar: guarda a diferença e envia na próxima abertura.
+    function nvAoSair() {
+      if (AMBIENTE_LOCAL || !nv.papel) return;
+      persistFlush();
+      var falta = empresas.filter(nvPendente);
+      try { if (falta.length) localStorage.setItem(NV_PEND, JSON.stringify({ u: nv.uid, l: falta.map(function(e) { return { id: e.id, base: nv.base[e.id] || null, e: nvCopia(e) }; }) })); else localStorage.removeItem(NV_PEND); } catch (er) {}
+      falta.forEach(function(e) { nvEnviar(e.id).then(function() { if (!empresas.some(nvPendente)) localStorage.removeItem(NV_PEND); }).catch(function() {}); });
+    }
+    document.addEventListener('visibilitychange', function() { if (document.hidden) nvAoSair(); else nvConferir(); });
+    window.addEventListener('pagehide', nvAoSair);
+    function nvOcupado() {
+      var a = document.activeElement;
+      return !!(a && a !== document.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) || !!document.querySelector('.app-dialog-ov, #subAssignPop, #tdDatePop, .sys-modal.open, .dragging, #taskDrawerOverlay.open') || !!ep;
+    }
+    function nvRedesenhar() {
+      if (nvOcupado()) { nv.redes = true; return; }
+      nv.redes = false;
+      if (exShell.classList.contains('active')) renderExternal(); else if (clShell.classList.contains('active')) renderClient(); else if (adminShell.classList.contains('active')) renderEmpresas();
+    }
+    // De tempos em tempos pergunta só a hora de cada empresa; baixa o conteúdo apenas do que mudou.
+    var nvConferindo = false, nvVolta = 0;
+    function nvConferir() {
+      if (AMBIENTE_LOCAL || !nv.papel || document.hidden || nvConferindo) return;
+      nvConferindo = true;
+      var p = nv.papel === 'cliente' ? nvPuxar(empresas[0].id).then(function(m) { return nvRpc('ax_sessao').then(function(s) { if (!s || s.bloqueado) nvFora(s); return m; }); })
+        : waListar('id=like.emp:*', 'id,atualizado_em').then(function(l) {
+          if (!l.length && /^(titular|colab)$/.test(nv.papel)) { return nvRpc('ax_sessao').then(function(s) { nvFora(s); return false; }); }
+          var tem = {}, novas = [], muda = []; l.forEach(function(x) { var id = x.id.slice(4); tem[id] = 1; if (!nv.base[id]) novas.push(x.id); else if (nv.at[id] !== x.atualizado_em && !nv.indo[id]) muda.push(id); });
+          var sairam = empresas.filter(function(e) { return nv.base[e.id] && !tem[e.id]; });
+          if (sairam.length) empresas = empresas.filter(function(e) { return sairam.indexOf(e) < 0; });
+          return Promise.all(muda.map(nvPuxar).concat(novas.length ? waListar('id=in.(' + novas.map(function(i) { return '"' + i + '"'; }).join(',') + ')', 'id,payload,atualizado_em').then(function(ls) { ls.forEach(nvReceber); return true; }) : [])).then(function(r) { return !!sairam.length || r.some(Boolean); });
+        });
+      p.then(function(m) {
+        if (m && cl.emp && nv.papel === 'colab') { var eu = (cl.emp.colabs || []).filter(function(c) { return c.id === cl.user.id; })[0]; if (eu) cl.user = nvUsuario(eu); }
+        if (m || nv.redes) nvRedesenhar();
+        if (++nvVolta % 3 === 0 && nv.papel !== 'cliente') return nvChamados();
+      }).catch(function() {}).then(function() { nvConferindo = false; });
+    }
+    setInterval(nvConferir, 15000);
+    function nvReceber(x) {
+      var e = x.payload, id = e.id; nv.base[id] = JSON.parse(JSON.stringify(e)); nv.at[id] = x.atualizado_em;
+      servMigrar(e); if (!nvEmp(id)) empresas.push(e); return e;
+    }
+    function nvUsuario(c) { return { perfil: c.perfil, email: c.email, nome: c.nome, id: c.id, acessos: c.acessos || [], colabCards: c.colabCards || [], clienteTabsVisiveis: c.clienteTabsVisiveis || [] }; }
+    function nvFora(s) { nv.papel = ''; try { sessionStorage.setItem('apexx_aviso', (s && s.bloqueado) || 'Seu acesso foi encerrado.'); } catch (e) {} supa.auth.signOut({ scope: 'local' }).then(function() { location.reload(); }, function() { location.reload(); }); }
+    function nvEspera(on) { loginScreen.classList.toggle('abrindo', on); }
+    // Entrou: descobre o papel no banco, baixa só o que essa pessoa pode ver e abre a tela dela.
+    function nvEntrar(user) {
+      nvEspera(true); nv.uid = user && user.id;
+      return nvRpc('ax_sessao').then(function(s) {
+        if (!s || s.bloqueado) { return supa.auth.signOut({ scope: 'local' }).then(function() { throw new Error(s ? s.bloqueado : 'Este e-mail não tem acesso ao Apexx.'); }); }
+        nv.s = s;
+        var ler = s.papel === 'cliente' ? nvRpc('ax_portal').then(function(p) { if (!p) throw new Error('Seu acesso está indisponível no momento.'); nv.arquivos = p.arquivos || []; empresas = []; nvReceber({ payload: p.emp, atualizado_em: p.em }); })
+          : Promise.all([waListar('id=like.emp:*&order=id', 'id,payload,atualizado_em'), waListar('id=like.cof:*', 'id,payload')]).then(function(r) {
+            empresas = []; r[0].forEach(nvReceber);
+            var ve = s.papel === 'admin' || s.papel === 'equipe' || ['Administrador', 'CEO', 'Gestor', 'Financeiro', 'Diretor Criativo'].indexOf(s.perfil) >= 0;
+            if (ve) empresas.forEach(function(e) { var l = r[1].filter(function(x) { return x.id === 'cof:' + e.id; })[0], g = (l && l.payload) || {}; (e.clientes || []).forEach(function(c) { if (g[c.id]) c.credenciais = g[c.id]; }); nv.cof[e.id] = nvCofre(e); });
+          });
+        return Promise.all([ler, waLinha('cfg_publica').then(function(c) { if (c) try { localStorage.setItem(APEXX_CONFIG_KEY, JSON.stringify(c)); } catch (e) {} }).catch(function() {})]);
+      }).then(function() {
+        nv.papel = nv.s.papel; nvVoltarPendente();
+        return nv.papel === 'cliente' ? null : Promise.all([nvChamados(), /^(admin|equipe)$/.test(nv.papel) ? nvAdmin() : null]);
+      }).then(function() {
+        nvEspera(false); loginError.style.display = 'none'; loginForm.reset();
+        var e = nvEmp(nv.s.emp);
+        if (nv.papel === 'admin' || nv.papel === 'equipe') { isLoggedIn = true; currentAdmMember = nv.papel === 'equipe' ? nv.s.registro : null; applyAdmAccess(); openAdminAccess(); }
+        else if (!e) throw new Error('Não encontrei a sua empresa. Fale com a Apexx.');
+        else if (nv.papel === 'cliente') openExternalPortal(e, e.clientes[0], false);
+        else { cl.user = nv.papel === 'titular' ? { perfil: 'Administrador', email: nv.s.email, id: 'titular', nome: e.resp } : nvUsuario((e.colabs || []).filter(function(c) { return c.id === nv.s.pessoa; })[0]); openClientPortal(e, false); }
+      }).catch(function(err) { nv.papel = ''; nvEspera(false); throw err; });
+    }
+    function nvVoltarPendente() {
+      var p = null; try { p = JSON.parse(localStorage.getItem(NV_PEND)); localStorage.removeItem(NV_PEND); } catch (e) {}
+      if (!p || p.u !== nv.uid) return;
+      (p.l || []).forEach(function(x) {
+        var e = nvEmp(x.id);
+        if (e) nvAplicar(e, JSON.parse(JSON.stringify(nvJuntar(x.base, x.e, nvCopia(e))))); else if (!x.base) empresas.push(x.e);
+      });
+      saveEmpresas(empresas);
+    }
+    // Listas da Apexx (interessados, chamados): grava só a linha que mudou.
+    function nvLista(chave) {
+      var foto = {};
+      return {
+        leu: function(l) { foto = {}; l.forEach(function(x) { foto[chave(x)] = JSON.stringify(x); }); },
+        salvar: function(l) {
+          var tem = {};
+          l.forEach(function(x) { var k = chave(x), t = JSON.stringify(x); tem[k] = 1; if (foto[k] !== t) { foto[k] = t; waGravar(k, x).catch(function(er) { foto[k] = ''; showToast('Não salvou', er.message); }); } });
+          Object.keys(foto).forEach(function(k) { if (!tem[k]) { delete foto[k]; waApagar(k).catch(function(er) { showToast('Não excluiu', er.message); }); } });
+        }
+      };
+    }
+    var nvLeads = nvLista(function(x) { return 'adm_lead:' + x.id; }), nvTks = nvLista(function(x) { return 'adm_chamado:' + (x.emp || 'apexx') + ':' + x.id; });
+    function nvChamados() {
+      return waListar('id=like.adm_chamado:*', 'payload').then(function(l) {
+        var antes = JSON.stringify(tickets); tickets = l.map(function(x) { return x.payload; }); nvTks.leu(tickets);
+        if (tkCur) tkCur = tickets.filter(function(t) { return t.id === tkCur.id; })[0] || null;
+        if (JSON.stringify(tickets) === antes || nvOcupado()) return;
+        if (adminShell.classList.contains('active')) { renderSuporteList(); renderSuporteChat(); } else if (cl.view === 'suporte') renderClient();
+      });
+    }
+    function nvAdmin() {
+      var guardado = function(k) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
+      return Promise.all([waListar('id=like.adm_lead:*', 'payload'), waLinha('adm_lead_cols'), nv.papel === 'admin' ? waLinha('adm_equipe') : null]).then(function(r) {
+        leads = r[0].map(function(x) { return x.payload; }).sort(function(a, b) { return (b.em || 0) - (a.em || 0); }); nvLeads.leu(leads);
+        leads.forEach(function(l) { if (!l.data && l.em) l.data = new Date(l.em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }); });
+        if (r[1] && r[1].lista) leadCols = r[1].lista;
+        if (nv.papel === 'admin') {
+          admTeam = (r[2] && r[2].lista) || [];
+          // O que o administrador tinha só neste navegador sobe uma vez para o banco.
+          var ld = guardado(LEADS_KEY) || [], eq = guardado(ADM_TEAM_KEY) || [], lc = guardado(LEAD_COLS_KEY);
+          if (ld.length) { ld.forEach(function(x) { if (!leads.some(function(y) { return y.id === x.id; })) leads.push(x); }); saveLeads(); }
+          if (eq.length && !admTeam.length) { admTeam = eq.map(function(m) { delete m.senha; return m; }); saveAdmTeam(); }
+          if (lc && !r[1]) { leadCols = lc; saveLeadCols(); }
+          [LEADS_KEY, ADM_TEAM_KEY, LEAD_COLS_KEY, 'apexx_chamados_v1'].forEach(function(k) { localStorage.removeItem(k); });
+        }
+        renderAdmTeam(); renderLeadsBoard();
+      });
+    }
+    function nvSair() {
+      nv.saindo = true; persistFlush();
+      Promise.all(empresas.filter(nvPendente).map(function(e) { return nvEnviar(e.id).catch(function() {}); })).then(function() { nvAoSair(); nv.papel = ''; try { localStorage.removeItem('apexx_drv_url'); } catch (e) {} return supa.auth.signOut({ scope: 'local' }); }).then(function() { location.reload(); }, function() { location.reload(); });
+    }
+    // ---- Acesso por link: ninguém digita nem vê a senha do outro ----
+    function acessosLer(empId) {
+      if (AMBIENTE_LOCAL) return;
+      nvRpc('ax_acessos', { p_emp: empId || '' }).then(function(l) { var m = {}; (l || []).forEach(function(x) { m[x.papel + ':' + x.pessoa] = x.st; }); if (JSON.stringify(m) === JSON.stringify(nv.acessos[empId || ''])) return; nv.acessos[empId || ''] = m; if (empId) nvRedesenhar(); else renderAdmTeam(); }).catch(function() {});
+    }
+    function acessoPill(empId, papel, pessoa, ativo) {
+      if (ativo === false) return pill('bad', 'Inativo');
+      var m = nv.acessos[empId || '']; if (!m) return pill('ok', 'Ativo');
+      return { ativo: pill('ok', 'Ativo'), convite: pill('warn', 'Link enviado'), vencido: pill('bad', 'Link vencido') }[m[papel + ':' + pessoa]] || pill('gray', 'Sem acesso');
+    }
+    function acessoGerar(papel, empId, pessoa, email, nome) {
+      if (AMBIENTE_LOCAL) { acessoMostrar(nome, 'https://apexx-mocha.vercel.app/#convite=exemplo'); return Promise.resolve(); }
+      persistFlush();
+      return (empId ? nvEnviar(empId) : Promise.resolve()).then(function() { return nvRpc('ax_convidar', { p_papel: papel, p_emp: empId || '', p_pessoa: pessoa, p_email: email, p_nome: nome || '' }); })
+        .then(function(tk) { acessoMostrar(nome, (location.protocol === 'file:' ? 'https://apexx-mocha.vercel.app/' : location.origin + '/') + '#convite=' + tk); acessosLer(empId); })
+        .catch(function(err) { showToast('Não gerei o link', err.message); });
+    }
+    function acessoMostrar(nome, link) {
+      var v = document.getElementById('acLink'); if (v) v.remove();
+      var d = document.createElement('div'); d.id = 'acLink'; d.className = 'ac-link'; d.setAttribute('role', 'status');
+      d.innerHTML = '<div><b>Link de ' + esc((nome || 'acesso').split(' ')[0]) + ' pronto</b><small>Vale 7 dias e só uma vez</small></div><button type="button" class="ax-btn cta">Copiar mensagem</button><button type="button" class="ac-x" aria-label="Fechar">×</button>';
+      d.addEventListener('click', function(ev) {
+        if (ev.target.closest('.ac-x')) d.remove();
+        else if (ev.target.closest('.cta')) copyToClipboard('Seu acesso ao Apexx está pronto.\nAbra o link e crie a sua senha:\n' + link, 'Mensagem copiada', 'Cole na conversa com a pessoa.');
+      });
+      document.body.appendChild(d);
+    }
+    document.addEventListener('click', function(ev) {
+      var b = ev.target.closest('[data-acesso]'); if (!b || !cl.emp) return;
+      var p = b.getAttribute('data-acesso').split(':'), x = (cl.emp[p[0] === 'colab' ? 'colabs' : 'clientes'] || []).filter(function(y) { return y.id === p[1]; })[0];
+      if (x) acessoGerar(p[0], cl.emp.id, x.id, x.email && p[0] === 'colab' ? x.email : x.login, x.contato || x.nome);
+    });
+    // ---- Abrir pelo link do convite ----
+    function conviteAbrir() {
+      var m = /^#convite=([0-9a-f]{20,})$/.exec(location.hash); if (!m || AMBIENTE_LOCAL) return false;
+      var tk = m[1], f = document.getElementById('conviteForm'), tit = document.getElementById('loginTit'), er = document.getElementById('conviteErro');
+      loginScreen.classList.remove('abrindo'); isLoggedIn = false; openAdminAccess();
+      nvEspera(true);
+      nvRpc('ax_convite_ver', { p_token: tk }).then(function(c) {
+        nvEspera(false); history.replaceState(null, '', location.pathname + location.search);
+        if (!c) { loginErro('Este link já foi usado ou venceu. Peça um novo.'); return; }
+        tit.textContent = c.nome ? 'Olá, ' + c.nome.split(' ')[0] + '. Crie sua senha' : 'Crie sua senha';
+        document.getElementById('conviteEmail').value = c.email; f.style.display = ''; loginForm.style.display = 'none'; document.getElementById('forgotPassBtn').style.display = 'none';
+        document.getElementById('conviteSenha').focus();
+        f.onsubmit = function(ev) {
+          ev.preventDefault();
+          var s = document.getElementById('conviteSenha').value, bt = f.querySelector('button'); er.style.display = 'none';
+          if (s.length < 8) { er.textContent = 'Use pelo menos 8 caracteres.'; er.style.display = 'block'; return; }
+          bt.disabled = true;
+          supa.auth.signOut({ scope: 'local' }).catch(function() {}).then(function() { return nvRpc('ax_convite_aceitar', { p_token: tk, p_senha: s }); })
+            .then(function() { return supa.auth.signInWithPassword({ email: c.email, password: s }); })
+            .then(function(r) { if (r.error) throw r.error; return nvEntrar(r.data.user); })
+            .then(function() { f.style.display = 'none'; f.reset(); loginForm.style.display = ''; })
+            .catch(function(err) { er.textContent = err.message; er.style.display = 'block'; }).then(function() { bt.disabled = false; });
+        };
+      }).catch(function(err) { nvEspera(false); loginErro(err.message); });
+      return true;
+    }
+    window.addEventListener('hashchange', conviteAbrir);
+    window.apexxInteresse = function(d) {
+      return AMBIENTE_LOCAL ? Promise.resolve() : nvRpc('ax_interesse', { p_nome: d.nome, p_empresa: d.empresa, p_email: d.email, p_tel: '' });
+    };
     var empresas = loadEmpresas();
     // ------------------------------------------------------------------
     // Catálogo de serviços: área › função › subfunção. É a única lista que diz o que
@@ -4316,63 +4475,11 @@
         if (c.conv && c.conv.sid) cvGravarCfgRobo(e, c, parar);
       });
     }
-    // O que a Apexx contratou para a empresa fica também numa linha pequena só dela:
-    // a empresa que estiver com o sistema aberto recebe a mudança sem baixar a base inteira.
-    var CONTRATO = ['servicos', 'mods', 'modelo', 'plano', 'status', 'valor', 'ciclo', 'venc', 'contratoEm'];
-    function contratoDe(e) { var o = {}; CONTRATO.forEach(function(k) { if (e[k] !== undefined) o[k] = e[k]; }); return o; }
-    function contratoAplicar(e, p) {
-      if (!p || !((p.contratoEm || 0) > (e.contratoEm || 0))) return false;
-      Object.assign(e, contratoDe(p)); return true;
-    }
-    function contratoConferir() {
-      if (document.hidden) return;
-      var emp = clShell.classList.contains('active') && !cl.fromAdmin, cli = exShell.classList.contains('active') && !ex.fromCompany;
-      var e = emp ? cl.emp : cli ? ex.emp : null; if (!e) return;
-      waLinha('contrato:' + e.id).then(function(p) {
-        if (!contratoAplicar(e, p)) return;
-        empProprio(e); saveEmpresas(empresas);
-        if (acessoBloqueado(e, cli ? ex.cli : null)) { location.reload(); return; }
-        if (cli) renderExternal(); else renderClient();
-      }).catch(function() {});
-    }
-    setInterval(contratoConferir, 120000);
-    empresas.forEach(function(e) { empTxt[e.id] = empTexto(e); });
-    // Ao abrir, busca a versão mais recente no Supabase (pode ter sido salva em outro
-    // navegador/aparelho); se for diferente da local, atualiza e recarrega uma vez.
-    (function supaSincronizarEmpresas() {
-      if (AMBIENTE_LOCAL) return;
-      try {
-        supa.from(SUPA_STORE_TABLE).select('payload,atualizado_em').eq('id', 'empresas').maybeSingle().then(function(res) {
-          syncInicialOk = true;
-          if (!res || res.error || !res.data || !Array.isArray(res.data.payload)) return;
-          var remoto = res.data.payload;
-          if (!remoto.length) return;
-          // A nuvem só vence se aqui não há nada ou se ela é comprovadamente mais nova.
-          var tsLocal = Date.parse(localStorage.getItem(STORE_TS_KEY) || ''), tsRemoto = Date.parse(res.data.atualizado_em);
-          var visto = localStorage.getItem(NUVEM_TS_KEY);
-          if (empresas.length && !(tsRemoto > tsLocal)) {
-            if (tsRemoto < tsLocal) { nuvemPendente = { id: 'empresas', payload: empresas, atualizado_em: new Date().toISOString() }; nuvemEnviar(); } // ficou algo sem subir na última visita
-            else localStorage.setItem(NUVEM_TS_KEY, res.data.atualizado_em);
-            return;
-          }
-          // Mudança feita aqui que ainda não tinha subido entra junto; o resto vem da nuvem.
-          var daqui = visto && empresas.some(function(l) { var r0 = remoto.filter(function(x) { return x.id === l.id; })[0]; return r0 && (l.alteradoEm || 0) > (r0.alteradoEm || 0); });
-          if (daqui) remoto = empMesclar(remoto, empresas, empForaLer(), Date.parse(visto) || 0);
-          if (persistWriteTimer) { clearTimeout(persistWriteTimer); persistWriteTimer = null; }
-          localStorage.setItem(STORE_TS_KEY, daqui ? new Date().toISOString() : res.data.atualizado_em);
-          localStorage.setItem(NUVEM_TS_KEY, res.data.atualizado_em);
-          localStorage.setItem(STORE_KEY, JSON.stringify(remoto));
-          location.reload();
-        }, function() { syncInicialOk = true; });
-      } catch (e) { syncInicialOk = true; }
-    })();
-    // Sessão de login: quem entrou uma vez fica entrado pra sempre nesse navegador, sem prazo
-    // nem expiração — só sai de verdade clicando em "Sair". Guarda só o necessário pra achar de
-    // novo o registro (empresa/colaborador/cliente) na próxima vez que a página abrir; nunca a senha.
+    // Quem entrou continua entrado neste navegador até clicar em "Sair" (a sessão é do Supabase Auth).
+    // Em localhost, sem banco, a sessão de teste fica no navegador.
     var APEXX_SESSAO_KEY = 'apexx_sessao_v1';
-    function salvarSessao(s) { try { localStorage.setItem(APEXX_SESSAO_KEY, JSON.stringify(s)); } catch (e) {} }
     function lerSessao() { try { return JSON.parse(localStorage.getItem(APEXX_SESSAO_KEY)); } catch (e) { return null; } }
-    function limparSessao() { try { localStorage.removeItem(APEXX_SESSAO_KEY); } catch (e) {} }
+    function limparSessao() { if (!AMBIENTE_LOCAL) return nvSair(); try { localStorage.removeItem(APEXX_SESSAO_KEY); } catch (e) {} }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function initials(n) { var p = n.trim().split(/\s+/); return ((p[0] || '')[0] + ((p[1] || '')[0] || (p[0] || '')[1] || '')).toUpperCase(); }
     function fmtDate(ts) { return !ts || isNaN(new Date(ts)) ? '—' : new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, ''); }
@@ -4439,9 +4546,11 @@
       var emp = empresas.filter(function(x) { return x.id === id; })[0]; if (!emp) return;
       if (b.getAttribute('data-act') === 'del') {
         if (!confirmaNoBotao(b, 'Excluir?')) return;
-        empresas = empresas.filter(function(x) { return x.id !== id; });
-        empForaAnotar(id); servAvisarRobo(emp, true);
-        saveEmpresas(empresas); renderEmpresas(); showToast('Empresa excluída', emp.nome);
+        servAvisarRobo(emp, true);
+        (AMBIENTE_LOCAL ? Promise.resolve() : waApagar('emp:' + id)).then(function() {
+          clearTimeout(nv.t[id]); delete nv.base[id]; empresas = empresas.filter(function(x) { return x.id !== id; });
+          saveEmpresas(empresas); renderEmpresas(); showToast('Empresa excluída', emp.nome);
+        }).catch(function(err) { showToast('Não excluiu', err.message); });
       } else if (b.getAttribute('data-act') === 'edit') {
         epAbrir(emp);
       } else {
@@ -4648,10 +4757,6 @@
     }
 
     var ep = null, epBox = document.getElementById('epForm'), epLista = document.getElementById('epLista');
-    function epSenha() {
-      var c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', n = new Uint32Array(10); crypto.getRandomValues(n);
-      return Array.prototype.map.call(n, function(x) { return c[x % c.length]; }).join('');
-    }
     function epMostrar(form) {
       epLista.hidden = !!form; epBox.hidden = !form;
       document.getElementById('newClientBtn').style.display = form ? 'none' : '';
@@ -4713,7 +4818,7 @@
     }
     function epF(n) { return document.getElementById('epF').elements[n]; }
     function epAcessoHtml() {
-      document.getElementById('epAcesso').innerHTML = ep.nova ? '<span class="ax-meta">Senha provisória</span><b class="ep-senha">' + esc(ep.nova) + '</b><span class="ax-meta">Vale depois de salvar. A definitiva é criada no primeiro acesso.</span>' : '<button type="button" class="ax-btn" data-ep="senha">Gerar nova senha</button>';
+      document.getElementById('epAcesso').innerHTML = '<button type="button" class="ax-btn" data-ep="senha">Novo link de acesso</button><span class="ax-meta">Para quem perdeu a senha</span>';
     }
     // Só acerta o que mudou, sem redesenhar: o que está sendo digitado e a rolagem ficam no lugar.
     function epPintar() {
@@ -4748,10 +4853,9 @@
       if (!(base && base.login === lg) && !/^\S+@\S+\.\S+$/.test(lg)) return epErro('Informe um e-mail de acesso válido.', 'login');
       if ((!base || base.login !== lg) && (lg === ADMIN_EMAIL || admTeam.some(function(m) { return (m.email || '').toLowerCase() === lg; }) || allLoginsTaken(lg, null))) return epErro('Esse e-mail já tem acesso ao Apexx.', 'login');
       if (!servNomes(ep.s).length) return epErro('Ligue ao menos um serviço.');
-      var m = modeloDe(ep.modelo), agora = Date.now(), senha = base ? ep.nova : epSenha();
+      var m = modeloDe(ep.modelo), agora = Date.now(), trocou = !base || base.login !== lg;
       var mud = { nome: v('nome'), resp: v('resp'), tel: FMT.tel(v('tel')), login: lg, servicos: ep.s.slice(), mods: servMods(ep.s), modelo: m ? m.id : '', plano: m ? m.nome : base && servIguais(base.servicos, ep.s) ? base.plano : 'Sob medida',
         valor: cvNum(v('valor')) || '', ciclo: v('ciclo'), venc: v('ciclo') === 'Vitalício' ? '' : FMT.dia(v('venc')), status: v('status') || 'Ativo', contratoEm: agora };
-      if (senha) { mud.senha = senha; mud.senhaProvisoria = true; }
       if (base) {
         if (!base.email || base.email === base.login) mud.email = lg;
         if (m && m.id !== base.modelo && m.seg && m.nome !== base.plano) mud.segmento = m.seg;
@@ -4761,13 +4865,8 @@
       var emp = Object.assign(base || { id: 'e' + agora, criado: agora, cor: COLORS[empresas.length % COLORS.length], logo: '', cnpj: '', dominio: '', cidade: '', email: lg, segmento: (m && m.seg) || 'Outro', clientes: [], colabs: [], tasks: [], conteudos: [], driveFolders: defaultDriveFolders(), crmLeads: [] }, mud);
       if (!base) empresas.push(emp);
       empProprio(emp); saveEmpresas(empresas); renderEmpresas(); servAvisarRobo(emp);
-      waGravar('contrato:' + emp.id, contratoDe(emp)).catch(function() {});
-      if (!senha) { epFechar(); showToast('Empresa atualizada', emp.nome); return; }
-      ep = { pronto: emp.id, txt: 'Seu acesso ao Apexx\n' + location.origin.replace(/^null$|^file:.*/, 'https://apexx-mocha.vercel.app') + '\nE-mail: ' + lg + '\nSenha provisória: ' + senha + '\nNo primeiro acesso você cria a sua.' };
-      epBox.innerHTML = '<div class="ep"><div class="ep-topo"><button type="button" class="ax-btn" data-ep="voltar">' + svgIc('<path d="m15 18-6-6 6-6"/>', 14) + 'Empresas</button></div>' + dzCab(base ? 'Senha nova' : 'Tudo pronto', esc(emp.nome)) +
-        '<section class="panel ep-ok"><div class="panel-head"><span class="t">Envie o acesso para ' + esc(emp.resp.split(' ')[0]) + '</span></div><div class="ep-cred"><div><span>E-mail</span><b>' + esc(lg) + '</b></div><div><span>Senha provisória</span><b>' + esc(senha) + '</b></div></div>' +
-        '<div class="ax-meta">A senha definitiva é criada no primeiro acesso. Esta não aparece de novo.</div><div class="ep-acts"><button type="button" class="ax-btn cta" data-ep="copiar">Copiar mensagem</button><button type="button" class="ax-btn" data-ep="ver">Ver como a empresa</button></div></section></div>';
-      epMostrar(true);
+      epFechar();
+      if (trocou) acessoGerar('titular', emp.id, 'titular', lg, emp.resp); else showToast('Empresa atualizada', emp.nome);
     }
     epBox.addEventListener('submit', function(ev) { ev.preventDefault(); if (ep && ep.s) epSalvar(); });
     epBox.addEventListener('change', function(ev) {
@@ -4791,9 +4890,7 @@
       }
       x = at('data-ep');
       if (x === 'voltar') epFechar();
-      else if (x === 'senha') { ep.nova = epSenha(); epAcessoHtml(); }
-      else if (x === 'copiar') copyToClipboard(ep.txt, 'Mensagem copiada', 'Cole na conversa com a empresa.');
-      else if (x === 'ver') { var e1 = empresas.filter(function(y) { return y.id === ep.pronto; })[0]; epFechar(); if (e1) openClientPortal(e1, true); }
+      else if (x === 'senha') { var es = nvEmp(ep.id); if (es) acessoGerar('titular', es.id, 'titular', es.login, es.resp); }
       else if (x === 'modnovo') { ep.nomeando = true; epPintar(); document.getElementById('epNomeMod').focus(); }
       else if (x === 'modok' || x === 'modatual') {
         var atual = x === 'modatual', nome = atual ? '' : document.getElementById('epNomeMod').value.trim(), l = modelosSalvos(), mo = modeloDe(ep.modelo);
@@ -4813,8 +4910,8 @@
     // ------------------------------------------------------------------
     var ADM_TEAM_KEY = 'apexx_admin_equipe_v1';
     var ADM_ACESSO_LABEL = { dashboard: 'Dashboard', leads: 'Interessados', clientes: 'Empresas', suporte: 'Suporte', config: 'Configurações' };
-    var admTeam = (function() { try { return JSON.parse(localStorage.getItem(ADM_TEAM_KEY)) || []; } catch (e) { return []; } })();
-    function saveAdmTeam() { try { localStorage.setItem(ADM_TEAM_KEY, JSON.stringify(admTeam)); } catch (e) {} }
+    var admTeam = (function() { if (!AMBIENTE_LOCAL) return []; try { return JSON.parse(localStorage.getItem(ADM_TEAM_KEY)) || []; } catch (e) { return []; } })();
+    function saveAdmTeam() { if (!AMBIENTE_LOCAL) return waGravar('adm_equipe', { lista: admTeam }).catch(function(e) { showToast('Não salvou', e.message); }); try { localStorage.setItem(ADM_TEAM_KEY, JSON.stringify(admTeam)); } catch (e) {} return Promise.resolve(); }
     var admTeamBody = document.getElementById('admTeamBody');
     var admMemberModal = document.getElementById('admMemberModal');
     var admMemberForm = document.getElementById('admMemberForm');
@@ -4846,8 +4943,8 @@
           '<td class="cell-main">' + esc(m.nome) + '</td>' +
           '<td class="dim">' + esc(m.email) + '</td>' +
           '<td class="dim">' + esc(acessosTxt) + '</td>' +
-          '<td>' + pill(m.ativo === false ? 'bad' : 'ok', m.ativo === false ? 'Inativo' : 'Ativo') + '</td>' +
-          '<td><div class="row-act"><button type="button" data-a="tog">' + (m.ativo === false ? 'Ativar' : 'Desativar') + '</button><button type="button" data-a="edit">Editar</button><button type="button" class="del" data-a="del">Excluir</button></div></td></tr>';
+          '<td>' + acessoPill('', 'equipe', m.id, m.ativo) + '</td>' +
+          '<td><div class="row-act"><button type="button" data-a="link">Novo link</button><button type="button" data-a="tog">' + (m.ativo === false ? 'Ativar' : 'Desativar') + '</button><button type="button" data-a="edit">Editar</button><button type="button" class="del" data-a="del">Excluir</button></div></td></tr>';
       }).join('') : '<tr><td colspan="5" class="dim" style="text-align:center;padding:30px;">Nenhum colaborador cadastrado ainda.</td></tr>';
     }
     function admMemberToggleEmpresasWrap() {
@@ -4878,7 +4975,7 @@
         if (wrap) wrap.querySelectorAll('.adm-aba-tog').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-nivelbtn') === sel.value); });
       });
       admMemberToggleNiveis();
-      if (m) { admMemberForm.elements['nome'].value = m.nome; admMemberForm.elements['email'].value = m.email; admMemberForm.elements['senha'].value = m.senha; }
+      if (m) { admMemberForm.elements['nome'].value = m.nome; admMemberForm.elements['email'].value = m.email; }
       var empresasBox = document.getElementById('admMemberEmpresas');
       empresasBox.innerHTML = empresas.length ? empresas.map(function(e) {
         var checked = !!(m && (m.empresas || []).indexOf(e.id) >= 0);
@@ -4898,11 +4995,10 @@
     admMemberForm.addEventListener('submit', function(e) {
       e.preventDefault();
       var f = admMemberForm.elements;
-      var nome = f['nome'].value.trim(), email = f['email'].value.trim().toLowerCase(), senha = f['senha'].value;
+      var nome = f['nome'].value.trim(), email = f['email'].value.trim().toLowerCase(), convida = null;
       var bad = function(t) { admMemberErr.textContent = t; admMemberErr.style.display = 'block'; };
       if (!nome) return bad('Informe o nome do colaborador.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('Informe um e-mail válido.');
-      if (senha.length < 6) return bad('A senha precisa ter ao menos 6 caracteres.');
       var emailTaken = email === ADMIN_EMAIL || admTeam.some(function(m) { return m.email === email && m.id !== admMemberEditId; });
       if (emailTaken) return bad('Esse e-mail já tem acesso ao admin da Apexx.');
       var acessos = Array.prototype.map.call(admMemberForm.querySelectorAll('input[name=acesso]:checked'), function(i) { return i.value; });
@@ -4911,22 +5007,24 @@
       acessos.forEach(function(aba) { var sel = admMemberForm.querySelector('[data-nivelfor="' + aba + '"]'); permissoes[aba] = sel ? sel.value : 'editar'; });
       if (admMemberEditId) {
         var m = admTeam.filter(function(x) { return x.id === admMemberEditId; })[0];
-        if (m) { m.nome = nome; m.email = email; m.senha = senha; m.acessos = acessos; m.empresas = empresasSel; m.permissoes = permissoes; }
+        if (m) { if (m.email !== email) convida = m; m.nome = nome; m.email = email; m.acessos = acessos; m.empresas = empresasSel; m.permissoes = permissoes; }
       } else {
-        admTeam.push({ id: 'am' + Date.now(), nome: nome, email: email, senha: senha, acessos: acessos, empresas: empresasSel, permissoes: permissoes, ativo: true });
+        admTeam.push(convida = { id: 'am' + Date.now(), nome: nome, email: email, acessos: acessos, empresas: empresasSel, permissoes: permissoes, ativo: true });
       }
-      saveAdmTeam(); renderAdmTeam(); closeAdmMemberModal();
+      closeAdmMemberModal(); renderAdmTeam();
+      saveAdmTeam().then(function() { if (convida) acessoGerar('equipe', '', convida.id, convida.email, convida.nome); });
     });
     admTeamBody.addEventListener('click', function(ev) {
       var b = ev.target.closest('button[data-a]'); if (!b) return;
       var id = b.closest('tr').getAttribute('data-id');
       var m = admTeam.filter(function(x) { return x.id === id; })[0]; if (!m) return;
       var act = b.getAttribute('data-a');
-      if (act === 'edit') openAdmMemberModal(m);
+      if (act === 'link') acessoGerar('equipe', '', m.id, m.email, m.nome);
+      else if (act === 'edit') openAdmMemberModal(m);
       else if (act === 'tog') { m.ativo = m.ativo === false; saveAdmTeam(); renderAdmTeam(); }
       else if (act === 'del') {
         appDialog({ type: 'confirm', title: 'Excluir este colaborador?', okLabel: 'Excluir', onOk: function() {
-          admTeam = admTeam.filter(function(x) { return x.id !== id; }); saveAdmTeam(); renderAdmTeam();
+          admTeam = admTeam.filter(function(x) { return x.id !== id; }); if (!AMBIENTE_LOCAL) nvRpc('ax_tirar_acesso', { p_papel: 'equipe', p_emp: '', p_pessoa: id }).catch(function() {}); saveAdmTeam(); renderAdmTeam();
         } });
       }
     });
@@ -4941,10 +5039,10 @@
     function seedLeads() {
       return [];
     }
-    var leadCols = (function() { try { return JSON.parse(localStorage.getItem(LEAD_COLS_KEY)) || seedLeadCols(); } catch (e) { return seedLeadCols(); } })();
-    var leads = (function() { try { return JSON.parse(localStorage.getItem(LEADS_KEY)) || seedLeads(); } catch (e) { return seedLeads(); } })();
-    function saveLeadCols() { try { localStorage.setItem(LEAD_COLS_KEY, JSON.stringify(leadCols)); } catch (e) {} }
-    function saveLeads() { try { localStorage.setItem(LEADS_KEY, JSON.stringify(leads)); } catch (e) {} }
+    var leadCols = (function() { if (!AMBIENTE_LOCAL) return seedLeadCols(); try { return JSON.parse(localStorage.getItem(LEAD_COLS_KEY)) || seedLeadCols(); } catch (e) { return seedLeadCols(); } })();
+    var leads = (function() { if (!AMBIENTE_LOCAL) return []; try { return JSON.parse(localStorage.getItem(LEADS_KEY)) || seedLeads(); } catch (e) { return seedLeads(); } })();
+    function saveLeadCols() { if (!AMBIENTE_LOCAL) { waGravar('adm_lead_cols', { lista: leadCols }).catch(function(e) { showToast('Não salvou', e.message); }); return; } try { localStorage.setItem(LEAD_COLS_KEY, JSON.stringify(leadCols)); } catch (e) {} }
+    function saveLeads() { if (!AMBIENTE_LOCAL) return nvLeads.salvar(leads); try { localStorage.setItem(LEADS_KEY, JSON.stringify(leads)); } catch (e) {} }
     var leadsBoard = document.getElementById('leadsBoard');
     var leadModal = document.getElementById('leadModal');
     var leadForm = document.getElementById('crmLeadForm');
@@ -4970,7 +5068,7 @@
           '</div>';
       }).join('') + '<button type="button" class="kanban-col-new" id="leadsAddColInline">+ Nova coluna</button>';
       var badge = document.querySelector('.sb-item[data-view="leads"] .sb-badge');
-      if (badge) badge.textContent = leads.filter(function(l) { return l.coluna === (leadCols[0] || {}).id; }).length;
+      if (badge) { var nl = leads.filter(function(l) { return l.coluna === (leadCols[0] || {}).id; }).length; badge.textContent = nl; badge.style.display = nl ? '' : 'none'; }
       applyLeadSearch();
     }
     function fillLeadColSelect(sel) {
@@ -5110,8 +5208,8 @@
     function seedTickets() {
       return [];
     }
-    var tickets = (function() { try { var s = JSON.parse(localStorage.getItem(TK_KEY)); if (s && s.length) return s; } catch (e) {} return seedTickets(); })();
-    function saveTickets() { try { localStorage.setItem(TK_KEY, JSON.stringify(tickets)); } catch (e) {} }
+    var tickets = (function() { if (!AMBIENTE_LOCAL) return []; try { var s = JSON.parse(localStorage.getItem(TK_KEY)); if (s && s.length) return s; } catch (e) {} return seedTickets(); })();
+    function saveTickets() { if (!AMBIENTE_LOCAL) return nvTks.salvar(tickets); try { localStorage.setItem(TK_KEY, JSON.stringify(tickets)); } catch (e) {} }
     var tkListScroll = document.getElementById('tkListScroll');
     var tkChatCol = document.getElementById('tkChatCol');
     var tkCur = null;
@@ -5126,7 +5224,7 @@
     }
     function renderSuporteList() {
       var q = (document.getElementById('tkSearch').value || '').toLowerCase();
-      var sorted = tickets.slice().sort(function(a, b) { return b.id - a.id; }).filter(function(t) {
+      var sorted = tickets.slice().sort(function(a, b) { return (b.em || b.id) - (a.em || a.id); }).filter(function(t) {
         return !q || t.cliente.toLowerCase().indexOf(q) >= 0 || t.assunto.toLowerCase().indexOf(q) >= 0;
       });
       tkListScroll.innerHTML = sorted.length ? sorted.map(function(t) {
@@ -5324,13 +5422,10 @@
       var t;
       return function() { var args = arguments, ctx = this; clearTimeout(t); t = setTimeout(function() { fn.apply(ctx, args); }, ms); };
     }
-    function encSenha(s) { if (!s) return s; try { return 'b64:' + btoa(unescape(encodeURIComponent(s))); } catch (err) { return s; } }
-    function decSenha(s) { if (!s) return s; if (s.indexOf('b64:') !== 0) return s; try { return decodeURIComponent(escape(atob(s.slice(4)))); } catch (err) { return s; } }
-
     // ------------------------------------------------------------------
-    // Drive próprio: arquivos ficam no navegador via IndexedDB (não no
-    // localStorage, que estoura com poucos MB). Imagens são recomprimidas
-    // para WebP ao subir; outros tipos (vídeo, PDF...) ficam como enviados.
+    // Drive: arquivos na gaveta privada do Supabase, um registro drv:<empresa>:<id> para cada.
+    // Imagens são recomprimidas para WebP ao subir. Em localhost ficam no IndexedDB, que
+    // também guarda os arquivos antigos até eles subirem (nvSubirDrive).
     // ------------------------------------------------------------------
     var DRIVE_DB_NAME = 'apexx_drive_v1', DRIVE_STORE = 'files';
     function driveDb() {
@@ -5348,7 +5443,47 @@
         req.onerror = function() { reject(req.error); };
       });
     }
+    var DRV_MAX = 50 * 1024 * 1024;
+    // Endereço temporário de cada arquivo; guardado por 5 dias para o navegador reaproveitar a imagem já baixada.
+    function drvAssinar(recs) {
+      var g = {}; try { g = JSON.parse(localStorage.getItem('apexx_drv_url')) || {}; } catch (e) {}
+      var ag = Date.now(), cam = function(r) { return r.empresaId + '/' + r.id; };
+      Object.keys(g).forEach(function(k) { if (g[k].v < ag) delete g[k]; });
+      var falta = recs.filter(function(r) { return !g[cam(r)]; }).map(cam);
+      return (falta.length ? supa.storage.from('drive').createSignedUrls(falta, 6 * 86400) : Promise.resolve({ data: [] })).then(function(x) {
+        (x.data || []).forEach(function(u) { if (u.signedUrl) g[u.path] = { u: u.signedUrl, v: ag + 5 * 864e5 }; });
+        try { localStorage.setItem('apexx_drv_url', JSON.stringify(g)); } catch (e) {}
+        recs.forEach(function(r) { var u = g[cam(r)]; r._url = u ? u.u : ''; }); return recs;
+      });
+    }
+    // O banco devolve no máximo 1.000 linhas por vez: busca em voltas até acabar.
+    function driveLinhas(pre, depois) {
+      return waListar('id=like.' + encodeURIComponent(pre) + '*&order=id&limit=1000' + (depois ? '&id=gt.' + encodeURIComponent(depois) : ''), 'id,payload').then(function(l) {
+        return l.length < 1000 ? l : driveLinhas(pre, l[l.length - 1].id).then(function(m) { return l.concat(m); });
+      });
+    }
     function driveLoadAll(empresaId) {
+      if (AMBIENTE_LOCAL) return driveLocal(empresaId);
+      var c = nv.drv[empresaId]; if (c && Date.now() - c.em < 20000) return c.p;
+      var p = (nv.papel === 'cliente' ? Promise.resolve(nv.arquivos) : driveLinhas('drv:' + empresaId + ':').then(function(l) { return l.map(function(x) { return x.payload; }); }))
+        .then(drvAssinar).catch(function() { nv.drv[empresaId] = null; return []; });
+      nv.drv[empresaId] = { em: Date.now(), p: p }; return p;
+    }
+    function driveBuf(f) { return f.blob ? f.blob.arrayBuffer() : fetch(f._url).then(function(r) { return r.arrayBuffer(); }); }
+    function driveBaixar(f) {
+      var a = document.createElement('a'); a.href = f.blob ? URL.createObjectURL(f.blob) : f._url + (f._url.indexOf('?') < 0 ? '?' : '&') + 'download=' + encodeURIComponent(f.nome);
+      a.download = f.nome; document.body.appendChild(a); a.click(); a.remove();
+    }
+    // Arquivos que estavam só neste navegador sobem sozinhos, um por vez.
+    function nvSubirDrive(empId) {
+      Promise.all([driveLocal(empId), driveLoadAll(empId)]).then(function(r) {
+        var tem = {}, n = 0; r[1].forEach(function(x) { tem[x.id] = 1; });
+        return r[0].reduce(function(p, x) {
+          return p.then(function() { return tem[x.id] ? null : x.blob && x.blob.size <= DRV_MAX ? drivePut(x).then(function() { n++; }) : Promise.reject(); }).then(function() { return driveLocalApagar(x.id); }).catch(function() {});
+        }, Promise.resolve()).then(function() { if (!n) return; cl.driveLoaded = false; nvRedesenhar(); showToast('Drive na nuvem', n === 1 ? '1 arquivo deste computador subiu.' : n + ' arquivos deste computador subiram.'); });
+      }).catch(function() {});
+    }
+    function driveLocal(empresaId) {
       return driveDb().then(function(db) {
         return new Promise(function(resolve, reject) {
           var tx = db.transaction(DRIVE_STORE, 'readonly');
@@ -5359,6 +5494,11 @@
       }).catch(function() { return []; });
     }
     function drivePut(rec) {
+      if (!AMBIENTE_LOCAL) {
+        var pay = {}; Object.keys(rec).forEach(function(k) { if (k !== 'blob' && k.charAt(0) !== '_') pay[k] = rec[k]; });
+        var sobe = rec.blob && !rec.nuvem ? supa.storage.from('drive').upload(rec.empresaId + '/' + rec.id, rec.blob, { contentType: rec.tipo, cacheControl: '31536000' }).then(function(r) { if (r.error && !/exists/i.test(r.error.message)) throw new Error(/size|large/i.test(r.error.message) ? 'O arquivo passa de 50 MB.' : r.error.message); }) : Promise.resolve();
+        return sobe.then(function() { pay.nuvem = rec.nuvem = true; nv.drv[rec.empresaId] = null; return waGravar('drv:' + rec.empresaId + ':' + rec.id, pay); });
+      }
       return driveDb().then(function(db) {
         return new Promise(function(resolve, reject) {
           var tx = db.transaction(DRIVE_STORE, 'readwrite');
@@ -5369,6 +5509,11 @@
       });
     }
     function driveDeleteRec(id) {
+      if (AMBIENTE_LOCAL) return driveLocalApagar(id);
+      var emp = cl.emp.id; nv.drv[emp] = null;
+      return supa.storage.from('drive').remove([emp + '/' + id]).then(function(r) { if (r.error) throw r.error; return waApagar('drv:' + emp + ':' + id); }).catch(function(e) { showToast('Não excluiu', e.message); throw e; });
+    }
+    function driveLocalApagar(id) {
       return driveDb().then(function(db) {
         return new Promise(function(resolve, reject) {
           var tx = db.transaction(DRIVE_STORE, 'readwrite');
@@ -5400,7 +5545,8 @@
       });
     }
     function driveUploadFiles(empresaId, folderId, fileList) {
-      var files = Array.prototype.slice.call(fileList);
+      var files = Array.prototype.slice.call(fileList), gr = files.filter(function(f) { return f.size > DRV_MAX; })[0];
+      if (gr) return Promise.reject(new Error(gr.name + ' passa de 50 MB.'));
       return Promise.all(files.map(function(file) {
         var isImg = file.type.indexOf('image/') === 0;
         return (isImg ? driveCompressImage(file) : Promise.resolve(file)).then(function(blob) {
@@ -5485,7 +5631,7 @@
       ov.addEventListener('click', function(ev) {
         if (ev.target === ov) { close(); return; }
         if (ev.target.closest('[data-drivedownload]')) {
-          var a = document.createElement('a'); a.href = f._url || URL.createObjectURL(f.blob); a.download = f.nome; document.body.appendChild(a); a.click(); a.remove();
+          driveBaixar(f);
         }
       });
       var bodyEl = document.getElementById('drvPrevBody');
@@ -5496,7 +5642,7 @@
         bodyEl.innerHTML = '<iframe src="' + esc(url) + '" style="width:100%;height:100%;border:none;background:#fff;"></iframe>';
       } else if (kind === 'docx') {
         loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.7.0/mammoth.browser.min.js').then(function() {
-          return f.blob.arrayBuffer();
+          return driveBuf(f);
         }).then(function(buf) {
           return mammoth.convertToHtml({ arrayBuffer: buf });
         }).then(function(result) {
@@ -5506,7 +5652,7 @@
         });
       } else if (kind === 'xlsx') {
         loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(function() {
-          return f.blob.arrayBuffer();
+          return driveBuf(f);
         }).then(function(buf) {
           var wb = XLSX.read(buf, { type: 'array' });
           var html = wb.SheetNames.map(function(name) {
@@ -7433,16 +7579,23 @@
     // separado tanto da extensão quanto da conexão de Comercial › Conversas.
     // O navegador fala direto com o Supabase; a Vercel só recebe um toque pra acordar o robô.
     var WA_REST = (AMBIENTE_LOCAL ? '/__local' : SUPA_URL) + '/rest/v1/' + SUPA_STORE_TABLE;
-    var WA_HEADERS = { apikey: SUPA_ANON_KEY, Authorization: 'Bearer ' + SUPA_ANON_KEY, 'Content-Type': 'application/json' };
+    function waFetch(url, op) {
+      op = op || {};
+      return (AMBIENTE_LOCAL ? Promise.resolve(null) : supa.auth.getSession()).then(function(r) {
+        var t = r && r.data && r.data.session ? r.data.session.access_token : SUPA_ANON_KEY;
+        return fetch(url, Object.assign({}, op, { headers: Object.assign({ apikey: SUPA_ANON_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, op.headers) }));
+      });
+    }
+    function waApagar(id) { return waFetch(WA_REST + '?id=eq.' + encodeURIComponent(id), { method: 'DELETE' }).then(function(r) { if (!r.ok) return nvErro(r); }); }
     function waLinha(id) {
-      return fetch(WA_REST + '?select=payload&id=eq.' + encodeURIComponent(id), { headers: WA_HEADERS }).then(function(r) {
+      return waFetch(WA_REST + '?select=payload&id=eq.' + encodeURIComponent(id)).then(function(r) {
         if (!r.ok) throw new Error('Banco indisponível (' + r.status + ').');
         return r.json();
       }).then(function(l) { return l[0] ? l[0].payload : null; });
     }
     function waGravar(id, payload) {
-      return fetch(WA_REST, {
-        method: 'POST', headers: Object.assign({ Prefer: 'resolution=merge-duplicates' }, WA_HEADERS),
+      return waFetch(WA_REST, {
+        method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
         body: JSON.stringify([{ id: id, payload: payload, atualizado_em: new Date().toISOString() }])
       }).then(function(r) { if (!r.ok) throw new Error('Não consegui gravar o pedido (' + r.status + ').'); });
     }
@@ -7665,7 +7818,7 @@
     var achCentral = { estoque: null, estoqueEm: 0, itens: {}, itensEm: {}, busy: {} };
     var ACH_ITEM_CAMPOS = 'id,st:payload->>status,cli:payload->>clienteId,tipo:payload->>tipo,titulo:payload->>titulo,preco:payload->>preco,loja:payload->>loja,categoria:payload->>categoria,ref:payload->>refId,cr:payload->>criadoEm,em:payload->>enviadoEm,erro:payload->>erro,pr:payload->>prioridade';
     function waListar(filtro, campos) {
-      return fetch(WA_REST + '?select=' + (campos || 'id,payload') + '&' + filtro, { headers: WA_HEADERS }).then(function(r) {
+      return waFetch(WA_REST + '?select=' + (campos || 'id,payload') + '&' + filtro).then(function(r) {
         if (!r.ok) throw new Error('Banco indisponível (' + r.status + ').');
         return r.json();
       });
@@ -8087,7 +8240,7 @@
     function loadApexxConfig() {
       try { return JSON.parse(localStorage.getItem(APEXX_CONFIG_KEY)) || {}; } catch (e) { return {}; }
     }
-    function saveApexxConfig(obj) { localStorage.setItem(APEXX_CONFIG_KEY, JSON.stringify(obj)); }
+    function saveApexxConfig(obj) { localStorage.setItem(APEXX_CONFIG_KEY, JSON.stringify(obj)); if (!AMBIENTE_LOCAL) waGravar('cfg_publica', obj).catch(function(e) { showToast('Não salvou', e.message); }); }
     function extensaoChromeUrl() { return (loadApexxConfig().extensaoUrl || '').trim(); }
     // Conexões que dependem da validação das plataformas. Aprovou, é só tirar daqui que ela volta em todas as telas.
     var CONEXOES_EM_BREVE = ['google', 'meta', 'facebook', 'instagram', 'tiktok', 'youtube', 'gmb', 'linkedin', 'linktree', 'hospedagem', 'canva'];
@@ -11111,9 +11264,13 @@
       relatoriosia: function(e) { return renderRelatoriosIA(e); },
       conectores: function(e) { return renderConectores(e); },
       suporte: function(e) {
-        var meus = tickets.filter(function(t) { return t.cliente === e.nome; }).sort(function(a, b) { return b.id - a.id; });
+        var meus = tickets.filter(function(t) { return t.emp ? t.emp === e.id : t.cliente === e.nome; }).sort(function(a, b) { return (b.em || b.id) - (a.em || a.id); });
+        var ab = meus.filter(function(t) { return t.id === cl.tkSel; })[0];
+        if (ab) return '<button type="button" class="ax-btn" data-tkabre="">' + svgIc('<path d="m15 18-6-6 6-6"/>', 14) + 'Chamados</button><section class="panel" style="margin-top:14px;"><div class="panel-head"><span class="t">' + esc(ab.assunto) + '</span>' + pill2(stPill[ab.status], ab.status) + '</div><div class="tk-emp">' +
+          ab.msgs.map(function(m) { return '<div class="tk-msg ' + (m.de === 'equipe' ? 'cli' : 'eq') + '"><div class="tk-who"><b>' + esc(m.nome) + '</b><span>' + esc(m.quando) + '</span></div><div class="tk-txt">' + esc(m.txt).replace(/\n/g, '<br>') + '</div></div>'; }).join('') +
+          '</div><form class="wa-main-input" id="tkEmpForm"><input type="text" id="tkEmpTxt" placeholder="Responder" autocomplete="off"><button type="submit" class="cf-mini">Enviar</button></form></section>';
         var list = meus.length ? '<div class="table-wrap"><table><thead><tr><th>#</th><th>Assunto</th><th>Status</th></tr></thead><tbody>' +
-          meus.map(function(t) { return '<tr><td class="dim">#' + t.id + '</td><td>' + esc(t.assunto) + '</td><td>' + pill2(stPill[t.status], t.status) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+          meus.map(function(t) { return '<tr data-tkabre="' + t.id + '" style="cursor:pointer;"><td class="dim">#' + t.id + '</td><td>' + esc(t.assunto) + '</td><td>' + pill2(stPill[t.status], t.status) + '</td></tr>'; }).join('') + '</tbody></table></div>'
           : '<div class="cl-empty">Nenhum chamado aberto ainda.</div>';
         return list;
       },
@@ -11160,6 +11317,7 @@
             '<div class="row-act">' +
               (podeEditarCliente() ? '<button type="button" class="row-act-ic" data-editcliente="' + c.id + '" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' : '') +
               (c.login && temServ(e, 'portal') ? '<button type="button" class="row-act-ic" data-verportal="' + c.id + '" title="Ver portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') +
+              (c.login && podeEditarCliente() && temServ(e, 'portal') ? '<button type="button" class="row-act-ic" data-acesso="cliente:' + c.id + '" title="Novo link de acesso">' + svgIc('<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.5-1.5"/>', 14) + '</button>' : '') +
               (podeEditarCliente() ? '<button type="button" class="row-act-ic del" data-del="clientes:' + c.id + '" title="Excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>' : '') +
             '</div>'];
         });
@@ -11170,10 +11328,10 @@
         var owner = ['<div class="name-cell" data-abrircolab="titular" style="cursor:pointer;"><div class="avatar-sm" style="background:var(--pico);">' + esc(initials(e.resp)) + '</div><div><div class="cell-main">' + esc(e.resp) + '</div><div class="cell-sub">Responsável da conta</div></div></div>', 'Titular', '<span class="dim">' + esc(e.login) + '</span>', pill('pico', 'Administrador'), pill('ok', 'Ativo'), ''];
         var rows = [owner].concat((e.colabs || []).map(function(c) {
           var av = c.foto ? '<div class="avatar-sm has-photo"><img src="' + esc(c.foto) + '" alt=""></div>' : '<div class="avatar-sm" style="background:' + COLORS[c.nome.length % COLORS.length] + ';">' + esc(initials(c.nome)) + '</div>';
-          var colabStatusPill = c.ativo === false ? pill('bad', 'Inativo') : (!c.senha ? pill('warn', 'Pendente · aguardando a pessoa criar a senha') : pill('ok', 'Ativo'));
+          var colabStatusPill = acessoPill(e.id, 'colab', c.id, c.ativo);
           return ['<div class="name-cell" data-abrircolab="' + c.id + '" style="cursor:pointer;">' + av + '<div class="cell-main">' + esc(c.nome) + '</div></div>',
             esc(c.cargo || ''), '<span class="dim">' + esc(c.email) + '</span>', pill(c.perfil === 'Administrador' ? 'pico' : 'gray', esc(c.perfil)), colabStatusPill,
-            isAdm() ? '<div class="row-act"><button data-editcolab="' + c.id + '">Editar</button><button data-tog="' + c.id + '">' + (c.ativo === false ? 'Ativar' : 'Desativar') + '</button><button class="del" data-del="colabs:' + c.id + '">Excluir</button></div>' : ''];
+            isAdm() ? '<div class="row-act"><button type="button" data-acesso="colab:' + c.id + '">Novo link</button><button data-editcolab="' + c.id + '">Editar</button><button data-tog="' + c.id + '">' + (c.ativo === false ? 'Ativar' : 'Desativar') + '</button><button class="del" data-del="colabs:' + c.id + '">Excluir</button></div>' : ''];
         }));
         return table(['Nome', 'Cargo', 'E-mail de acesso', 'Perfil', 'Status', ''], rows, '');
       },
@@ -11277,7 +11435,7 @@
       driveUploadFiles(cl.emp.id, pasta || null, fs).then(function(recs) {
         cl.driveFiles = (cl.driveFiles || []).concat(recs); renderClient();
         showToast('Pronto', recs.length === 1 ? 'Arquivo guardado.' : recs.length + ' arquivos guardados.');
-      }).catch(function() { cl.driveLoaded = false; renderClient(); showToast('Não deu para guardar', 'Falta espaço neste navegador.'); });
+      }).catch(function(err) { cl.driveLoaded = false; renderClient(); showToast('Não deu para guardar', err && err.message || 'Tente de novo.'); });
     }
     function drvMover(f, destino) {
       destino = destino || null; if ((f.folderId || null) === destino) return;
@@ -11341,7 +11499,7 @@
         if (!cl.driveFolder || !driveFolderInClient(e, cl.driveFolder, forcedClienteId)) cl.driveFolder = 'cli:' + forcedClienteId;
       } else if (cl.driveFolder && (!drvPodeVer(e, cl.driveFolder) || (cl.driveFolder.indexOf('cli:') !== 0 && !drvPasta(e, cl.driveFolder)))) cl.driveFolder = null;
       cl._drvForcado = forcedClienteId || null;
-      return '<div class="dvx" id="drvArea"><div class="dvx-topo"><label class="dvx-busca">' + svgIc('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.300-4.300"/>', 14) + '<input type="search" id="drvBusca" placeholder="Buscar arquivo ou pasta" value="' + esc(cl.drvQ || '') + '" autocomplete="off"></label><span class="dvx-nota">Guardado só neste navegador</span></div>' +
+      return '<div class="dvx" id="drvArea"><div class="dvx-topo"><label class="dvx-busca">' + svgIc('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.300-4.300"/>', 14) + '<input type="search" id="drvBusca" placeholder="Buscar arquivo ou pasta" value="' + esc(cl.drvQ || '') + '" autocomplete="off"></label><span class="dvx-nota">' + (function(t) { return t ? driveFmtSize(t) + ' usados' : ''; })((cl.driveFiles || []).reduce(function(s, f) { return s + (f.tamanho || 0); }, 0)) + '</span></div>' +
         drvFormHtml(e) + '<div id="drvCorpo">' + drvCorpo(e) + '</div><div class="dvx-solta">Solte para enviar</div><input type="file" id="driveFileInput" multiple hidden></div>';
     }
     function drvCorpo(e) {
@@ -11391,14 +11549,13 @@
         { n: 'cor', l: 'Cor do cliente', t: 'color', def: '#5B9BF5', sec: 'Dados do cliente' },
         { n: 'status', l: 'Status', opts: ['Ativo', 'Pendente', 'Suspenso'], sec: 'Dados do cliente' },
         { n: 'login', l: 'E-mail de acesso ao portal *', t: 'email', req: 1, full: 1, sec: 'Acesso ao portal', precisa: 'portal' },
-        { n: 'senha', l: 'Senha * (mín. 6)', req: 1, gen: 1, sec: 'Acesso ao portal', precisa: 'portal' },
         { n: 'acessos', l: 'O que esse cliente recebe', serv: 'cliente', t: 'checkspop', full: 1, sec: 'Acesso ao portal', optsFn: function() { return [['postagens', 'Postagens', 1], ['insights', 'Redes sociais', 1], ['drive', 'Drive (arquivos)', 1], ['comercial', 'Conversas (WhatsApp)', 0], ['achadinhos', 'Achadinhos (só acompanhar)', 0]]; } },
         { n: 'processos', l: 'Produtos contratados *', t: 'services', req: 1, sec: 'Produtos contratados' }] },
-      colab: { title: 'Novo colaborador', sub: 'Cadastre só o e-mail dele. No primeiro acesso, ele mesmo cria a própria senha.', list: 'colabs', fields: [
+      colab: { title: 'Novo colaborador', sub: 'Ao salvar, sai o link para a pessoa criar a própria senha.', list: 'colabs', fields: [
         { n: 'foto', l: 'Foto de perfil', t: 'photo', sec: 'Dados do colaborador' },
         { n: 'nome', l: 'Nome *', req: 1, sec: 'Dados do colaborador' }, { n: 'cargo', l: 'Título do cargo (ex.: Analista de Mídia)', sec: 'Dados do colaborador' },
         { n: 'email', l: 'E-mail de acesso *', t: 'email', req: 1, full: 1, sec: 'Dados do colaborador' },
-        { n: 'perfil', l: 'Nível de acesso', sec: 'Nível e permissões', opts: ['Administrador', 'CEO', 'Gestor', 'Financeiro', 'Diretor Criativo', 'Gestor de Projetos', 'Coordenador de Conteúdos', 'Criação', 'Programação', 'Atendente', 'Comercial'] },
+        { n: 'perfil', l: 'Nível de acesso', sec: 'Nível e permissões', def: 'Atendente', opts: ['Administrador', 'CEO', 'Gestor', 'Financeiro', 'Diretor Criativo', 'Gestor de Projetos', 'Coordenador de Conteúdos', 'Criação', 'Programação', 'Atendente', 'Comercial'] },
         { n: 'acessos', l: 'Abas e funções liberadas para esse colaborador', serv: 'colab', t: 'checkspop', sec: 'Nível e permissões', optsFn: function() { return [['projetos', 'Tarefas', 1], ['conteudo', 'Conteúdo', 1], ['comercial', 'Comercial', 0], ['achadinhos', 'Achadinhos', 0], ['drive', 'Drive', 1], ['conectores', 'Conectores', 0], ['relatoriosia', 'Apresentações', 0]]; }, groups: [['Atendimento e operação', ['projetos', 'conteudo', 'comercial', 'achadinhos']], ['Arquivos e integrações', ['drive', 'conectores', 'relatoriosia']]] },
         { n: 'clientesVisiveis', precisa: 'clientes', l: 'Clientes visíveis para esse colaborador (nenhum marcado = todos)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function(e) { return (e.clientes || []).map(function(c) { return [c.id, c.nome, 1]; }); } },
         { n: 'clienteTabsVisiveis', precisa: 'clientes', serv: 'tabs', l: 'Abas liberadas dentro de cada cliente (nenhuma marcada = todas)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function() { return CD_TABS.map(function(t) { return [t[0], t[1], 1]; }); } },
@@ -11639,7 +11796,7 @@
     clmForm.addEventListener('submit', function(e) {
       e.preventDefault();
       if (!curForm) return;
-      var data = { id: curEditRecord ? curEditRecord.id : 'i' + Date.now() }, emp = cl.emp;
+      var data = { id: curEditRecord ? curEditRecord.id : 'i' + Date.now() + Math.random().toString(36).slice(2, 6) }, emp = cl.emp, convite = null;
       for (var i = 0; i < curForm.fields.length; i++) {
         var f = curForm.fields[i];
         if (campoFora(f, emp)) {
@@ -11648,7 +11805,6 @@
           continue;
         }
         if (!clmForm.elements[f.n] && f.t !== 'checks' && f.t !== 'checkspop') {
-          if (f.n === 'senha' && curEditRecord) data[f.n] = curEditRecord.senha;
           continue;
         }
         if (f.t === 'checks' || f.t === 'checkspop') {
@@ -11666,7 +11822,6 @@
           continue;
         }
         var v = clmForm.elements[f.n].value.trim();
-        if (f.n === 'senha' && curEditRecord && !v) { continue; }
         if (f.req && !v) { clmErr.textContent = 'Preencha: ' + f.l.replace(/ \*.*/, '') + '.'; clmErr.style.display = 'block'; return; }
         if (f.t === 'email' && v && !/^\S+@\S+\.\S+$/.test(v)) { clmErr.textContent = 'E-mail inválido.'; clmErr.style.display = 'block'; return; }
         if (f.t === 'url' && v) { if (!/^https?:\/\//i.test(v)) v = 'https://' + v; }
@@ -11676,16 +11831,14 @@
         var lg = data.email.toLowerCase();
         var lgTaken = lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg || (x.colabs || []).some(function(c) { return c.email.toLowerCase() === lg && (!curEditRecord || c.id !== curEditRecord.id); }); });
         if (lgTaken) { clmErr.textContent = 'Esse e-mail já tem acesso.'; clmErr.style.display = 'block'; return; }
-        if (curEditRecord) data.ativo = curEditRecord.ativo; else { data.ativo = true; data.senha = ''; }
+        data.email = lg; data.ativo = curEditRecord ? curEditRecord.ativo : true; if (!curEditRecord || curEditRecord.email !== lg) convite = ['colab', data.id, lg, data.nome];
       }
       if (curForm.list === 'clientes' && !temServ(emp, 'portal')) { if (!curEditRecord) data.projetos = []; }
       else if (curForm.list === 'clientes') {
         var lgc = data.login.toLowerCase();
-        if (!curEditRecord && (!data.senha || data.senha.length < 6)) { clmErr.textContent = 'A senha precisa ter ao menos 6 caracteres.'; clmErr.style.display = 'block'; return; }
-        if (data.senha && data.senha.length < 6) { clmErr.textContent = 'A senha precisa ter ao menos 6 caracteres.'; clmErr.style.display = 'block'; return; }
         var loginTaken = lgc === ADMIN_EMAIL || allLoginsTaken(lgc, curEditRecord ? curEditRecord.id : null);
         if (loginTaken) { clmErr.textContent = 'Esse e-mail já tem acesso a algum ambiente do Apexx.'; clmErr.style.display = 'block'; return; }
-        data.login = lgc;
+        data.login = lgc; if (!curEditRecord || curEditRecord.login !== lgc) convite = ['cliente', data.id, lgc, data.contato || data.nome];
         if (!curEditRecord) data.projetos = [];
       }
       if (curForm.list === 'temas' && !curEditRecord) { data.status = 'pendente'; }
@@ -11700,15 +11853,17 @@
         persist(); closeForm(); renderClient(); return;
       }
       if (curForm.list === '__chamado') {
-        var nt = { id: (tickets.reduce(function(m, x) { return Math.max(m, x.id); }, 100) + 1), cliente: emp.nome, assunto: data.assunto, cat: data.cat, prio: data.prio, status: 'Aberto', data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }), msgs: [{ de: 'cliente', nome: cl.user.nome || emp.resp, txt: data.msg, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) }] };
+        var nt = { id: Math.floor(Date.now() / 1000) % 1e6, emp: emp.id, em: Date.now(), cliente: emp.nome, assunto: data.assunto, cat: data.cat, prio: data.prio, status: 'Aberto', data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }), msgs: [{ de: 'cliente', nome: cl.user.nome || emp.resp, txt: data.msg, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) }] };
         tickets.push(nt); saveTickets(); closeForm(); renderClient(); showToast('Chamado aberto', '#' + nt.id + ' · a equipe Apexx vai responder por aqui.'); return;
       }
       if (curEditRecord) {
         Object.keys(data).forEach(function(k) { curEditRecord[k] = data[k]; });
         persist(); closeForm(); renderClient(); showToast('Salvo', 'Alterações guardadas.');
+        if (convite) acessoGerar(convite[0], emp.id, convite[1], convite[2], convite[3]);
       } else {
         (emp[curForm.list] = emp[curForm.list] || []).push(data);
         persist(); var lbl = curForm.title; closeForm(); renderClient(); showToast('Salvo', lbl.replace('Novo ', '').replace('nova ', '') + ' adicionado.');
+        if (convite) acessoGerar(convite[0], emp.id, convite[1], convite[2], convite[3]);
       }
     });
 
@@ -11923,7 +12078,7 @@
     window.openClientPortal = function(emp, fromAdmin) {
       if (!cl.emp || cl.emp.id !== emp.id) { cl.driveFiles = []; cl.driveLoaded = false; cl.driveLoading = false; cl.driveFolder = null; }
       if (empProprio(emp)) persist();
-      if (!fromAdmin) setTimeout(contratoConferir, 1500);
+      if (nv.papel) { acessosLer(emp.id); setTimeout(function() { if (cl.emp === emp) nvSubirDrive(emp.id); }, 4000); }
       cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; cl.cliDet = null; cl.colabDet = null; cl.dashSel = null; cl.tlRolo = null; applyBrand(emp);
       cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp } : (cl.user || { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp });
       loginScreen.style.display = 'none';
@@ -11946,50 +12101,6 @@
         history.replaceState(null, '', location.pathname + location.search);
       }
     };
-    // login: titular da empresa ou colaborador cadastrado
-    window.apexxClientLogin = function(email, pass) {
-      var lg = email.toLowerCase(), i, emp, c;
-      for (i = 0; i < empresas.length; i++) {
-        emp = empresas[i];
-        if (emp.login === lg && emp.senha && emp.senha === pass) {
-          if (acessoBloqueado(emp)) return { bloqueado: acessoBloqueado(emp) };
-          if (emp.senhaProvisoria) { window._pendingSenhaSetup = { emp: emp, titular: true }; return 'pending'; }
-          cl.user = { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp }; openClientPortal(emp, false); salvarSessao({ tipo: 'titular', empresaId: emp.id }); return true; }
-        c = (emp.colabs || []).filter(function(x) { return x.email.toLowerCase() === lg && x.senha && decSenha(x.senha) === pass && x.ativo !== false; })[0];
-        if (c) { if (acessoBloqueado(emp)) return { bloqueado: acessoBloqueado(emp) }; cl.user = { perfil: c.perfil, email: c.email, nome: c.nome, id: c.id, acessos: c.acessos || [], colabCards: c.colabCards || [], clienteTabsVisiveis: c.clienteTabsVisiveis || [] }; openClientPortal(emp, false); salvarSessao({ tipo: 'colab', empresaId: emp.id, colabId: c.id }); return true; }
-        var cc = (emp.clientes || []).filter(function(x) { return x.login && x.login.toLowerCase() === lg && x.senha === pass; })[0];
-        if (cc) { if (acessoBloqueado(emp, cc)) return { bloqueado: acessoBloqueado(emp, cc) }; openExternalPortal(emp, cc, false); salvarSessao({ tipo: 'cliente', empresaId: emp.id, clienteId: cc.id }); return true; }
-      }
-      for (i = 0; i < empresas.length; i++) {
-        emp = empresas[i];
-        var pend = (emp.colabs || []).filter(function(x) { return x.email.toLowerCase() === lg && !x.senha && x.ativo !== false; })[0];
-        if (pend) { if (acessoBloqueado(emp)) return { bloqueado: acessoBloqueado(emp) }; window._pendingSenhaSetup = { emp: emp, colab: pend }; return 'pending'; }
-      }
-      return false;
-    };
-    function openCriarSenhaDialog() {
-      var setup = window._pendingSenhaSetup; if (!setup) return;
-      appDialog({
-        type: 'prompt', inputType: 'password', title: 'Crie sua senha de acesso', placeholder: 'Mínimo 6 caracteres', okLabel: 'Criar senha e entrar',
-        onOk: function(v) {
-          if (!v || v.length < 6) { showToast('Senha muito curta', 'Use pelo menos 6 caracteres.'); openCriarSenhaDialog(); return; }
-          if (setup.titular) {
-            setup.emp.senha = v; delete setup.emp.senhaProvisoria; persist(); window._pendingSenhaSetup = null;
-            cl.user = { perfil: 'Administrador', email: setup.emp.login, id: 'titular', nome: setup.emp.resp };
-            openClientPortal(setup.emp, false); salvarSessao({ tipo: 'titular', empresaId: setup.emp.id });
-            showToast('Senha criada', 'Bem-vindo(a), ' + (setup.emp.resp || '').split(' ')[0] + '.');
-            return;
-          }
-          setup.colab.senha = encSenha(v);
-          persist();
-          window._pendingSenhaSetup = null;
-          cl.user = { perfil: setup.colab.perfil, email: setup.colab.email, nome: setup.colab.nome, id: setup.colab.id, acessos: setup.colab.acessos || [], colabCards: setup.colab.colabCards || [], clienteTabsVisiveis: setup.colab.clienteTabsVisiveis || [] };
-          openClientPortal(setup.emp, false);
-          salvarSessao({ tipo: 'colab', empresaId: setup.emp.id, colabId: setup.colab.id });
-          showToast('Senha criada', 'Bem-vindo(a), ' + (setup.colab.nome || '').split(' ')[0] + '.');
-        }
-      });
-    }
     document.getElementById('clNav').addEventListener('click', function(ev) {
       var sh = ev.target.closest('[data-secname]');
       if (sh) { var sn = sh.getAttribute('data-secname'); cl.collapsedSec = cl.collapsedSec || {}; cl.collapsedSec[sn] = !cl.collapsedSec[sn]; renderClient(); return; }
@@ -12937,7 +13048,7 @@
       var driveDl = ev.target.closest('[data-drivedownload]');
       if (driveDl) {
         var dlf = (cl.driveFiles || []).filter(function(x) { return x.id === driveDl.getAttribute('data-drivedownload'); })[0];
-        if (dlf) { var a = document.createElement('a'); a.href = dlf._url || URL.createObjectURL(dlf.blob); a.download = dlf.nome; document.body.appendChild(a); a.click(); a.remove(); }
+        if (dlf) driveBaixar(dlf);
         return;
       }
       var driveDel = ev.target.closest('[data-drivedel]');
@@ -13264,9 +13375,10 @@
       var p1 = document.getElementById('cfgPass1').value, p2 = document.getElementById('cfgPass2').value;
       if (!nome) { err.textContent = 'Informe o nome da empresa.'; err.style.display = 'block'; return; }
       if (p1 || p2) {
-        if (p1.length < 6) { err.textContent = 'A nova senha precisa ter ao menos 6 caracteres.'; err.style.display = 'block'; return; }
+        if (p1.length < 8) { err.textContent = 'A nova senha precisa ter ao menos 8 caracteres.'; err.style.display = 'block'; return; }
         if (p1 !== p2) { err.textContent = 'As senhas não conferem.'; err.style.display = 'block'; return; }
-        emp.senha = p1;
+        if (cl.fromAdmin || AMBIENTE_LOCAL) { err.textContent = 'A senha só muda no acesso da própria pessoa.'; err.style.display = 'block'; return; }
+        supa.auth.updateUser({ password: p1 }).then(function(r) { if (r.error) showToast('Senha não mudou', /different/i.test(r.error.message) ? 'Use uma senha diferente da atual.' : r.error.message); else showToast('Senha trocada', ''); });
       }
       (emp.clientes || []).forEach(function(c) { if (c.proprio && c.nome === emp.nome) c.nome = nome; });
       emp.nome = nome; err.style.display = 'none';
@@ -13294,6 +13406,14 @@
       fr.readAsDataURL(ev.target.files[0]);
     });
     document.getElementById('clMain').addEventListener('click', function(ev) { if (ev.target.closest('[data-cfglogorm]')) cfgLogoTrocar(''); });
+    document.getElementById('clMain').addEventListener('click', function(ev) { var x = ev.target.closest('[data-tkabre]'); if (x) { cl.tkSel = Number(x.getAttribute('data-tkabre')) || null; renderClient(); } });
+    document.getElementById('clMain').addEventListener('submit', function(ev) {
+      if (ev.target.id !== 'tkEmpForm') return; ev.preventDefault();
+      var t = tickets.filter(function(x) { return x.id === cl.tkSel; })[0], v = document.getElementById('tkEmpTxt').value.trim(); if (!t || !v) return;
+      t.msgs.push({ de: 'cliente', nome: cl.user.nome, txt: v, quando: new Date().toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '') });
+      if (t.status === 'Resolvido') t.status = 'Aberto';
+      saveTickets(); renderClient();
+    });
     // ---- Drive: cliques, busca, nome e arrastar ----
     document.getElementById('clTitleCrumb').addEventListener('click', function(ev) {
       var x = ev.target.closest('[data-driveopen]'); if (!x) return;
@@ -16006,7 +16126,7 @@
         var files = allFiles.filter(function(f) { return (f.folderId || null) === curId; });
         var crumb = driveBreadcrumb(e, curId, true);
         var pastasH = subfolders.map(function(f) {
-          return drvCardPasta(f, drvConta(e, f.id, allFiles), '<button type="button" class="dvx-bt" data-exfoldershare="' + esc(f.id) + '" title="Compartilhar">' + driveShareIcon() + '</button>');
+          return drvCardPasta(f, drvConta(e, f.id, allFiles), '');
         }).join('');
         var vazioH = (!subfolders.length && !files.length) ? '<div class="cl-empty">Nenhum arquivo por aqui.</div>' : '';
         return '<div class="dvx">' + (crumb ? '<div style="margin-bottom:14px;">' + crumb + '</div>' : '') + drvSecao('Pastas', subfolders.length, pastasH, 'dvx-g') + drvSecao('Arquivos', files.length, files.map(function(f) { return drvCardArquivo(f, true); }).join(''), 'dvx-gf') + vazioH + '</div>';
@@ -16116,7 +16236,6 @@
       dzTlRolar(document.getElementById('exMain'), ex.tlRolo, function(v) { ex.tlRolo = v; });
     }
     window.openExternalPortal = function(emp, cli, fromCompany) {
-      if (!fromCompany) setTimeout(contratoConferir, 1500);
       ex.emp = emp; ex.cli = cli; ex.fromCompany = !!fromCompany; ex.view = null; ex.tlRolo = null; ex.dashSel = null; ex.procFiltro = ''; ex.postCanal = null; ex.postView = null; ex.ceMode = null; ex.ceRef = null;
       ex.driveFolder = null; ex.driveLoaded = false; ex.driveLoading = false; ex.driveFiles = [];
       document.getElementById('exLogo').src = APEXX_LOGO;
@@ -16191,18 +16310,12 @@
         });
         return;
       }
-      var exFolderShare = ev.target.closest('[data-exfoldershare]');
-      if (exFolderShare) {
-        var shFolder = (ex.emp.driveFolders || []).filter(function(x) { return x.id === exFolderShare.getAttribute('data-exfoldershare'); })[0];
-        if (shFolder) openExFolderShareDialog(ex.emp, ex.cli, shFolder);
-        return;
-      }
       var exDriveOpen = ev.target.closest('[data-driveopen]');
       if (exDriveOpen) { ex.driveFolder = exDriveOpen.getAttribute('data-driveopen'); renderExternal(); return; }
       var exDriveDl = ev.target.closest('[data-drivedownload]');
       if (exDriveDl) {
         var exDlf = (ex.driveFiles || []).filter(function(x) { return x.id === exDriveDl.getAttribute('data-drivedownload'); })[0];
-        if (exDlf) { var exA = document.createElement('a'); exA.href = exDlf._url || URL.createObjectURL(exDlf.blob); exA.download = exDlf.nome; document.body.appendChild(exA); exA.click(); exA.remove(); }
+        if (exDlf) driveBaixar(exDlf);
         return;
       }
       var copyVal = ev.target.closest('[data-copyvalidacaolink]');
@@ -16486,7 +16599,20 @@
 
     // Login vitalício: se já tem sessão salva desse navegador, entra direto sem pedir
     // e-mail/senha de novo — sem prazo de validade, só sai quando clicar em "Sair".
+    (function() {
+      if (AMBIENTE_LOCAL) return;
+      var av = ''; try { av = sessionStorage.getItem('apexx_aviso') || ''; sessionStorage.removeItem('apexx_aviso'); } catch (e) {}
+      if (av) { openAdminAccess(); loginErro(av); }
+      if (conviteAbrir()) return;
+      if (!Object.keys(localStorage).some(function(k) { return /^sb-.*-auth-token$/.test(k); })) return;
+      openAdminAccess(); nvEspera(true);
+      supa.auth.getSession().then(function(r) {
+        if (!r.data || !r.data.session) { nvEspera(false); return; }
+        return nvEntrar(r.data.session.user);
+      }).catch(function(err) { nvEspera(false); loginErro(/fetch|network/i.test(err.message) ? 'Sem conexão. Recarregue a página.' : err.message); });
+    })();
     (function restaurarSessaoSalva() {
+      if (!AMBIENTE_LOCAL) return;
       var s = lerSessao();
       if (!s) return;
       if (s.tipo === 'admin') {

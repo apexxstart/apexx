@@ -37,6 +37,8 @@ jobs:
         run: npm install --omit=dev
       - name: Robô (mineração, fila de envio e pedidos do painel)
         working-directory: server
+        env:
+          SUPA_SERVICE_KEY: ${{ secrets.SUPA_SERVICE_KEY }}
         run: node run-once.js
       - name: Guarda sessões do WhatsApp
         if: always()
