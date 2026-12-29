@@ -142,13 +142,12 @@
     background-size: 120px 120px;
   }
 
-  /* ---------- background pyramid: real 3D wireframe, camera-driven by scroll ---------- */
+  /* ---------- pirâmide de pedra e ouro (WebGL), guiada pela rolagem ---------- */
   .pyramid-bg {
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.6;
   }
   .pyramid-bg canvas {
     display: block;
@@ -242,6 +241,20 @@
     overflow: hidden;
     padding-block: 76px 64px;
     border-bottom: 1px solid var(--line);
+  }
+  /* hero-sombra: escurece o lado do texto para a pirâmide não competir */
+  .hero .aurora-glow { opacity: .07; }
+  .hero > .aurora-wrap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,8,10,.80) 0%, rgba(7,8,10,.55) 30%, rgba(7,8,10,0) 54%); }
+  /* sombra preta suave atrás de cada bloco de texto que passa sobre a pedra */
+  #top .section-head::before, .beneficios-list::before, .quote-text::before, .cta-section .wrap::before { content: ''; position: absolute; z-index: -1; inset: -56px -90px; pointer-events: none; background: radial-gradient(closest-side, rgba(7,8,10,.88) 0%, rgba(7,8,10,.72) 45%, rgba(7,8,10,0) 100%); }
+  #top .section-head::before { right: auto; width: min(860px, 120%); }
+  #top { overflow-x: clip; }
+  .beneficios-list, .quote-text, .cta-section .wrap { position: relative; z-index: 0; }
+  .cta-section .wrap::before { inset: -10px 14% -30px; }
+  footer { background: linear-gradient(180deg, rgba(7,8,10,.55), rgba(7,8,10,.92)); }
+  @media (max-width: 860px) {
+    .hero > .aurora-wrap::after { background: linear-gradient(180deg, rgba(7,8,10,.5), rgba(7,8,10,.72)); }
+    #top .section-head::before, .beneficios-list::before, .quote-text::before, .cta-section .wrap::before { inset: -30px -20px; width: auto; }
   }
   .hero-grid {
     position: relative;
@@ -16364,283 +16377,309 @@
     window.apexxOnScrollFrame = function(fn) { callbacks.push(fn); };
   })();
 
-  // background pyramid: an actual 3D wireframe (real perspective projection, not a flat
-  // drawing pushed around with CSS) with a camera that flies through it as the page scrolls —
-  // like drone/lidar mapping footage: thin projected lines only, brightness falling off with
-  // distance, orbiting and descending from an outside establishing shot into the interior
-  // chambers and back out by the bottom of the page.
+  // Pirâmide de pedra com topo de ouro (WebGL puro, sem biblioteca). A rolagem move a câmera e o sol:
+  // começa em contraluz, a luz corre pelas faces e, no fim da página, o topo acende.
+  // Os textos ficam protegidos por um sombreamento preto feito no próprio shader.
   (function() {
     var canvas = document.getElementById('pwCanvas');
-    var bgLayer = document.querySelector('.pyramid-bg');
-    if (!canvas || !canvas.getContext || !bgLayer) return;
-    var ctx = canvas.getContext('2d');
+    if (!canvas) return;
+    var celular = window.matchMedia('(max-width: 860px)').matches;
+    var dpr = Math.min(window.devicePixelRatio || 1, celular ? 1.25 : 1.5);
+    var opc = { alpha: false, antialias: dpr < 1.5, depth: true, stencil: false, powerPreference: 'high-performance' };
+    var gl = canvas.getContext('webgl', opc) || canvas.getContext('experimental-webgl', opc);
+    if (!gl) { canvas.style.display = 'none'; return; }
 
+    var H = 260, S = 190, N = 26, CAPA = 4, PASSO = H / N;
+    var escala = 1, W = 0, A = 0;
     function resize() {
-      var w = canvas.clientWidth, h = canvas.clientHeight;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(w * dpr));
-      canvas.height = Math.max(1, Math.round(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      W = canvas.parentNode.clientWidth; A = canvas.parentNode.clientHeight;
+      if (!W || !A) return;
+      canvas.width = Math.max(1, Math.round(W * dpr * escala));
+      canvas.height = Math.max(1, Math.round(A * dpr * escala));
     }
-    window.addEventListener('resize', resize);
-    resize();
+    window.addEventListener('resize', function() { if (!leve) resize(); });
 
-    var pwMouse = { x: 0, y: 0 };
-    window.addEventListener('mousemove', function(ev) {
-      pwMouse.x = (ev.clientX / window.innerWidth) * 2 - 1;
-      pwMouse.y = (ev.clientY / window.innerHeight) * 2 - 1;
-    });
+    // sorteio fixo: a pirâmide é sempre a mesma
+    var sem = 7; function rnd() { sem = (sem * 16807) % 2147483647; return sem / 2147483647; }
 
-    // ---- geometry: world units, Y up, apex at the top ----
-    function v(x, y, z) { return { x: x, y: y, z: z }; }
-    function lerpV(a, b, t) { return v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t); }
-
-    var H = 260, S = 190;
-    var apex = v(0, H, 0);
-    var baseA = v(-S, 0, S), baseB = v(S, 0, S), baseC = v(S, 0, -S), baseD = v(-S, 0, -S);
-
-    // each triangular face subdivided into a small triangulated grid — the dense faceted mesh
-    // that reads as an actual 3D scan/render rather than a few flat outline strokes
-    function faceNormal(p0, p1, p2) {
-      var ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
-      var vx = p2.x - p0.x, vy = p2.y - p0.y, vz = p2.z - p0.z;
-      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-      var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-      return v(nx / l, ny / l, nz / l);
-    }
-    // Separa a malha em 3 camadas estruturais — igual uma fachada de vidro de verdade (tipo
-    // a pirâmide do Louvre): as quinas principais (viga grossa), as faixas horizontais (andares,
-    // média) e a grade diagonal fina (textura dos painéis de vidro). Desenhar tudo com o mesmo
-    // peso é o que faz ficar com cara de rabisco — a hierarquia de linha é o que lê como estrutura.
-    function buildFace(ap, p0, p1, n) {
-      var rows = [];
-      for (var i = 0; i <= n; i++) {
-        var t = i / n;
-        var left = lerpV(ap, p0, t), right = lerpV(ap, p1, t);
-        var row = [];
-        for (var j = 0; j <= i; j++) row.push(lerpV(left, right, i === 0 ? 0 : j / i));
-        rows.push(row);
+    // ---- geometria: cada fiada é feita de blocos soltos, com desgaste e falhas ----
+    // vértice: posição 3, normal 3, uv 2, medida da face 2, sorteio 1, material 1
+    function montar() {
+      var d = [];
+      function face(o, a, b, n, la, lb, r, m) {
+        var q = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]];
+        for (var i = 0; i < 6; i++) {
+          var u = q[i][0], w = q[i][1];
+          d.push(o[0] + a[0] * u + b[0] * w, o[1] + a[1] * u + b[1] * w, o[2] + a[2] * u + b[2] * w, n[0], n[1], n[2], u, w, la, lb, r, m);
+        }
       }
-      var rowEdges = [], diagEdges = [], cornerEdges = [];
-      for (i = 0; i <= n; i++) {
-        for (j = 0; j < rows[i].length - 1; j++) rowEdges.push([rows[i][j], rows[i][j + 1]]);
-      }
-      var tris = [];
-      for (i = 0; i < n; i++) {
-        for (j = 0; j < rows[i].length; j++) {
-          var vEdge = [rows[i][j], rows[i + 1][j]];
-          if (j === 0) cornerEdges.push(vEdge); else diagEdges.push(vEdge);
-          diagEdges.push([rows[i][j], rows[i + 1][j + 1]]);
-          var pA = rows[i][j], pB = rows[i + 1][j], pC = rows[i + 1][j + 1];
-          tris.push({ a: pA, b: pB, c: pC, n: faceNormal(pA, pB, pC) });
-          if (j < rows[i].length - 1) {
-            var pD = rows[i][j + 1];
-            tris.push({ a: pA, b: pC, c: pD, n: faceNormal(pA, pC, pD) });
+      for (var lado = 0; lado < 4; lado++) {
+        var ang = lado * Math.PI / 2, nx = Math.round(Math.sin(ang)), nz = Math.round(Math.cos(ang)), tx = nz, tz = -nx;
+        var P = function(t, y, f) { return [tx * t + nx * f, y, tz * t + nz * f]; };
+        for (var i = 0; i < N - CAPA; i++) {
+          var meia = S * (1 - i / N), y0 = i * PASSO, fundo = S / N + 9;
+          var qtd = Math.max(2, Math.round(meia * 2 / (15 + (i % 3) * 2.2))), larg = meia * 2 / qtd, desloc = (i % 2) * .5;
+          // miolo: fecha os vãos de onde caiu algum bloco
+          face(P(-meia + 8, y0, meia - 8), [tx * (meia - 8) * 2, 0, tz * (meia - 8) * 2], [0, PASSO, 0], [nx, 0, nz], meia * 2, PASSO, .1, 0);
+          for (var k = -1; k < qtd; k++) {
+            var t0 = Math.max(-meia, -meia + (k + desloc) * larg), t1 = Math.min(meia, -meia + (k + 1 + desloc) * larg);
+            if (t1 - t0 < 1.5) continue;
+            var r = rnd(), ponta = k <= 0 || k >= qtd - 1;
+            if (rnd() < (ponta ? .07 : .018)) continue;
+            var f = meia - rnd() * rnd() * 3.4, y1 = y0 + PASSO - .08 - rnd() * .75, g = .12 + rnd() * .22, l = t1 - t0 - g * 2, alt = y1 - y0;
+            t0 += g; t1 -= g;
+            face(P(t0, y0, f), [tx * l, 0, tz * l], [0, alt, 0], [nx, 0, nz], l, alt, r, 0);
+            face(P(t0, y1, f - fundo), [tx * l, 0, tz * l], [nx * fundo, 0, nz * fundo], [0, 1, 0], l, fundo, r, 0);
+            face(P(t0, y0, f - fundo), [nx * fundo, 0, nz * fundo], [0, alt, 0], [-tx, 0, -tz], fundo, alt, r, 0);
+            face(P(t1, y0, f), [-nx * fundo, 0, -nz * fundo], [0, alt, 0], [tx, 0, tz], fundo, alt, r, 0);
           }
         }
+        // topo de ouro: liso, um pouco maior que a última fiada
+        var yb = (N - CAPA) * PASSO, mb = S * (CAPA / N) + 1.6, hc = H - yb + 5, nl = Math.sqrt(hc * hc + mb * mb), n = [nx * hc / nl, mb / nl, nz * hc / nl];
+        [[P(-mb, yb, mb), 0, 0], [P(mb, yb, mb), 1, 0], [[0, yb + hc, 0], .5, 1]].forEach(function(p) { d.push(p[0][0], p[0][1], p[0][2], n[0], n[1], n[2], p[1], p[2], mb * 2, nl, .5, 1); });
       }
-      return { rowEdges: rowEdges, diagEdges: diagEdges, cornerEdges: cornerEdges, tris: tris };
-    }
-    var N = 9;
-    var faceA = buildFace(apex, baseA, baseB, N), faceB = buildFace(apex, baseB, baseC, N),
-        faceC = buildFace(apex, baseC, baseD, N), faceD = buildFace(apex, baseD, baseA, N);
-    var shellRowEdges = [].concat(faceA.rowEdges, faceB.rowEdges, faceC.rowEdges, faceD.rowEdges);
-    var shellDiagEdges = [].concat(faceA.diagEdges, faceB.diagEdges, faceC.diagEdges, faceD.diagEdges);
-    var shellCornerEdges = [].concat(faceA.cornerEdges, faceB.cornerEdges, faceC.cornerEdges, faceD.cornerEdges,
-      [[baseA, baseB], [baseB, baseC], [baseC, baseD], [baseD, baseA]]);
-    var shellTris = [].concat(faceA.tris, faceB.tris, faceC.tris, faceD.tris);
-    var lightDir = normalize(v(-0.45, 0.82, 0.35));
-    shellTris.forEach(function(tri) { tri.diffuse = Math.max(0, dot(tri.n, lightDir)); });
-    var litPool = shellTris.map(function() { return { pa: null, pb: null, pc: null, depth: 0, diffuse: 0 }; });
-
-    // faint ground scan grid, for a mapped-terrain read
-    var groundEdges = [];
-    for (var gx = -300; gx <= 300; gx += 60) groundEdges.push([v(gx, 0, -280), v(gx, 0, 280)]);
-    for (var gz = -280; gz <= 280; gz += 60) groundEdges.push([v(-300, 0, gz), v(300, 0, gz)]);
-
-    // interior cutaway, modelled as real 3D rooms (not flat rectangles) so the camera can
-    // actually move through them — grouped into three chambers the tour visits in sequence
-    function boxEdges(cx, cy, cz, w, h, d) {
-      var x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2, z0 = cz - d / 2, z1 = cz + d / 2;
-      var c = [
-        v(x0, y0, z0), v(x1, y0, z0), v(x1, y0, z1), v(x0, y0, z1),
-        v(x0, y1, z0), v(x1, y1, z0), v(x1, y1, z1), v(x0, y1, z1)
-      ];
-      return [
-        [c[0], c[1]], [c[1], c[2]], [c[2], c[3]], [c[3], c[0]],
-        [c[4], c[5]], [c[5], c[6]], [c[6], c[7]], [c[7], c[4]],
-        [c[0], c[4]], [c[1], c[5]], [c[2], c[6]], [c[3], c[7]]
-      ];
-    }
-    var entrance = v(0, 34, 150);
-    var galleryBottom = v(0, 60, 40), galleryTop = v(0, 168, -10);
-    var chamberL = v(-78, 118, 15), chamberR = v(78, 132, 5);
-    var burial = v(0, 196, -30);
-    var chambers = [
-      { center: entrance, p: 0.24, edges: boxEdges(entrance.x, entrance.y, entrance.z, 46, 40, 30).concat([[v(entrance.x, entrance.y + 20, entrance.z - 15), galleryBottom]]) },
-      { center: v(0, 100, 20), p: 0.50, edges: boxEdges(galleryBottom.x, (galleryBottom.y + galleryTop.y) / 2, (galleryBottom.z + galleryTop.z) / 2, 34, galleryTop.y - galleryBottom.y, 34)
-          .concat(boxEdges(chamberL.x, chamberL.y, chamberL.z, 42, 30, 32))
-          .concat(boxEdges(chamberR.x, chamberR.y, chamberR.z, 42, 30, 32))
-          .concat([[v(-20, 100, 20), v(chamberL.x + 21, chamberL.y, chamberL.z)], [v(20, 120, 0), v(chamberR.x - 21, chamberR.y, chamberR.z)]]) },
-      { center: burial, p: 0.74, edges: boxEdges(burial.x, burial.y, burial.z, 80, 46, 56)
-          .concat([[galleryTop, v(burial.x, burial.y - 23, burial.z + 28)]])
-          .concat(boxEdges(burial.x, burial.y + 30, burial.z, 88, 6, 62))
-          .concat(boxEdges(burial.x, burial.y + 40, burial.z, 76, 6, 54)) }
-    ];
-
-    // ---- camera: a handful of hand-placed shots the scroll interpolates between, smoothly
-    // eased — establishing shot from outside, orbiting in, diving through the chambers, then
-    // pulling back out near the end of the page ----
-    var keyframes = [
-      { p: 0.00, theta: 18, elev: 210, radius: 920, tx: 0, ty: 110, tz: 0 },
-      { p: 0.12, theta: 55, elev: 130, radius: 680, tx: 0, ty: 100, tz: 0 },
-      { p: 0.30, theta: 98, elev: 55, radius: 420, tx: 0, ty: 65, tz: 70 },
-      { p: 0.48, theta: 148, elev: 34, radius: 300, tx: 0, ty: 95, tz: 25 },
-      { p: 0.65, theta: 192, elev: 58, radius: 250, tx: 0, ty: 135, tz: -15 },
-      { p: 0.80, theta: 228, elev: 118, radius: 400, tx: 0, ty: 150, tz: 0 },
-      { p: 1.00, theta: 262, elev: 240, radius: 860, tx: 0, ty: 120, tz: 0 }
-    ];
-    function smooth(t) { return t * t * (3 - 2 * t); }
-    function cameraAt(p) {
-      var k = keyframes;
-      var i = 0;
-      while (i < k.length - 2 && p > k[i + 1].p) i++;
-      var a = k[i], b = k[i + 1];
-      var span = b.p - a.p;
-      var t = span > 0 ? smooth(Math.min(1, Math.max(0, (p - a.p) / span))) : 0;
-      var theta = (a.theta + (b.theta - a.theta) * t) * Math.PI / 180;
-      var idle = Math.sin(Date.now() * 0.00012) * 2.5; // slow drone-hover drift, alive even at rest
-      var drift = (Date.now() * 0.0009) % 360; // slow continuous orbit so it never fully sits still
-      theta += (idle + drift) * Math.PI / 180;
-      theta += pwMouse.x * 0.12;
-      var elev = a.elev + (b.elev - a.elev) * t;
-      elev += Math.sin(Date.now() * 0.00021) * 10 + pwMouse.y * 14;
-      var radius = a.radius + (b.radius - a.radius) * t;
-      var target = v(a.tx + (b.tx - a.tx) * t, a.ty + (b.ty - a.ty) * t, a.tz + (b.tz - a.tz) * t);
-      var cam = v(target.x + radius * Math.cos(theta), target.y + elev, target.z + radius * Math.sin(theta));
-      return { pos: cam, target: target };
+      return new Float32Array(d);
     }
 
-    function normalize(a) { var l = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) || 1; return v(a.x / l, a.y / l, a.z / l); }
-    function cross(a, b) { return v(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
-    function dot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-
-    function render() {
-      var p = apexxScrollProgress();
-      var w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
-      ctx.clearRect(0, 0, w, h);
-
-      var cam = cameraAt(p);
-      var forward = normalize(v(cam.target.x - cam.pos.x, cam.target.y - cam.pos.y, cam.target.z - cam.pos.z));
-      var right = normalize(cross(forward, v(0, 1, 0)));
-      var up = cross(right, forward);
-      var focal = h * 1.05;
-      var cx = w / 2, cy = h * 0.46;
-
-      function project(pt) {
-        var rx = pt.x - cam.pos.x, ry = pt.y - cam.pos.y, rz = pt.z - cam.pos.z;
-        var cz = rx * forward.x + ry * forward.y + rz * forward.z;
-        if (cz < 8) return null;
-        var cxp = rx * right.x + ry * right.y + rz * right.z;
-        var cyp = rx * up.x + ry * up.y + rz * up.z;
-        return { x: cx + (cxp / cz) * focal, y: cy - (cyp / cz) * focal, depth: cz };
-      }
-
-      function strokeEdges(edges, baseAlpha, color, depthRange) {
-        for (var i = 0; i < edges.length; i++) {
-          var a = project(edges[i][0]), b = project(edges[i][1]);
-          if (!a || !b) continue;
-          var depth = (a.depth + b.depth) / 2;
-          var fall = 1 - Math.min(1, Math.max(0, (depth - depthRange[0]) / (depthRange[1] - depthRange[0])));
-          var alpha = baseAlpha * (0.15 + fall * 0.85);
-          if (alpha <= 0.008) continue;
-          ctx.strokeStyle = color;
-          ctx.globalAlpha = alpha;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+    // ---- textura de pedra: ruído contínuo gerado uma vez ----
+    function ruido() {
+      var T = 256, px = new Uint8Array(T * T * 4), camadas = [];
+      for (var c = 0; c < 4; c++) {
+        var soma = new Float32Array(T * T), amp = 1, tot = 0;
+        for (var cel = 8 << (c % 2); cel <= 128; cel *= 2) {
+          var g = new Float32Array(cel * cel); for (var i = 0; i < g.length; i++) g[i] = rnd();
+          for (var y = 0; y < T; y++) for (var x = 0; x < T; x++) {
+            var fx = x * cel / T, fy = y * cel / T, ix = fx | 0, iy = fy | 0, ax = fx - ix, ay = fy - iy;
+            ax = ax * ax * (3 - 2 * ax); ay = ay * ay * (3 - 2 * ay);
+            var jx = (ix + 1) % cel, jy = (iy + 1) % cel;
+            soma[y * T + x] += amp * ((g[iy * cel + ix] * (1 - ax) + g[iy * cel + jx] * ax) * (1 - ay) + (g[jy * cel + ix] * (1 - ax) + g[jy * cel + jx] * ax) * ay);
+          }
+          tot += amp; amp *= .55;
         }
+        camadas.push([soma, tot]);
       }
-
-      ctx.lineWidth = 1;
-      strokeEdges(groundEdges, 0.14, '#8A8A90', [200, 1000]);
-
-      // flat-shaded faces (real Lambertian lighting, painter's-algorithm depth sort) so the
-      // structure reads as a lit solid object, not just see-through wireframe lines
-      var litCount = 0;
-      for (var ti = 0; ti < shellTris.length; ti++) {
-        var tri = shellTris[ti];
-        var pa = project(tri.a), pb = project(tri.b), pc = project(tri.c);
-        if (!pa || !pb || !pc) continue;
-        var slot = litPool[litCount++];
-        slot.pa = pa; slot.pb = pb; slot.pc = pc; slot.depth = (pa.depth + pb.depth + pc.depth) / 3; slot.diffuse = tri.diffuse;
-      }
-      var litTris = litPool.slice(0, litCount);
-      litTris.sort(function(x, y) { return y.depth - x.depth; });
-      for (var li = 0; li < litTris.length; li++) {
-        var lt = litTris[li];
-        var fall = 1 - Math.min(1, Math.max(0, (lt.depth - 150) / (950 - 150)));
-        var alpha = (0.1 + lt.diffuse * 0.55) * (0.1 + fall * 0.26);
-        if (alpha <= 0.004) continue;
-        ctx.fillStyle = lt.diffuse > 0.55 ? 'rgba(227,168,59,' + alpha + ')' : 'rgba(170,172,180,' + alpha + ')';
-        ctx.beginPath();
-        ctx.moveTo(lt.pa.x, lt.pa.y);
-        ctx.lineTo(lt.pb.x, lt.pb.y);
-        ctx.lineTo(lt.pc.x, lt.pc.y);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.lineWidth = 0.7;
-      strokeEdges(shellDiagEdges, 0.2, '#9A9AA0', [150, 950]);
-      ctx.lineWidth = 1.3;
-      strokeEdges(shellRowEdges, 0.4, '#C7C7CE', [150, 950]);
-      ctx.lineWidth = 2;
-      strokeEdges(shellCornerEdges, 0.75, '#F0C877', [150, 950]);
-      ctx.lineWidth = 1;
-
-      // each chamber brightens only while the tour is near it — unexplored elsewhere,
-      // properly lit (and properly 3D, walls receding with real perspective) once reached.
-      // Kept subtle even at its brightest so it never competes with foreground text.
-      chambers.forEach(function(ch) {
-        var wgt = Math.max(0, 1 - Math.abs(p - ch.p) / 0.22);
-        wgt = smooth(wgt);
-        if (wgt < 0.01) return;
-        ctx.lineWidth = 1 + wgt * 0.6;
-        strokeEdges(ch.edges, 0.1 + wgt * 0.55, wgt > 0.4 ? '#E3A83B' : '#9A9AA0', [80, 700]);
-      });
-      ctx.lineWidth = 1;
-
-      // apex beacon: a small warm glow marking the top of the structure, always the
-      // brightest single point on the page so the "pico" reads clearly at any scroll depth
-      var apexP = project(apex);
-      if (apexP) {
-        var pulse = 0.85 + Math.sin(Date.now() * 0.0022) * 0.15;
-        var r = Math.max(10, 2200 / apexP.depth) * pulse;
-        var grad = ctx.createRadialGradient(apexP.x, apexP.y, 0, apexP.x, apexP.y, r);
-        grad.addColorStop(0, 'rgba(227,168,59,' + (0.4 * pulse) + ')');
-        grad.addColorStop(1, 'rgba(227,168,59,0)');
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(apexP.x, apexP.y, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(227,168,59,0.65)';
-        ctx.arc(apexP.x, apexP.y, Math.max(1.5, 4200 / apexP.depth), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      var fadeStart = 0.94;
-      var opacity = p > fadeStart ? Math.max(0.2, 1 - (p - fadeStart) / (1 - fadeStart)) : 1;
-      bgLayer.style.opacity = 0.6 * opacity;
+      for (var p = 0; p < T * T; p++) for (c = 0; c < 4; c++) px[p * 4 + c] = Math.max(0, Math.min(255, ((camadas[c][0][p] / camadas[c][1] - .5) * 1.9 + .5) * 255));
+      return px;
     }
 
-    render();
+    var COMUM = 'precision highp float;uniform vec3 uCam,uSol;uniform vec4 uSomb;uniform vec2 uTela;uniform float uLuz,uBrilho,uTempo;uniform sampler2D uRuido;' +
+      'vec3 ceu(vec3 r){float s=max(dot(normalize(vec3(r.x,0.,r.z)),normalize(vec3(uSol.x,0.,uSol.z))),0.);float a=max(r.y,0.);' +
+      'vec3 c=vec3(.0030,.0033,.0041);c+=vec3(.20,.095,.030)*exp(-a*7.)*pow(s,5.)*.55;c+=vec3(.30,.16,.055)*exp(-a*15.)*pow(s,22.)*.7;c+=vec3(.012,.012,.017)*exp(-a*5.);return c;}' +
+      // sombreamento preto: x = brilho geral, y = lado do texto, z = miolo (texto centralizado)
+      'vec3 saida(vec3 c){vec2 q=gl_FragCoord.xy/uTela;float e=1.-uSomb.y*(1.-smoothstep(.22,.82,q.x));vec2 m=(q-vec2(.5,.42))/vec2(.46,.36);e*=1.-uSomb.z*(1.-smoothstep(.35,1.25,length(m)));' +
+      'e*=mix(1.,smoothstep(0.,.22,q.y),.55)*uSomb.x;c*=e;c=c/(1.+c*.55);c=pow(c,vec3(.4545));' +
+      'float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);return max(c,vec3(.036,.039,.047))+(h-.5)/160.;}';
+
+    var VS_P = 'attribute vec3 aP,aN;attribute vec2 aU,aD;attribute vec2 aR;uniform mat4 uM;varying vec3 vP,vN;varying vec2 vU,vD,vR;void main(){vP=aP;vN=aN;vU=aU;vD=aD;vR=aR;gl_Position=uM*vec4(aP,1.);}';
+    var FS_P = COMUM + 'varying vec3 vP,vN;varying vec2 vU,vD,vR;' +
+      'void main(){vec3 n=normalize(vN),V=normalize(uCam-vP),L=uSol,c;float dist=length(uCam-vP);' +
+      'if(vR.y>.5){' +
+      // ouro: escovado, reflete o céu e o próprio brilho
+      'float f=texture2D(uRuido,vec2(vU.x*2.,vU.y*.35)).g-.5;n=normalize(n+vec3(f*.10,f*.05,-f*.10));vec3 R=reflect(-V,n);float d=max(dot(n,L),0.);' +
+      'float sp=pow(max(dot(R,L),0.),22.);vec3 o=vec3(1.,.66,.22);float hz=exp(-abs(R.y-.08)*5.);' +
+      'c=o*(.05+d*.75*uLuz)+o*hz*.20+vec3(1.,.84,.5)*sp*2.2*uLuz+o*uBrilho*(.35+.65*vU.y);c*=.82+.3*f;' +
+      '}else{' +
+      'vec3 T=abs(n.y)>.5?vec3(1.,0.,0.):vec3(n.z,0.,-n.x),B=abs(n.y)>.5?vec3(0.,0.,1.):vec3(0.,1.,0.);vec2 q=vec2(dot(vP,T),dot(vP,B))+vR.x*vec2(311.,173.);' +
+      'vec4 g=texture2D(uRuido,q*.0045),m=texture2D(uRuido,q*.017),f=texture2D(uRuido,q*.061);' +
+      'float e=.004;float fx=texture2D(uRuido,q*.061+vec2(e,0.)).r-f.r,fy=texture2D(uRuido,q*.061+vec2(0.,e)).r-f.r;float gx=texture2D(uRuido,q*.017+vec2(e,0.)).g-m.g,gy=texture2D(uRuido,q*.017+vec2(0.,e)).g-m.g;' +
+      'float perto=1.-smoothstep(260.,900.,dist);' +
+      // quina gasta: a normal vira perto da borda e o vão fica escuro
+      'vec2 a=vU*vD,b=(1.-vU)*vD;float gasto=(m.r-.5)*1.5+(f.b-.5)*.7;vec2 qa=1.-smoothstep(0.,1.5,a+gasto),qb=1.-smoothstep(0.,1.5,b+gasto);' +
+      'vec3 nn=normalize(n-T*(fx*1.7+gx*2.2)*perto-B*(fy*1.7+gy*2.2)*perto+T*(qb.x-qa.x)*.75+B*(qb.y-qa.y)*.75);' +
+      'float borda=min(min(a.x,b.x),min(a.y,b.y))+gasto*.35;float vao=smoothstep(-.1,.55,borda);' +
+      'vec3 ed=abs(vP.x)>abs(vP.z)?vec3(sign(vP.x),0.,0.):vec3(0.,0.,sign(vP.z));float lado=smoothstep(-.10,.16,dot(normalize(ed*260.+vec3(0.,190.,0.)),L));' +
+      'float d=max(dot(nn,L),0.)*lado;float oc=abs(n.y)>.5?mix(.30,1.,smoothstep(.45,.95,vU.y)):mix(.50,1.,smoothstep(0.,.42,vU.y));' +
+      'vec3 al=mix(vec3(.105,.094,.084),vec3(.235,.198,.158),g.r*.55+m.b*.45);al*=.66+vR.x*.52;al*=.72+f.g*.5;al*=mix(1.,.62,smoothstep(.62,.86,g.b));' +
+      'c=al*(vec3(1.,.68,.38)*3.4*d*uLuz+vec3(.10,.115,.155)*(.55+.45*nn.y)*.62);' +
+      // contraluz: a borda da silhueta pega um fio de luz
+      'float rim=pow(1.-max(dot(n,V),0.),4.);c+=vec3(1.,.6,.26)*rim*al*max(dot(-V,normalize(vec3(L.x,.1,L.z))),0.)*1.5;' +
+      // o topo aceso derrama luz nas fiadas de cima
+      'float dt=length(vP-vec3(0.,236.,0.));c+=al*vec3(1.,.62,.24)*uBrilho*2.6*exp(-dt*.022)*(.35+.65*max(dot(nn,normalize(vec3(0.,262.,0.)-vP+ed*46.)),0.));' +
+      'c*=mix(.10,1.,vao)*oc;c*=mix(.35,1.,smoothstep(0.,34.,vP.y));}' +
+      'float nv=1.-exp(-dist*dist*.00000042);nv=max(nv,(1.-smoothstep(0.,60.,vP.y))*.30);c=mix(c,ceu(-V)*.85,nv*(vR.y>.5?.35:1.));gl_FragColor=vec4(saida(c),1.);}';
+
+    // céu e chão numa só passada de tela cheia
+    var VS_C = 'attribute vec2 aP;uniform mat3 uR;uniform vec2 uF;varying vec3 vD;void main(){vD=uR*vec3(aP*uF,1.);gl_Position=vec4(aP,.9999,1.);}';
+    var FS_C = COMUM + 'varying vec3 vD;' +
+      'float sombra(vec3 p){vec3 L=uSol;float t0=0.,t1=5000.;vec3 h=vec3(260.,190.,49400.);' +
+      'for(int i=0;i<4;i++){vec3 k=i==0?vec3(1.,0.,0.):i==1?vec3(-1.,0.,0.):i==2?vec3(0.,0.,1.):vec3(0.,0.,-1.);vec3 n=k*h.x+vec3(0.,h.y,0.);float a=dot(n,L),b=h.z-dot(n,p);if(a>0.)t1=min(t1,b/a);else t0=max(t0,b/a);}return smoothstep(-6.,46.,t1-t0);}' +
+      'void main(){vec3 r=normalize(vD);vec3 c=ceu(r);if(r.y<-.0005){float t=-uCam.y/r.y;vec3 p=uCam+r*t;if(t<6000.){vec2 q=p.xz;' +
+      'vec4 a=texture2D(uRuido,q*.0012),b=texture2D(uRuido,q*vec2(.0065,.0034)+a.rg*.22),f=texture2D(uRuido,q*.045);float e=.006;float bx=texture2D(uRuido,q*vec2(.0065,.0034)+a.rg*.22+vec2(e,0.)).g-b.g;' +
+      'float pt=1.-smoothstep(200.,1100.,t);vec3 n=normalize(vec3(-bx*.7*pt-(f.r-.5)*.12*pt,1.,(f.g-.5)*.12*pt));float s=1.-sombra(p);float d=max(dot(n,uSol),0.)*s;' +
+      'vec3 al=mix(vec3(.12,.098,.076),vec3(.22,.178,.130),a.r*.6+b.b*.4)*(.8+f.b*.35);vec2 bd=max(abs(q)-190.,0.);float oc=mix(.18,1.,smoothstep(0.,70.,length(bd)));' +
+      'vec3 g=al*(vec3(1.,.66,.36)*2.0*d*uLuz+vec3(.10,.115,.155)*.42)*oc;float nv=1.-exp(-t*t*.0000009);c=mix(g,c,nv);}}gl_FragColor=vec4(saida(c),1.);}';
+
+    var VS_G = 'attribute vec4 aP;uniform mat4 uM;uniform float uT,uPx;varying float vA;void main(){vec3 p=aP.xyz;p.x+=sin(uT*.05+aP.w*40.)*26.;p.z+=cos(uT*.04+aP.w*70.)*26.;p.y=mod(p.y+uT*(1.+aP.w*2.5),330.);' +
+      'gl_Position=uM*vec4(p,1.);gl_PointSize=clamp(uPx*(.7+aP.w)*2.1/gl_Position.w,1.,uPx*.014);vA=(.25+.75*fract(aP.w*7.3))*smoothstep(0.,40.,p.y)*(1.-smoothstep(250.,330.,p.y))*smoothstep(30.,140.,gl_Position.w);}';
+    var FS_G = 'precision mediump float;uniform float uF;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.72,.38)*(1.-smoothstep(.1,1.,d))*vA*uF,1.);}';
+    var VS_H = 'attribute vec2 aP;uniform mat4 uM;uniform vec2 uE;varying vec2 vU;void main(){vU=aP;vec4 p=uM*vec4(0.,256.,0.,1.);gl_Position=vec4(p.xy+aP*uE*p.w,p.zw);}';
+    var FS_H = 'precision mediump float;uniform float uF;varying vec2 vU;void main(){float d=length(vU);float k=max(1.-d,0.);gl_FragColor=vec4(vec3(1.,.66,.26)*(k*k*k*.55+exp(-d*d*60.)*.5)*uF,1.);}';
+
+    var pr = {}, bufs = {}, total = 0, POEIRA = celular ? 70 : 190, pronto = false;
+    function programa(vs, fs) {
+      var p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function(x) {
+        var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) console.warn('Pirâmide:', gl.getShaderInfoLog(s));
+        gl.attachShader(p, s);
+      });
+      gl.linkProgram(p);
+      var o = { p: p, u: {}, a: {} }, i, n;
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      for (i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { var u = gl.getActiveUniform(p, i).name; o.u[u] = gl.getUniformLocation(p, u); }
+      for (i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i < n; i++) { var a = gl.getActiveAttrib(p, i).name; o.a[a] = gl.getAttribLocation(p, a); }
+      return o;
+    }
+    function buffer(dados) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); return b; }
+    function iniciar() {
+      sem = 7;
+      pr = { p: programa(VS_P, FS_P), c: programa(VS_C, FS_C), g: programa(VS_G, FS_G), h: programa(VS_H, FS_H) };
+      if (!pr.p || !pr.c || !pr.g || !pr.h) { canvas.style.display = 'none'; return; }
+      var malha = montar(); total = malha.length / 12; bufs.p = buffer(malha);
+      bufs.c = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+      var po = new Float32Array(POEIRA * 4);
+      for (var i = 0; i < POEIRA; i++) { po[i * 4] = (rnd() - .5) * 760; po[i * 4 + 1] = rnd() * 330; po[i * 4 + 2] = (rnd() - .5) * 760; po[i * 4 + 3] = rnd(); }
+      bufs.g = buffer(po);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, ruido());
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      var an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      gl.enable(gl.DEPTH_TEST);
+      resize(); pronto = true;
+      if (semPlaca()) { leve = true; lote = 0; }
+    }
+
+    // ---- roteiro: câmera, sol e sombreamento conforme a rolagem ----
+    // t = giro, e = altura, r = distância, y = para onde olha, s = sol em relação à câmera, a = altura do sol
+    // l = força da luz, b = brilho do topo, d = claridade geral, x = sombra no lado do texto, m = sombra no miolo
+    var cenas = [
+      { p: 0,   t: 24,  e: 30,  r: 640, y: 126, s: 136, a: 13, l: 1.1, b: .20, d: 1,   x: .82, m: 0 },
+      { p: .16, t: 40,  e: 44,  r: 560, y: 122, s: 112, a: 17, l: 1,   b: .12, d: .56, x: .45, m: .35 },
+      { p: .42, t: 60,  e: 66,  r: 450, y: 120, s: 90,  a: 22, l: 1,   b: .12, d: .44, x: .30, m: .40 },
+      { p: .68, t: 116, e: 84,  r: 410, y: 132, s: 82,  a: 24, l: 1,   b: .20, d: .44, x: .30, m: .40 },
+      { p: .86, t: 142, e: 62,  r: 385, y: 150, s: 80,  a: 19, l: 1,   b: .45, d: .50, x: .25, m: .45 },
+      { p: 1,   t: 196, e: 26,  r: 360, y: 132, s: 76,  a: 14, l: .85, b: 1,   d: .82, x: 0,   m: .90 }
+    ];
+    var campos = ['t', 'e', 'r', 'y', 's', 'a', 'l', 'b', 'd', 'x', 'm'], cena = {};
+    function lerCena(p) {
+      var i = 0; while (i < cenas.length - 2 && p > cenas[i + 1].p) i++;
+      var a = cenas[i], b = cenas[i + 1], k = Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p))); k = k * k * (3 - 2 * k);
+      campos.forEach(function(c) { cena[c] = a[c] + (b[c] - a[c]) * k; });
+    }
+
+    var alvoX = 0, alvoY = 0, mx = 0, my = 0, pS = -1, t0 = performance.now(), ant = 0, media = 16, quadros = 0, par = 0;
+    window.addEventListener('pointermove', function(ev) { alvoX = ev.clientX / window.innerWidth * 2 - 1; alvoY = ev.clientY / window.innerHeight * 2 - 1; }, { passive: true });
+    var M = new Float32Array(16), R = new Float32Array(9);
+
+    function comuns(o) {
+      gl.useProgram(o.p);
+      gl.uniform3f(o.u.uCam, cam[0], cam[1], cam[2]); gl.uniform3f(o.u.uSol, sol[0], sol[1], sol[2]);
+      gl.uniform4f(o.u.uSomb, cena.d, celular ? 0 : cena.x, celular ? Math.max(cena.m, .62) : cena.m, 0); gl.uniform2f(o.u.uTela, canvas.width, canvas.height);
+      gl.uniform1f(o.u.uLuz, cena.l); if (o.u.uBrilho) gl.uniform1f(o.u.uBrilho, brilho); gl.uniform1i(o.u.uRuido, 0);
+    }
+    function liga(o, nome, tam, passo, ini) { var l = o.a[nome]; if (l == null) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, tam, gl.FLOAT, false, passo * 4, ini * 4); }
+    function solta(o) { Object.keys(o.a).forEach(function(k) { gl.disableVertexAttribArray(o.a[k]); }); }
+
+    var cam = [0, 0, 0], sol = [0, 1, 0], brilho = 0;
+
+    // ---- modo leve: sem placa de vídeo, a cena vira 8 quadros prontos que se fundem com a rolagem ----
+    var FOTOS = 8, fotos = [], leve = false, lote = 0, vista = '';
+    function semPlaca() {
+      var i = gl.getExtension('WEBGL_debug_renderer_info'), n = '';
+      try { n = String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) {}
+      return /basic render|swiftshader|llvmpipe|softpipe|software/i.test(n);
+    }
+    function ligarLeve() {
+      leve = true; escala = Math.min(1, .8 / dpr); resize(); vista = '';
+      fotos.forEach(function(f) { f.remove(); }); fotos = [];
+      var vez = ++lote, ordem = [], agora = Math.round((pS < 0 ? 0 : pS) * (FOTOS - 1));
+      for (var i = 0; i < FOTOS; i++) ordem.push(i);
+      ordem.sort(function(a, b) { return Math.abs(a - agora) - Math.abs(b - agora); });
+      canvas.style.display = '';
+      (function proxima() {
+        if (vez !== lote || !pronto || !W || !A) return;
+        if (!ordem.length) { canvas.style.display = 'none'; vista = ''; mostrar(pS); return; }
+        var n = ordem.shift(), f = document.createElement('canvas');
+        mx = my = 0; quadro(n / (FOTOS - 1), 0);
+        f.width = canvas.width; f.height = canvas.height;
+        f.getContext('2d').drawImage(canvas, 0, 0);
+        f.style.cssText = 'position:absolute;inset:0;opacity:0;will-change:opacity';
+        canvas.parentNode.appendChild(f); fotos[n] = f; vista = ''; mostrar(pS);
+        setTimeout(proxima, 140);
+      })();
+    }
+    function mostrar(p) {
+      var x = Math.max(0, Math.min(1, p)) * (FOTOS - 1), a = Math.min(FOTOS - 2, Math.floor(x)), k = x - a, i;
+      k = Math.max(0, Math.min(1, (k - .2) / .6)); k = Math.round(k * k * (3 - 2 * k) * 50) / 50;
+      // enquanto as vizinhas não ficam prontas, mostra a mais próxima
+      if (!fotos[a] || !fotos[a + 1]) {
+        var perto = -1; for (i = 0; i < FOTOS; i++) if (fotos[i] && (perto < 0 || Math.abs(i - x) < Math.abs(perto - x))) perto = i;
+        if (perto < 0) return; a = perto; k = 0;
+      }
+      if (vista === a + ':' + k) return; vista = a + ':' + k;
+      for (i = 0; i < FOTOS; i++) if (fotos[i]) fotos[i].style.opacity = i === a ? 1 : i === a + 1 ? k : 0;
+    }
+    var esperaLeve = 0;
+    window.addEventListener('resize', function() { if (!leve) return; clearTimeout(esperaLeve); esperaLeve = setTimeout(function() { var c = canvas.parentNode; if (c.clientWidth !== W || Math.abs(c.clientHeight - A) > 120) ligarLeve(); }, 350); });
+
+    function render(p) {
+      if (!pronto) return;
+      if (leve) { if (!lote) { pS = p; ligarLeve(); } pS += (p - pS) * .25; mostrar(pS); return; }
+      if (canvas.clientWidth !== W || canvas.clientHeight !== A) resize();
+      if (!W || !A || !canvas.clientWidth) return;
+      var agora = performance.now(), dt = Math.min(60, agora - ant || 16); ant = agora;
+      // computador lento: baixa a resolução aos poucos em vez de travar
+      media += (dt - media) * .05;
+      if (++quadros > 50 && media > 23) { if (escala < .7) { ligarLeve(); return; } escala *= .82; quadros = 0; media = 16; resize(); }
+      if (pS < 0) pS = p;
+      var k = 1 - Math.exp(-dt * .007), mexe = Math.abs(p - pS) + Math.abs(alvoX - mx) * .1 + Math.abs(alvoY - my) * .1;
+      pS += (p - pS) * k; mx += (alvoX - mx) * k * .6; my += (alvoY - my) * k * .6;
+      // parado: metade dos quadros basta para a poeira e o balanço
+      par ^= 1; if (mexe < .0012 && par) return;
+
+      quadro(pS, (agora - t0) / 1000);
+    }
+    function quadro(p, t) {
+      lerCena(p);
+      var asp = W / A, longe = asp < 1 ? 1 + (1 - asp) * .9 : 1;
+      var th = (cena.t + Math.sin(t * .11) * 2.2) * Math.PI / 180 + mx * .07, rr = cena.r * longe;
+      cam = [Math.cos(th) * rr, Math.max(9, cena.e + Math.sin(t * .17) * 3 - my * 9), Math.sin(th) * rr];
+      var sa = th + cena.s * Math.PI / 180, se = cena.a * Math.PI / 180;
+      sol = [Math.cos(sa) * Math.cos(se), Math.sin(se), Math.sin(sa) * Math.cos(se)];
+      brilho = cena.b * (.93 + Math.sin(t * 1.4) * .07);
+
+      // câmera
+      var olha = cena.y - (asp < 1 ? 46 * cena.b : 0), f = [-cam[0], olha - cam[1], -cam[2]], l = Math.sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]); f = [f[0] / l, f[1] / l, f[2] / l];
+      l = Math.sqrt(f[2] * f[2] + f[0] * f[0]); var d = [-f[2] / l, 0, f[0] / l];
+      var c = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]];
+      var foco = 2.1, fx = foco / asp, perto = 6, fim = 5000, za = (fim + perto) / (perto - fim), zb = 2 * fim * perto / (perto - fim);
+      var ex = -(d[0] * cam[0] + d[1] * cam[1] + d[2] * cam[2]), ey = -(c[0] * cam[0] + c[1] * cam[1] + c[2] * cam[2]), ez = f[0] * cam[0] + f[1] * cam[1] + f[2] * cam[2];
+      M.set([d[0] * fx, c[0] * foco, -f[0] * za, f[0], d[1] * fx, c[1] * foco, -f[1] * za, f[1], d[2] * fx, c[2] * foco, -f[2] * za, f[2], ex * fx, ey * foco, ez * za + zb, -ez]);
+      R.set([d[0], d[1], d[2], c[0], c[1], c[2], f[0], f[1], f[2]]);
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.BLEND); gl.depthMask(true);
+      comuns(pr.p); gl.uniformMatrix4fv(pr.p.u.uM, false, M);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.p);
+      liga(pr.p, 'aP', 3, 12, 0); liga(pr.p, 'aN', 3, 12, 3); liga(pr.p, 'aU', 2, 12, 6); liga(pr.p, 'aD', 2, 12, 8); liga(pr.p, 'aR', 2, 12, 10);
+      gl.drawArrays(gl.TRIANGLES, 0, total); solta(pr.p);
+      // fundo depois: só pinta o que a pirâmide não cobriu
+      comuns(pr.c); gl.uniformMatrix3fv(pr.c.u.uR, false, R); gl.uniform2f(pr.c.u.uF, 1 / fx, 1 / foco);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.c); liga(pr.c, 'aP', 2, 2, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); solta(pr.c);
+      // poeira e clarão do topo, somados por cima
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
+      gl.useProgram(pr.g.p); gl.uniformMatrix4fv(pr.g.u.uM, false, M); gl.uniform1f(pr.g.u.uT, t); gl.uniform1f(pr.g.u.uPx, canvas.height); gl.uniform1f(pr.g.u.uF, .30 * cena.d);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.g); liga(pr.g, 'aP', 4, 4, 0); gl.drawArrays(gl.POINTS, 0, POEIRA); solta(pr.g);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(pr.h.p); gl.uniformMatrix4fv(pr.h.u.uM, false, M); var h = .30 + brilho * .22; gl.uniform2f(pr.h.u.uE, h / asp, h); gl.uniform1f(pr.h.u.uF, (.10 + brilho * .75) * cena.d);
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufs.c); liga(pr.h, 'aP', 2, 2, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); solta(pr.h);
+      gl.enable(gl.DEPTH_TEST);
+    }
+    canvas.addEventListener('webglcontextlost', function(ev) { ev.preventDefault(); pronto = false; });
+    canvas.addEventListener('webglcontextrestored', iniciar);
+    iniciar();
     if (window.apexxOnScrollFrame) window.apexxOnScrollFrame(render);
   })();
 
