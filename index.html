@@ -1670,6 +1670,10 @@
   .cv-kpis .at b { font-size: 16px; color: var(--ok); }
   .cv-ctl-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .cv-ctl-bar .cv-search { max-width: 340px; }
   .cv-sel { width: auto; min-width: 150px; }
+  .cv-regf.on { border-color: var(--pico); }
+  .cv-regl { padding: 8px 12px; border-bottom: 1px solid var(--line); } .cv-regl .cv-sel { width: 100%; }
+  .cv-item .l3 .cv-reg { font-style: normal; font-size: 10.5px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--grafite); }
+  .cv-regc { white-space: nowrap; font-size: 12px; color: var(--grafite); padding: 0 10px; } .cv-fixo small { font-weight: 400; color: var(--grafite); margin-left: 6px; }
   .cv-stf b { font-weight: 500; opacity: .7; margin-left: 2px; }
   .cv-tab-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: calc(100vh - 330px); background: var(--zenite); }
   .cv-tabela table { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 12.5px; }
@@ -9495,6 +9499,31 @@
     function cvBRL(v) { return 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
     function cvNum(v) { var n = parseFloat(String(v == null ? '' : v).replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
     function cvTel(num) { var d = String(num || '').replace(/\D/g, ''); if (d.length >= 12 && d.indexOf('55') === 0) d = d.slice(2); return d.length === 11 ? d.slice(0, 2) + ' ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? d.slice(0, 2) + ' ' + d.slice(2, 6) + '-' + d.slice(6) : d; }
+    // ---- Região do contato pelo DDD: calculada na hora, vale também para os contatos antigos ----
+    var CV_REGIOES = { Norte: 'AC AM AP PA RO RR TO', Nordeste: 'AL BA CE MA PB PE PI RN SE', 'Centro-Oeste': 'DF GO MS MT', Sudeste: 'ES MG RJ SP', Sul: 'PR RS SC' };
+    var CV_UF_DDD = { SP: '11 12 13 14 15 16 17 18 19', RJ: '21 22 24', ES: '27 28', MG: '31 32 33 34 35 37 38', PR: '41 42 43 44 45 46', SC: '47 48 49', RS: '51 53 54 55', DF: '61', GO: '62 64', TO: '63', MT: '65 66', MS: '67', AC: '68', RO: '69', BA: '71 73 74 75 77', SE: '79', PE: '81 87', AL: '82', PB: '83', RN: '84', CE: '85 88', PI: '86 89', PA: '91 93 94', AM: '92 97', RR: '95', AP: '96', MA: '98 99' };
+    var CV_DDD = {};
+    Object.keys(CV_REGIOES).forEach(function(g) { CV_REGIOES[g].split(' ').forEach(function(uf) { CV_UF_DDD[uf].split(' ').forEach(function(d) { CV_DDD[d] = { ddd: d, uf: uf, reg: g }; }); }); });
+    function cvRegiao(l) {
+      if (!l) return null;
+      var d = String(l.tel || '').replace(/\D/g, '').replace(/^0+/, ''), n = String(l.num || '');
+      // Número de outro país: o WhatsApp sempre entrega os do Brasil com 55 na frente.
+      if (n.length >= 10 && !/^55\d{10,11}$/.test(n) && cvTel(n) === l.tel) return null;
+      if (d.length >= 12 && d.indexOf('55') === 0) d = d.slice(2);
+      return /^\d\d(9\d{8}|[2-9]\d{7})$/.test(d) ? CV_DDD[d.slice(0, 2)] || null : null;
+    }
+    function cvRegBate(l, alvo) { var g = cvRegiao(l), p = alvo.split(':'); return p[0] === 'x' ? !g : !!g && g[p[0]] === p[1]; }
+    // Só oferece as regiões que existem na lista, com a quantidade de cada uma.
+    function cvRegFiltro(leads) {
+      var n = { reg: {}, uf: {}, ddd: {} }, sem = 0;
+      leads.forEach(function(l) { var g = cvRegiao(l); if (!g) { sem++; return; } ['reg', 'uf', 'ddd'].forEach(function(k) { n[k][g[k]] = (n[k][g[k]] || 0) + 1; }); });
+      if (!Object.keys(n.ddd).length) return { alvo: '', html: '' };
+      var tem = function(v) { var p = v.split(':'); return p[0] === 'x' ? sem : (n[p[0]] || {})[p[1]]; }, alvo = cl.cvReg && tem(cl.cvReg) ? cl.cvReg : '';
+      var op = function(v, t, q) { return '<option value="' + v + '"' + (alvo === v ? ' selected' : '') + '>' + t + ' (' + q + ')</option>'; };
+      var gr = function(t, k, rot) { return '<optgroup label="' + t + '">' + Object.keys(n[k]).sort(function(a, b) { return n[k][b] - n[k][a] || (a < b ? -1 : 1); }).map(function(x) { return op(k + ':' + x, rot(x), n[k][x]); }).join('') + '</optgroup>'; };
+      return { alvo: alvo, html: '<select class="cv-inp cv-sel cv-regf' + (alvo ? ' on' : '') + '" data-cvregf="1" aria-label="Região"><option value="">Todas as regiões</option>' + gr('Região', 'reg', function(x) { return x; }) + gr('Estado', 'uf', function(x) { return x; }) + gr('DDD', 'ddd', function(x) { return x + ' · ' + CV_DDD[x].uf; }) + (sem ? op('x:', 'Sem região', sem) : '') + '</select>' };
+    }
+    function cvRegTxt(l) { var g = cvRegiao(l); return g ? g.uf + ' · ' + g.reg : ''; }
     function cvHojeIso() { return new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); }
     function cvDataBr(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
     function cvQuando(t) {
@@ -9653,9 +9682,12 @@
       var naoLidas = function(ch) { var ent = []; try { ent = JSON.parse(ch.entra || '[]'); } catch (er) {} var l = lidoDe(ch.num); return ent.filter(function(t) { return t > l; }).length; };
       var fotoDe = function(num) { var r = fotSt.rows[cvPre('cv_p', e, c) + num]; return r && r.foto ? r.foto : ''; };
       var filtro = cl.cvFiltro || (cvVejoTudo() ? 'todas' : 'minhas'), q = (cl.cvBusca || '').trim().toLowerCase();
+      var regDe = function(x) { return x.lead || { num: x.ch.num, tel: cvFone(x.ch) }; };
       var linhas = chats.map(function(ch) { var ld = cvLeadDoNum(leads, ch.num); return { ch: ch, lead: ld, nl: naoLidas(ch), em: Number(ch.ultEm) || 0 }; })
-        .filter(function(x) { return !x.lead || cvVisivel(x.lead) ? (cvVejoTudo() || x.lead) : false; })
-        .filter(function(x) {
+        .filter(function(x) { return !x.lead || cvVisivel(x.lead) ? (cvVejoTudo() || x.lead) : false; });
+      var regF = cvRegFiltro(linhas.map(regDe));
+      linhas = linhas.filter(function(x) {
+          if (regF.alvo && !cvRegBate(regDe(x), regF.alvo)) return false;
           if (filtro === 'minhas' && !(x.lead && x.lead.atendente === cvEu())) return false;
           if (filtro === 'semdono' && x.lead && x.lead.atendente) return false;
           if (filtro === 'naolidas' && !x.nl) return false;
@@ -9666,13 +9698,13 @@
       var chips = (cvVejoTudo() ? [['todas', 'Todas'], ['minhas', 'Minhas'], ['semdono', 'Sem dono'], ['naolidas', 'Não lidas']] : [['minhas', 'Minhas'], ['naolidas', 'Não lidas']])
         .map(function(f) { return '<button type="button" class="ax-chip' + (filtro === f[0] ? ' on' : '') + '" data-cvfiltro="' + f[0] + '">' + f[1] + '</button>'; }).join('');
       var listaHtml = '<aside class="cv-lista-col"><div class="cv-busca"><span class="cv-search">' + svgIc(AX_IC.busca, 14) + '<input type="search" id="cvBusca" placeholder="Buscar conversa" value="' + esc(cl.cvBusca || '') + '"></span><button type="button" class="cv-ic" data-cvnova="1" title="Nova conversa">' + svgIc(CV_IC.mais, 16) + '</button></div>' +
-        '<div class="ax-filtros cv-filtros">' + chips + '</div><div class="cv-lista" id="cvLista">' +
+        '<div class="ax-filtros cv-filtros">' + chips + '</div>' + (regF.html ? '<div class="cv-regl">' + regF.html + '</div>' : '') + '<div class="cv-lista" id="cvLista">' +
         (!chSt.pronto ? '<div class="cv-vazio-l">Carregando…</div>' : linhas.length ? linhas.map(function(x) {
-          var nome = (x.lead && x.lead.nome) || cvNomeCh(x.ch), st = x.lead && stMap[x.lead.status], foto = fotoDe(x.ch.num);
+          var nome = (x.lead && x.lead.nome) || cvNomeCh(x.ch), st = x.lead && stMap[x.lead.status], rg = cvRegiao(regDe(x)), foto = fotoDe(x.ch.num);
           return '<button type="button" class="cv-item' + (cl.cvSel === x.ch.num ? ' on' : '') + (x.nl ? ' nova' : '') + '" data-cvsel="' + esc(x.ch.num) + '">' +
             (foto ? '<span class="cv-av"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="cv-av" style="background:' + COLORS[nome.length % COLORS.length] + ';">' + esc(initials(nome)) + '</span>') +
             '<span class="cv-item-m"><span class="l1"><b>' + esc(nome) + '</b><time>' + cvQuando(x.em) + '</time></span><span class="l2">' + (x.ch.ultEu === 'true' ? '<i class="eu">Você: </i>' : '') + esc(x.ch.ult || '') + '</span>' +
-            '<span class="l3">' + (st ? '<em style="--c:' + st.cor + ';">' + esc(st.nome) + '</em>' : '') + (cvVejoTudo() && x.lead && x.lead.atendente ? '<u>' + esc(cvNomeAtend(e, x.lead.atendente).split(' ')[0]) + '</u>' : cvVejoTudo() ? '<u class="sem">Sem dono</u>' : '') + (x.nl ? '<strong>' + x.nl + '</strong>' : '') + '</span></span></button>';
+            '<span class="l3">' + (st ? '<em style="--c:' + st.cor + ';">' + esc(st.nome) + '</em>' : '') + (rg ? '<i class="cv-reg" title="' + rg.reg + ' · DDD ' + rg.ddd + '">' + rg.uf + '</i>' : '') + (cvVejoTudo() && x.lead && x.lead.atendente ? '<u>' + esc(cvNomeAtend(e, x.lead.atendente).split(' ')[0]) + '</u>' : cvVejoTudo() ? '<u class="sem">Sem dono</u>' : '') + (x.nl ? '<strong>' + x.nl + '</strong>' : '') + '</span></span></button>';
         }).join('') : '<div class="cv-vazio-l">' + (chats.length ? 'Nada com esse filtro.' : 'As conversas aparecem aqui assim que alguém mandar mensagem.') + '</div>') + '</div></aside>';
       var sel = linhas.filter(function(x) { return x.ch.num === cl.cvSel; })[0] || (cl.cvSel && chats.filter(function(ch) { return ch.num === cl.cvSel; }).map(function(ch) { return { ch: ch, lead: cvLeadDoNum(leads, ch.num) }; })[0]);
       var meio, lado = '';
@@ -9724,7 +9756,7 @@
       var comRap = temServ(e, 'conversas.rapidas'), rap = comRap && cl.cvRapOpen ? '<div class="cv-rap">' + (v.rapidas.length ? v.rapidas.map(function(r, i) { return '<button type="button" data-cvrap="' + i + '"><b>' + esc(r.titulo) + '</b><span>' + esc(r.texto) + '</span></button>'; }).join('') : '<div class="cv-vazio-l">Nenhuma resposta rápida.</div>') + (isAdm() ? '<button type="button" class="nova" data-cvferr="rapidas">+ Criar em Ferramentas</button>' : '') + '</div>' : '';
       return '<section class="cv-chat"><div class="cv-chat-h"><button type="button" class="cv-ic cv-volta" data-cvfecha="1" title="Voltar">' + svgIc(CV_IC.voltar, 16) + '</button>' +
         (foto ? '<span class="cv-av"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="cv-av" style="background:' + COLORS[nome.length % COLORS.length] + ';">' + esc(initials(nome)) + '</span>') +
-        '<span class="cv-chat-nm"><b>' + esc(nome) + '</b><span>' + esc(cvFone(ch) || (lead && lead.tel) || 'Número oculto pelo WhatsApp') + '</span></span><button type="button" class="cv-ic cv-fichabtn" data-cvfichamob="1" title="Ficha">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', 16) + '</button></div>' +
+        '<span class="cv-chat-nm"><b>' + esc(nome) + '</b><span>' + esc([cvFone(ch) || (lead && lead.tel) || 'Número oculto pelo WhatsApp', cvRegTxt(lead || { num: ch.num, tel: cvFone(ch) })].filter(Boolean).join(' · ')) + '</span></span><button type="button" class="cv-ic cv-fichabtn" data-cvfichamob="1" title="Ficha">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', 16) + '</button></div>' +
         '<div class="cv-msgs" id="cvMsgs">' + corpo + '</div>' +
         '<form class="cv-comp' + (rec ? ' rec' : '') + '" id="cvComp">' + rap +
         (rec ? '<button type="button" class="cv-ic" data-cvrec="cancelar" title="Cancelar">' + svgIc(AX_IC.lixo, 16) + '</button><span class="cv-rec"><i></i><span id="cvRecT">0:00</span> Gravando</span><button type="button" class="cv-env" data-cvrec="parar" title="Enviar áudio">' + svgIc(CV_IC.env, 16) + '</button>'
@@ -9762,6 +9794,7 @@
       var eq = cvEquipe(e);
       return '<aside class="cv-ficha" data-lead="' + lid + '"><div class="cv-ficha-h"><b>Ficha</b><button type="button" class="cv-ic cv-fichafecha" data-cvfichamob="1">' + svgIc(AX_IC.lixo, 14) + '</button></div>' +
         '<label class="cv-f"><span>Nome</span><input type="text" class="cv-inp" data-cvcampo="nome" value="' + esc(lead.nome || '') + '" placeholder="Nome do contato"></label>' +
+        (cvRegiao(lead) ? '<div class="cv-f"><span>Região</span><b class="cv-fixo">' + cvRegTxt(lead) + ' <small>DDD ' + cvRegiao(lead).ddd + '</small></b></div>' : '') +
         '<div class="cv-f"><span>Status</span><div class="cv-sts">' + chipsSt + '</div></div>' +
         '<div class="cv-f"><span>Procedimento</span><div class="ax-filtros">' + chipsLst('proc', v.procedimentos) + cvAddOpHtml('procedimentos', 'Novo procedimento') + '</div></div>' +
         (!temServ(e, 'conversas.agenda') ? '' : '<div class="cv-f"><span>Agendamento</span><div class="cv-dh"><input type="date" class="cv-inp" data-cvcampo="dataProc" value="' + esc(lead.dataProc || '') + '"><input type="time" class="cv-inp" data-cvcampo="hora" value="' + esc(lead.hora || '') + '" step="900"></div></div>') +
@@ -9782,7 +9815,8 @@
       var v = cvCfg(c), st = cvLeadsSync(e, c), todos = cvLeads(e, c).filter(cvVisivel);
       var stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s; });
       var mes = cl.cvMes == null ? cvHojeIso().slice(0, 7) : cl.cvMes, q = (cl.cvBuscaCtl || '').trim().toLowerCase();
-      var base = todos.filter(function(l) { return (!mes || (l.data || '').slice(0, 7) === mes) && (!q || ((l.nome || '') + ' ' + (l.tel || '') + ' ' + (l.proc || '')).toLowerCase().indexOf(q) >= 0) && (!cl.cvAtFiltro || l.atendente === cl.cvAtFiltro); });
+      var base = todos.filter(function(l) { return (!mes || (l.data || '').slice(0, 7) === mes) && (!q || ((l.nome || '') + ' ' + (l.tel || '') + ' ' + (l.proc || '')).toLowerCase().indexOf(q) >= 0) && (!cl.cvAtFiltro || l.atendente === cl.cvAtFiltro); }), regF = cvRegFiltro(base);
+      if (regF.alvo) base = base.filter(function(l) { return cvRegBate(l, regF.alvo); });
       var lst = base.filter(function(l) { return !cl.cvStFiltro || l.status === cl.cvStFiltro; }).sort(function(a, b) { return (b.data || '').localeCompare(a.data || '') || (b.criadoEm || 0) - (a.criadoEm || 0); });
       var conta = {}; base.forEach(function(l) { conta[l.status] = (conta[l.status] || 0) + 1; });
       var meses = {}; todos.forEach(function(l) { if (l.data) meses[l.data.slice(0, 7)] = 1; }); meses[cvHojeIso().slice(0, 7)] = 1;
@@ -9794,16 +9828,16 @@
         (!comis ? [] : Object.keys(porAt)).map(function(k) { return '<div class="at"><b>' + cvBRL(porAt[k] * pct) + '</b><span>' + esc(cvNomeAtend(e, k) || 'Sem dono') + '</span></div>'; }).join('') + '</div>';
       var filtros = '<div class="cv-ctl-bar"><span class="cv-search">' + svgIc(AX_IC.busca, 14) + '<input type="search" id="cvBuscaCtl" placeholder="Buscar nome, telefone ou procedimento" value="' + esc(cl.cvBuscaCtl || '') + '"></span>' +
         '<select class="cv-inp cv-sel" data-cvmes="1"><option value="">Todos os meses</option>' + Object.keys(meses).sort().reverse().map(function(m) { return '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + nomeMes(m) + '</option>'; }).join('') + '</select>' +
-        (cvVejoTudo() ? '<select class="cv-inp cv-sel" data-cvatf="1"><option value="">Toda a equipe</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (cl.cvAtFiltro === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select>' : '') +
+        (cvVejoTudo() ? '<select class="cv-inp cv-sel" data-cvatf="1"><option value="">Toda a equipe</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (cl.cvAtFiltro === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select>' : '') + regF.html +
         '<span class="cv-grow"></span><button type="button" class="ax-btn" data-cvexport="1">' + svgIc(CV_IC.baixar, 14) + 'Exportar</button><button type="button" class="ax-btn cta" data-cvnovolead="1">' + svgIc(CV_IC.mais, 14) + 'Novo contato</button></div>' +
         '<div class="ax-filtros cv-stf"><button type="button" class="ax-chip' + (!cl.cvStFiltro ? ' on' : '') + '" data-cvstf="">Todos <b>' + base.length + '</b></button>' + v.status.map(function(s) { return '<button type="button" class="ax-chip' + (cl.cvStFiltro === s.id ? ' on' : '') + '" data-cvstf="' + s.id + '"><i style="background:' + s.cor + ';"></i>' + esc(s.nome) + ' <b>' + (conta[s.id] || 0) + '</b></button>'; }).join('') + '</div>';
       var sel = function(campo, lead, ops, vazio) { return '<select class="cv-c" data-cvcampo="' + campo + '"><option value="">' + (vazio || '') + '</option>' + ops.map(function(o) { var val = o.id != null ? o.id : o, tx = o.nome != null ? o.nome : o; return '<option value="' + esc(val) + '"' + (lead[campo] === val ? ' selected' : '') + '>' + esc(tx) + '</option>'; }).join('') + '</select>'; };
-      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento'].concat(comAg ? ['Data proced.', 'Horário'] : [], ['Origem', 'Status', 'Atendente', 'Valor fechado'], comis ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }));
+      var cab = ['Data', 'Nome', 'Telefone', 'Região', 'Procedimento'].concat(comAg ? ['Data proced.', 'Horário'] : [], ['Origem', 'Status', 'Atendente', 'Valor fechado'], comis ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }));
       var corpo = lst.map(function(l) {
         var s = stMap[l.status];
         return '<tr data-lead="' + esc(l._id) + '"><td><input type="date" class="cv-c" data-cvcampo="data" value="' + esc(l.data || '') + '"></td>' +
           '<td class="nm"><input type="text" class="cv-c" data-cvcampo="nome" value="' + esc(l.nome || '') + '" placeholder="Nome">' + (l.num ? '<button type="button" class="cv-ic" data-cvabrir="' + esc(l.num) + '" title="Abrir conversa">' + svgIc('<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5z"/>', 13) + '</button>' : '') + '</td>' +
-          '<td><input type="tel" class="cv-c" data-cvcampo="tel" value="' + esc(l.tel || '') + '"></td>' +
+          '<td><input type="tel" class="cv-c" data-cvcampo="tel" value="' + esc(l.tel || '') + '"></td><td class="cv-regc">' + cvRegTxt(l) + '</td>' +
           '<td>' + sel('proc', l, v.procedimentos.indexOf(l.proc) < 0 && l.proc ? v.procedimentos.concat(l.proc) : v.procedimentos) + '</td>' +
           (!comAg ? '' : '<td><input type="date" class="cv-c" data-cvcampo="dataProc" value="' + esc(l.dataProc || '') + '"></td>' +
           '<td><input type="time" class="cv-c" data-cvcampo="hora" value="' + esc(l.hora || '') + '" step="900"></td>') +
@@ -9822,11 +9856,12 @@
       var comis = isAdm() && temServ(e, 'conversas.comissao'), comAg = temServ(e, 'conversas.agenda');
       var v = cvCfg(c), stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s.nome; });
       var pct = (Number(v.comissao) || 0) / 100, lst = cvLeads(e, c).filter(cvVisivel).sort(function(a, b) { return (a.data || '').localeCompare(b.data || ''); });
-      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento'].concat(comAg ? ['Data do procedimento', 'Horário'] : [], ['Origem', 'Status', 'Atendente', 'Valor fechado'], comis ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }), ['Observações']);
+      var alvo = cvRegFiltro(lst).alvo; if (alvo) lst = lst.filter(function(l) { return cvRegBate(l, alvo); }); // com região escolhida, sai só aquele grupo
+      var cab = ['Data', 'Nome', 'Telefone', 'Região', 'Procedimento'].concat(comAg ? ['Data do procedimento', 'Horário'] : [], ['Origem', 'Status', 'Atendente', 'Valor fechado'], comis ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }), ['Observações']);
       var cel = function(x) { x = String(x == null ? '' : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-      var linhas = lst.map(function(l) { return [cvDataBr(l.data), l.nome, l.tel, l.proc].concat(comAg ? [cvDataBr(l.dataProc), l.hora] : [], [l.origem, stMap[l.status] || '', cvNomeAtend(e, l.atendente), cvNum(l.valor).toFixed(2).replace('.', ',')], comis ? [(cvNum(l.valor) * pct).toFixed(2).replace('.', ',')] : [], v.colunas.map(function(col) { return (l.extras || {})[col.id] || ''; }), [l.obs]).map(cel).join(';'); });
+      var linhas = lst.map(function(l) { return [cvDataBr(l.data), l.nome, l.tel, cvRegTxt(l), l.proc].concat(comAg ? [cvDataBr(l.dataProc), l.hora] : [], [l.origem, stMap[l.status] || '', cvNomeAtend(e, l.atendente), cvNum(l.valor).toFixed(2).replace('.', ',')], comis ? [(cvNum(l.valor) * pct).toFixed(2).replace('.', ',')] : [], v.colunas.map(function(col) { return (l.extras || {})[col.id] || ''; }), [l.obs]).map(cel).join(';'); });
       var blob = new Blob(['\ufeff' + [cab.join(';')].concat(linhas).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Controle - ' + c.nome + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Controle - ' + c.nome + (alvo ? ' - ' + (alvo.split(':')[1] || 'Sem região') : '') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function() { URL.revokeObjectURL(a.href); }, 5000);
     }
     // ---------- aba Agendamento ----------
@@ -10197,13 +10232,14 @@
           if (t.getAttribute('data-cvcampo') === 'valor') { var cm = document.getElementById('cvCom'); var com = cvNum(t.value) * (Number(v.comissao) || 0) / 100; if (cm) cm.textContent = cvBRL(com); var td = t.closest('tr'); if (td) { var cc = td.querySelector('.com'); if (cc) cc.textContent = cvBRL(com); } }
           return;
         }
-        if (ehTexto) { if (t.getAttribute('data-cvcampo') === 'valor' && cl.cvTab === 'controle') setTimeout(cvRedesenharForcado, 0); return; }
+        if (ehTexto) { if (/^(valor|tel)$/.test(t.getAttribute('data-cvcampo')) && cl.cvTab === 'controle') setTimeout(cvRedesenharForcado, 0); return; }
         if (t.hasAttribute('data-cvextra')) { lead.extras = lead.extras || {}; lead.extras[t.getAttribute('data-cvextra')] = t.value; cvSalvarLead(e, c, lead, true); }
         else cvSetCampo(e, c, lead, t.getAttribute('data-cvcampo'), t.value);
         renderClient(); return;
       }
       if (!final) return;
       if (t.hasAttribute('data-cvmes')) { cl.cvMes = t.value; renderClient(); return; }
+      if (t.hasAttribute('data-cvregf')) { cl.cvReg = t.value; renderClient(); return; }
       if (t.hasAttribute('data-cvatf')) { cl.cvAtFiltro = t.value; renderClient(); return; }
       if (t.hasAttribute('data-cvopt')) { var o = t.getAttribute('data-cvopt'); v[o] = t.type === 'checkbox' ? t.checked : Number(t.value) || 0; persist(); renderClient(); return; }
       if (t.hasAttribute('data-cvfora')) { var k = t.getAttribute('data-cvfora'); v.fora[k] = t.type === 'checkbox' ? t.checked : k === 'texto' ? t.value : Number(t.value); persist(); cvGravarCfgRobo(e, c); if (t.type === 'checkbox') renderClient(); return; }
