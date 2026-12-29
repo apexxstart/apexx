@@ -1021,6 +1021,56 @@
   .accent-custom input[type="color"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   @media (max-width: 720px) { .cf-grid, .cf-mods { grid-template-columns: 1fr; } .sys-modal, .sidebar.collapsed ~ .admin-main .sys-modal { left: 0; } }
 
+  /* ---------- cadastro da empresa, na própria tela ---------- */
+  .ep { --ok: #3FB27F; --bad: #F0906B; display: flex; flex-direction: column; gap: 14px; }
+  .ep .selo-breve { position: static; }
+  .ep-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ep .dz-tl-cab { margin: 4px 0 2px; }
+  .ep-eti { margin-top: 12px; }
+  .ep .panel:hover { transform: none; box-shadow: none; }
+  .ep-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .ep-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 14px; }
+  #adminShell .ep .ep-mod { padding: 0; }
+  #adminShell .ep .ep-mod::after { opacity: 0; }
+  #adminShell .ep .ep-mod.on { border-color: var(--pico); }
+  #adminShell .ep .ep-mod.on::after { opacity: 1; }
+  .ep-mod-b { display: flex; flex-direction: column; align-items: flex-start; width: 100%; height: 100%; min-height: 128px; padding: 16px 18px 15px; background: none; border: 0; color: inherit; font-family: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
+  .ep-mod-b:focus-visible { outline: 2px solid var(--pico); outline-offset: -2px; }
+  .ep-mod-b b { font: 500 14.5px 'Geist', sans-serif; letter-spacing: -.01em; }
+  .ep-mod-b small { font-size: 12px; line-height: 1.45; color: var(--grafite); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ep-mod-b i { font: 500 11px 'Geist Mono', monospace; color: var(--pico); margin-top: auto; padding-top: 8px; }
+  .ep-x { position: absolute; right: 10px; bottom: 10px; min-width: 24px; height: 24px; padding: 0 7px; border: 0; border-radius: 7px; background: var(--zenite-3); color: var(--grafite); font: 500 12px 'Geist', sans-serif; cursor: pointer; }
+  .ep-x:hover, .ep-x.armado { color: #F0906B; }
+  .ep-mod-salvar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .ep-mod-salvar:empty { display: none; }
+  .cf .ep-mod-salvar input[type=text] { width: 240px; max-width: 100%; margin: 0; height: 34px; box-sizing: border-box; }
+  .ep-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (min-width: 1181px) { .ep-areas [data-eparea=relacionamento] { grid-column: 2 / span 2; grid-row: 2 / span 2; } }
+  .ep-fn + .ep-fn { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  .cf .ep-l { display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; }
+  .ep-tx b { display: block; font: 500 13.5px 'Geist', sans-serif; color: var(--grafite); }
+  .ep-fn.on .ep-tx b { color: var(--papel); }
+  .ep-tx small { display: block; font-size: 12px; line-height: 1.4; color: var(--grafite); margin-top: 2px; }
+  .ep-subs { display: none; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ep-fn.on .ep-subs { display: flex; }
+  .ep-breve { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ep-breve span { font-size: 12px; color: var(--grafite); border: 1px dashed var(--line); border-radius: 999px; padding: 5px 11px; }
+  .ep-acesso { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .ep-senha, .ep-cred b { font: 500 15px 'Geist Mono', monospace; color: var(--papel); user-select: all; overflow-wrap: anywhere; }
+  .ep-pe { position: sticky; bottom: -20px; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: 4px -26px -20px; padding: 12px 26px; background: var(--zenite); border-top: 1px solid var(--line); }
+  .ep-res { margin-right: auto; font-size: 13px; color: var(--grafite); }
+  .ep-res.erro { color: #F0906B; }
+  .ep-ok { max-width: 640px; }
+  .ep-cred { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; }
+  .ep-cred span { display: block; font-size: 12px; color: var(--grafite); margin-bottom: 4px; }
+  .ep-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .cfg-serv { display: flex; flex-wrap: wrap; gap: 6px; }
+  @media (max-width: 1180px) { .ep-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ep-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) {
+    .ep-areas, .ep-g4, .ep-cred { grid-template-columns: minmax(0, 1fr); }
+    .ep-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .ep-pe { flex-wrap: wrap; } .ep-res { flex-basis: 100%; }
+  }
   /* ---------- portal do cliente ---------- */
   #clientShell { display: none; height: 100vh; flex-direction: column; position: relative; background: var(--zenite); }
   #clientShell.active { display: flex; }
@@ -3626,25 +3676,6 @@
         </div>
       </div>
 
-      <!-- MODAL: gerenciar modelos de módulos -->
-      <div class="sys-modal" id="modPresetModal" style="z-index:40;">
-        <div class="sys-box" style="max-width:480px;">
-          <div class="sys-head">
-            <div><h3>Modelos de módulos</h3><p>Crie os pacotes que aparecem em "O que essa empresa é?" ao cadastrar uma empresa.</p></div>
-            <button class="sys-x" id="modPresetClose" type="button" aria-label="Fechar">&times;</button>
-          </div>
-          <div class="sys-body">
-            <div id="modPresetList" class="adm-aba-list"></div>
-            <button type="button" class="cf-mini" id="modPresetAdd" style="margin-top:10px;">+ Novo modelo</button>
-            <div class="cf-err" id="modPresetErr"></div>
-          </div>
-          <div class="sys-foot">
-            <button type="button" class="btn-ghost" id="modPresetCancel">Fechar</button>
-            <button type="button" class="btn btn-primary" id="modPresetSave">Salvar modelos</button>
-          </div>
-        </div>
-      </div>
-
       <!-- MODAL: colaborador do admin da Apexx -->
       <div class="sys-modal" id="admMemberModal">
         <div class="sys-box" style="max-width:480px;">
@@ -3680,105 +3711,6 @@
         </div>
       </div>
 
-      <!-- MODAL: chamado -->
-      <!-- MODAL: nova empresa (dentro do sistema) -->
-      <div class="sys-modal" id="clientModal">
-        <div class="sys-box">
-          <div class="sys-head">
-            <div>
-              <h3 id="cmTitle">Nova empresa</h3>
-            </div>
-            <button class="sys-x" id="clientModalClose" type="button" aria-label="Fechar">&times;</button>
-          </div>
-          <form id="clientForm" class="cf" novalidate>
-            <div class="sys-body">
-              <div class="cf-sec" id="cfResumoSec" style="display:none;">
-                <div class="cf-t">Visão geral</div>
-                <div id="cfResumo" class="cf-resumo"></div>
-              </div>
-              <div class="cf-sec">
-                <div class="cf-t">Identidade visual</div>
-                <div class="logo-up">
-                  <div class="logo-prev" id="cfLogoPrev">Sem logo</div>
-                  <div>
-                    <label class="cf-mini" style="display:inline-block;">Enviar logo<input type="file" id="cfLogoFile" accept="image/*" hidden></label>
-                    <button type="button" class="cf-mini" id="cfLogoRm" style="display:none;">Remover</button>
-                    <div class="cl-note" style="margin-top:8px;">Substitui a logo da Apexx no painel e no portal dessa empresa e dos clientes dela. O acesso continua pelo Apexx, sem domínio próprio.</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="cf-sec">
-                <div class="cf-t">Dados da empresa</div>
-                <div class="cf-grid">
-                  <div class="full"><label>Nome da empresa *<input type="text" name="nome"></label></div>
-                  <div><label>CNPJ<input type="text" name="cnpj" placeholder="00.000.000/0000-00"></label></div>
-                  <div><label>Segmento<select name="segmento">
-                    <option value="Atendimento/Comercial">Atendimento / Comercial</option>
-                    <option value="Agência">Agência</option>
-                    <option value="Clínica">Clínica</option>
-                    <option value="Mecânica">Mecânica</option>
-                    <option value="Advocacia">Advocacia</option>
-                    <option value="Outro">Outro</option>
-                  </select></label></div>
-                  <div><label>Site da empresa (referência, não é hospedagem)<input type="text" name="dominio" placeholder="empresa.com.br"></label></div>
-                  <div><label>Cidade / UF<input type="text" name="cidade" placeholder="São Paulo / SP"></label></div>
-                </div>
-              </div>
-
-              <div class="cf-sec">
-                <div class="cf-t">Responsável</div>
-                <div class="cf-grid">
-                  <div><label>Nome *<input type="text" name="resp"></label></div>
-                  <div><label>Telefone / WhatsApp<input type="tel" name="tel" placeholder="(11) 90000-0000"></label></div>
-                  <div class="full"><label>E-mail de contato *<input type="email" name="email"></label></div>
-                </div>
-              </div>
-
-              <div class="cf-sec">
-                <div class="cf-t">Plano e cobrança</div>
-                <div class="cf-grid">
-                  <div><label>Plano<select name="plano"><option>Extensão</option><option>Essencial</option><option selected>Operação</option></select></label></div>
-                  <div><label>Forma de cobrança<select name="ciclo"><option>Mensal</option><option>Semestral</option><option>Anual</option><option>Vitalício</option></select></label></div>
-                  <div id="cfVencWrap"><label>Dia de vencimento<input type="number" name="venc" min="1" max="28" value="10"></label></div>
-                  <div><label>Status<select name="status"><option>Ativo</option><option>Pendente</option><option>Suspenso</option></select></label></div>
-                </div>
-              </div>
-
-              <div class="cf-sec" id="cfModSec">
-                <div class="cf-t" style="display:flex;align-items:center;gap:6px;">Módulos liberados<i class="conect-info" title="Dashboard, Clientes, Drive, Achadinhos, Apresentações, Conectores, Equipe, Suporte e Configurações vêm sempre ativos (liberados por função em Equipe).">i</i></div>
-                <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:10px;">
-                  <label style="display:block;flex:1;">O que essa empresa é?<select id="cfModPreset"></select></label>
-                  <button type="button" class="cf-mini" id="cfModPresetManage">Gerenciar modelos</button>
-                </div>
-                <div class="cf-mods">
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="projetos" checked><span>Tarefas<small>Quadro, calendário e prazos da equipe</small></span></label>
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="conteudo" checked><span>Conteúdo<small>Calendário, produção e aprovação</small></span></label>
-                  <label class="cf-mod"><input type="checkbox" name="mod" value="comercial" checked><span>Comercial<small>CRM em kanban para captar demanda</small></span></label>
-                </div>
-              </div>
-              <div class="cl-note" id="cfExtNote" style="display:none;margin:-4px 0 14px;">Plano Extensão: a empresa só vê a tela de conectar/espelhar o WhatsApp — é o produto de entrada, barato e recorrente. Pra liberar o sistema completo (tarefas, conteúdo, comercial), troque o plano pra Essencial ou Operação.</div>
-
-              <div class="cf-sec">
-                <div class="cf-t" style="display:flex;align-items:center;gap:6px;">Acesso do usuário<i class="conect-info" title="Com esse e-mail e senha o titular entra, vê os módulos liberados e cadastra colaboradores, clientes e links.">i</i></div>
-                <div class="cf-grid">
-                  <div><label>E-mail de login *<input type="email" name="login" placeholder="usuario@empresa.com"></label></div>
-                  <div class="cf-row">
-                    <div><label>Senha *<input type="text" name="senha" placeholder="mín. 6 caracteres"></label></div>
-                    <button type="button" class="cf-mini" id="cfGen">Gerar</button>
-                  </div>
-                </div>
-              </div>
-              <div class="cf-err" id="cfErr"></div>
-            </div>
-            <div class="sys-foot">
-              <button type="button" class="btn-ghost" id="clientModalCancel">Cancelar</button>
-              <button type="submit" class="login-btn" id="cmOk">Cadastrar empresa</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
       <!-- ================= DASHBOARD ================= -->
       <section class="admin-view active" data-view="dashboard">
         <div class="dz-tl-cab"><div><div class="dz-eti">Apexx · central</div><h2>Suas empresas, <em>numa tela só.</em></h2></div></div>
@@ -3787,7 +3719,7 @@
 
         <div class="panel-row">
           <div class="panel">
-            <div class="panel-head"><span class="t">Empresas por plano</span></div>
+            <div class="panel-head"><span class="t">Empresas por modelo</span></div>
             <div id="admDashPlano"></div>
           </div>
           <div class="panel">
@@ -3799,7 +3731,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Empresa</th><th>Responsável</th><th>Plano</th><th>Colaboradores</th><th>Clientes atendidos</th><th>Uso</th><th>Status</th></tr>
+              <tr><th>Empresa</th><th>Responsável</th><th>Modelo</th><th>Colaboradores</th><th>Clientes atendidos</th><th>Uso</th><th>Status</th></tr>
             </thead>
             <tbody id="admDashTable"></tbody>
           </table>
@@ -3815,16 +3747,16 @@
 
       <!-- ================= CLIENTES ================= -->
       <section class="admin-view" data-view="clientes">
-
-        <div class="table-wrap">
+        <div class="table-wrap" id="epLista">
           <table>
             <thead>
-              <tr><th>Empresa</th><th>Responsável</th><th>E-mail</th><th>Plano</th><th>Cadastro</th><th>Status</th></tr>
+              <tr><th>Empresa</th><th>Responsável</th><th>E-mail de acesso</th><th>Modelo</th><th>Cadastro</th><th>Status</th></tr>
             </thead>
             <tbody id="clientesBody">
             </tbody>
           </table>
         </div>
+        <div id="epForm" hidden></div>
       </section>
 
       <!-- ================= CANAIS DE REFERÊNCIA (Achadinhos) ================= -->
@@ -4030,6 +3962,7 @@
       var pass = document.getElementById('adminLoginPass').value;
       var loginRes = window.apexxClientLogin && window.apexxClientLogin(email, pass);
       if (loginRes === 'pending') { loginError.style.display = 'none'; openCriarSenhaDialog(); return; }
+      if (loginRes && loginRes.bloqueado) { loginErro(loginRes.bloqueado); return; }
       if (loginRes === true) { loginError.style.display = 'none'; return; }
       var member = admTeam.filter(function(m) { return m.email === email && m.senha === pass && m.ativo !== false; })[0];
       if (member) {
@@ -4052,7 +3985,7 @@
           applyAdmAccess();
           salvarSessao({ tipo: 'admin' });
         } else {
-          loginError.style.display = 'block';
+          loginErro();
         }
       });
     });
@@ -4106,6 +4039,7 @@
       topbarTitle.textContent = titles[target] || '';
       document.querySelectorAll('.topbar-action-group').forEach(function(g) { g.classList.toggle('active', g.getAttribute('data-view') === target && admAbaPerm(target) !== 'visualizar'); });
       sidebar.classList.add('collapsed');
+      if (target === 'clientes') epFechar();
       if (target === 'integracoes') renderApexxIntegGrid();
       if (target === 'suporte') { renderSuporteList(); renderSuporteChat(); }
       if (target === 'canaisref') renderAdminCanaisView();
@@ -4156,17 +4090,60 @@
     document.addEventListener('visibilitychange', function() { if (!document.hidden && memoriaVelha) location.reload(); });
     // O envio leva a base inteira (com fotos): agrupa as alterações em vez de subir tudo a cada clique.
     var nuvemPendente = null, nuvemTimer = null;
+    // Cada empresa leva a hora da própria mudança. Assim uma aba antiga nunca apaga o que
+    // outra pessoa gravou em outra empresa: na hora de subir, vence a versão mais nova de cada uma.
+    var FORA_KEY = 'apexx_empresas_fora', NUVEM_TS_KEY = 'apexx_empresas_nuvem', empTxt = {};
+    function empTexto(e) { var a = e.alteradoEm; delete e.alteradoEm; var t = JSON.stringify(e); if (a) e.alteradoEm = a; return t; }
+    function empCarimbar(list) {
+      list.forEach(function(e) { var t = empTexto(e); if (empTxt[e.id] !== t) { empTxt[e.id] = t; e.alteradoEm = Date.now(); } });
+    }
+    function empForaLer() { try { return JSON.parse(localStorage.getItem(FORA_KEY)) || []; } catch (e) { return []; } }
+    function empForaAnotar(id) { try { localStorage.setItem(FORA_KEY, JSON.stringify(empForaLer().concat(id).slice(-200))); } catch (e) {} }
+    // remoto = o que está na nuvem; local = esta aba; vistoEm = última versão da nuvem que esta aba conheceu.
+    function empMesclar(remoto, local, fora, vistoEm) {
+      var porId = {}, out = [];
+      local.forEach(function(l) { porId[l.id] = l; });
+      remoto.forEach(function(r) {
+        var l = porId[r.id]; delete porId[r.id];
+        if (fora.indexOf(r.id) >= 0) return;
+        if (!l || (r.alteradoEm || 0) > (l.alteradoEm || 0)) { if (l) contratoAplicar(r, l); out.push(r); return; }
+        contratoAplicar(l, r); out.push(l);
+      });
+      // Só existe aqui: ou nasceu depois da última leitura, ou alguém excluiu em outro lugar.
+      local.forEach(function(l) { if (porId[l.id] && (!vistoEm || (l.criado || 0) > vistoEm)) out.push(l); });
+      return out;
+    }
     function nuvemEnviar() {
       clearTimeout(nuvemTimer);
       if (!nuvemPendente) return;
       var envio = nuvemPendente; nuvemPendente = null;
       var falhou = function() { if (!nuvemPendente) { nuvemPendente = envio; nuvemTimer = setTimeout(nuvemEnviar, 30000); } };
-      supa.from(SUPA_STORE_TABLE).upsert(envio).then(function(r) { if (r && r.error) falhou(); }, falhou);
+      var visto = localStorage.getItem(NUVEM_TS_KEY) || '';
+      var subir = function(lista) {
+        envio.payload = lista;
+        return supa.from(SUPA_STORE_TABLE).upsert(envio).then(function(r) { if (r && r.error) return falhou(); try { localStorage.setItem(NUVEM_TS_KEY, envio.atualizado_em); } catch (e) {} });
+      };
+      supa.from(SUPA_STORE_TABLE).select('atualizado_em').eq('id', 'empresas').maybeSingle().then(function(r) {
+        if (!r || r.error) return falhou();
+        if (!r.data || (visto && Date.parse(r.data.atualizado_em) === Date.parse(visto))) return subir(empresas);
+        return supa.from(SUPA_STORE_TABLE).select('payload').eq('id', 'empresas').maybeSingle().then(function(r2) {
+          if (!r2 || r2.error || !r2.data) return falhou();
+          var lista = empMesclar(Array.isArray(r2.data.payload) ? r2.data.payload : [], empresas, empForaLer(), Date.parse(visto) || 0);
+          var aberta = cl.emp || ex.emp;
+          // Troca a lista da memória, sem mexer no objeto da empresa que está aberta na tela.
+          empresas = lista.map(function(x) { if (aberta && x.id === aberta.id && x !== aberta) { contratoAplicar(aberta, x); return aberta; } return x; });
+          empresas.forEach(function(x) { servMigrar(x); empTxt[x.id] = empTexto(x); });
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(empresas)); } catch (e) {}
+          if (adminShell.classList.contains('active')) renderEmpresas();
+          return subir(empresas);
+        });
+      }).then(null, falhou);
     }
     document.addEventListener('visibilitychange', function() { if (document.hidden) { persistFlush(); nuvemEnviar(); } });
     window.addEventListener('pagehide', function() { persistFlush(); nuvemEnviar(); });
     function saveEmpresas(list) {
       if (memoriaVelha) return;
+      empCarimbar(list);
       var agora = new Date().toISOString();
       try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); localStorage.setItem(STORE_TS_KEY, agora); } catch (e) {}
       if (AMBIENTE_LOCAL) return;
@@ -4176,6 +4153,100 @@
       nuvemTimer = setTimeout(nuvemEnviar, 6000);
     }
     var empresas = loadEmpresas();
+    // ------------------------------------------------------------------
+    // Catálogo de serviços: área › função › subfunção. É a única lista que diz o que
+    // existe para contratar; função nova = uma linha nova aqui (nasce desligada).
+    // ------------------------------------------------------------------
+    var SERVICOS = [
+      { id: 'comercial', nome: 'Comercial', fs: [
+        { id: 'conversas', nome: 'Conversas', d: 'WhatsApp com a ficha de cada contato', subs: [['controle', 'Controle de vendas'], ['agenda', 'Agendamento'], ['comissao', 'Comissão'], ['rapidas', 'Respostas rápidas'], ['fora', 'Aviso fora do horário'], ['rodizio', 'Rodízio da equipe']] }] },
+      { id: 'producao', nome: 'Produção', fs: [
+        { id: 'tarefas', nome: 'Tarefas', d: 'Quadro, lista e prazos da equipe', subs: [['calendario', 'Calendário'], ['automacoes', 'Automações']] }] },
+      { id: 'conteudo', nome: 'Conteúdo', fs: [
+        { id: 'conteudo', nome: 'Postagens', d: 'Calendário editorial de cada cliente', subs: [['aprovacao', 'Aprovação do cliente']] }] },
+      { id: 'ofertas', nome: 'Grupos de ofertas', fs: [
+        { id: 'achadinhos', nome: 'Ofertas', d: 'Envio automático nos grupos de WhatsApp', subs: [['cupons', 'Cupons'], ['enquetes', 'Enquetes']] }] },
+      { id: 'relacionamento', nome: 'Relacionamento', fs: [
+        { id: 'clientes', nome: 'Carteira de clientes', d: 'Vários clientes, cada um com a própria ficha' },
+        { id: 'portal', nome: 'Portal do cliente', d: 'O cliente entra e acompanha os resultados' },
+        { id: 'linha', nome: 'Linha do tempo', d: 'O que aconteceu mês a mês' },
+        { id: 'apresentacoes', nome: 'Apresentações', d: 'Relatório pronto com a marca do cliente' },
+        { id: 'drive', nome: 'Arquivos', d: 'Pastas da equipe e dos clientes' }] },
+      { id: 'gestao', nome: 'Gestão', breve: ['Estoque', 'Produtos', 'Pedidos', 'Financeiro'], fs: [] }
+    ];
+    // Uma coisa que só funciona com outra ligada.
+    var SERV_DEP = { 'conversas.comissao': 'conversas.controle', portal: 'clientes' };
+    var SERV_FS = SERVICOS.reduce(function(l, a) { return l.concat(a.fs); }, []);
+    function servSubs(f) { return (f.subs || []).map(function(s) { return f.id + '.' + s[0]; }); }
+    var SERV_TODOS = SERV_FS.reduce(function(l, f) { return l.concat(f.id, servSubs(f)); }, []);
+    function temServ(e, id) {
+      var s = e && e.servicos; if (!s) return false;
+      return s.indexOf(id) >= 0 && s.indexOf(id.split('.')[0]) >= 0;
+    }
+    function servTrocar(lista, id, on) {
+      var l = lista.slice(), f = SERV_FS.filter(function(x) { return x.id === id; })[0];
+      if (on) {
+        [id].concat(f ? servSubs(f) : []).forEach(function(x) { if (l.indexOf(x) < 0) l.push(x); });
+        if (SERV_DEP[id] && l.indexOf(SERV_DEP[id]) < 0) l = servTrocar(l, SERV_DEP[id], true);
+        return l;
+      }
+      l = l.filter(function(x) { return x !== id && x.indexOf(id + '.') !== 0; });
+      return l.filter(function(x) { return !SERV_DEP[x] || l.indexOf(SERV_DEP[x]) >= 0; });
+    }
+    function servIguais(a, b) { return a.length === b.length && a.every(function(x) { return b.indexOf(x) >= 0; }); }
+    // As telas antigas (e versões anteriores) ainda leem "mods": acompanha o que foi contratado.
+    function servMods(s) { return [['tarefas', 'projetos'], ['conteudo', 'conteudo'], ['conversas', 'comercial']].filter(function(x) { return s.indexOf(x[0]) >= 0; }).map(function(x) { return x[1]; }); }
+    // Empresa cadastrada antes do catálogo: tudo o que ela já usava continua ligado.
+    function servMigrar(e) {
+      if (Array.isArray(e.servicos)) return;
+      var m = e.mods || [], fora = [];
+      if (e.plano === 'Extensão') { e.servicos = SERV_TODOS.filter(function(x) { return x.split('.')[0] === 'conversas'; }); return; }
+      if (!m.some(function(x) { return x === 'projetos' || x === 'tarefas' || x === 'aprovacoes'; })) fora.push('tarefas');
+      if (m.indexOf('conteudo') < 0) fora.push('conteudo');
+      if (m.indexOf('comercial') < 0) fora.push('conversas');
+      e.servicos = SERV_TODOS.filter(function(x) { return fora.indexOf(x.split('.')[0]) < 0; });
+    }
+    empresas.forEach(servMigrar);
+    // Sem carteira de clientes, a própria empresa é quem atende: ela vira o único cadastro.
+    function empProprio(e) {
+      if (temServ(e, 'clientes') || (e.clientes || []).length) return false;
+      e.clientes = [{ id: 'c' + Date.now() + Math.floor(Math.random() * 1e3), nome: e.nome, contato: e.resp || '', tel: e.tel || '', email: e.email || '', segmento: e.segmento || '', status: 'Ativo', proprio: true, cor: e.cor, processos: [], projetos: [], acessos: ['postagens', 'insights', 'drive', 'comercial', 'achadinhos'], criado: Date.now() }];
+      return true;
+    }
+    // Acesso bloqueado: empresa suspensa derruba titular, equipe e clientes dela.
+    function acessoBloqueado(e, cli) {
+      if (cli) return e.status === 'Suspenso' || cli.status === 'Suspenso' || !temServ(e, 'portal') ? 'Seu acesso está indisponível no momento. Fale com ' + e.nome + '.' : '';
+      return e.status === 'Suspenso' ? 'Acesso suspenso. Fale com a Apexx para reativar.' : '';
+    }
+    function loginErro(msg) { loginError.textContent = msg || 'E-mail ou senha incorretos. Tente novamente.'; loginError.style.display = 'block'; }
+    // O robô não conhece o catálogo: ele lê a configuração de cada número. Desligou o serviço ou suspendeu, a configuração para junto.
+    function servAvisarRobo(e, parar) {
+      (e.clientes || []).forEach(function(c) {
+        if (c.achEnvio) achEnvioSalvar(e, c, parar);
+        if (c.conv && c.conv.sid) cvGravarCfgRobo(e, c, parar);
+      });
+    }
+    // O que a Apexx contratou para a empresa fica também numa linha pequena só dela:
+    // a empresa que estiver com o sistema aberto recebe a mudança sem baixar a base inteira.
+    var CONTRATO = ['servicos', 'mods', 'modelo', 'plano', 'status', 'valor', 'ciclo', 'venc', 'contratoEm'];
+    function contratoDe(e) { var o = {}; CONTRATO.forEach(function(k) { if (e[k] !== undefined) o[k] = e[k]; }); return o; }
+    function contratoAplicar(e, p) {
+      if (!p || !((p.contratoEm || 0) > (e.contratoEm || 0))) return false;
+      Object.assign(e, contratoDe(p)); return true;
+    }
+    function contratoConferir() {
+      if (document.hidden) return;
+      var emp = clShell.classList.contains('active') && !cl.fromAdmin, cli = exShell.classList.contains('active') && !ex.fromCompany;
+      var e = emp ? cl.emp : cli ? ex.emp : null; if (!e) return;
+      waLinha('contrato:' + e.id).then(function(p) {
+        if (!contratoAplicar(e, p)) return;
+        empProprio(e); saveEmpresas(empresas);
+        if (acessoBloqueado(e, cli ? ex.cli : null)) { location.reload(); return; }
+        if (cli) renderExternal(); else renderClient();
+      }).catch(function() {});
+    }
+    setInterval(contratoConferir, 120000);
+    empresas.forEach(function(e) { empTxt[e.id] = empTexto(e); });
     // Ao abrir, busca a versão mais recente no Supabase (pode ter sido salva em outro
     // navegador/aparelho); se for diferente da local, atualiza e recarrega uma vez.
     (function supaSincronizarEmpresas() {
@@ -4188,9 +4259,18 @@
           if (!remoto.length) return;
           // A nuvem só vence se aqui não há nada ou se ela é comprovadamente mais nova.
           var tsLocal = Date.parse(localStorage.getItem(STORE_TS_KEY) || ''), tsRemoto = Date.parse(res.data.atualizado_em);
-          if (empresas.length && !(tsRemoto > tsLocal)) return;
+          var visto = localStorage.getItem(NUVEM_TS_KEY);
+          if (empresas.length && !(tsRemoto > tsLocal)) {
+            if (tsRemoto < tsLocal) { nuvemPendente = { id: 'empresas', payload: empresas, atualizado_em: new Date().toISOString() }; nuvemEnviar(); } // ficou algo sem subir na última visita
+            else localStorage.setItem(NUVEM_TS_KEY, res.data.atualizado_em);
+            return;
+          }
+          // Mudança feita aqui que ainda não tinha subido entra junto; o resto vem da nuvem.
+          var daqui = visto && empresas.some(function(l) { var r0 = remoto.filter(function(x) { return x.id === l.id; })[0]; return r0 && (l.alteradoEm || 0) > (r0.alteradoEm || 0); });
+          if (daqui) remoto = empMesclar(remoto, empresas, empForaLer(), Date.parse(visto) || 0);
           if (persistWriteTimer) { clearTimeout(persistWriteTimer); persistWriteTimer = null; }
-          localStorage.setItem(STORE_TS_KEY, res.data.atualizado_em);
+          localStorage.setItem(STORE_TS_KEY, daqui ? new Date().toISOString() : res.data.atualizado_em);
+          localStorage.setItem(NUVEM_TS_KEY, res.data.atualizado_em);
           localStorage.setItem(STORE_KEY, JSON.stringify(remoto));
           location.reload();
         }, function() { syncInicialOk = true; });
@@ -4251,8 +4331,8 @@
         var tr = document.createElement('tr');
         tr.setAttribute('data-id', e.id);
         tr.innerHTML =
-          '<td><div class="name-cell"><div class="avatar-sm" style="background:' + e.cor + ';">' + esc(initials(e.nome)) + '</div><div><div class="cell-main">' + esc(e.nome) + '</div><div class="cell-sub">' + esc(e.dominio || e.segmento || '') + '</div></div></div></td>' +
-          '<td>' + esc(e.resp) + '</td><td class="dim">' + esc(e.email) + '</td><td>' + esc(e.plano) + '<div class="cell-sub">' + esc(e.ciclo || '') + '</div></td>' +
+          '<td><div class="name-cell"><div class="avatar-sm" style="background:' + e.cor + ';">' + esc(initials(e.nome)) + '</div><div><div class="cell-main">' + esc(e.nome) + '</div><div class="cell-sub">' + esc(e.segmento || e.dominio || '') + '</div></div></div></td>' +
+          '<td>' + esc(e.resp) + '</td><td class="dim">' + esc(e.login || e.email) + '</td><td>' + esc(e.plano) + '<div class="cell-sub">' + servNomes(e.servicos).length + ' serviços' + (e.valor ? ' · ' + cvBRL(e.valor) : '') + '</div></td>' +
           '<td class="dim">' + fmtDate(e.criado) + '</td>' +
           '<td><span class="pill ' + (pillOf[e.status] || 'gray') + '"><i></i>' + esc(e.status) + '</span></td>' +
           '<td>' + (admAbaPerm('clientes') === 'visualizar' ? '<span class="dim">Só visualização</span>' : '<div class="row-act"><button type="button" data-act="edit">Editar</button><button type="button" data-act="test">Testar acesso</button><button type="button" class="del" data-act="del">Excluir</button></div>') + '</td>';
@@ -4270,9 +4350,10 @@
       if (b.getAttribute('data-act') === 'del') {
         if (!confirmaNoBotao(b, 'Excluir?')) return;
         empresas = empresas.filter(function(x) { return x.id !== id; });
+        empForaAnotar(id); servAvisarRobo(emp, true);
         saveEmpresas(empresas); renderEmpresas(); showToast('Empresa excluída', emp.nome);
       } else if (b.getAttribute('data-act') === 'edit') {
-        openClientModal(emp);
+        epAbrir(emp);
       } else {
         openClientPortal(emp, true);
       }
@@ -4429,222 +4510,188 @@
       }
     });
 
-    // modal dentro do sistema
-    var clientModal = document.getElementById('clientModal');
-    var clientForm = document.getElementById('clientForm');
-    var cfErr = document.getElementById('cfErr');
-    var editId = null, logoData = '';
-    var logoPrev = document.getElementById('cfLogoPrev');
-    function setLogo(d) {
-      logoData = d || '';
-      logoPrev.innerHTML = logoData ? '<img src="' + esc(logoData) + '" alt="">' : 'Sem logo';
-      document.getElementById('cfLogoRm').style.display = logoData ? '' : 'none';
-    }
-    function openClientModal(emp) {
-      editId = emp ? emp.id : null; clientForm.reset();
-      var f = clientForm.elements;
-      if (emp) {
-        ['nome', 'cnpj', 'segmento', 'dominio', 'cidade', 'resp', 'tel', 'email', 'plano', 'ciclo', 'venc', 'status', 'login', 'senha'].forEach(function(n) { f[n].value = emp[n] == null ? '' : emp[n]; });
-        clientForm.querySelectorAll('input[name=mod]').forEach(function(i) { i.checked = emp.mods.indexOf(i.value) >= 0; });
-      }
-      syncModPreset(); syncExtPlano();
-      if (!emp) syncSegmentoPreset();
-      setLogo(emp && emp.logo); syncCiclo();
-      renderCfResumo(emp);
-      document.getElementById('cmTitle').textContent = emp ? 'Editar empresa' : 'Nova empresa';
-      document.getElementById('cmOk').textContent = emp ? 'Salvar alterações' : 'Cadastrar empresa';
-      cfErr.style.display = 'none'; clientModal.classList.add('open'); clientModal.scrollTop = 0;
-    }
-    function closeClientModal() { clientModal.classList.remove('open'); clientForm.reset(); editId = null; setLogo(''); syncCiclo(); cfErr.style.display = 'none'; }
-    var MOD_LABELS = { projetos: 'Tarefas', conteudo: 'Conteúdo', comercial: 'Comercial' };
-    function renderCfResumo(emp) {
-      var sec = document.getElementById('cfResumoSec');
-      if (!emp) { sec.style.display = 'none'; return; }
-      sec.style.display = '';
-      var modsAtivos = (emp.mods || []).map(function(m) { return MOD_LABELS[m] || m; }).join(', ') || 'Nenhum';
-      var conectoresLigados = Object.keys(emp.conectores || {}).filter(function(k) { return emp.conectores[k] && emp.conectores[k].ligado; }).length;
-      var stats = [
-        [(emp.colabs || []).length, 'Colaboradores'],
-        [(emp.clientes || []).length, 'Clientes atendidos'],
-        [(emp.crmLeads || []).length, 'Conversas no CRM'],
-        [(emp.tasks || []).length, 'Tarefas'],
-        [achContagem(emp).fila, 'Achadinhos na fila'],
-        [conectoresLigados, 'Conectores ligados']
-      ];
-      document.getElementById('cfResumo').innerHTML = stats.map(function(s) {
-        return '<div class="st"><div class="v">' + s[0] + '</div><div class="l">' + s[1] + '</div></div>';
-      }).join('') + '<div class="st full"><div class="l">Módulos ativos</div><div class="v" style="font-size:12.5px;font-weight:500;">' + esc(modsAtivos) + '</div></div>';
-    }
-    document.getElementById('cfLogoFile').addEventListener('change', function() {
-      var file = this.files[0]; this.value = ''; if (!file) return;
-      if (file.size > 4 * 1024 * 1024) { fail('Imagem muito grande (máx. 4 MB).'); return; }
-      var reader = new FileReader();
-      reader.onload = function() {
-        var im = new Image();
-        im.onload = function() {
-          var s = Math.min(1, 400 / im.width, 160 / im.height), c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
-          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); setLogo(c.toDataURL('image/png')); cfErr.style.display = 'none';
-        };
-        im.onerror = function() { fail('Arquivo de imagem inválido.'); };
-        im.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-    document.getElementById('cfLogoRm').addEventListener('click', function() { setLogo(''); });
-    document.getElementById('newClientBtn').addEventListener('click', function() { openClientModal(); });
-    document.getElementById('clientModalClose').addEventListener('click', closeClientModal);
-    document.getElementById('clientModalCancel').addEventListener('click', closeClientModal);
-    clientModal.addEventListener('click', function(e) { if (e.target === clientModal) closeClientModal(); });
-    document.addEventListener('keydown', function(e) {
-      if (e.key !== 'Escape') return;
-      if (document.getElementById('modPresetModal').classList.contains('open')) closeModPresetModal();
-      else if (clientModal.classList.contains('open')) closeClientModal();
-    });
-    function syncCiclo() { var vit = clientForm.elements['ciclo'].value === 'Vitalício'; document.getElementById('cfVencWrap').style.display = vit ? 'none' : ''; }
-    clientForm.elements['ciclo'].addEventListener('change', syncCiclo);
-    var MOD_PRESETS_KEY = 'apexx_mod_presets_v1';
-    var MOD_LABEL_FULL = { projetos: 'Tarefas', conteudo: 'Conteúdo', comercial: 'Comercial' };
-    function loadModPresets() {
+    // ------------------------------------------------------------------
+    // Cadastro da empresa na própria tela: quem é, como trabalha e o que recebe.
+    // ------------------------------------------------------------------
+    var MODELOS_KEY = 'apexx_modelos_v1';
+    var EP_IC = {
+      completo: '<path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/>', agencia: '<path d="M3 11v3a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 7"/>',
+      mecanica: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5L3 17.600 6.400 21l6.300-6.300a4 4 0 0 0 5-5.400L15 12l-3-3z"/>', lanchonete: '<path d="M4 11a8 6 0 0 1 16 0zM4 15h16M5 19h14"/>',
+      ecommerce: '<path d="M5 8h14l1 13H4z"/><path d="M8.500 8V7a3.500 3.500 0 0 1 7 0v1"/>', clinica: '<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>',
+      extensao: '<path d="M21 11.500a8.400 8.400 0 0 1-8.400 8.400 8.300 8.300 0 0 1-3.800-.9L3 21l1.900-5.800a8.300 8.300 0 0 1-.9-3.700 8.400 8.400 0 1 1 17 0z"/>', meu: '<path d="M6 3h12v18l-6-4-6 4z"/>'
+    };
+    function epS() { return Array.prototype.reduce.call(arguments, function(l, x) { var p = x.split(':'); return l.concat(p[0], p[1] ? p[1].split(',').map(function(s) { return p[0] + '.' + s; }) : []); }, []); }
+    var MODELOS_PAD = [
+      { id: 'agencia', nome: 'Agência', seg: 'Agência', s: epS('clientes', 'portal', 'linha', 'apresentacoes', 'drive', 'tarefas:calendario,automacoes', 'conteudo:aprovacao', 'conversas:controle,rapidas') },
+      { id: 'mecanica', nome: 'Mecânica', seg: 'Mecânica', s: epS('conversas:controle,agenda', 'tarefas:calendario') },
+      { id: 'lanchonete', nome: 'Lanchonete', seg: 'Lanchonete', s: epS('conversas:rapidas,fora', 'achadinhos:cupons,enquetes') },
+      { id: 'ecommerce', nome: 'E-commerce', seg: 'E-commerce', s: epS('conversas:controle,rapidas,fora', 'achadinhos:cupons,enquetes', 'conteudo') },
+      { id: 'clinica', nome: 'Clínica', seg: 'Clínica', s: epS('conversas:controle,agenda,comissao,rapidas,fora') },
+      { id: 'completo', nome: 'Operação completa', seg: 'Agência', s: SERV_TODOS },
+      { id: 'extensao', nome: 'Extensão', seg: 'Atendimento/Comercial', s: SERV_TODOS.filter(function(x) { return x.split('.')[0] === 'conversas'; }) }
+    ];
+    function modelosSalvos() {
       try {
-        var raw = localStorage.getItem(MOD_PRESETS_KEY);
-        if (raw !== null) return JSON.parse(raw) || [];
-      } catch (e) {}
-      return [
-        { id: 'completo', nome: 'Operação completa', mods: ['projetos', 'conteudo', 'comercial'] },
-        { id: 'servico', nome: 'Prestação de serviço', mods: ['projetos', 'comercial'] },
-        { id: 'comercial', nome: 'Só atendimento/comercial', mods: ['comercial'] }
-      ];
+        var raw = localStorage.getItem(MODELOS_KEY); if (raw) return JSON.parse(raw) || [];
+        // Modelos criados na versão anterior (só com três módulos) continuam valendo.
+        return (JSON.parse(localStorage.getItem('apexx_mod_presets_v1')) || []).filter(function(p) { return /^p\d/.test(p.id); }).map(function(p) {
+          var s = SERV_TODOS.filter(function(x) { var f = x.split('.')[0]; return f === 'tarefas' ? p.mods.indexOf('projetos') >= 0 : f === 'conteudo' ? p.mods.indexOf('conteudo') >= 0 : f === 'conversas' ? p.mods.indexOf('comercial') >= 0 : true; });
+          return { id: p.id, nome: p.nome, s: s, meu: 1 };
+        });
+      } catch (e) { return []; }
     }
-    function saveModPresets(list) { localStorage.setItem(MOD_PRESETS_KEY, JSON.stringify(list)); }
-    function presetModsLabel(p) { return (p.mods || []).map(function(m) { return MOD_LABEL_FULL[m] || m; }).join(' + ') || 'nenhum módulo'; }
-    function renderModPresetOptions() {
-      var sel = document.getElementById('cfModPreset');
-      var cur = sel.value;
-      sel.innerHTML = loadModPresets().map(function(p) {
-        return '<option value="' + esc(p.id) + '">' + esc(p.nome) + ' (' + esc(presetModsLabel(p)) + ')</option>';
-      }).join('') + '<option value="custom">Personalizado</option>';
-      if (Array.prototype.some.call(sel.options, function(o) { return o.value === cur; })) sel.value = cur;
+    function modelos() {
+      var sv = modelosSalvos();
+      return MODELOS_PAD.map(function(m) { var x = sv.filter(function(y) { return y.id === m.id; })[0]; return x ? Object.assign({}, m, { s: x.s, valor: x.valor }) : m; }).concat(sv.filter(function(x) { return x.meu; }));
     }
-    renderModPresetOptions();
-    function syncModPreset() {
-      var checks = clientForm.querySelectorAll('input[name=mod]');
-      var checked = Array.prototype.filter.call(checks, function(i) { return i.checked; }).map(function(i) { return i.value; });
-      var match = loadModPresets().filter(function(p) {
-        return p.mods.length === checked.length && p.mods.every(function(m) { return checked.indexOf(m) >= 0; });
-      })[0];
-      document.getElementById('cfModPreset').value = match ? match.id : 'custom';
+    function modelosGravar(l) {
+      try { localStorage.setItem(MODELOS_KEY, JSON.stringify(l)); } catch (e) {}
+      waGravar('cfg_modelos', { lista: l }).catch(function(err) { showToast('Modelo salvo só neste navegador', err.message); });
     }
-    document.getElementById('cfModPreset').addEventListener('change', function() {
-      var v = this.value;
-      if (v === 'custom') return;
-      var preset = loadModPresets().filter(function(p) { return p.id === v; })[0];
-      if (!preset) return;
-      clientForm.querySelectorAll('input[name=mod]').forEach(function(i) { i.checked = preset.mods.indexOf(i.value) >= 0; });
-    });
-    clientForm.querySelectorAll('input[name=mod]').forEach(function(i) { i.addEventListener('change', syncModPreset); });
-    var modPresetModal = document.getElementById('modPresetModal');
-    var modPresetWorking = [];
-    function presetRowHtml(p) {
-      return '<div class="cf-mod" style="flex-direction:column;align-items:stretch;gap:8px;" data-presetrow="' + esc(p.id) + '">' +
-        '<div style="display:flex;gap:8px;align-items:center;">' +
-        '<input type="text" data-presetnome value="' + esc(p.nome) + '" placeholder="Nome do modelo" style="flex:1;border:1px solid var(--line);background:var(--zenite);color:var(--papel);font-family:inherit;font-size:13px;padding:6px 8px;border-radius:6px;">' +
-        '<button type="button" data-presetdel style="border:none;background:transparent;color:#F0906B;font-size:12px;cursor:pointer;font-family:inherit;">Excluir</button>' +
-        '</div><div style="display:flex;gap:14px;">' +
-        ['projetos', 'conteudo', 'comercial'].map(function(m) {
-          return '<label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--grafite-dim);cursor:pointer;"><input type="checkbox" data-presetmod="' + m + '"' + ((p.mods || []).indexOf(m) >= 0 ? ' checked' : '') + '> ' + MOD_LABEL_FULL[m] + '</label>';
-        }).join('') + '</div></div>';
+    function modeloDe(id) { return modelos().filter(function(m) { return m.id === id; })[0] || null; }
+    function servNomes(s) { return SERV_FS.filter(function(f) { return s.indexOf(f.id) >= 0; }).map(function(f) { return f.nome; }); }
+
+    // Com poucas funções, o que diferencia o modelo são as subfunções.
+    function servResumo(s) {
+      var fs = SERV_FS.filter(function(f) { return s.indexOf(f.id) >= 0; });
+      return fs.reduce(function(l, f) { return l.concat(f.nome, fs.length > 2 ? [] : (f.subs || []).filter(function(x) { return s.indexOf(f.id + '.' + x[0]) >= 0; }).map(function(x) { return x[1]; })); }, []).join(', ');
     }
-    function renderModPresetList() {
-      document.getElementById('modPresetList').innerHTML = modPresetWorking.map(presetRowHtml).join('') || '<div class="cl-note">Nenhum modelo. Crie um abaixo.</div>';
+
+    var ep = null, epBox = document.getElementById('epForm'), epLista = document.getElementById('epLista');
+    function epSenha() {
+      var c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', n = new Uint32Array(10); crypto.getRandomValues(n);
+      return Array.prototype.map.call(n, function(x) { return c[x % c.length]; }).join('');
     }
-    document.getElementById('cfModPresetManage').addEventListener('click', function() {
-      modPresetWorking = JSON.parse(JSON.stringify(loadModPresets()));
-      renderModPresetList();
-      document.getElementById('modPresetErr').style.display = 'none';
-      modPresetModal.classList.add('open');
-    });
-    document.getElementById('modPresetAdd').addEventListener('click', function() {
-      modPresetWorking.push({ id: 'p' + Date.now(), nome: '', mods: [] });
-      renderModPresetList();
-    });
-    document.getElementById('modPresetList').addEventListener('click', function(ev) {
-      var del = ev.target.closest('[data-presetdel]'); if (!del) return;
-      var row = del.closest('[data-presetrow]');
-      modPresetWorking = modPresetWorking.filter(function(p) { return p.id !== row.getAttribute('data-presetrow'); });
-      renderModPresetList();
-    });
-    function closeModPresetModal() { modPresetModal.classList.remove('open'); }
-    document.getElementById('modPresetClose').addEventListener('click', closeModPresetModal);
-    document.getElementById('modPresetCancel').addEventListener('click', closeModPresetModal);
-    document.getElementById('modPresetSave').addEventListener('click', function() {
-      var errEl = document.getElementById('modPresetErr');
-      var rows = document.querySelectorAll('#modPresetList [data-presetrow]');
-      var list = Array.prototype.map.call(rows, function(row) {
-        var nome = row.querySelector('[data-presetnome]').value.trim();
-        var mods = Array.prototype.filter.call(row.querySelectorAll('[data-presetmod]'), function(c) { return c.checked; }).map(function(c) { return c.getAttribute('data-presetmod'); });
-        return { id: row.getAttribute('data-presetrow'), nome: nome, mods: mods };
+    function epMostrar(form) {
+      epLista.hidden = !!form; epBox.hidden = !form;
+      document.getElementById('newClientBtn').style.display = form ? 'none' : '';
+      epBox.closest('.admin-view').scrollTop = 0;
+    }
+    function epFechar() { ep = null; epBox.innerHTML = ''; epMostrar(false); }
+    function epAbrir(emp) {
+      var s = emp ? emp.servicos.slice() : [], mod = emp ? emp.modelo || (modelos().filter(function(m) { return servIguais(m.s, s); })[0] || {}).id || '' : '';
+      ep = { id: emp ? emp.id : null, s: s, modelo: mod, nova: '' };
+      var v = emp || { ciclo: 'Mensal', venc: 10, status: 'Ativo' };
+      var inp = function(n, rot, tipo, val, extra) { return '<label>' + rot + '<input type="' + tipo + '" name="' + n + '" value="' + esc(val == null ? '' : val) + '" ' + (extra || '') + '></label>'; };
+      var sel = function(n, rot, ops, val) { return '<label>' + rot + '<select name="' + n + '">' + ops.map(function(o) { return '<option' + (o === val ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>'; };
+      var nCli = emp ? (emp.clientes || []).filter(function(c) { return !c.proprio; }).length : 0, nEq = emp ? (emp.colabs || []).length : 0;
+      epBox.innerHTML = '<form class="cf ep" id="epF" novalidate autocomplete="off">' +
+        '<div class="ep-topo"><button type="button" class="ax-btn" data-ep="voltar">' + svgIc('<path d="m15 18-6-6 6-6"/>', 14) + 'Empresas</button>' + (emp ? '<span class="ax-meta">' + nCli + (nCli === 1 ? ' cliente' : ' clientes') + ' · ' + nEq + ' na equipe</span>' : '') + '</div>' +
+        dzCab(emp ? 'Empresa' : 'Nova empresa', emp ? esc(emp.nome) : 'O que ela <em>precisa?</em>') +
+        '<section class="panel"><div class="panel-head"><span class="t">Quem é</span></div><div class="ep-g4">' +
+          inp('nome', 'Nome da empresa', 'text', v.nome) + inp('resp', 'Responsável', 'text', v.resp) + inp('tel', 'WhatsApp', 'tel', v.tel, 'placeholder="(11) 90000-0000"') + inp('login', 'E-mail de acesso', 'email', v.login, 'placeholder="nome@empresa.com"') + '</div></section>' +
+        '<div class="dz-eti ep-eti">Como ela trabalha</div><div class="ep-mods" id="epMods"></div>' +
+        '<div class="dz-eti ep-eti">O que ela recebe</div><div class="ep-areas">' + SERVICOS.map(function(a) {
+          return '<section class="panel" data-eparea="' + a.id + '"><div class="panel-head"><span class="t">' + a.nome + '</span>' + (a.breve ? seloBreve() : '<span class="badge"></span>') + '</div>' +
+            (a.breve ? '<div class="ep-breve">' + a.breve.map(function(b) { return '<span>' + b + '</span>'; }).join('') + '</div>' : '') +
+            a.fs.map(function(f) {
+              return '<div class="ep-fn"><label class="ep-l"><span class="ep-tx"><b>' + f.nome + '</b><small>' + f.d + '</small></span><span class="ax-sw"><input type="checkbox" data-epfn="' + f.id + '"><span></span></span></label>' +
+                (f.subs ? '<div class="ep-subs">' + f.subs.map(function(s) { return '<button type="button" class="ax-chip" data-epsub="' + f.id + '.' + s[0] + '" aria-pressed="false">' + s[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+            }).join('') + '</section>';
+        }).join('') + '</div>' +
+        '<section class="panel"><div class="panel-head"><span class="t">Contrato</span><span class="ax-meta">Opcional</span></div><div class="ep-g4">' +
+          inp('valor', 'Valor combinado (R$)', 'text', v.valor ? cvBRL(v.valor).slice(3) : '', 'inputmode="decimal" placeholder="a combinar"') + sel('ciclo', 'Cobrança', ['Mensal', 'Semestral', 'Anual', 'Vitalício'], v.ciclo || 'Mensal') +
+          inp('venc', 'Dia de vencimento', 'number', v.venc, 'min="1" max="28"') + (emp ? sel('status', 'Situação', ['Ativo', 'Pendente', 'Suspenso'], v.status) : '') + '</div>' +
+          (emp ? '<div class="ep-acesso" id="epAcesso"></div>' : '') + '</section>' +
+        '<div class="ep-pe"><span class="ep-res" id="epRes" role="status"></span><button type="button" class="ax-btn" data-ep="voltar">Cancelar</button><button type="submit" class="ax-btn cta">' + (emp ? 'Salvar' : 'Cadastrar empresa') + '</button></div></form>';
+      if (emp) epAcessoHtml();
+      epPintar(); epMostrar(true);
+      if (!emp && window.innerWidth > 860) epF('nome').focus();
+      waLinha('cfg_modelos').then(function(p) { if (!p || !p.lista || JSON.stringify(p.lista) === localStorage.getItem(MODELOS_KEY)) return; localStorage.setItem(MODELOS_KEY, JSON.stringify(p.lista)); if (ep) epPintar(); }).catch(function() {});
+    }
+    function epF(n) { return document.getElementById('epF').elements[n]; }
+    function epAcessoHtml() {
+      document.getElementById('epAcesso').innerHTML = ep.nova ? '<span class="ax-meta">Senha provisória</span><b class="ep-senha">' + esc(ep.nova) + '</b><span class="ax-meta">Vale depois de salvar. No primeiro acesso ela cria a própria.</span>' : '<button type="button" class="ax-btn" data-ep="senha">Gerar nova senha</button>';
+    }
+    // Só acerta o que mudou, sem redesenhar: o que está sendo digitado e a rolagem ficam no lugar.
+    function epPintar() {
+      var m = modeloDe(ep.modelo), ajustado = m && !servIguais(m.s, ep.s), val = cvNum(epF('valor').value);
+      document.getElementById('epMods').innerHTML = modelos().map(function(x) {
+        var on = x.id === ep.modelo;
+        return '<div class="kpi-card ep-mod' + (on ? ' on' : '') + '"><button type="button" class="ep-mod-b" data-epmod="' + esc(x.id) + '" aria-pressed="' + on + '"><span class="ic">' + svgIc(EP_IC[x.id] || EP_IC.meu, 13) + '</span><b>' + esc(x.nome) + '</b><small>' + esc(x.id === 'completo' ? 'Tudo o que a Apexx tem' : servResumo(x.s)) + '</small>' +
+          (x.valor ? '<i>' + cvBRL(x.valor) + '</i>' : '') + '</button>' + (x.meu ? '<button type="button" class="ep-x" data-epdel="' + esc(x.id) + '" aria-label="Excluir modelo">×</button>' : '') + '</div>';
+      }).join('') + '<div class="ep-mod-salvar">' + (ep.nomeando ? '<input type="text" id="epNomeMod" placeholder="Nome do modelo" maxlength="40"><button type="button" class="ax-btn cta" data-ep="modok">Salvar</button>' :
+        (ep.s.length && (!m || ajustado) ? '<button type="button" class="ax-btn" data-ep="modnovo">Salvar como novo modelo</button>' : '') +
+        (m && (ajustado || (val && val !== m.valor)) ? '<button type="button" class="ax-btn" data-ep="modatual">Atualizar ' + esc(m.nome) + '</button>' : '')) + '</div>';
+      epBox.querySelectorAll('[data-epfn]').forEach(function(i) {
+        var id = i.getAttribute('data-epfn'), on = ep.s.indexOf(id) >= 0; i.checked = on;
+        i.closest('.ep-fn').classList.toggle('on', on);
       });
-      if (list.some(function(p) { return !p.nome; })) { errEl.textContent = 'Dê um nome pra cada modelo.'; errEl.style.display = 'block'; return; }
-      saveModPresets(list);
-      renderModPresetOptions();
-      syncModPreset();
-      closeModPresetModal();
-    });
-    function syncExtPlano() {
-      var ehExt = clientForm.elements['plano'].value === 'Extensão';
-      document.getElementById('cfModSec').style.display = ehExt ? 'none' : '';
-      document.getElementById('cfExtNote').style.display = ehExt ? '' : 'none';
+      epBox.querySelectorAll('[data-epsub]').forEach(function(b) { var on = ep.s.indexOf(b.getAttribute('data-epsub')) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      SERVICOS.forEach(function(a) {
+        if (a.breve) return;
+        var n = a.fs.filter(function(f) { return ep.s.indexOf(f.id) >= 0; }).length;
+        epBox.querySelector('[data-eparea="' + a.id + '"] .badge').textContent = n ? (a.fs.length > 1 ? n + ' de ' + a.fs.length : 'Ligado') : '';
+      });
+      var nm = servNomes(ep.s), res = document.getElementById('epRes');
+      res.classList.remove('erro'); res.textContent = nm.length ? (m ? m.nome + (ajustado ? ' ajustado' : '') + ' · ' : '') + nm.length + (nm.length === 1 ? ' serviço' : ' serviços') : 'Escolha um modelo ou ligue os serviços';
     }
-    clientForm.elements['plano'].addEventListener('change', syncExtPlano);
-    // Cada tipo de negócio já chega com um preset de módulos — evita ter que marcar
-    // "serviços contratados" manualmente a cada cadastro. Dá pra trocar o preset depois
-    // (select "O que essa empresa é?"), isso só define o ponto de partida.
-    var SEGMENTO_PRESET = { 'Atendimento/Comercial': 'comercial', 'Agência': 'completo', 'Clínica': 'servico', 'Mecânica': 'servico', 'Advocacia': 'servico', 'Outro': null };
-    function syncSegmentoPreset() {
-      var preset = SEGMENTO_PRESET[clientForm.elements['segmento'].value];
-      if (!preset || !loadModPresets().some(function(p) { return p.id === preset; })) return;
-      document.getElementById('cfModPreset').value = preset;
-      document.getElementById('cfModPreset').dispatchEvent(new Event('change'));
-    }
-    clientForm.elements['segmento'].addEventListener('change', syncSegmentoPreset);
-    document.getElementById('cfGen').addEventListener('click', function() {
-      var c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', s = '';
-      for (var i = 0; i < 10; i++) s += c[Math.floor(Math.random() * c.length)];
-      clientForm.elements['senha'].value = s;
-    });
-    function fail(msg, el) { cfErr.textContent = msg; cfErr.style.display = 'block'; if (el) el.focus(); return false; }
-    clientForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      var f = clientForm.elements;
-      var v = function(n) { return f[n].value.trim(); };
-      if (!v('nome')) return fail('Informe o nome da empresa.', f['nome']);
-      if (!v('resp')) return fail('Informe o nome do responsável.', f['resp']);
-      if (!/^\S+@\S+\.\S+$/.test(v('email'))) return fail('Informe um e-mail de contato válido.', f['email']);
-      if (!/^\S+@\S+\.\S+$/.test(v('login'))) return fail('Informe um e-mail de login válido.', f['login']);
-      if (v('senha').length < 6) return fail('A senha precisa ter ao menos 6 caracteres.', f['senha']);
+    function epErro(msg, campo) { var r = document.getElementById('epRes'); r.textContent = msg; r.classList.add('erro'); if (campo) epF(campo).focus(); }
+    function epSalvar() {
+      var v = function(n) { return epF(n) ? epF(n).value.trim() : ''; }, base = ep.id ? empresas.filter(function(x) { return x.id === ep.id; })[0] : null;
+      if (ep.id && !base) { epFechar(); showToast('Essa empresa não existe mais', 'Ela foi excluída em outro lugar.'); return; }
+      if (!v('nome')) return epErro('Informe o nome da empresa.', 'nome');
+      if (!v('resp')) return epErro('Informe o responsável.', 'resp');
       var lg = v('login').toLowerCase();
-      if (lg === ADMIN_EMAIL || empresas.some(function(x) { return x.login === lg && x.id !== editId; })) return fail('Esse e-mail de login já está em uso.', f['login']);
-      var ehPlanoExt = f['plano'].value === 'Extensão';
-      var mods = ehPlanoExt ? ['comercial'] : Array.prototype.map.call(clientForm.querySelectorAll('input[name=mod]:checked'), function(i) { return i.value; });
-      if (!mods.length) return fail('Libere ao menos um módulo.');
-      var base = editId ? empresas.filter(function(x) { return x.id === editId; })[0] : null;
-      var emp = {
-        id: base ? base.id : 'e' + Date.now(), criado: base ? base.criado : Date.now(), cor: base ? base.cor : COLORS[empresas.length % COLORS.length], logo: logoData,
-        nome: v('nome'), cnpj: v('cnpj'), segmento: v('segmento'), dominio: v('dominio'), cidade: v('cidade'),
-        resp: v('resp'), tel: v('tel'), email: v('email'),
-        plano: f['plano'].value, ciclo: f['ciclo'].value, venc: f['ciclo'].value === 'Vitalício' ? '' : v('venc'), status: f['status'].value,
-        mods: mods, clientes: base ? base.clientes : [], colabs: base ? base.colabs : [],
-        tasks: base ? base.tasks : [], conteudos: base ? base.conteudos : [],
-        driveFolders: base ? base.driveFolders : defaultDriveFolders(),
-        crmCols: base ? base.crmCols : undefined, crmLeads: base ? base.crmLeads : [],
-        login: lg, senha: v('senha')
-      };
-      if (base) empresas[empresas.indexOf(base)] = emp; else empresas.push(emp);
-      saveEmpresas(empresas); renderEmpresas();
-      showToast(base ? 'Empresa atualizada' : 'Empresa cadastrada', emp.nome + ' · acesso: ' + emp.login);
-      closeClientModal();
+      if (!(base && base.login === lg) && !/^\S+@\S+\.\S+$/.test(lg)) return epErro('Informe um e-mail de acesso válido.', 'login');
+      if ((!base || base.login !== lg) && (lg === ADMIN_EMAIL || admTeam.some(function(m) { return (m.email || '').toLowerCase() === lg; }) || allLoginsTaken(lg, null))) return epErro('Esse e-mail já tem acesso ao Apexx.', 'login');
+      if (!servNomes(ep.s).length) return epErro('Ligue ao menos um serviço.');
+      var m = modeloDe(ep.modelo), agora = Date.now(), senha = base ? ep.nova : epSenha();
+      var mud = { nome: v('nome'), resp: v('resp'), tel: v('tel'), login: lg, servicos: ep.s.slice(), mods: servMods(ep.s), modelo: m ? m.id : '', plano: m ? m.nome : base && servIguais(base.servicos, ep.s) ? base.plano : 'Sob medida',
+        valor: cvNum(v('valor')) || '', ciclo: v('ciclo'), venc: v('ciclo') === 'Vitalício' ? '' : v('venc'), status: v('status') || 'Ativo', contratoEm: agora };
+      if (senha) { mud.senha = senha; mud.senhaProvisoria = true; }
+      if (base) {
+        if (!base.email || base.email === base.login) mud.email = lg;
+        if (m && m.id !== base.modelo && m.seg && m.nome !== base.plano) mud.segmento = m.seg;
+        (base.clientes || []).forEach(function(c) { if (c.proprio && c.nome === base.nome) c.nome = mud.nome; });
+      }
+      // Só muda o que está nesta tela: o resto da empresa (conexões, automações, clientes) fica como está.
+      var emp = Object.assign(base || { id: 'e' + agora, criado: agora, cor: COLORS[empresas.length % COLORS.length], logo: '', cnpj: '', dominio: '', cidade: '', email: lg, segmento: (m && m.seg) || 'Outro', clientes: [], colabs: [], tasks: [], conteudos: [], driveFolders: defaultDriveFolders(), crmLeads: [] }, mud);
+      if (!base) empresas.push(emp);
+      empProprio(emp); saveEmpresas(empresas); renderEmpresas(); servAvisarRobo(emp);
+      waGravar('contrato:' + emp.id, contratoDe(emp)).catch(function() {});
+      if (!senha) { epFechar(); showToast('Empresa atualizada', emp.nome); return; }
+      ep = { pronto: emp.id, txt: 'Seu acesso ao Apexx\n' + location.origin.replace(/^null$|^file:.*/, 'https://apexx-mocha.vercel.app') + '\nE-mail: ' + lg + '\nSenha provisória: ' + senha + '\nNo primeiro acesso você cria a sua.' };
+      epBox.innerHTML = '<div class="ep"><div class="ep-topo"><button type="button" class="ax-btn" data-ep="voltar">' + svgIc('<path d="m15 18-6-6 6-6"/>', 14) + 'Empresas</button></div>' + dzCab(base ? 'Senha nova' : 'Tudo pronto', esc(emp.nome)) +
+        '<section class="panel ep-ok"><div class="panel-head"><span class="t">Envie o acesso para ' + esc(emp.resp.split(' ')[0]) + '</span></div><div class="ep-cred"><div><span>E-mail</span><b>' + esc(lg) + '</b></div><div><span>Senha provisória</span><b>' + esc(senha) + '</b></div></div>' +
+        '<div class="ax-meta">A senha definitiva é criada no primeiro acesso. Esta não aparece de novo.</div><div class="ep-acts"><button type="button" class="ax-btn cta" data-ep="copiar">Copiar mensagem</button><button type="button" class="ax-btn" data-ep="ver">Ver como a empresa</button></div></section></div>';
+      epMostrar(true);
+    }
+    epBox.addEventListener('submit', function(ev) { ev.preventDefault(); if (ep && ep.s) epSalvar(); });
+    epBox.addEventListener('change', function(ev) {
+      var f = ev.target.getAttribute('data-epfn'); if (!f) return;
+      ep.s = servTrocar(ep.s, f, ev.target.checked); epPintar();
     });
+    epBox.addEventListener('focusout', function(ev) { if (ev.target.name === 'valor' && ep && ep.s && !(ev.relatedTarget && ev.relatedTarget.closest('#epMods'))) epPintar(); });
+    epBox.addEventListener('keydown', function(ev) { if (ev.target.id === 'epNomeMod' && ev.key === 'Enter') { ev.preventDefault(); epBox.querySelector('[data-ep="modok"]').click(); } });
+    epBox.addEventListener('click', function(ev) {
+      var b = ev.target.closest('button'); if (!b || !ep) return;
+      var at = function(k) { return b.getAttribute(k); }, x;
+      if ((x = at('data-epmod'))) {
+        var m = modeloDe(x), ant = modeloDe(ep.modelo), cp = epF('valor');
+        if (!cp.value.trim() || (ant && ant.valor && cvNum(cp.value) === ant.valor)) cp.value = m.valor ? cvBRL(m.valor).slice(3) : '';
+        ep.modelo = x; ep.s = m.s.slice(); ep.nomeando = false; epPintar(); return;
+      }
+      if ((x = at('data-epsub'))) { ep.s = servTrocar(ep.s, x, ep.s.indexOf(x) < 0); epPintar(); return; }
+      if ((x = at('data-epdel'))) {
+        if (!confirmaNoBotao(b, 'Excluir?')) return;
+        modelosGravar(modelosSalvos().filter(function(y) { return y.id !== x; })); if (ep.modelo === x) ep.modelo = ''; epPintar(); return;
+      }
+      x = at('data-ep');
+      if (x === 'voltar') epFechar();
+      else if (x === 'senha') { ep.nova = epSenha(); epAcessoHtml(); }
+      else if (x === 'copiar') copyToClipboard(ep.txt, 'Mensagem copiada', 'Cole na conversa com a empresa.');
+      else if (x === 'ver') { var e1 = empresas.filter(function(y) { return y.id === ep.pronto; })[0]; epFechar(); if (e1) openClientPortal(e1, true); }
+      else if (x === 'modnovo') { ep.nomeando = true; epPintar(); document.getElementById('epNomeMod').focus(); }
+      else if (x === 'modok' || x === 'modatual') {
+        var atual = x === 'modatual', nome = atual ? '' : document.getElementById('epNomeMod').value.trim(), l = modelosSalvos(), mo = modeloDe(ep.modelo);
+        if (!atual && !nome) { document.getElementById('epNomeMod').focus(); return; }
+        var novo = { id: atual ? mo.id : 'p' + Date.now(), nome: atual ? mo.nome : nome, s: ep.s.slice(), valor: cvNum(epF('valor').value) || '', meu: atual ? mo.meu : 1, seg: mo ? mo.seg : '' };
+        modelosGravar(l.filter(function(y) { return y.id !== novo.id; }).concat(novo));
+        ep.modelo = novo.id; ep.nomeando = false; epPintar(); showToast('Modelo salvo', novo.nome);
+      }
+    });
+    document.getElementById('newClientBtn').addEventListener('click', function() { epAbrir(null); });
     renderEmpresas();
 
 
@@ -5657,6 +5704,7 @@
     }
     function actorName() { return cl.user.nome || cl.user.email || 'Alguém'; }
     function runAutomations(emp, t, newStatus) {
+      if (!temServ(emp, 'tarefas.automacoes')) return;
       var rules = (emp.automacoes || []).filter(function(r) { return r.trigger.tipo === 'status' && r.trigger.valor === newStatus; });
       if (!rules.length) return;
       rules.forEach(function(r) {
@@ -5978,6 +6026,7 @@
       cl.user.colabCards = cl.user.colabCards && cl.user.colabCards.length ? cl.user.colabCards : ['tarefas', 'marcacoes'];
       var dataStr = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
       dataStr = dataStr.charAt(0).toUpperCase() + dataStr.slice(1);
+      if (!temServ(e, 'tarefas')) return dzCab(greetingWord(), '<em>' + esc((cl.user.nome || '').split(' ')[0]) + '.</em>');
       var disponiveis = Object.keys(COLAB_CARD_DEFS).filter(function(k) { return cl.user.colabCards.indexOf(k) < 0; });
       var addBtn = disponiveis.length ? '<button type="button" class="btn btn-primary" data-colabaddcard="1" title="Adicionar card"><span class="icon" style="width:13px;height:13px;">' + svgIc('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>', 13) + '</span>+ Adicionar card</button>' : '';
       var cardsHtml = cl.user.colabCards.map(function(k) {
@@ -5989,6 +6038,9 @@
     }
     function renderProjetos(e) {
       if (!cl.pv || cl.pv === 'timeline' || cl.pv === 'minhas' || cl.pv === 'painel') cl.pv = 'calendario';
+      var comCal = temServ(e, 'tarefas.calendario'), comAutom = temServ(e, 'tarefas.automacoes');
+      if (!comCal && cl.pv === 'calendario') cl.pv = 'lista';
+      if (!comAutom) cl.automOpen = false;
       if (!cl.calMode) cl.calMode = 'week';
       if (!cl.calRef) cl.calRef = new Date();
       var tf = cl.taskFiltro = cl.taskFiltro || { cliente: '', colab: '' };
@@ -5997,9 +6049,9 @@
         if (tf.colab && t.responsavel !== tf.colab) return false;
         return true;
       });
-      var pvTabs = [['lista', 'Lista'], ['calendario', 'Calendário'], ['quadro', 'Quadro']];
+      var pvTabs = [['lista', 'Lista'], ['calendario', 'Calendário'], ['quadro', 'Quadro']].filter(function(x) { return comCal || x[0] !== 'calendario'; });
       var sub = subnav(pvTabs, cl.pv, 'pv', 'underline');
-      var automBtn = '<button type="button" class="wk-automate-btn" data-automopen="1" title="Crie regras automáticas: quando uma tarefa muda de status, mude o responsável e/ou empurre o prazo, sem fazer isso manualmente.">' + svgIc('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>', 12) + ' Automações' + ((e.automacoes || []).length ? ' <span class="td-count">' + e.automacoes.length + '</span>' : '') + '</button>';
+      var automBtn = !comAutom ? '' : '<button type="button" class="wk-automate-btn" data-automopen="1" title="Crie regras automáticas: quando uma tarefa muda de status, mude o responsável e/ou empurre o prazo, sem fazer isso manualmente.">' + svgIc('<path d="M13 2 3 14h7l-1 8 10-12h-7z"/>', 12) + ' Automações' + ((e.automacoes || []).length ? ' <span class="td-count">' + e.automacoes.length + '</span>' : '') + '</button>';
       var toolbar = tasksToolbar(e, tasks, tf, automBtn);
       if (cl.pv === 'calendario') return sub + renderTaskCalendar(e, tasks, toolbar) + (cl.automOpen ? renderAutomPanel(e) : '');
       var body = cl.pv === 'quadro' ? board(tasks, taskCols(), taskCard, e, 'data-taskcoladd', true) : listView(e, tasks, false, true);
@@ -6351,7 +6403,7 @@
     function axVazio(texto, botao) { return '<div class="ax-vazio"><div>' + texto + '</div>' + (botao || '') + '</div>'; }
     function renderAchadinhos(e) {
       e.achadinhos = e.achadinhos || []; e.achCupons = e.achCupons || []; e.achEnquetes = e.achEnquetes || []; e.achFila = e.achFila || []; e.conectores = e.conectores || {};
-      var abas = [['ofertas', 'Ofertas'], ['cupons', 'Cupons'], ['enquetes', 'Enquetes'], ['envio', 'Envio'], ['personalidade', 'Personalidade'], ['conexao', 'Conexão']];
+      var abas = [['ofertas', 'Ofertas'], ['cupons', 'Cupons'], ['enquetes', 'Enquetes'], ['envio', 'Envio'], ['personalidade', 'Personalidade'], ['conexao', 'Conexão']].filter(function(a) { return ['cupons', 'enquetes'].indexOf(a[0]) < 0 || temServ(e, 'achadinhos.' + a[0]); });
       if (!abas.some(function(a) { return a[0] === cl.achTab; })) cl.achTab = 'ofertas';
       var elegiveis = achClientesElegiveis(e);
       if (!elegiveis.length) return '<div class="ax">' + axVazio('Nenhum cliente com Achadinhos liberado.', '<button type="button" class="ax-btn cta" data-axclientes="1">Liberar em Clientes</button>') + '</div>';
@@ -7136,6 +7188,7 @@
       return { textoModelo: ACH_TEXTO_PADRAO, textosVariados: [], _textoVariadoDe: '', arteBase: '', artesVariadas: [], _arteVariadaDe: '' };
     }
     function achClientesElegiveis(e) {
+      if (!temServ(e, 'achadinhos')) return [];
       return (e.clientes || []).filter(function(c) { return (c.acessos || []).indexOf('achadinhos') >= 0; });
     }
     function achRadarResolveDestinos(e, ids) {
@@ -7490,9 +7543,14 @@
     }
     // O robô lê esta configuração direto do banco (ach_envio:<empresa>:<cliente>).
     var achEnvioGravados = {};
-    function achEnvioSalvar(e, cliente) {
+    function achEnvioSalvar(e, cliente, parar) {
       var cfg = achEnvioCfg(cliente), id = 'ach_envio:' + e.id + ':' + cliente.id;
       cfg.destinos = achNomesDestino(cliente); // o robô usa nos cupons e enquetes automáticos
+      // Serviço desligado ou empresa suspensa: o robô recebe a pausa, e a escolha do cliente continua guardada aqui.
+      cfg = Object.assign({}, cfg);
+      if (parar || e.status === 'Suspenso' || !temServ(e, 'achadinhos')) cfg.pausado = true;
+      if (!temServ(e, 'achadinhos.cupons')) cfg.cupomAuto = false;
+      if (!temServ(e, 'achadinhos.enquetes')) cfg.enqAuto = false;
       var txt = JSON.stringify(cfg);
       if (achEnvioGravados[id] === txt) return;
       waGravar(id, cfg).then(function() { achEnvioGravados[id] = txt; }).catch(function(err) { showToast('Configuração de envio não salva', err.message); });
@@ -8552,7 +8610,7 @@
     }
     function relMarca(alvo) {
       var m = alvo.marca || {}, cor = relHex(m.cor, relHex(alvo.cor, '#E3A83B'));
-      return { logo: m.logo || alvo.foto || '', cor: cor, cor2: relHex(m.cor2, relParaHex(relRgb(cor).map(function(v) { return v * .35; }))), fundo: m.fundo === 'escuro' ? 'escuro' : 'claro', estilo: REL_ESTILOS[m.estilo] ? m.estilo : relEstiloAuto(alvo) };
+      return { logo: m.logo || alvo.foto || alvo.logo || '', cor: cor, cor2: relHex(m.cor2, relParaHex(relRgb(cor).map(function(v) { return v * .35; }))), fundo: m.fundo === 'escuro' ? 'escuro' : 'claro', estilo: REL_ESTILOS[m.estilo] ? m.estilo : relEstiloAuto(alvo) };
     }
     // Lê a logo e devolve as duas cores mais presentes (ignora fundo transparente, branco e cinza claro).
     function relCoresDaLogo(url, pronto) {
@@ -8599,10 +8657,10 @@
         cont: function() { return d.conts.filter(function(x) { return x.etapa !== 'rascunho' && x.data && x.data <= d.hoje; }).map(function(x) { return x.data; }); },
         serv: function() { return d.tasks.filter(function(t) { return t.status === 'done'; }).map(fimIso); }
       };
-      return REL_SECOES.filter(function(s) { return !s.acesso || !r.cli || clienteTemAcesso(r.cli, s.acesso); }).map(function(s) {
+      return REL_SECOES.filter(function(s) { return (!s.acesso || (r.cli ? clienteTemAcesso(r.cli, s.acesso) : temServ(e, OPT_SERV.cliente[s.acesso]))) && (!s.mets || s.mets.some(function(k) { return dzTem(e, DZ_MET.filter(function(x) { return x.k === k; })[0]); })); }).map(function(s) {
         var o = { k: s.k, n: s.n, serieN: s.serieN };
         if (s.mets) {
-          o.mets = s.mets.map(function(k) {
+          o.mets = s.mets.filter(function(k) { return dzTem(e, DZ_MET.filter(function(x) { return x.k === k; })[0]); }).map(function(k) {
             var m = DZ_MET.filter(function(x) { return x.k === k; })[0], v = m.f(d), sub = v[1] || '';
             return { n: k === 'c_ap' ? 'Aguardando aprovação' : m.nc || m.n, v: String(v[0]), sub: sub.indexOf(d.perTxt) >= 0 && k !== 'h_pe' ? '' : sub };
           }).filter(function(m) { return m.v !== '—'; });
@@ -9164,7 +9222,7 @@
     function cvLimpo(l) { var o = {}; Object.keys(l).forEach(function(k) { if (k.charAt(0) !== '_') o[k] = l[k]; }); return o; }
     function cvNovoLead(e, c, dados) {
       var v = cvCfg(c), leads = cvLeads(e, c), lead = Object.assign({ id: 'm' + Date.now().toString(36), data: cvHojeIso(), nome: '', tel: '', proc: '', dataProc: '', hora: '', origem: '', status: 'novo', atendente: '', valor: 0, extras: {}, obs: '', criadoEm: Date.now() }, dados || {});
-      if (!lead.atendente && v.rodizio) lead.atendente = cvProximoRodizio(e, c, leads);
+      if (!lead.atendente && v.rodizio && temServ(e, 'conversas.rodizio')) lead.atendente = cvProximoRodizio(e, c, leads);
       if (!lead.atendente && !cvVejoTudo()) lead.atendente = cvEu();
       cvSalvarLead(e, c, lead, true);
       return lead;
@@ -9203,16 +9261,20 @@
       waLinha('wa_s:' + sid).then(function(p) { var novo = p ? { status: p.status, numero: p.numero } : { status: 'disconnected' }; var mud = JSON.stringify(novo) !== JSON.stringify(w.st); w.st = novo; if (mud && depois) depois(); }).catch(function() {});
       return w.st;
     }
-    function cvGravarCfgRobo(e, c) {
+    function cvCfgRobo(e, c, parar) {
+      var v = cvCfg(c);
+      return { empresaId: e.id, clienteId: c.id, atender: !parar && e.status !== 'Suspenso' && temServ(e, 'conversas'), fora: temServ(e, 'conversas.fora') ? v.fora : Object.assign({}, v.fora, { on: false }) };
+    }
+    function cvGravarCfgRobo(e, c, parar) {
       var v = cvCfg(c); if (!v.sid) return Promise.resolve();
-      return waGravar('cv_cfg:' + v.sid, { empresaId: e.id, clienteId: c.id, atender: true, fora: v.fora }).catch(function(err) { showToast('Configuração não chegou ao robô', err.message); });
+      return waGravar('cv_cfg:' + v.sid, cvCfgRobo(e, c, parar)).catch(function(err) { showToast('Configuração não chegou ao robô', err.message); });
     }
     // ---------- tela ----------
     function renderConversas(e) {
       var lista = cvClientes(e);
       if (!lista.length) return '<div class="ax">' + axVazio('Cadastre um cliente para começar.', '<button type="button" class="ax-btn cta" data-axclientes="1">Ir para Clientes</button>') + '</div>';
       var c = cvCliente(e), v = cvCfg(c);
-      var abas = [['conversas', 'Conversas'], ['controle', 'Controle'], ['agenda', 'Agendamento']];
+      var abas = [['conversas', 'Conversas'], ['controle', 'Controle'], ['agenda', 'Agendamento']].filter(function(a) { return a[0] === 'conversas' || temServ(e, 'conversas.' + a[0]); });
       if (!abas.some(function(a) { return a[0] === cl.cvTab; })) cl.cvTab = 'conversas';
       var i = abas.map(function(a) { return a[0]; }).indexOf(cl.cvTab);
       var wa = v.sid ? cvStatusWa(v.sid, cvRedesenhar) : null;
@@ -9220,7 +9282,7 @@
       var stTxt = !v.sid ? 'Sem WhatsApp' : !wa ? 'Verificando…' : lig ? (wa.numero ? cvTel(wa.numero) : 'Conectado') : wa.status === 'connecting' ? 'Reconectando…' : 'Desconectado';
       var barra = '<div class="ax-bar">' +
         '<button type="button" class="ax-cli" data-cvcli="1" aria-haspopup="listbox">' + axAv(c) + '<span class="nm">' + esc(c.nome) + '</span>' + svgIc(AX_IC.seta, 14) + '</button>' +
-        '<div class="ax-tabs" style="--i:' + i + ';--n:' + abas.length + ';"><span class="ax-ind"></span>' + abas.map(function(a) { return '<button type="button" class="' + (cl.cvTab === a[0] ? 'on' : '') + '" data-cvtab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' +
+        (abas.length < 2 ? '' : '<div class="ax-tabs" style="--i:' + i + ';--n:' + abas.length + ';"><span class="ax-ind"></span>' + abas.map(function(a) { return '<button type="button" class="' + (cl.cvTab === a[0] ? 'on' : '') + '" data-cvtab="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>') +
         '<div class="ax-acts">' + (isAdm() ? '<button type="button" class="ax-status' + (lig ? ' lig' : '') + '" data-cvferr="conexao" style="border:0;cursor:pointer;" title="WhatsApp de atendimento"><span class="led"></span>' + esc(stTxt) + '</button>' : '<span class="ax-status' + (lig ? ' lig' : '') + '"><span class="led"></span>' + esc(stTxt) + '</span>') +
         (isAdm() ? '<button type="button" class="ax-btn" data-cvferr="1" title="Ferramentas e automações">' + svgIc(CV_IC.eng, 15) + 'Ferramentas</button>' : '') + '</div></div>';
       if (!isAdm()) cl.cvFerr = false;
@@ -9327,14 +9389,14 @@
       });
       if (!aberto) corpo = '<div class="cv-vazio-l">Carregando…</div>';
       var rec = cl.cvGravando;
-      var rap = cl.cvRapOpen ? '<div class="cv-rap">' + (v.rapidas.length ? v.rapidas.map(function(r, i) { return '<button type="button" data-cvrap="' + i + '"><b>' + esc(r.titulo) + '</b><span>' + esc(r.texto) + '</span></button>'; }).join('') : '<div class="cv-vazio-l">Nenhuma resposta rápida.</div>') + (isAdm() ? '<button type="button" class="nova" data-cvferr="rapidas">+ Criar em Ferramentas</button>' : '') + '</div>' : '';
+      var comRap = temServ(e, 'conversas.rapidas'), rap = comRap && cl.cvRapOpen ? '<div class="cv-rap">' + (v.rapidas.length ? v.rapidas.map(function(r, i) { return '<button type="button" data-cvrap="' + i + '"><b>' + esc(r.titulo) + '</b><span>' + esc(r.texto) + '</span></button>'; }).join('') : '<div class="cv-vazio-l">Nenhuma resposta rápida.</div>') + (isAdm() ? '<button type="button" class="nova" data-cvferr="rapidas">+ Criar em Ferramentas</button>' : '') + '</div>' : '';
       return '<section class="cv-chat"><div class="cv-chat-h"><button type="button" class="cv-ic cv-volta" data-cvfecha="1" title="Voltar">' + svgIc(CV_IC.voltar, 16) + '</button>' +
         (foto ? '<span class="cv-av"><img src="' + esc(foto) + '" alt=""></span>' : '<span class="cv-av" style="background:' + COLORS[nome.length % COLORS.length] + ';">' + esc(initials(nome)) + '</span>') +
         '<span class="cv-chat-nm"><b>' + esc(nome) + '</b><span>' + esc(cvFone(ch) || (lead && lead.tel) || 'Número oculto pelo WhatsApp') + '</span></span><button type="button" class="cv-ic cv-fichabtn" data-cvfichamob="1" title="Ficha">' + svgIc('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>', 16) + '</button></div>' +
         '<div class="cv-msgs" id="cvMsgs">' + corpo + '</div>' +
         '<form class="cv-comp' + (rec ? ' rec' : '') + '" id="cvComp">' + rap +
         (rec ? '<button type="button" class="cv-ic" data-cvrec="cancelar" title="Cancelar">' + svgIc(AX_IC.lixo, 16) + '</button><span class="cv-rec"><i></i><span id="cvRecT">0:00</span> Gravando</span><button type="button" class="cv-env" data-cvrec="parar" title="Enviar áudio">' + svgIc(CV_IC.env, 16) + '</button>'
-          : '<button type="button" class="cv-ic" data-cvanexo="1" title="Foto, vídeo ou arquivo">' + svgIc(CV_IC.clipe, 17) + '</button><button type="button" class="cv-ic" data-cvrapbtn="1" title="Respostas rápidas">' + svgIc(CV_IC.raio, 16) + '</button>' +
+          : '<button type="button" class="cv-ic" data-cvanexo="1" title="Foto, vídeo ou arquivo">' + svgIc(CV_IC.clipe, 17) + '</button>' + (comRap ? '<button type="button" class="cv-ic" data-cvrapbtn="1" title="Respostas rápidas">' + svgIc(CV_IC.raio, 16) + '</button>' : '') +
             '<textarea id="cvTxt" rows="1" placeholder="Mensagem" autocomplete="off">' + esc(cl.cvRasc || '') + '</textarea>' +
             '<button type="button" class="cv-ic" data-cvrec="iniciar" title="Gravar áudio">' + svgIc(CV_IC.mic, 17) + '</button><button type="submit" class="cv-env" title="Enviar">' + svgIc(CV_IC.env, 16) + '</button>') +
         '<input type="file" id="cvArq" hidden multiple accept="image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"></form></section>';
@@ -9364,15 +9426,15 @@
       var v = cvCfg(c), lid = esc(lead._id);
       var chipsSt = v.status.map(function(s) { return '<button type="button" class="cv-st' + (lead.status === s.id ? ' on' : '') + '" style="--c:' + s.cor + ';" data-cvset="status" data-v="' + esc(s.id) + '">' + esc(s.nome) + '</button>'; }).join('');
       var chipsLst = function(campo, lst) { return lst.map(function(p) { return '<button type="button" class="ax-chip' + (lead[campo] === p ? ' on' : '') + '" data-cvset="' + campo + '" data-v="' + esc(p) + '">' + esc(p) + '</button>'; }).join(''); };
-      var com = cvNum(lead.valor) * (Number(v.comissao) || 0) / 100;
+      var com = cvNum(lead.valor) * (Number(v.comissao) || 0) / 100, comCtl = temServ(e, 'conversas.controle');
       var eq = cvEquipe(e);
       return '<aside class="cv-ficha" data-lead="' + lid + '"><div class="cv-ficha-h"><b>Ficha</b><button type="button" class="cv-ic cv-fichafecha" data-cvfichamob="1">' + svgIc(AX_IC.lixo, 14) + '</button></div>' +
         '<label class="cv-f"><span>Nome</span><input type="text" class="cv-inp" data-cvcampo="nome" value="' + esc(lead.nome || '') + '" placeholder="Nome do contato"></label>' +
         '<div class="cv-f"><span>Status</span><div class="cv-sts">' + chipsSt + '</div></div>' +
         '<div class="cv-f"><span>Procedimento</span><div class="ax-filtros">' + chipsLst('proc', v.procedimentos) + cvAddOpHtml('procedimentos', 'Novo procedimento') + '</div></div>' +
-        '<div class="cv-f"><span>Agendamento</span><div class="cv-dh"><input type="date" class="cv-inp" data-cvcampo="dataProc" value="' + esc(lead.dataProc || '') + '"><input type="time" class="cv-inp" data-cvcampo="hora" value="' + esc(lead.hora || '') + '" step="900"></div></div>' +
+        (!temServ(e, 'conversas.agenda') ? '' : '<div class="cv-f"><span>Agendamento</span><div class="cv-dh"><input type="date" class="cv-inp" data-cvcampo="dataProc" value="' + esc(lead.dataProc || '') + '"><input type="time" class="cv-inp" data-cvcampo="hora" value="' + esc(lead.hora || '') + '" step="900"></div></div>') +
         '<div class="cv-f"><span>Origem</span><div class="ax-filtros">' + chipsLst('origem', v.origens) + '</div></div>' +
-        '<div class="cv-f cv-valor"><span>Valor fechado</span><input type="text" inputmode="decimal" class="cv-inp" data-cvcampo="valor" value="' + (lead.valor ? cvBRL(lead.valor).slice(3) : '') + '" placeholder="0,00">' + (isAdm() ? '<small>Comissão ' + (Number(v.comissao) || 0) + '%: <b id="cvCom">' + cvBRL(com) + '</b></small>' : '') + '</div>' +
+        (!comCtl ? '' : '<div class="cv-f cv-valor"><span>Valor fechado</span><input type="text" inputmode="decimal" class="cv-inp" data-cvcampo="valor" value="' + (lead.valor ? cvBRL(lead.valor).slice(3) : '') + '" placeholder="0,00">' + (isAdm() && temServ(e, 'conversas.comissao') ? '<small>Comissão ' + (Number(v.comissao) || 0) + '%: <b id="cvCom">' + cvBRL(com) + '</b></small>' : '') + '</div>') +
         (cvVejoTudo() ? '<label class="cv-f"><span>Atendente</span><select class="cv-inp" data-cvcampo="atendente"><option value="">Sem dono</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (lead.atendente === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select></label>'
           : '<div class="cv-f"><span>Atendente</span><b class="cv-fixo">' + esc(cvNomeAtend(e, lead.atendente) || '—') + '</b></div>') +
         v.colunas.map(function(col) {
@@ -9380,10 +9442,11 @@
           return '<label class="cv-f"><span>' + esc(col.nome) + '</span>' + (col.opcoes && col.opcoes.length ? '<select class="cv-inp" data-cvextra="' + esc(col.id) + '"><option value=""></option>' + col.opcoes.map(function(o) { return '<option' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '<input type="text" class="cv-inp" data-cvextra="' + esc(col.id) + '" value="' + esc(val) + '">') + '</label>';
         }).join('') +
         '<label class="cv-f"><span>Observações</span><textarea class="cv-inp" rows="3" data-cvcampo="obs" placeholder="Anotações internas">' + esc(lead.obs || '') + '</textarea></label>' +
-        '<button type="button" class="ax-btn cv-irctl" data-cvtab="controle">Ver no Controle</button></aside>';
+        (comCtl ? '<button type="button" class="ax-btn cv-irctl" data-cvtab="controle">Ver no Controle</button>' : '') + '</aside>';
     }
     // ---------- aba Controle (a planilha) ----------
     function cvControle(e, c) {
+      var comis = isAdm() && temServ(e, 'conversas.comissao'), comAg = temServ(e, 'conversas.agenda');
       var v = cvCfg(c), st = cvLeadsSync(e, c), todos = cvLeads(e, c).filter(cvVisivel);
       var stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s; });
       var mes = cl.cvMes == null ? cvHojeIso().slice(0, 7) : cl.cvMes, q = (cl.cvBuscaCtl || '').trim().toLowerCase();
@@ -9395,28 +9458,28 @@
       var total = lst.reduce(function(s, l) { return s + cvNum(l.valor); }, 0), pct = (Number(v.comissao) || 0) / 100;
       var porAt = {}; lst.forEach(function(l) { if (cvNum(l.valor)) { var k = l.atendente || ''; porAt[k] = (porAt[k] || 0) + cvNum(l.valor); } });
       var eq = cvEquipe(e);
-      var kpis = '<div class="cv-kpis"><div><b>' + lst.length + '</b><span>Contatos</span></div><div><b>' + lst.filter(function(l) { return l.status === 'agend'; }).length + '</b><span>Agendados</span></div><div><b>' + cvBRL(total) + '</b><span>Valor fechado</span></div>' + (isAdm() ? '<div><b>' + cvBRL(total * pct) + '</b><span>Comissão ' + (Number(v.comissao) || 0) + '%</span></div>' : '') +
-        (!isAdm() ? [] : Object.keys(porAt)).map(function(k) { return '<div class="at"><b>' + cvBRL(porAt[k] * pct) + '</b><span>' + esc(cvNomeAtend(e, k) || 'Sem dono') + '</span></div>'; }).join('') + '</div>';
+      var kpis = '<div class="cv-kpis"><div><b>' + lst.length + '</b><span>Contatos</span></div>' + (comAg ? '<div><b>' + lst.filter(function(l) { return l.status === 'agend'; }).length + '</b><span>Agendados</span></div>' : '') + '<div><b>' + cvBRL(total) + '</b><span>Valor fechado</span></div>' + (comis ? '<div><b>' + cvBRL(total * pct) + '</b><span>Comissão ' + (Number(v.comissao) || 0) + '%</span></div>' : '') +
+        (!comis ? [] : Object.keys(porAt)).map(function(k) { return '<div class="at"><b>' + cvBRL(porAt[k] * pct) + '</b><span>' + esc(cvNomeAtend(e, k) || 'Sem dono') + '</span></div>'; }).join('') + '</div>';
       var filtros = '<div class="cv-ctl-bar"><span class="cv-search">' + svgIc(AX_IC.busca, 14) + '<input type="search" id="cvBuscaCtl" placeholder="Buscar nome, telefone ou procedimento" value="' + esc(cl.cvBuscaCtl || '') + '"></span>' +
         '<select class="cv-inp cv-sel" data-cvmes="1"><option value="">Todos os meses</option>' + Object.keys(meses).sort().reverse().map(function(m) { return '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + nomeMes(m) + '</option>'; }).join('') + '</select>' +
         (cvVejoTudo() ? '<select class="cv-inp cv-sel" data-cvatf="1"><option value="">Toda a equipe</option>' + eq.map(function(p) { return '<option value="' + esc(p.id) + '"' + (cl.cvAtFiltro === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select>' : '') +
         '<span class="cv-grow"></span><button type="button" class="ax-btn" data-cvexport="1">' + svgIc(CV_IC.baixar, 14) + 'Exportar</button><button type="button" class="ax-btn cta" data-cvnovolead="1">' + svgIc(CV_IC.mais, 14) + 'Novo contato</button></div>' +
         '<div class="ax-filtros cv-stf"><button type="button" class="ax-chip' + (!cl.cvStFiltro ? ' on' : '') + '" data-cvstf="">Todos <b>' + base.length + '</b></button>' + v.status.map(function(s) { return '<button type="button" class="ax-chip' + (cl.cvStFiltro === s.id ? ' on' : '') + '" data-cvstf="' + s.id + '"><i style="background:' + s.cor + ';"></i>' + esc(s.nome) + ' <b>' + (conta[s.id] || 0) + '</b></button>'; }).join('') + '</div>';
       var sel = function(campo, lead, ops, vazio) { return '<select class="cv-c" data-cvcampo="' + campo + '"><option value="">' + (vazio || '') + '</option>' + ops.map(function(o) { var val = o.id != null ? o.id : o, tx = o.nome != null ? o.nome : o; return '<option value="' + esc(val) + '"' + (lead[campo] === val ? ' selected' : '') + '>' + esc(tx) + '</option>'; }).join('') + '</select>'; };
-      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data proced.', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado'].concat(isAdm() ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }));
+      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento'].concat(comAg ? ['Data proced.', 'Horário'] : [], ['Origem', 'Status', 'Atendente', 'Valor fechado'], comis ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }));
       var corpo = lst.map(function(l) {
         var s = stMap[l.status];
         return '<tr data-lead="' + esc(l._id) + '"><td><input type="date" class="cv-c" data-cvcampo="data" value="' + esc(l.data || '') + '"></td>' +
           '<td class="nm"><input type="text" class="cv-c" data-cvcampo="nome" value="' + esc(l.nome || '') + '" placeholder="Nome">' + (l.num ? '<button type="button" class="cv-ic" data-cvabrir="' + esc(l.num) + '" title="Abrir conversa">' + svgIc('<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.7A8.4 8.4 0 1 1 21 11.5z"/>', 13) + '</button>' : '') + '</td>' +
           '<td><input type="tel" class="cv-c" data-cvcampo="tel" value="' + esc(l.tel || '') + '"></td>' +
           '<td>' + sel('proc', l, v.procedimentos.indexOf(l.proc) < 0 && l.proc ? v.procedimentos.concat(l.proc) : v.procedimentos) + '</td>' +
-          '<td><input type="date" class="cv-c" data-cvcampo="dataProc" value="' + esc(l.dataProc || '') + '"></td>' +
-          '<td><input type="time" class="cv-c" data-cvcampo="hora" value="' + esc(l.hora || '') + '" step="900"></td>' +
+          (!comAg ? '' : '<td><input type="date" class="cv-c" data-cvcampo="dataProc" value="' + esc(l.dataProc || '') + '"></td>' +
+          '<td><input type="time" class="cv-c" data-cvcampo="hora" value="' + esc(l.hora || '') + '" step="900"></td>') +
           '<td>' + sel('origem', l, v.origens.indexOf(l.origem) < 0 && l.origem ? v.origens.concat(l.origem) : v.origens) + '</td>' +
           '<td><span class="cv-pill" style="--c:' + (s ? s.cor : '#8A94A6') + ';">' + sel('status', l, v.status) + '</span></td>' +
           '<td>' + (cvVejoTudo() ? sel('atendente', l, eq, 'Sem dono') : esc(cvNomeAtend(e, l.atendente))) + '</td>' +
           '<td><input type="text" inputmode="decimal" class="cv-c num" data-cvcampo="valor" value="' + (l.valor ? cvBRL(l.valor).slice(3) : '') + '" placeholder="0,00"></td>' +
-          (isAdm() ? '<td class="num com">' + cvBRL(cvNum(l.valor) * pct) + '</td>' : '') +
+          (comis ? '<td class="num com">' + cvBRL(cvNum(l.valor) * pct) + '</td>' : '') +
           v.colunas.map(function(col) { var val = (l.extras || {})[col.id] || ''; return '<td>' + (col.opcoes && col.opcoes.length ? '<select class="cv-c" data-cvextra="' + esc(col.id) + '"><option value=""></option>' + col.opcoes.map(function(o) { return '<option' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '<input type="text" class="cv-c" data-cvextra="' + esc(col.id) + '" value="' + esc(val) + '">') + '</td>'; }).join('') +
           (isAdm() ? '<td><button type="button" class="cv-ic cv-del" data-cvdel="' + esc(l._id) + '" title="Excluir linha">' + svgIc(AX_IC.lixo, 13) + '</button></td>' : '') + '</tr>';
       }).join('');
@@ -9424,11 +9487,12 @@
         (corpo || '<tr><td colspan="' + (cab.length + 1) + '" class="cv-vazio-l">' + (st.pronto ? 'Nenhum contato aqui. As conversas do WhatsApp entram sozinhas.' : 'Carregando…') + '</td></tr>') + '</tbody></table></div></div>';
     }
     function cvExportar(e, c) {
+      var comis = isAdm() && temServ(e, 'conversas.comissao'), comAg = temServ(e, 'conversas.agenda');
       var v = cvCfg(c), stMap = {}; v.status.forEach(function(s) { stMap[s.id] = s.nome; });
       var pct = (Number(v.comissao) || 0) / 100, lst = cvLeads(e, c).filter(cvVisivel).sort(function(a, b) { return (a.data || '').localeCompare(b.data || ''); });
-      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento', 'Data do procedimento', 'Horário', 'Origem', 'Status', 'Atendente', 'Valor fechado'].concat(isAdm() ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }), ['Observações']);
+      var cab = ['Data', 'Nome', 'Telefone', 'Procedimento'].concat(comAg ? ['Data do procedimento', 'Horário'] : [], ['Origem', 'Status', 'Atendente', 'Valor fechado'], comis ? ['Comissão'] : [], v.colunas.map(function(x) { return x.nome; }), ['Observações']);
       var cel = function(x) { x = String(x == null ? '' : x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
-      var linhas = lst.map(function(l) { return [cvDataBr(l.data), l.nome, l.tel, l.proc, cvDataBr(l.dataProc), l.hora, l.origem, stMap[l.status] || '', cvNomeAtend(e, l.atendente), cvNum(l.valor).toFixed(2).replace('.', ',')].concat(isAdm() ? [(cvNum(l.valor) * pct).toFixed(2).replace('.', ',')] : [], v.colunas.map(function(col) { return (l.extras || {})[col.id] || ''; }), [l.obs]).map(cel).join(';'); });
+      var linhas = lst.map(function(l) { return [cvDataBr(l.data), l.nome, l.tel, l.proc].concat(comAg ? [cvDataBr(l.dataProc), l.hora] : [], [l.origem, stMap[l.status] || '', cvNomeAtend(e, l.atendente), cvNum(l.valor).toFixed(2).replace('.', ',')], comis ? [(cvNum(l.valor) * pct).toFixed(2).replace('.', ',')] : [], v.colunas.map(function(col) { return (l.extras || {})[col.id] || ''; }), [l.obs]).map(cel).join(';'); });
       var blob = new Blob(['\ufeff' + [cab.join(';')].concat(linhas).join('\r\n')], { type: 'text/csv;charset=utf-8' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Controle - ' + c.nome + '.csv'; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function() { URL.revokeObjectURL(a.href); }, 5000);
@@ -9461,7 +9525,7 @@
         (pendG && cvGoogleOk() ? '<button type="button" class="ax-btn" data-cvgoogle="enviar">Enviar ' + pendG + ' agendamento(s) ao Google</button>' : '') + '</div>' +
         '<aside class="cv-ag-dia ax-grupo"><div class="cv-ag-h"><b>' + cvDataBr(selD).slice(0, 5) + ' · ' + new Date(selD + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }) + '</b><span class="cv-grow"></span><button type="button" class="ax-btn cta" data-cvagnovo="' + selD + '">' + svgIc(CV_IC.mais, 14) + 'Agendar</button></div>' +
         (doDia.length ? doDia.map(function(x) {
-          return '<button type="button" class="cv-ag-it' + (x.google ? ' g' : '') + '" style="--c:' + x.cor + ';"' + (x.num ? ' data-cvabrir="' + esc(x.num) + '"' : x.lead ? ' data-cvagabrir="' + esc(x.lead) + '"' : '') + '><time>' + esc(x.hora || 'Dia todo') + '</time><span><b>' + esc(x.nome) + '</b>' + (x.proc ? '<small>' + esc(x.proc) + '</small>' : x.google ? '<small>Google Agenda</small>' : '') + '</span>' + (x.g ? '<i title="No Google Agenda">G</i>' : '') + '</button>';
+          return '<button type="button" class="cv-ag-it' + (x.google ? ' g' : '') + '" style="--c:' + x.cor + ';"' + (x.num ? ' data-cvabrir="' + esc(x.num) + '"' : x.lead && temServ(e, 'conversas.controle') ? ' data-cvagabrir="' + esc(x.lead) + '"' : '') + '><time>' + esc(x.hora || 'Dia todo') + '</time><span><b>' + esc(x.nome) + '</b>' + (x.proc ? '<small>' + esc(x.proc) + '</small>' : x.google ? '<small>Google Agenda</small>' : '') + '</span>' + (x.g ? '<i title="No Google Agenda">G</i>' : '') + '</button>';
         }).join('') : '<div class="cv-vazio-l">Nada marcado neste dia.</div>') +
         (cl.cvAgForm === selD ? cvAgFormHtml(c, selD) : '') + '</aside></div>';
     }
@@ -9540,7 +9604,8 @@
     // ---------- Ferramentas ----------
     function cvFerramentas(e, c) {
       var v = cvCfg(c), sec = cl.cvFerr === true ? 'conexao' : cl.cvFerr;
-      var abas = [['conexao', 'WhatsApp'], ['equipe', 'Distribuição'], ['rapidas', 'Respostas rápidas'], ['fora', 'Fora do horário'], ['planilha', 'Planilha']];
+      var abas = [['conexao', 'WhatsApp'], ['equipe', 'Distribuição'], ['rapidas', 'Respostas rápidas'], ['fora', 'Fora do horário'], ['planilha', temServ(e, 'conversas.controle') ? 'Planilha' : 'Ficha']].filter(function(a) { return a[0] === 'conexao' || a[0] === 'planilha' || temServ(e, 'conversas.' + (a[0] === 'equipe' ? 'rodizio' : a[0])); });
+      if (!abas.some(function(a) { return a[0] === sec; })) sec = 'conexao';
       var nav = '<nav class="cv-ferr-nav"><button type="button" class="ax-btn" data-cvferr="0">' + svgIc(CV_IC.voltar, 14) + 'Voltar</button>' + abas.map(function(a) { return '<button type="button" class="ax-chip' + (sec === a[0] ? ' on' : '') + '" data-cvferr="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</nav>';
       var eq = cvEquipe(e);
       var corpoDe = function(sec) { var corpo = '';
@@ -9565,7 +9630,7 @@
           '<label class="cv-linha"><span class="ax-sw"><input type="checkbox" data-cvfora="uteis"' + (v.fora.uteis ? ' checked' : '') + '><span></span></span>Só dias úteis</label></div>' +
           '<label class="cv-f"><span>Mensagem</span><textarea class="cv-inp" rows="3" data-cvfora="texto">' + esc(v.fora.texto) + '</textarea></label><div class="cv-nota">Responde uma vez por contato a cada 12 horas.</div></div>';
       } else {
-        corpo = '<div class="ax-grupo ax-painel"><label class="cv-linha"><b>Comissão</b><input type="number" min="0" max="100" step="0.5" class="cv-inp cv-pct" data-cvopt="comissao" value="' + (Number(v.comissao) || 0) + '">%<span class="cv-nota">sobre o valor fechado</span></label>' +
+        corpo = '<div class="ax-grupo ax-painel">' + (!temServ(e, 'conversas.comissao') ? '' : '<label class="cv-linha"><b>Comissão</b><input type="number" min="0" max="100" step="0.5" class="cv-inp cv-pct" data-cvopt="comissao" value="' + (Number(v.comissao) || 0) + '">%<span class="cv-nota">sobre o valor fechado</span></label>') +
           '<div class="cv-f"><span>Status</span><div class="cv-stedit">' + v.status.map(function(s, i) { return '<span class="cv-stl"><input type="color" value="' + s.cor + '" data-cvstcor="' + i + '"><input type="text" class="cv-inp" value="' + esc(s.nome) + '" data-cvstnome="' + i + '">' + (v.status.length > 2 ? '<button type="button" class="cv-ic" data-cvstdel="' + i + '">' + svgIc(AX_IC.lixo, 12) + '</button>' : '') + '</span>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvstnovo="1">' + svgIc(CV_IC.mais, 12) + 'Status</button></div></div>' +
           ['procedimentos', 'origens'].map(function(k) { return '<div class="cv-f"><span>' + (k === 'procedimentos' ? 'Procedimentos' : 'Origens do lead') + '</span><div class="ax-filtros">' + v[k].map(function(p, i) { return '<span class="ax-chip on cv-tagx">' + esc(p) + '<button type="button" data-cvopdel="' + k + '" data-i="' + i + '">×</button></span>'; }).join('') + cvAddOpHtml(k, k === 'procedimentos' ? 'Novo procedimento' : 'Nova origem') + '</div></div>'; }).join('') +
           '<div class="cv-f"><span>Colunas extras</span>' + v.colunas.map(function(col, i) { return '<div class="cv-coll"><input type="text" class="cv-inp" value="' + esc(col.nome) + '" data-cvcolnome="' + i + '" placeholder="Nome"><input type="text" class="cv-inp" value="' + esc((col.opcoes || []).join(', ')) + '" data-cvcolops="' + i + '" placeholder="Opções separadas por vírgula (vazio = texto livre)"><button type="button" class="cv-ic" data-cvcoldel="' + i + '">' + svgIc(AX_IC.lixo, 12) + '</button></div>'; }).join('') + '<button type="button" class="ax-chip cv-add" data-cvcolnova="1">' + svgIc(CV_IC.mais, 12) + 'Coluna</button></div></div>';
@@ -9713,7 +9778,7 @@
         var lv = waLiveState(cl, 'cvWaLive'), tel = null;
         if (lv.modo === 'tel') { var ti = document.getElementById('cvWaTelefone'); cl.waTelDraft = ti ? ti.value.trim() : ''; if (!cl.waTelDraft) { showToast('Informe o número', 'Com DDI e DDD, só números.'); return; } tel = cl.waTelDraft; }
         var sidNovo = 'cv_' + c.id;
-        waGravar('cv_cfg:' + sidNovo, { empresaId: e.id, clienteId: c.id, atender: true, fora: v.fora }).then(function() {
+        waGravar('cv_cfg:' + sidNovo, cvCfgRobo(e, c)).then(function() {
           waIniciarSessao(sidNovo, cl, tel, renderClient, function(numero) {
             v.sid = sidNovo; v.numero = numero || ''; cl.cvWaLive = null; cl.cvConModo = ''; cl.cvFerr = false; cvEst.wa[sidNovo] = { st: { status: 'connected', numero: numero }, em: Date.now() };
             persist(); renderClient(); showToast('WhatsApp conectado', numero ? cvTel(numero) + ' já está atendendo.' : 'Conectado.');
@@ -10244,8 +10309,8 @@
     function renderTrabalhos(e, c, minhasTasks) {
       cl.cdTrabView = cl.cdTrabView || 'calendario';
       var sub = subnav([['calendario', 'Calendário'], ['lista', 'Lista']], cl.cdTrabView, 'cdtrabv', 'underline');
-      var tabsRow = '<div class="proj-tabsrow" style="margin-bottom:12px;">' + sub + '</div>';
-      if (cl.cdTrabView === 'lista') return tabsRow + listView(e, minhasTasks, false, true);
+      var comCal = temServ(e, 'tarefas.calendario'), tabsRow = comCal ? '<div class="proj-tabsrow" style="margin-bottom:12px;">' + sub + '</div>' : '';
+      if (cl.cdTrabView === 'lista' || !comCal) return tabsRow + listView(e, minhasTasks, false, true);
       if (!cl.calMode) cl.calMode = 'week';
       if (!cl.calRef) cl.calRef = new Date();
       var navHtml = '<div class="wk-nav"><button type="button" class="wk-arrow" data-calnav="prev">‹</button><button type="button" class="wk-today" data-calnav="today">Hoje</button><button type="button" class="wk-arrow" data-calnav="next">›</button><span class="wk-label">' + (cl.calMode === 'month' ? calMonthLabel(cl.calRef) : calWeekLabel(cl.calRef)) + '</span></div>';
@@ -10258,7 +10323,8 @@
       if (cl.contJobDet) return renderContJobDetail(e, cl.contJobDet);
       var cof = cl.contFiltro = cl.contFiltro || { cliente: null };
       if (!cl.cv) cl.cv = 'calendario';
-      var tabs = subnav([['calendario', 'Postagens'], ['aprovacao', 'Aprovação']], cl.cv, 'cv', 'underline');
+      var comApr = temServ(e, 'conteudo.aprovacao'); if (!comApr) cl.cv = 'calendario';
+      var tabs = comApr ? subnav([['calendario', 'Postagens'], ['aprovacao', 'Aprovação']], cl.cv, 'cv', 'underline') : '';
       if (cl.cv === 'aprovacao') {
         return '<div class="proj-tabsrow" style="margin-bottom:12px;">' + tabs + '</div>' + renderContAprovacao(e, cof);
       }
@@ -10507,8 +10573,8 @@
       }).join('') + '</div>' : '<div class="cl-empty">Nenhuma tarefa criada para esse cliente ainda.</div>';
       return '<div class="cd-vg-sec"><div class="cd-vg-t">Sobre este cliente</div>' +
         '<div class="td-desc cd-vg-briefing" id="cdBriefing" contenteditable="true" data-placeholder="Do que se trata esse cliente? Contexto, objetivos, combinados importantes...">' + (c.briefing || '') + '</div></div>' +
-        '<div class="cd-vg-sec">' + kpis + '</div>' +
-        '<div class="cd-vg-sec"><div class="cd-vg-t">Trabalhos recentes</div>' + atividade + '</div>';
+        (!temServ(e, 'tarefas') ? '' : '<div class="cd-vg-sec">' + kpis + '</div>' +
+        '<div class="cd-vg-sec"><div class="cd-vg-t">Trabalhos recentes</div>' + atividade + '</div>');
     }
     function fmtDataHora(ts) {
       if (!ts) return '';
@@ -10672,9 +10738,10 @@
       var hd = cl.cdTab !== 'visao' ? '' : '<div class="cd-cover" style="' + (c.foto ? 'background-image:url(\'' + c.foto + '\');' : 'background:' + avCor + ';') + '"><div class="cd-cover-shade"></div>' +
         '<div class="cd-cover-inner"><div class="cd-cover-av' + (c.foto ? ' has-photo' : '') + '" style="background:' + avCor + ';">' + (c.foto ? '<img src="' + esc(c.foto) + '" alt="">' : esc(initials(c.nome))) + '</div>' +
         '<div><div class="cd-cover-name">' + esc(c.nome) + '</div><div class="cd-cover-sub">' + esc(c.segmento || 'Cliente') + '</div></div>' +
-        (stInfo ? '<div class="cd-cover-health">' + pill({ ok: 'ok', risco: 'warn', atraso: 'bad' }[stInfo[0]] || 'gray', stInfo[1]) + '</div>' : '') +
+        (stInfo && temServ(e, 'tarefas') ? '<div class="cd-cover-health">' + pill({ ok: 'ok', risco: 'warn', atraso: 'bad' }[stInfo[0]] || 'gray', stInfo[1]) + '</div>' : '') +
         '</div></div>';
-      var cdTabsPermitidas = isAdm() ? CD_TABS : CD_TABS.filter(function(t) {
+      var cdServ = CD_TABS.filter(function(t) { return !OPT_SERV.tabs[t[0]] || temServ(e, OPT_SERV.tabs[t[0]]); });
+      var cdTabsPermitidas = isAdm() ? cdServ : cdServ.filter(function(t) {
         if (t[0] === 'senhas' && !podeEditarCliente()) return false;
         return !cl.user.clienteTabsVisiveis || !cl.user.clienteTabsVisiveis.length || cl.user.clienteTabsVisiveis.indexOf(t[0]) >= 0;
       });
@@ -10692,7 +10759,7 @@
         body = renderClienteSenhas(e, c);
       } else if (cl.cdTab === 'conteudos') {
         cl._contJobForceCliente = c.id;
-        body = '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button type="button" class="cf-mini" data-copyvalidacaolinkcli="' + c.id + '" title="Gera um link pra enviar pro cliente validar esse conteúdo">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 12) + ' Copiar link de validação pro cliente</button></div>' +
+        body = (!temServ(e, 'conteudo.aprovacao') ? '' : '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button type="button" class="cf-mini" data-copyvalidacaolinkcli="' + c.id + '" title="Gera um link pra enviar pro cliente validar esse conteúdo">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 12) + ' Copiar link de validação pro cliente</button></div>') +
           board(meusConts, contCols(), contJobCard, e, 'data-contjobadd', true, 'cont', CONT_COLS_FIXED, '+ Novo job');
       } else if (cl.cdTab === 'drive') {
         body = renderDrive(e, c.id);
@@ -10712,7 +10779,7 @@
         var processosBody = renderClienteProcessos(e, c);
         body =
           '<div class="cf-sec" style="margin-top:0;"><div class="cf-t">Dados</div>' + dadosBody + '</div>' +
-          '<div class="cf-sec"><div class="cf-t">Usuários</div>' + usuariosBody + '</div>' +
+          (temServ(e, 'portal') ? '<div class="cf-sec"><div class="cf-t">Usuários</div>' + usuariosBody + '</div>' : '') +
           '<div class="cf-sec"><div class="cf-t">Produtos</div>' + processosBody + '</div>';
       }
       return sub + hd + body;
@@ -10770,14 +10837,16 @@
       dashboard: function(e) {
         if (!isAdm()) return renderColabHome(e);
         var s = cl.dashSel = cl.dashSel || { cli: '*', per: '30', colab: '' };
-        var cfg = dzCfg('emp:' + e.id, { m: dzPadraoEmp(e), b: DZ_BLOCOS.map(function(x) { return x[0]; }) });
-        var mets = DZ_MET.filter(function(m) { return cfg.m.indexOf(m.k) >= 0; });
+        var padB = dzBlocos(e).map(function(x) { return x[0]; }), cfg = dzCfg('emp:' + e.id, { m: dzPadraoEmp(e), b: padB });
+        if (!temServ(e, 'clientes') && (e.clientes || []).length === 1) s.cli = e.clientes[0].id;
+        var mets = dzMets(e).filter(function(m) { return cfg.m.indexOf(m.k) >= 0; });
+        if (!mets.length && cfg.m.length) { var padM = dzPadraoEmp(e); mets = dzMets(e).filter(function(m) { return padM.indexOf(m.k) >= 0; }); }
         var hora = new Date().getHours();
         var cab = dzCab('Painel · ' + esc(e.nome), (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite') + ', <em>' + esc(((cl.user && cl.user.nome) || 'equipe').split(' ')[0]) + '.</em>');
         var rer = function() { if (cl.view === 'dashboard' && cl.emp === e && clShell.classList.contains('active')) renderClient(); };
         var d = dzDados(e, s.cli, s.per, s.colab, rer);
         if (s.cli !== '*' && !d.cli) { cl.dashSel = null; return CV.dashboard(e); }
-        var on = function(k) { return cfg.b.indexOf(k) >= 0; };
+        var on = function(k) { return cfg.b.indexOf(k) >= 0 && padB.indexOf(k) >= 0; };
         var out = cab + dzCards(mets, d, false);
         if (on('tl') && d.cli) out += exLinhaDoTempo(e, d.cli, { render: rer });
         var tasks = d.tasks, conts = d.conts;
@@ -10873,17 +10942,17 @@
         if (!isAdm()) {
           return '<div class="cf" style="max-width:520px;">' + themeSwitchHtml() + '<div class="cf-grid">' +
             '<div class="full"><label>Nome da empresa<input type="text" value="' + esc(e.nome) + '" disabled></label></div>' +
-            '<div><label>Plano<input type="text" value="' + esc(e.plano) + '" disabled></label></div>' +
-            '<div><label>Forma de cobrança<input type="text" value="' + esc(e.ciclo || '') + '" disabled></label></div>' +
             '</div></div><div class="cl-note">Identidade visual, domínio e senha são gerenciados pelo administrador da empresa.</div>';
         }
-        return '<form id="cfgForm" class="cf" style="max-width:520px;" novalidate>' +
+        var logoC = cl.cfgLogo && cl.cfgLogo.id === e.id ? cl.cfgLogo.img : e.logo;
+        var cpo = function(id, rot, val, tipo, ph) { return '<div><label>' + rot + '<input type="' + (tipo || 'text') + '" id="' + id + '" value="' + esc(val || '') + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '></label></div>'; };
+        return '<form id="cfgForm" class="cf" style="max-width:760px;" novalidate>' +
           themeSwitchHtml() +
           '<div class="cf-sec"><div class="cf-t">Empresa</div><div class="cf-grid">' +
-          '<div class="full"><label>Nome da empresa<input type="text" id="cfgNome" value="' + esc(e.nome) + '"></label></div>' +
-          '<div><label>Plano<input type="text" value="' + esc(e.plano) + '" disabled></label></div>' +
-          '<div><label>Forma de cobrança<input type="text" value="' + esc(e.ciclo || '') + '" disabled></label></div>' +
+          '<div class="full logo-up"><div class="logo-prev">' + (logoC ? '<img src="' + esc(logoC) + '" alt="">' : 'Sem logo') + '</div><div><label class="cf-mini" style="display:inline-block;">Enviar logo<input type="file" id="cfgLogoFile" accept="image/*" hidden></label>' + (logoC ? ' <button type="button" class="cf-mini" data-cfglogorm="1">Remover</button>' : '') + (temServ(e, 'apresentacoes') ? '<div class="cl-note" style="margin-top:8px;">Aparece nas apresentações.</div>' : '') + '</div></div>' +
+          cpo('cfgNome', 'Nome da empresa', e.nome) + cpo('cfgResp', 'Responsável', e.resp) + cpo('cfgTel', 'WhatsApp', e.tel, 'tel', '(11) 90000-0000') + cpo('cfgCnpj', 'CNPJ', e.cnpj, 'text', '00.000.000/0000-00') + cpo('cfgCidade', 'Cidade / UF', e.cidade, 'text', 'São Paulo / SP') + cpo('cfgSite', 'Site', e.dominio, 'text', 'empresa.com.br') +
           '</div></div>' +
+          '<div class="cf-sec"><div class="cf-t">Serviços contratados</div><div class="cfg-serv">' + servNomes(e.servicos).map(function(n) { return pill('ok', n); }).join('') + '</div></div>' +
           '<div class="cf-sec"><div class="cf-t">Acesso</div><div class="cf-grid">' +
           '<div class="full"><label>E-mail de login<input type="text" value="' + esc(e.login) + '" disabled></label></div>' +
           '<div><label>Nova senha<input type="password" id="cfgPass1" placeholder="deixe em branco para manter"></label></div>' +
@@ -10911,7 +10980,7 @@
             pill(pillOf[c.status] || 'gray', esc(c.status)),
             '<div class="row-act">' +
               (podeEditarCliente() ? '<button type="button" class="row-act-ic" data-editcliente="' + c.id + '" title="Editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>' : '') +
-              (c.login ? '<button type="button" class="row-act-ic" data-verportal="' + c.id + '" title="Ver portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') +
+              (c.login && temServ(e, 'portal') ? '<button type="button" class="row-act-ic" data-verportal="' + c.id + '" title="Ver portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>' : '') +
               (podeEditarCliente() ? '<button type="button" class="row-act-ic del" data-del="clientes:' + c.id + '" title="Excluir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>' : '') +
             '</div>'];
         });
@@ -11246,6 +11315,17 @@
       }
       return body + empty + '<input type="file" id="driveFileInput" multiple hidden>';
     }
+    // Só aparece para marcar o que a empresa contratou; o que já estava marcado e saiu do contrato fica guardado.
+    var OPT_SERV = {
+      cliente: { postagens: 'conteudo', insights: 'conteudo', drive: 'drive', comercial: 'conversas', achadinhos: 'achadinhos' },
+      colab: { projetos: 'tarefas', conteudo: 'conteudo', comercial: 'conversas', achadinhos: 'achadinhos', drive: 'drive', relatoriosia: 'apresentacoes' },
+      tabs: { tarefas: 'tarefas', conteudos: 'conteudo', drive: 'drive', comercial: 'conversas' }
+    };
+    function optsDe(f, e) {
+      var m = OPT_SERV[f.serv], l = f.optsFn(e); if (!m) return l;
+      return l.filter(function(o) { return (!m[o[0]] || temServ(e, m[o[0]])) && (f.serv !== 'cliente' || temServ(e, 'portal') || o[0] === 'achadinhos'); });
+    }
+    function campoFora(f, e) { return !!(f.precisa && !temServ(e, f.precisa)) || !!(f.serv && !optsDe(f, e).length); }
     var FORMS = {
       cliente: { title: 'Novo cliente', sub: 'Adicione um cliente da sua empresa.', list: 'clientes', fields: [
         { n: 'foto', l: 'Foto de perfil', t: 'photo', sec: 'Dados do cliente' },
@@ -11254,19 +11334,19 @@
         { n: 'sobre', l: 'Sobre o cliente (aparece nas apresentações)', t: 'textarea', full: 1, sec: 'Dados do cliente' },
         { n: 'cor', l: 'Cor do cliente', t: 'color', def: '#5B9BF5', sec: 'Dados do cliente' },
         { n: 'status', l: 'Status', opts: ['Ativo', 'Pendente', 'Suspenso'], sec: 'Dados do cliente' },
-        { n: 'login', l: 'E-mail de acesso ao portal *', t: 'email', req: 1, full: 1, sec: 'Acesso ao portal' },
-        { n: 'senha', l: 'Senha * (mín. 6)', req: 1, gen: 1, sec: 'Acesso ao portal' },
-        { n: 'acessos', l: 'Acesso liberado pro portal desse cliente', t: 'checkspop', full: 1, sec: 'Acesso ao portal', optsFn: function() { return [['postagens', 'Postagens', 1], ['insights', 'Conexões (redes sociais)', 1], ['drive', 'Drive (arquivos)', 1], ['comercial', 'Comercial › Conversas (ver e conectar o WhatsApp dele)', 0], ['achadinhos', 'Achadinhos (ofertas liberadas, métricas e status da conexão — sem configurações)', 0]]; } },
+        { n: 'login', l: 'E-mail de acesso ao portal *', t: 'email', req: 1, full: 1, sec: 'Acesso ao portal', precisa: 'portal' },
+        { n: 'senha', l: 'Senha * (mín. 6)', req: 1, gen: 1, sec: 'Acesso ao portal', precisa: 'portal' },
+        { n: 'acessos', l: 'O que esse cliente recebe', serv: 'cliente', t: 'checkspop', full: 1, sec: 'Acesso ao portal', optsFn: function() { return [['postagens', 'Postagens', 1], ['insights', 'Conexões (redes sociais)', 1], ['drive', 'Drive (arquivos)', 1], ['comercial', 'Comercial › Conversas (ver e conectar o WhatsApp dele)', 0], ['achadinhos', 'Achadinhos (ofertas liberadas, métricas e status da conexão — sem configurações)', 0]]; } },
         { n: 'processos', l: 'Produtos contratados *', t: 'services', req: 1, sec: 'Produtos contratados' }] },
       colab: { title: 'Novo colaborador', sub: 'Cadastre só o e-mail dele. No primeiro acesso, ele mesmo cria a própria senha.', list: 'colabs', fields: [
         { n: 'foto', l: 'Foto de perfil', t: 'photo', sec: 'Dados do colaborador' },
         { n: 'nome', l: 'Nome *', req: 1, sec: 'Dados do colaborador' }, { n: 'cargo', l: 'Título do cargo (ex.: Analista de Mídia)', sec: 'Dados do colaborador' },
         { n: 'email', l: 'E-mail de acesso *', t: 'email', req: 1, full: 1, sec: 'Dados do colaborador' },
         { n: 'perfil', l: 'Nível de acesso', sec: 'Nível e permissões', opts: ['Administrador', 'CEO', 'Gestor', 'Financeiro', 'Diretor Criativo', 'Gestor de Projetos', 'Coordenador de Conteúdos', 'Criação', 'Programação', 'Atendente', 'Comercial'] },
-        { n: 'acessos', l: 'Abas e funções liberadas para esse colaborador', t: 'checkspop', sec: 'Nível e permissões', optsFn: function() { return [['projetos', 'Tarefas', 1], ['conteudo', 'Conteúdo', 1], ['comercial', 'Comercial', 0], ['achadinhos', 'Achadinhos', 0], ['drive', 'Drive', 1], ['conectores', 'Conectores', 0], ['relatoriosia', 'Apresentações', 0]]; }, groups: [['Atendimento e operação', ['projetos', 'conteudo', 'comercial', 'achadinhos']], ['Arquivos e integrações', ['drive', 'conectores', 'relatoriosia']]] },
-        { n: 'clientesVisiveis', l: 'Clientes visíveis para esse colaborador (nenhum marcado = todos)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function(e) { return (e.clientes || []).map(function(c) { return [c.id, c.nome, 1]; }); } },
-        { n: 'clienteTabsVisiveis', l: 'Abas liberadas dentro de cada cliente (nenhuma marcada = todas)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function() { return CD_TABS.map(function(t) { return [t[0], t[1], 1]; }); } },
-        { n: 'driveClientes', l: 'Pastas de clientes visíveis no Drive (nenhuma marcada = todas)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function(e) { return (e.clientes || []).map(function(c) { return [c.id, c.nome, 1]; }); } }] },
+        { n: 'acessos', l: 'Abas e funções liberadas para esse colaborador', serv: 'colab', t: 'checkspop', sec: 'Nível e permissões', optsFn: function() { return [['projetos', 'Tarefas', 1], ['conteudo', 'Conteúdo', 1], ['comercial', 'Comercial', 0], ['achadinhos', 'Achadinhos', 0], ['drive', 'Drive', 1], ['conectores', 'Conectores', 0], ['relatoriosia', 'Apresentações', 0]]; }, groups: [['Atendimento e operação', ['projetos', 'conteudo', 'comercial', 'achadinhos']], ['Arquivos e integrações', ['drive', 'conectores', 'relatoriosia']]] },
+        { n: 'clientesVisiveis', precisa: 'clientes', l: 'Clientes visíveis para esse colaborador (nenhum marcado = todos)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function(e) { return (e.clientes || []).map(function(c) { return [c.id, c.nome, 1]; }); } },
+        { n: 'clienteTabsVisiveis', precisa: 'clientes', serv: 'tabs', l: 'Abas liberadas dentro de cada cliente (nenhuma marcada = todas)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function() { return CD_TABS.map(function(t) { return [t[0], t[1], 1]; }); } },
+        { n: 'driveClientes', precisa: 'drive', l: 'Pastas de clientes visíveis no Drive (nenhuma marcada = todas)', t: 'checkspop', sec: 'Visibilidade de clientes', optsFn: function(e) { return (e.clientes || []).map(function(c) { return [c.id, c.nome, 1]; }); } }] },
       link: { title: 'Novo link', sub: 'Aparece para todos os colaboradores.', list: 'links', fields: [
         { n: 'titulo', l: 'Título *', req: 1, full: 1 }, { n: 'url', l: 'Endereço (URL) *', t: 'url', req: 1, full: 1 },
         { n: 'cat', l: 'Categoria', opts: ['Drive', 'Anúncios', 'Site', 'Outro'] }] },
@@ -11333,7 +11413,7 @@
       curForm = FORMS[key]; curEditRecord = editRecord || null;
       document.getElementById('clmTitle').textContent = editRecord ? curForm.title.replace(/^Nov[oa]/, 'Editar') : curForm.title;
       document.getElementById('clmSub').textContent = curForm.sub;
-      var visFields = curForm.fields.filter(function(f) { return !(key === 'cliente' && f.n === 'senha' && !podeEditarCliente()); });
+      var visFields = curForm.fields.filter(function(f) { return !(key === 'cliente' && f.n === 'senha' && !podeEditarCliente()) && !campoFora(f, cl.emp); });
       var CLI_GROUP_FIELDS = ['clientesVisiveis', 'clienteTabsVisiveis', 'driveClientes'];
       function fieldHtmlFor(f, fi) {
         var ev = editRecord ? editRecord[f.n] : undefined;
@@ -11344,14 +11424,14 @@
           return '<div class="full"><label>' + f.l + '</label><div class="photo-field"><div class="photo-prev" data-photoprev>' + (ev ? '<img src="' + esc(ev) + '" alt="">' : '') + '</div><label class="cf-mini" style="display:inline-block;">Enviar foto<input type="file" accept="image/*" data-photofile hidden></label><input type="hidden" name="' + f.n + '" value="' + (ev ? esc(ev) : '') + '"></div></div>';
         }
         if (f.t === 'checks') {
-          var items = f.optsFn(cl.emp);
+          var items = optsDe(f, cl.emp);
           return '<div class="full"><label>' + f.l + '</label><div class="cf-mods">' + items.map(function(o) {
             var checked = ev ? ev.indexOf(o[0]) >= 0 : !!o[2];
             return '<label class="cf-mod"><input type="checkbox" name="' + f.n + '" value="' + o[0] + '"' + (checked ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
           }).join('') + '</div></div>';
         }
         if (f.t === 'checkspop') {
-          var itemsP = f.optsFn(cl.emp);
+          var itemsP = optsDe(f, cl.emp);
           var nSel = itemsP.filter(function(o) { return ev ? ev.indexOf(o[0]) >= 0 : !!o[2]; }).length;
           var fieldHtml = '<div' + (inCliGroup ? ' style="margin-top:10px;"' : ' class="full"') + '><label>' + f.l + '</label>' +
             '<button type="button" class="df-share-toggle" data-checkspoptoggle="' + f.n + '"><span class="sb-group-chev" data-checkspopchev="' + f.n + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><path d="M9 6l6 6-6 6"/></svg></span><span data-checkspopsummary="' + f.n + '">' + (nSel ? nSel + ' selecionado' + (nSel === 1 ? '' : 's') : 'nenhum selecionado') + '</span></button>' +
@@ -11392,7 +11472,7 @@
             '<div class="svc-add"><input type="text" placeholder="Nome do produto/serviço" data-svcnome><input type="date" data-svcinicio title="Data de aplicação"><input type="date" data-svcfim title="Data final (opcional)"><select data-svcchefe>' + chefeOpts.map(function(o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select><input type="color" value="#5B9BF5" data-svccor><button type="button" class="cf-mini" data-addsvc="' + f.n + '">Adicionar</button></div></div>';
         }
         var selVal = ev != null ? String(ev) : (f.def || '');
-        var inp = f.optsFn ? '<select name="' + f.n + '">' + f.optsFn(cl.emp).map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === selVal ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'
+        var inp = f.optsFn ? '<select name="' + f.n + '">' + optsDe(f, cl.emp).map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === selVal ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'
           : f.opts ? '<select name="' + f.n + '">' + f.opts.map(function(o) { return '<option' + (o === selVal ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'
           : f.t === 'textarea' ? '<textarea name="' + f.n + '" rows="4">' + (ev ? esc(ev) : '') + '</textarea>'
           : '<input type="' + (f.t || 'text') + '" name="' + f.n + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + (ev != null ? ' value="' + esc(ev) + '"' : (f.def ? ' value="' + f.def + '"' : '')) + '>';
@@ -11506,12 +11586,21 @@
       var data = { id: curEditRecord ? curEditRecord.id : 'i' + Date.now() }, emp = cl.emp;
       for (var i = 0; i < curForm.fields.length; i++) {
         var f = curForm.fields[i];
+        if (campoFora(f, emp)) {
+          if (curEditRecord) { if (curEditRecord[f.n] !== undefined) data[f.n] = curEditRecord[f.n]; }
+          else if (f.optsFn) data[f.n] = f.serv ? f.optsFn(emp).filter(function(o) { return o[2]; }).map(function(o) { return o[0]; }) : [];
+          continue;
+        }
         if (!clmForm.elements[f.n] && f.t !== 'checks' && f.t !== 'checkspop') {
           if (f.n === 'senha' && curEditRecord) data[f.n] = curEditRecord.senha;
           continue;
         }
         if (f.t === 'checks' || f.t === 'checkspop') {
           data[f.n] = Array.prototype.map.call(clmForm.querySelectorAll('input[name="' + f.n + '"]:checked'), function(x) { return x.value; });
+          if (f.serv) {
+            var naTela = optsDe(f, emp).map(function(o) { return o[0]; }), antes = curEditRecord ? curEditRecord[f.n] || [] : null;
+            data[f.n] = data[f.n].concat(f.optsFn(emp).filter(function(o) { return naTela.indexOf(o[0]) < 0 && (antes ? antes.indexOf(o[0]) >= 0 : o[2]); }).map(function(o) { return o[0]; }));
+          }
           continue;
         }
         if (f.t === 'services') {
@@ -11533,7 +11622,8 @@
         if (lgTaken) { clmErr.textContent = 'Esse e-mail já tem acesso.'; clmErr.style.display = 'block'; return; }
         if (curEditRecord) data.ativo = curEditRecord.ativo; else { data.ativo = true; data.senha = ''; }
       }
-      if (curForm.list === 'clientes') {
+      if (curForm.list === 'clientes' && !temServ(emp, 'portal')) { if (!curEditRecord) data.projetos = []; }
+      else if (curForm.list === 'clientes') {
         var lgc = data.login.toLowerCase();
         if (!curEditRecord && (!data.senha || data.senha.length < 6)) { clmErr.textContent = 'A senha precisa ter ao menos 6 caracteres.'; clmErr.style.display = 'block'; return; }
         if (data.senha && data.senha.length < 6) { clmErr.textContent = 'A senha precisa ter ao menos 6 caracteres.'; clmErr.style.display = 'block'; return; }
@@ -11606,30 +11696,13 @@
     }
     function renderClient() {
       var e = cl.emp;
-      var head1 = ['dashboard'];
       if (!cl.user) return;
       var tail = isAdm() ? ['conectores', 'equipe', 'suporte', 'configuracoes'] : ((cl.user.acessos || []).indexOf('conectores') >= 0 ? ['conectores', 'configuracoes'] : ['configuracoes']);
-      var keys;
-      if (e.plano === 'Extensão') {
-        // Plano de entrada (produto barato/recorrente): a empresa só vê a tela de
-        // conectar/espelhar o WhatsApp — nada de dashboard, clientes, tarefas ou conteúdo.
-        // Pra liberar o sistema completo, o plano precisa virar Essencial/Operação.
-        keys = ['comercial'].concat(tail);
-      } else {
-        var alwaysOn = ['clientes'];
-        var driveOn = isAdm() || (cl.user.acessos || []).indexOf('drive') >= 0;
-        var relatoriosOn = isAdm() || (cl.user.acessos || []).indexOf('relatoriosia') >= 0;
-        var achadinhosOn = isAdm() || (cl.user.acessos || []).indexOf('achadinhos') >= 0;
-        var optMods = (e.mods || []).filter(function(m) { return m !== 'achadinhos'; });
-        var mods = alwaysOn.concat(driveOn ? ['drive'] : []).concat(isAdm() ? optMods : optMods.filter(function(m) { return (cl.user.acessos || []).indexOf(m) >= 0; })).concat(relatoriosOn ? ['relatoriosia'] : []).concat(achadinhosOn ? ['achadinhos'] : []);
-        var modsExpanded = [];
-        // Pipeline/Agendamentos/Planilha saem do menu lateral: já tem botão pra abrir
-        // cada um de dentro de Conversas (pipBtn/agBtn/planBtn) — item repetido no menu.
-        // Continuam existindo como view (pra esses botões funcionarem), só não aparecem
-        // na navegação lateral: entram em keys mas são filtrados fora de navKeys.
-        mods.forEach(function(m) { if (m === 'comercial') modsExpanded.push('comercial'); else modsExpanded.push(m); });
-        keys = head1.concat(modsExpanded).concat(tail);
-      }
+      // O menu é o que foi contratado (catálogo SERVICOS) e, para a equipe, o que o administrador liberou.
+      var menu = function(k, serv) { return temServ(e, serv) && (isAdm() || (cl.user.acessos || []).indexOf(k) >= 0) ? [k] : []; };
+      var soConversas = servNomes(e.servicos).length === 1 && temServ(e, 'conversas');
+      var keys = soConversas ? ['comercial'] : (isAdm() || temServ(e, 'tarefas') ? ['dashboard'] : []).concat(temServ(e, 'clientes') ? ['clientes'] : [], menu('drive', 'drive'), menu('projetos', 'tarefas'), menu('conteudo', 'conteudo'), menu('comercial', 'conversas'), menu('relatoriosia', 'apresentacoes'), menu('achadinhos', 'achadinhos'));
+      keys = keys.concat(tail);
       if (keys.indexOf(cl.view) < 0) cl.view = keys[0];
       var subViewsOcultas = ['crmPipeline', 'crmAgenda', 'crmPlanilha'];
       var navKeys = keys.filter(function(k) { return k !== 'configuracoes' && subViewsOcultas.indexOf(k) < 0; });
@@ -11776,12 +11849,12 @@
       if (ev.target.id !== 'lstSearchInput') return;
       if (!ev.target.value.trim()) { cl.lstSearchOpen = false; cl.lstSearch = ''; renderClient(); }
     });
-    function dzCatCli(c) { return DZ_MET.filter(function(m) { return m.cli && (!m.acesso || clienteTemAcesso(c, m.acesso)); }); }
+    function dzCatCli(c) { return dzMets(empDoCliente(c)).filter(function(m) { return m.cli && (!m.acesso || clienteTemAcesso(c, m.acesso)); }); }
     function openDashFilterPop(anchor, e) {
-      var padrao = { m: dzPadraoEmp(e), b: DZ_BLOCOS.map(function(x) { return x[0]; }) }, cfg = dzCfg('emp:' + e.id, padrao);
+      var padrao = { m: dzPadraoEmp(e), b: dzBlocos(e).map(function(x) { return x[0]; }) }, cfg = dzCfg('emp:' + e.id, padrao);
       dzAbrirPop(anchor, {
-        clientes: (e.clientes || []).filter(function(c) { return clienteVisivelPermitido(c.id); }), equipe: respList(e),
-        sel: cl.dashSel || {}, cat: DZ_MET, on: cfg.m, blocos: DZ_BLOCOS, bOn: cfg.b, padrao: padrao,
+        clientes: temServ(e, 'clientes') || (e.clientes || []).length > 1 ? (e.clientes || []).filter(function(c) { return clienteVisivelPermitido(c.id); }) : null, equipe: respList(e),
+        sel: cl.dashSel || {}, cat: dzMets(e), on: cfg.m, blocos: dzBlocos(e), bOn: cfg.b, padrao: padrao,
         aplicar: function(sel, on, bOn) {
           dzCfgSalvar('emp:' + e.id, { m: on, b: bOn });
           if (!cl.dashSel || cl.dashSel.cli !== sel.cli) cl.tlRolo = null;
@@ -11793,7 +11866,7 @@
     function exAbrirPainelFiltro(anchor) {
       var c = ex.cli, cat = dzCatCli(c), padrao = { m: dzPadraoCli(cat), b: ['tl'] }, cfg = dzCfg('cli:' + c.id, padrao);
       dzAbrirPop(anchor, {
-        ehCli: true, sel: ex.dashSel || {}, cat: cat, on: cfg.m, blocos: [['tl', 'Linha do tempo']], bOn: cfg.b, padrao: padrao,
+        ehCli: true, sel: ex.dashSel || {}, cat: cat, on: cfg.m, blocos: temServ(ex.emp, 'linha') ? [['tl', 'Linha do tempo']] : [], bOn: cfg.b, padrao: padrao,
         aplicar: function(sel, on, bOn) { dzCfgSalvar('cli:' + c.id, { m: on, b: bOn }); ex.dashSel = { per: sel.per }; renderExternal(); }
       });
     }
@@ -11802,7 +11875,9 @@
     });
     window.openClientPortal = function(emp, fromAdmin) {
       if (!cl.emp || cl.emp.id !== emp.id) { cl.driveFiles = []; cl.driveLoaded = false; cl.driveLoading = false; cl.driveFolder = null; }
-      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; cl.dashSel = null; cl.tlRolo = null; applyBrand(emp);
+      if (empProprio(emp)) persist();
+      if (!fromAdmin) setTimeout(contratoConferir, 1500);
+      cl.emp = emp; cl.fromAdmin = !!fromAdmin; cl.view = null; cl.cliDet = null; cl.colabDet = null; cl.dashSel = null; cl.tlRolo = null; applyBrand(emp);
       cl.user = fromAdmin ? { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp } : (cl.user || { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp });
       loginScreen.style.display = 'none';
       adminShell.classList.remove('active');
@@ -11829,16 +11904,19 @@
       var lg = email.toLowerCase(), i, emp, c;
       for (i = 0; i < empresas.length; i++) {
         emp = empresas[i];
-        if (emp.login === lg && emp.senha === pass) { cl.user = { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp }; openClientPortal(emp, false); salvarSessao({ tipo: 'titular', empresaId: emp.id }); return true; }
+        if (emp.login === lg && emp.senha && emp.senha === pass) {
+          if (acessoBloqueado(emp)) return { bloqueado: acessoBloqueado(emp) };
+          if (emp.senhaProvisoria) { window._pendingSenhaSetup = { emp: emp, titular: true }; return 'pending'; }
+          cl.user = { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp }; openClientPortal(emp, false); salvarSessao({ tipo: 'titular', empresaId: emp.id }); return true; }
         c = (emp.colabs || []).filter(function(x) { return x.email.toLowerCase() === lg && x.senha && decSenha(x.senha) === pass && x.ativo !== false; })[0];
-        if (c) { cl.user = { perfil: c.perfil, email: c.email, nome: c.nome, id: c.id, acessos: c.acessos || [], colabCards: c.colabCards || [], clienteTabsVisiveis: c.clienteTabsVisiveis || [] }; openClientPortal(emp, false); salvarSessao({ tipo: 'colab', empresaId: emp.id, colabId: c.id }); return true; }
+        if (c) { if (acessoBloqueado(emp)) return { bloqueado: acessoBloqueado(emp) }; cl.user = { perfil: c.perfil, email: c.email, nome: c.nome, id: c.id, acessos: c.acessos || [], colabCards: c.colabCards || [], clienteTabsVisiveis: c.clienteTabsVisiveis || [] }; openClientPortal(emp, false); salvarSessao({ tipo: 'colab', empresaId: emp.id, colabId: c.id }); return true; }
         var cc = (emp.clientes || []).filter(function(x) { return x.login && x.login.toLowerCase() === lg && x.senha === pass; })[0];
-        if (cc) { openExternalPortal(emp, cc, false); salvarSessao({ tipo: 'cliente', empresaId: emp.id, clienteId: cc.id }); return true; }
+        if (cc) { if (acessoBloqueado(emp, cc)) return { bloqueado: acessoBloqueado(emp, cc) }; openExternalPortal(emp, cc, false); salvarSessao({ tipo: 'cliente', empresaId: emp.id, clienteId: cc.id }); return true; }
       }
       for (i = 0; i < empresas.length; i++) {
         emp = empresas[i];
         var pend = (emp.colabs || []).filter(function(x) { return x.email.toLowerCase() === lg && !x.senha && x.ativo !== false; })[0];
-        if (pend) { window._pendingSenhaSetup = { emp: emp, colab: pend }; return 'pending'; }
+        if (pend) { if (acessoBloqueado(emp)) return { bloqueado: acessoBloqueado(emp) }; window._pendingSenhaSetup = { emp: emp, colab: pend }; return 'pending'; }
       }
       return false;
     };
@@ -11848,6 +11926,13 @@
         type: 'prompt', inputType: 'password', title: 'Crie sua senha de acesso', placeholder: 'Mínimo 6 caracteres', okLabel: 'Criar senha e entrar',
         onOk: function(v) {
           if (!v || v.length < 6) { showToast('Senha muito curta', 'Use pelo menos 6 caracteres.'); openCriarSenhaDialog(); return; }
+          if (setup.titular) {
+            setup.emp.senha = v; delete setup.emp.senhaProvisoria; persist(); window._pendingSenhaSetup = null;
+            cl.user = { perfil: 'Administrador', email: setup.emp.login, id: 'titular', nome: setup.emp.resp };
+            openClientPortal(setup.emp, false); salvarSessao({ tipo: 'titular', empresaId: setup.emp.id });
+            showToast('Senha criada', 'Bem-vindo(a), ' + (setup.emp.resp || '').split(' ')[0] + '.');
+            return;
+          }
           setup.colab.senha = encSenha(v);
           persist();
           window._pendingSenhaSetup = null;
@@ -13144,11 +13229,32 @@
         if (p1 !== p2) { err.textContent = 'As senhas não conferem.'; err.style.display = 'block'; return; }
         emp.senha = p1;
       }
+      (emp.clientes || []).forEach(function(c) { if (c.proprio && c.nome === emp.nome) c.nome = nome; });
       emp.nome = nome; err.style.display = 'none';
+      [['resp', 'cfgResp'], ['tel', 'cfgTel'], ['cnpj', 'cfgCnpj'], ['cidade', 'cfgCidade'], ['dominio', 'cfgSite']].forEach(function(x) { var val = document.getElementById(x[1]).value.trim(); if (val || x[0] !== 'resp') emp[x[0]] = val; });
+      if (cl.cfgLogo && cl.cfgLogo.id === emp.id) { emp.logo = cl.cfgLogo.img; cl.cfgLogo = null; }
       persist();
       showToast('Configurações salvas', emp.nome);
       document.getElementById('cfgPass1').value = ''; document.getElementById('cfgPass2').value = '';
     });
+    // Logo da empresa: reduz antes de guardar e só vale depois de salvar.
+    function cfgLogoTrocar(img) { cl.cfgLogo = { id: cl.emp.id, img: img }; var p = document.querySelector('#cfgForm .logo-prev'); if (p) p.innerHTML = img ? '<img src="' + esc(img) + '" alt="">' : 'Sem logo'; }
+    document.getElementById('clMain').addEventListener('change', function(ev) {
+      if (ev.target.id !== 'cfgLogoFile' || !ev.target.files[0]) return;
+      var fr = new FileReader();
+      fr.onload = function() {
+        var im = new Image();
+        im.onload = function() {
+          var s = Math.min(1, 400 / im.width, 160 / im.height), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cfgLogoTrocar(c.toDataURL('image/png'));
+        };
+        im.onerror = function() { showToast('Arquivo de imagem inválido', ''); };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(ev.target.files[0]);
+    });
+    document.getElementById('clMain').addEventListener('click', function(ev) { if (ev.target.closest('[data-cfglogorm]')) cfgLogoTrocar(''); });
     // arrastar card entre colunas do quadro (execuções e conteúdo)
     var dragCard = null;
     document.getElementById('clMain').addEventListener('dragstart', function(ev) {
@@ -15219,7 +15325,7 @@
     }
     // Cliente vê o resultado do atendimento (só leitura). O WhatsApp fica com a empresa.
     function renderExAtendimento(e, c) {
-      var v = cvCfg(c);
+      var v = cvCfg(c), comAg = temServ(e, 'conversas.agenda'), comCtl = temServ(e, 'conversas.controle');
       var st = cvSync(cvPre('cv_l', e, c), 'id,payload', 20000, function() { if (ex.view === 'comercial' && ex.cli === c) renderExternal(); });
       var mes = ex.atMes || cvHojeIso().slice(0, 7);
       var todos = []; Object.keys(st.rows).forEach(function(k) { var p = st.rows[k].payload; if (p && !p.apagado) todos.push(p); });
@@ -15232,9 +15338,9 @@
       if (!st.pronto) return '<div class="ax cv">' + axVazio('<span class="ax-gira" style="display:inline-flex;">' + svgIc(AX_IC.gira, 18) + '</span> Carregando') + '</div>';
       return '<div class="ax cv"><div class="ax-bar"><b class="cv-ro-tit">Atendimento</b>' +
         '<div class="ax-acts"><select class="cv-sel cv-ro-mes" data-exatmes="1" aria-label="Mês">' + Object.keys(meses).sort().reverse().map(function(m) { return '<option value="' + m + '"' + (m === mes ? ' selected' : '') + '>' + new Date(m + '-15').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(/^./, function(x) { return x.toUpperCase(); }) + '</option>'; }).join('') + '</select></div></div>' +
-        '<div class="cv-kpis">' + kpi(leads.length, 'Contatos') + kpi(agend, 'Agendados') + kpi(fechados.length, 'Fechados') + kpi(cvBRL(total), 'Valor fechado') + '</div>' +
-        (leads.length ? '<div class="cv-tab-wrap cv-tabela cv-ro"><table><thead><tr><th>Data</th><th>Nome</th><th>Procedimento</th><th>Agendado para</th><th>Origem</th><th>Status</th><th>Valor</th></tr></thead><tbody>' +
-          leads.map(function(l) { var s0 = stDe(l.status); return '<tr><td>' + cvDataBr(l.data) + '</td><td>' + esc(l.nome || cvTel(l.num) || '—') + '</td><td>' + esc(l.proc || '—') + '</td><td>' + (l.dataProc ? cvDataBr(l.dataProc) + (l.hora ? ' · ' + esc(l.hora) : '') : '—') + '</td><td>' + esc(l.origem || '—') + '</td><td><span class="cv-pill" style="--c:' + esc(s0.cor) + ';">' + esc(s0.nome) + '</span></td><td>' + (Number(l.valor) > 0 ? cvBRL(l.valor) : '—') + '</td></tr>'; }).join('') +
+        '<div class="cv-kpis">' + kpi(leads.length, 'Contatos') + (comAg ? kpi(agend, 'Agendados') : '') + (comCtl ? kpi(fechados.length, 'Fechados') + kpi(cvBRL(total), 'Valor fechado') : '') + '</div>' +
+        (leads.length ? '<div class="cv-tab-wrap cv-tabela cv-ro"><table><thead><tr><th>Data</th><th>Nome</th><th>Procedimento</th>' + (comAg ? '<th>Agendado para</th>' : '') + '<th>Origem</th><th>Status</th>' + (comCtl ? '<th>Valor</th>' : '') + '</tr></thead><tbody>' +
+          leads.map(function(l) { var s0 = stDe(l.status); return '<tr><td>' + cvDataBr(l.data) + '</td><td>' + esc(l.nome || cvTel(l.num) || '—') + '</td><td>' + esc(l.proc || '—') + '</td>' + (comAg ? '<td>' + (l.dataProc ? cvDataBr(l.dataProc) + (l.hora ? ' · ' + esc(l.hora) : '') : '—') + '</td>' : '') + '<td>' + esc(l.origem || '—') + '</td><td><span class="cv-pill" style="--c:' + esc(s0.cor) + ';">' + esc(s0.nome) + '</span></td>' + (comCtl ? '<td>' + (Number(l.valor) > 0 ? cvBRL(l.valor) : '—') + '</td>' : '') + '</tr>'; }).join('') +
           '</tbody></table></div>' : axVazio('Nenhum contato neste mês.')) + '</div>';
     }
     document.addEventListener('click', function(ev) {
@@ -15442,7 +15548,23 @@
       { k: 'g_hj', g: 'Agenda', n: 'Agendados hoje', f: function(d) { return [d.ags.filter(function(a) { return a.data === d.hoje; }).length, 'na agenda de hoje']; } },
       { k: 'g_fa', g: 'Agenda', n: 'Não compareceu', f: function(d) { var l = d.ags.filter(function(a) { return d.noPer(a.data); }), n = l.filter(function(a) { return a.status === 'naocompareceu'; }).length; return [n, l.length ? dzPct(n, l.length) + ' dos agendamentos' : 'sem dados ainda']; } }
     ];
+    // Cada métrica e cada bloco pertence a um serviço: sem ele, some do painel, do filtro e das apresentações.
+    var DZ_SERV = { 'Serviços': 'clientes', 'Tarefas': 'tarefas', 'Conteúdo': 'conteudo', 'Atendimento': 'conversas', 'Achadinhos': 'achadinhos', 'Agenda': 'conversas.agenda', c_ap: 'conteudo.aprovacao', a_fe: 'conversas.controle', a_vl: 'conversas.controle', a_cv: 'conversas.controle', h_cu: 'achadinhos.cupons', h_en: 'achadinhos.enquetes' };
+    function dzTem(e, m) { return temServ(e, DZ_SERV[m.k] || DZ_SERV[m.g]); }
+    function dzMets(e) { return DZ_MET.filter(function(m) { return dzTem(e, m); }); }
+    function dzBlocos(e) {
+      return DZ_BLOCOS.filter(function(b) {
+        return b[0] === 'tl' ? temServ(e, 'linha') : b[0] === 'redes' ? temServ(e, 'conteudo') : b[0] === 'pend' || b[0] === 'prox' ? temServ(e, 'tarefas') || temServ(e, 'conteudo') : temServ(e, 'tarefas');
+      });
+    }
     function dzPadraoEmp(e) {
+      var pode = dzMets(e).map(function(m) { return m.k; }), l = dzPadraoSeg(e).filter(function(k) { return pode.indexOf(k) >= 0; });
+      var alvo = l.length > 5 ? 8 : 4; // linhas completas de quatro cards
+      if (l.length === 5) l = (l.indexOf('g_fa') >= 0 ? l.filter(function(x) { return x !== 'g_fa'; }) : l).slice(0, 4);
+      ['a_ct', 'a_fe', 'a_vl', 'g_hj', 'g_mes', 'h_of', 'h_cu', 'h_fi', 't_ab', 't_at', 't_ok', 'c_prog', 'c_pub', 'a_cv', 'svc_on', 'svc_fim'].forEach(function(k) { if (l.length < alvo && pode.indexOf(k) >= 0 && l.indexOf(k) < 0) l.push(k); });
+      return l;
+    }
+    function dzPadraoSeg(e) {
       var seg = e.segmento || '';
       if (seg === 'Atendimento/Comercial') return ['svc_on', 'a_ct', 'a_fe', 'a_vl', 'a_cv', 'g_mes'];
       if (seg === 'Clínica' || seg === 'Mecânica') return ['svc_on', 'g_mes', 'g_hj', 'g_fa', 'a_ct', 't_ab'];
@@ -15477,14 +15599,16 @@
       var cli = cliId && cliId !== '*' ? (e.clientes || []).filter(function(x) { return x.id === cliId; })[0] || null : null;
       var d = { e: e, cli: cli, hoje: hoje, ini: ini, perTxt: ini ? 'nos últimos ' + per + ' dias' : 'desde o início' };
       d.noPer = function(iso) { return !!iso && (!ini || iso >= ini) && iso <= hoje; };
-      d.tasks = (e.tasks || []).filter(function(t) { return (!cli || t.cliente === cli.id) && (!colab || t.responsavel === colab); });
-      d.conts = (e.conteudos || []).filter(function(x) { return !cli || x.cliente === cli.id; });
+      d.tasks = !temServ(e, 'tarefas') ? [] : (e.tasks || []).filter(function(t) { return (!cli || t.cliente === cli.id) && (!colab || t.responsavel === colab); });
+      d.conts = !temServ(e, 'conteudo') ? [] : (e.conteudos || []).filter(function(x) { return !cli || x.cliente === cli.id; });
       d.procs = []; (cli ? [cli] : (e.clientes || [])).forEach(function(c) { (c.processos || []).forEach(function(p) { d.procs.push(p); }); });
       d.ags = (e.crmAgendamentos || []).filter(function(a) { return !cli || a.clienteId === cli.id; });
       d.ach = achItens('ach_item:' + e.id + ':' + (cli ? cli.id + ':' : ''), depois) || [];
       d.achEnv = function(tipo) { return d.ach.filter(function(it) { return it.tipo === tipo && it.st === 'enviado' && (!msIni || (it.em || 0) >= msIni); }).length; };
       var cv = cvSync('cv_l:' + e.id + ':' + (cli ? cli.id + ':' : ''), 'id,payload', 20000, depois);
       d.leads = Object.keys(cv.rows).map(function(k) { return cv.rows[k].payload; }).filter(function(l) { return l && !l.apagado; });
+      // A agenda de hoje mora na ficha do contato; os agendamentos antigos continuam contando.
+      d.ags = d.ags.concat(d.leads.filter(function(l) { return l.dataProc; }).map(function(l) { return { data: l.dataProc, status: l.status === 'fechado' ? 'realizado' : '' }; }));
       d.vendas = d.leads.filter(function(l) { return cvNum(l.valor) > 0 && d.noPer(String(l.data || '').slice(0, 10)); });
       d.pes = null;
       if (cli && clienteTemAcesso(cli, 'achadinhos')) {
@@ -15527,9 +15651,9 @@
             return '<button type="button" class="dz-met' + (on.indexOf(m.k) >= 0 ? ' on' : '') + '" data-dzmet="' + m.k + '"><span class="sw"></span>' + (o.ehCli && m.nc ? m.nc : m.n) + '</button>';
           }).join('') + '</div></div>';
         }).join('') +
-        '<div class="dz-pop-g"><div class="dz-pop-gt">Abaixo dos cards</div><div class="dz-pop-mets">' + o.blocos.map(function(b) {
+        (!o.blocos.length ? '' : '<div class="dz-pop-g"><div class="dz-pop-gt">Abaixo dos cards</div><div class="dz-pop-mets">' + o.blocos.map(function(b) {
           return '<button type="button" class="dz-met' + (bOn.indexOf(b[0]) >= 0 ? ' on' : '') + '" data-dzbloco="' + b[0] + '"><span class="sw"></span>' + b[1] + '</button>';
-        }).join('') + '</div></div><button type="button" class="btn-ghost dz-mini" data-dzpadrao style="margin-top:14px;">Voltar ao padrão</button></div></div></div>';
+        }).join('') + '</div></div>') + '<button type="button" class="btn-ghost dz-mini" data-dzpadrao style="margin-top:14px;">Voltar ao padrão</button></div></div></div>';
       pop.innerHTML = html;
       // Dentro do shell ativo, para herdar as cores do tema (Black, Misto ou White)
       (anchor.closest('#clientShell, #externalShell') || document.body).appendChild(pop);
@@ -15574,6 +15698,7 @@
     }
     function exLinhaDoTempo(e, c, opt) {
       opt = opt || {};
+      if (!temServ(e, 'linha')) return '';
       var hoje = new Date(), mesAt = hoje.getFullYear() * 12 + hoje.getMonth(), hojeIso = isoOf(hoje);
       var deIso = function(s) { if (!s) return null; var a = +String(s).slice(0, 4), m = +String(s).slice(5, 7); return a && m ? a * 12 + m - 1 : null; };
       var deMs = function(t) { var d = new Date(t); return isNaN(d) ? null : d.getFullYear() * 12 + d.getMonth(); };
@@ -15598,13 +15723,13 @@
         });
       }
       // Conteúdo: o que já saiu conta como publicado; o que tem data à frente, como programado
-      (e.conteudos || []).forEach(function(x) { if (x.cliente !== c.id || x.etapa === 'rascunho' || !x.data) return; var r = reg(deIso(x.data)); if (!r) return; if (x.data > hojeIso) r.prog++; else r.posts++; });
+      (temServ(e, 'conteudo') ? e.conteudos || [] : []).forEach(function(x) { if (x.cliente !== c.id || x.etapa === 'rascunho' || !x.data) return; var r = reg(deIso(x.data)); if (!r) return; if (x.data > hojeIso) r.prog++; else r.posts++; });
       // Serviços: começo de cada um e a entrega final que ainda vem
       (c.processos || []).forEach(function(p) {
         var r = reg(deIso(p.inicio)); if (r) r.servicos.push(p.nome || 'Serviço');
         if (p.fim && p.fim >= hojeIso) { var r2 = reg(deIso(p.fim)); if (r2) r2.fins.push(p.nome || 'Serviço'); }
       });
-      (e.tasks || []).forEach(function(t) { if (t.cliente !== c.id || t.status === 'done' || !t.prazo || t.prazo < hojeIso) return; var r = reg(deIso(t.prazo)); if (r) r.entregas++; });
+      (temServ(e, 'tarefas') ? e.tasks || [] : []).forEach(function(t) { if (t.cliente !== c.id || t.status === 'done' || !t.prazo || t.prazo < hojeIso) return; var r = reg(deIso(t.prazo)); if (r) r.entregas++; });
       // Intervalo: do início do cliente (ou do primeiro dado) até o último mês com algo previsto
       var inicio = deMs(c.criado);
       Object.keys(meses).forEach(function(k) { if (+k <= mesAt && (inicio == null || +k < inicio)) inicio = +k; });
@@ -15651,7 +15776,7 @@
         if (!ex.ceRef) ex.ceRef = new Date();
         var label = ex.ceRef.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); label = label.charAt(0).toUpperCase() + label.slice(1);
         var calBody = ex.ceMode === 'list' ? editorialWeekList(ex.ceRef, temasC, items, false) : editorialMonthGrid(e, ex.ceRef, temasC, items, false, false);
-        var linkBtn = '<button type="button" class="lst-ic-btn" data-copyvalidacaolink="1" title="Copia o link e mostra a tela de validação que a empresa ou o colaborador te enviaria">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 12) + ' Post</button>';
+        var linkBtn = !temServ(e, 'conteudo.aprovacao') ? '' : '<button type="button" class="lst-ic-btn" data-copyvalidacaolink="1" title="Copia o link e mostra a tela de validação que a empresa ou o colaborador te enviaria">' + svgIc('<path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.07"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.93"/>', 12) + ' Post</button>';
         return ceToolbar(label, ex.ceMode, linkBtn) + calBody;
       },
       insights: function(e, c) {
@@ -15728,7 +15853,7 @@
           '<div class="ax-aviso"><span>WhatsApp desconectado.</span><button type="button" class="ax-btn cta" data-exachqr="1">Conectar WhatsApp (QR)</button></div>';
         var chip = function(attr, v, t, on) { return '<button type="button" class="ax-chip' + (on ? ' on' : '') + '" ' + attr + '="' + v + '">' + t + '</button>'; };
         var filtros = '<div class="ax-filtros ex-ach-f">' + [[7, '7 dias'], [14, '14 dias'], [30, '30 dias']].map(function(p) { return chip('data-exachper', p[0], p[1], per === p[0]); }).join('') + '<span class="sep"></span>' +
-          [['', 'Tudo'], ['oferta', 'Ofertas'], ['cupom', 'Cupons'], ['enquete', 'Enquetes']].map(function(t) { return chip('data-exachtipo', t[0], t[1], tipoF === t[0]); }).join('') + '</div>';
+          [['', 'Tudo'], ['oferta', 'Ofertas'], ['cupom', 'Cupons'], ['enquete', 'Enquetes']].filter(function(t) { return t[0] === 'cupom' ? temServ(e, 'achadinhos.cupons') : t[0] === 'enquete' ? temServ(e, 'achadinhos.enquetes') : true; }).map(function(t) { return chip('data-exachtipo', t[0], t[1], tipoF === t[0]); }).join('') + '</div>';
         var gruposHtml = '';
         if (ultimo) {
           var gAt = ultimo.g || {}, gAn = (semanaPassada && semanaPassada.g) || {};
@@ -15742,7 +15867,7 @@
         return '<div class="ax" data-k="' + (itens ? 1 : 0) + '">' + conexao + filtros +
           '<section class="ax-hero"><canvas id="axRadar" aria-hidden="true"></canvas><div class="ax-nums">' +
           num(noP.length, 'Disparos', ' ' + delta(noP.length, antes.length)) +
-          (tipoF ? '' : num(conta(noP, 'oferta'), 'Ofertas') + num(conta(noP, 'cupom'), 'Cupons')) +
+          (tipoF ? '' : num(conta(noP, 'oferta'), 'Ofertas') + (temServ(e, 'achadinhos.cupons') ? num(conta(noP, 'cupom'), 'Cupons') : '')) +
           num(pessoas == null ? '—' : pessoas.toLocaleString('pt-BR'), 'Pessoas nos grupos', pessoas != null && pessoasAntes != null ? ' ' + delta(pessoas, pessoasAntes) : '') +
           num(fila, 'Na fila') +
           '<div class="ax-num fixo"><div class="ax-on" style="height:28px;margin-bottom:6px;"><i' + (c.achWaConectado ? '' : ' style="background:#9A9AA0;"') + '></i>' + (c.achWaConectado ? 'Ativo' : 'Pausado') + '</div><span>WhatsApp</span></div></div></section>' +
@@ -15766,7 +15891,13 @@
       }
     };
     var EX_ACESSO_DEFAULT = { postagens: true, insights: true, drive: true, comercial: false, achadinhos: false };
+    function empDoCliente(c) {
+      if (ex.emp && (ex.emp.clientes || []).indexOf(c) >= 0) return ex.emp;
+      if (cl.emp && (cl.emp.clientes || []).indexOf(c) >= 0) return cl.emp;
+      return empresas.filter(function(x) { return (x.clientes || []).indexOf(c) >= 0; })[0] || ex.emp || cl.emp;
+    }
     function clienteTemAcesso(c, key) {
+      if (OPT_SERV.cliente[key] && !temServ(empDoCliente(c), OPT_SERV.cliente[key])) return false;
       if (Array.isArray(c.acessos)) return c.acessos.indexOf(key) >= 0;
       return !!EX_ACESSO_DEFAULT[key];
     }
@@ -15792,6 +15923,7 @@
       dzTlRolar(document.getElementById('exMain'), ex.tlRolo, function(v) { ex.tlRolo = v; });
     }
     window.openExternalPortal = function(emp, cli, fromCompany) {
+      if (!fromCompany) setTimeout(contratoConferir, 1500);
       ex.emp = emp; ex.cli = cli; ex.fromCompany = !!fromCompany; ex.view = null; ex.tlRolo = null; ex.dashSel = null; ex.procFiltro = ''; ex.postCanal = null; ex.postView = null; ex.ceMode = null; ex.ceRef = null;
       ex.driveFolder = null; ex.driveLoaded = false; ex.driveLoading = false; ex.driveFiles = [];
       document.getElementById('exLogo').src = APEXX_LOGO;
@@ -16178,6 +16310,8 @@
       }
       var emp = empresas.filter(function(x) { return x.id === s.empresaId; })[0];
       if (!emp) { limparSessao(); return; }
+      var cliS = s.tipo === 'cliente' ? (emp.clientes || []).filter(function(x) { return x.id === s.clienteId; })[0] : null, trava = s.tipo === 'cliente' && !cliS ? '' : acessoBloqueado(emp, cliS);
+      if (trava) { limparSessao(); openAdminAccess(); loginErro(trava); return; }
       if (s.tipo === 'titular') {
         cl.user = { perfil: 'Administrador', email: emp.login, id: 'titular', nome: emp.resp };
         openClientPortal(emp, false);
