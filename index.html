@@ -383,11 +383,12 @@
 
   /* ---------- telas reais do sistema ---------- */
   .tela { display: block; max-width: none; height: auto; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: #0A0B0D; }
-  .tela-hero { position: relative; margin: 0; min-width: 0; animation: telain .7s cubic-bezier(.16,1,.3,1) .15s both; }
+  /* cresce para a direita até perto da borda, mas a tela aparece sempre inteira */
+  .tela-hero { position: relative; margin: 0; min-width: 0; width: min(740px, 100% + max(0px, (100vw - 1120px) / 2 - 20px)); animation: telain .7s cubic-bezier(.16,1,.3,1) .15s both; }
   @keyframes telain { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  .tela-painel { width: 790px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
-  .tela-fone { position: absolute; left: -34px; bottom: 4px; width: 176px; border-radius: 22px; border: 5px solid #1D1F24; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 26px 50px -12px rgba(0,0,0,.9); }
-  .tela-hero figcaption { margin: 14px 0 0 164px; font-size: 12px; color: var(--grafite); }
+  .tela-painel { width: 100%; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
+  .tela-fone { position: absolute; left: -30px; bottom: 4px; width: 23%; border-radius: 20px; border: 5px solid #1D1F24; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 26px 50px -12px rgba(0,0,0,.9); }
+  .tela-hero figcaption { margin: 14px 0 0 calc(23% - 16px); font-size: 12px; color: var(--grafite); }
   .etapas-telas { position: relative; aspect-ratio: 1640 / 1079; min-width: 0; border-radius: 12px; background: #0A0B0D; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8); }
   .etapas-telas .tela { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0; transition: opacity 0s .6s; }
   .etapas-telas .tela.on { opacity: 1; z-index: 1; transition: opacity .6s ease; }
@@ -400,9 +401,8 @@
   .manual .beneficio-item.on::after { transition-duration: .3s; }
   .int-card .sol-tela { width: 100%; border-radius: 10px; }
   @media (max-width: 860px) {
-    .tela-hero { order: 2; margin-top: 8px; }
-    .tela-painel { width: 640px; }
-    .tela-fone { left: auto; right: 0; bottom: -18px; width: 128px; border-width: 4px; border-radius: 18px; }
+    .tela-hero { order: 2; margin-top: 8px; width: 100%; }
+    .tela-fone { left: auto; right: 0; bottom: -18px; width: 27%; border-width: 4px; border-radius: 18px; }
     .tela-hero figcaption { margin-left: 0; max-width: 55%; }
     .etapas-telas { aspect-ratio: 1.05; }
   }
