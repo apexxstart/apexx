@@ -8090,7 +8090,7 @@
     function saveApexxConfig(obj) { localStorage.setItem(APEXX_CONFIG_KEY, JSON.stringify(obj)); }
     function extensaoChromeUrl() { return (loadApexxConfig().extensaoUrl || '').trim(); }
     // Conexões que dependem da validação das plataformas. Aprovou, é só tirar daqui que ela volta em todas as telas.
-    var CONEXOES_EM_BREVE = ['google', 'meta', 'facebook', 'instagram', 'tiktok', 'youtube', 'gmb', 'linkedin', 'linktree', 'hospedagem'];
+    var CONEXOES_EM_BREVE = ['google', 'meta', 'facebook', 'instagram', 'tiktok', 'youtube', 'gmb', 'linkedin', 'linktree', 'hospedagem', 'canva'];
     function emBreve(id) { return CONEXOES_EM_BREVE.indexOf(id) >= 0; }
     function googleLigado(e) { return !emBreve('google') && !!(e.conectores && e.conectores.google && e.conectores.google.ligado); }
     function seloBreve() { return '<span class="pill pico selo-breve"><i></i>Em breve</span>'; }
@@ -8369,7 +8369,7 @@
         cor: '#9CA3AF', icone: svgIc('<path d="m8 9-3 3 3 3M16 9l3 3-3 3M13 7l-2 10"/>', 22),
         placeholder: 'Personal Access Token', configurado: true
       }) + integCard({
-        id: 'canva', naoRemovivel: true, nome: 'Canva', desc: 'Artes para posts e apresentações.',
+        id: 'canva', breve: emBreve('canva'), naoRemovivel: true, nome: 'Canva', desc: 'Artes para posts e apresentações.',
         cor: '#00C4CC', icone: svgIc('<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>', 22),
         placeholder: 'Chave de API', configurado: true
       }) + integCard({
@@ -8486,6 +8486,7 @@
       });
     }
     function canvaCriarDesign(emp, job) {
+      if (emBreve('canva')) { showToast('Canva', 'Em breve.'); return; }
       var conta = emp.conectores && emp.conectores.canva;
       var run = (conta && conta.accessToken) ? Promise.resolve(conta.accessToken) : canvaAbrirPopupOAuth().then(function(data) {
         emp.conectores = emp.conectores || {};
@@ -10666,7 +10667,7 @@
         '<select class="job-card-stagesel" data-contjobstagesel="' + c.id + '" style="height:26px;max-width:160px;">' + contCols().map(function(cc) { return '<option value="' + cc[0] + '"' + (cc[0] === c.etapa ? ' selected' : '') + '>' + esc(cc[1]) + '</option>'; }).join('') + '</select>' +
         (c.etapa === 'aprovado' ? '<button type="button" class="cf-mini no" data-contjobfinish="' + c.id + '">Finalizar e remover</button>' : '') +
         '<button type="button" class="cf-mini" data-contjobedit="' + c.id + '" title="Editar dados">' + svgIc('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 13) + '</button>' +
-        '<button type="button" class="cf-mini" data-contjobcanva="' + c.id + '" title="Criar design no Canva">' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>', 13) + ' Canva</button>' +
+        '<button type="button" class="cf-mini" ' + (emBreve('canva') ? 'disabled title="Canva em breve"' : 'data-contjobcanva="' + c.id + '" title="Criar design no Canva"') + '>' + svgIc('<circle cx="12" cy="12" r="9"/><path d="M8 13a4 4 0 0 0 7 2.2"/>', 13) + (emBreve('canva') ? ' Canva em breve' : ' Canva') + '</button>' +
         '</div></div>';
       if (!cl.contMidiaLoaded || !cl.contMidiaLoaded[contId]) {
         if (!cl.contMidiaLoading) cl.contMidiaLoading = {};
