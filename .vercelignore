@@ -1,1 +1,5 @@
 server/
+dev-server.ps1
+.github/
+.claude/
+README.md

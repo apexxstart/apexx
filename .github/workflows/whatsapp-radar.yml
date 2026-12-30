@@ -14,6 +14,9 @@ concurrency:
   group: whatsapp-sessoes
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   rodar:
     runs-on: ubuntu-latest
@@ -23,13 +26,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Restaura sessões do WhatsApp
+      # O repositório é público: as sessões do WhatsApp só saem daqui trancadas com a chave do robô.
+      - name: Restaura sessões do WhatsApp (trancadas)
+        id: cofre
+        uses: actions/cache/restore@v4
+        with:
+          path: wa-sessoes.enc
+          key: wa-cofre-${{ github.run_id }}
+          restore-keys: |
+            wa-cofre-
+      - name: Restaura sessões antigas (só na primeira vez)
+        if: steps.cofre.outputs.cache-matched-key == ''
         uses: actions/cache/restore@v4
         with:
           path: server/sessions
           key: wa-sessions-${{ github.run_id }}
           restore-keys: |
             wa-sessions-
+      - name: Destranca sessões
+        env:
+          SUPA_SERVICE_KEY: ${{ secrets.SUPA_SERVICE_KEY }}
+        run: node server/cofre.js abrir server/sessions wa-sessoes.enc
       - name: ffmpeg (comprime foto, áudio e vídeo das conversas)
         run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - name: Instala dependências
@@ -40,9 +57,15 @@ jobs:
         env:
           SUPA_SERVICE_KEY: ${{ secrets.SUPA_SERVICE_KEY }}
         run: node run-once.js
-      - name: Guarda sessões do WhatsApp
+      - name: Tranca sessões
+        id: tranca
         if: always()
+        env:
+          SUPA_SERVICE_KEY: ${{ secrets.SUPA_SERVICE_KEY }}
+        run: node server/cofre.js trancar server/sessions wa-sessoes.enc
+      - name: Guarda sessões do WhatsApp (trancadas)
+        if: always() && steps.tranca.outcome == 'success'
         uses: actions/cache/save@v4
         with:
-          path: server/sessions
-          key: wa-sessions-${{ github.run_id }}
+          path: wa-sessoes.enc
+          key: wa-cofre-${{ github.run_id }}

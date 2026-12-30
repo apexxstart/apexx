@@ -127,7 +127,29 @@ function anotar(cfg, jid, nome, msg, arquivo, tel) {
     var ult = c.msgs[c.msgs.length - 1];
     c.ultima = previa(ult); c.ultimaEm = ult.t; c.ultimaEu = !!ult.eu; c.vazio = false;
     await supa.escrever(id, c);
+    contato(cfg, c, msg);
   });
+}
+// Quem escreve pela primeira vez vira contato na hora, já com o atendente da vez, sem depender de ninguém com o painel aberto.
+var contatos = {};
+function contato(cfg, c, msg) {
+  var base = cfg.emp + ':' + cfg.cli, id = 'cv_l:' + base + ':' + c.num;
+  if (contatos[id]) return Promise.resolve();
+  return emSerie('contato:' + base, async function () {
+    if (contatos[id]) return;
+    if (await supa.ler(id)) { contatos[id] = true; return; }
+    var hoje = diaBr(Date.now()), quem = cfg.rodizio && cfg.equipe.length ? await daVez(base, cfg.equipe, hoje) : '';
+    await supa.escrever(id, { id: c.num, num: c.num, nome: c.nome || '', tel: telBr(c.tel), proc: '', dataProc: '', hora: '', origem: 'WhatsApp', status: 'novo', atendente: quem, valor: 0, extras: {}, obs: '', criadoEm: Date.now(), data: diaBr(msg.t) });
+    contatos[id] = true;
+  });
+}
+function diaBr(t) { return new Date(t + BRASILIA).toISOString().slice(0, 10); }
+function telBr(n) { var d = String(n || ''); if (d.length >= 12 && d.indexOf('55') === 0) d = d.slice(2); return d.length === 11 ? d.slice(0, 2) + ' ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? d.slice(0, 2) + ' ' + d.slice(2, 6) + '-' + d.slice(6) : n ? '+' + n : ''; }
+// Rodízio: quem recebeu menos contatos hoje.
+async function daVez(base, equipe, hoje) {
+  var l = await supa.consultar('select=quem:payload->>atendente&id=like.' + encodeURIComponent('cv_l:' + base + ':') + '*&payload->>data=eq.' + hoje + '&limit=5000');
+  var n = {}; equipe.forEach(function (q) { n[q] = 0; }); l.forEach(function (x) { if (x.quem in n) n[x.quem]++; });
+  return equipe.slice().sort(function (a, b) { return n[a] - n[b]; })[0];
 }
 async function baixar(m, sock) {
   return baileys.downloadMediaMessage(m, 'buffer', {}, { logger: silencioso, reuploadRequest: sock.updateMediaMessage });
@@ -216,10 +238,10 @@ async function enviar(sid, body) {
 async function lerCfgs() {
   var linhas = await supa.listar('id=like.cv_cfg:*');
   var novo = {};
-  linhas.forEach(function (l) { var p = l.payload || {}; if (p.atender && p.empresaId && p.clienteId) novo[l.id.slice(7)] = { emp: p.empresaId, cli: p.clienteId, fora: p.fora || null }; });
+  linhas.forEach(function (l) { var p = l.payload || {}; if (p.atender && p.empresaId && p.clienteId) novo[l.id.slice(7)] = { emp: p.empresaId, cli: p.clienteId, fora: p.fora || null, rodizio: !!p.rodizio, equipe: Array.isArray(p.equipe) ? p.equipe : [] }; });
   cfgs = novo;
   return Object.keys(cfgs);
 }
 function atende(sid) { return !!cfgs[sid]; }
 
-module.exports = { lerCfgs: lerCfgs, atende: atende, enviar: enviar, sids: function () { return Object.keys(cfgs); }, _foraDoHorario: foraDoHorario, _conteudo: conteudo };
+module.exports = { lerCfgs: lerCfgs, atende: atende, enviar: enviar, sids: function () { return Object.keys(cfgs); }, _foraDoHorario: foraDoHorario, _conteudo: conteudo, _contato: contato };
