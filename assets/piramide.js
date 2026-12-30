@@ -413,8 +413,8 @@
   function proximo(x) { var m = -1; for (var n in rolo) if (rolo[n] !== 1 && (m < 0 || Math.abs(n - x) < Math.abs(m - x))) m = +n; return m; }
   // em pé (celular), a cena recua na história para o V e o X caberem; céu e chão continuam espelhados
   function pintar(im, a) {
-    tx.globalAlpha = a; var z = 1 - (window.innerWidth < window.innerHeight ? .33 * sm(.46, .58, pS) : 0); if (z > .999) { tx.drawImage(im, 0, 0); return; }
-    var w = FW * z, h = FH * z, x = (FW - w) / 2, y = Math.round((FH - h) * .42);
+    tx.globalAlpha = a; var z = 1 - (window.innerWidth < window.innerHeight ? .27 * sm(.46, .58, pS) : 0); if (z > .999) { tx.drawImage(im, 0, 0); return; }
+    var w = FW * z, h = FH * z, x = (FW - w) / 2, y = Math.round((FH - h) * .40);
     tx.setTransform(1, 0, 0, -1, 0, 0); tx.drawImage(im, x, -y - .5, w, h); tx.drawImage(im, x, -(y + 2 * h) + .5, w, h); tx.setTransform(1, 0, 0, 1, 0, 0); tx.drawImage(im, x, y, w, h);
   }
   function filme(p) {
