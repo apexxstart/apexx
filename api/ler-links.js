@@ -58,7 +58,7 @@ module.exports = async function (req, res) {
   var body = req.body || {}, chave = String(req.headers.apikey || ''), sessao = String(req.headers.authorization || '');
   try {
     var q = await fetch(SUPA_URL + '/auth/v1/user', { headers: { apikey: chave, Authorization: sessao } });
-    if (!q.ok) return res.status(401).json({ ok: false, error: 'Entre de novo no Apexx.' });
+    if (!q.ok) return res.status(401).json({ ok: false, error: 'Entre de novo na Vempex.' });
   } catch (e) { return res.status(502).json({ ok: false, error: 'Não consegui conferir seu acesso.' }); }
   var site = String(body.site || '').slice(0, 300), ig = String(body.instagram || '').replace(/[^\w.]/g, '').slice(0, 30);
   if (!site && !ig) return res.status(400).json({ ok: false, error: 'Preencha o site ou o Instagram.' });

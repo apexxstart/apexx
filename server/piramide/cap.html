@@ -1,6 +1,6 @@
-<!doctype html><meta charset=utf-8><title>captura</title><body style="margin:0;background:#000"><div style="width:640px;height:360px"><canvas id="pwCanvas" style="width:100%;height:100%"></canvas></div><canvas id="folha"></canvas><script>
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><div style="width:640px;height:360px"><canvas id="pwCanvas" style="width:100%;height:100%"></canvas></div><script>
   // Pirâmide de pedra com topo de ouro (WebGL puro, sem biblioteca). A rolagem move a câmera e o sol:
-  // começa em contraluz, a luz corre pelas faces e, no fim da página, o topo acende.
+  // na história, as pedras viram de ponta-cabeça (V), o topo desce e os dois formam o X da marca.
   // Os textos ficam protegidos por um sombreamento preto feito no próprio shader.
   (function() {
     var canvas = document.getElementById('pwCanvas');
@@ -53,6 +53,8 @@
             face(P(t0, y0, f), [tx * l, 0, tz * l], [0, alt, 0], [nx, 0, nz], l, alt, r, 0);
             face(P(t0, y1, f - fundo), [tx * l, 0, tz * l], [nx * fundo, 0, nz * fundo], [0, 1, 0], l, fundo, r, 0);
             face(P(t0, y0, f - fundo), [nx * fundo, 0, nz * fundo], [0, alt, 0], [-tx, 0, -tz], fundo, alt, r, 0);
+            face(P(t0, y0, f - fundo), [tx * l, 0, tz * l], [0, alt, 0], [-nx, 0, -nz], l, alt, r, 0);
+            face(P(t0, y0, f - fundo), [tx * l, 0, tz * l], [nx * fundo, 0, nz * fundo], [0, -1, 0], l, fundo, r, 0);
             face(P(t1, y0, f), [-nx * fundo, 0, -nz * fundo], [0, alt, 0], [tx, 0, tz], fundo, alt, r, 0);
           }
         }
@@ -92,14 +94,21 @@
       'e*=mix(1.,smoothstep(0.,.22,q.y),.55)*uSomb.x;c*=e;c=c/(1.+c*.55);c=pow(c,vec3(.4545));' +
       'float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);return max(c,vec3(.036,.039,.047))+(h-.5)/160.;}';
 
-    var VS_P = 'attribute vec3 aP,aN;attribute vec2 aU,aD;attribute vec2 aR;uniform mat4 uM;varying vec3 vP,vN;varying vec2 vU,vD,vR;void main(){vP=aP;vN=aN;vU=aU;vD=aD;vR=aR;gl_Position=uM*vec4(aP,1.);}';
-    var FS_P = COMUM + 'varying vec3 vP,vN;varying vec2 vU,vD,vR;' +
-      'void main(){vec3 n=normalize(vN),V=normalize(uCam-vP),L=uSol,c;float dist=length(uCam-vP);' +
+    // a pirâmide se desmancha de cima para baixo e as pedras montam o V de baixo para cima; câmera e sol são levados para o espaço da pedra
+    var VS_P = 'precision highp float;attribute vec3 aP,aN;attribute vec2 aU,aD;attribute vec2 aR;uniform mat4 uM;uniform vec3 uCam,uSol;uniform float uV;varying vec3 vP,vN,vC,vL,vW,vO;varying vec2 vU,vD,vR;' +
+      'void main(){vN=aN;vU=aU;vD=aD;vR=aR;vO=aP;if(aR.y>.5){float k=smoothstep(.16,.46,uV);vP=vec3(aP.x*mix(1.,4.2,k),(aP.y-220.)*mix(1.,3.2,k)+mix(220.,0.,k),aP.z*mix(1.,4.2,k));vW=vP;vC=uCam;vL=uSol;vN=normalize(aN/vec3(mix(1.,4.2,k),mix(1.,3.2,k),mix(1.,4.2,k)));}' +
+      'else{float h=floor(aP.y*.1+.001)/22.,z=fract(aR.x*17.3),a=(1.-h)*.26+z*.07,b=.44+(1.-h)*.32+z*.05,k1=smoothstep(a,a+.24,uV),k2=smoothstep(b,b+.19,uV),k=smoothstep(a+.06,b+.09,uV),g=3.14159265*k,c=cos(g),s=sin(g),e=mix(1.,.75,k),w=k1*(1.-k2);' +
+      'vec3 o=vec3((fract(aR.x*17.3)-.5)*520.*w,mix(110.,236.,k)+(fract(aR.x*31.7)*150.-20.)*w,(fract(aR.x*53.1)-.5)*420.*w),q=(aP-vec3(0.,110.,0.))*e;' +
+      'vP=aP;vW=vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c)+o;vW.y=max(vW.y,1.);vec3 v=uCam-o;vC=vec3(v.x,v.y*c+v.z*s,-v.y*s+v.z*c)/e+vec3(0.,110.,0.);vL=vec3(uSol.x,uSol.y*c+uSol.z*s,-uSol.y*s+uSol.z*c);}gl_Position=uM*vec4(vW,1.);}';
+    var FS_P = COMUM + 'uniform float uV;varying vec3 vP,vN,vC,vL,vW,vO;varying vec2 vU,vD,vR;' +
+      // o recorte que abre o V em cima e o pé do topo embaixo
+      'void main(){float cw=smoothstep(.40,.60,uV);if(vR.y>.5?abs(vO.x)<cw*13.4*(1.-(vO.y-220.)/29.):abs(vO.x)<cw*84.*(1.-vO.y/140.))discard;' +
+      'if(vR.y<.5&&abs(vR.x-.1)<.0001&&(uV<.7?vO.y>220.*(1.-uV*2.6):vO.y<220.*(1.-(uV-.7)*3.5)))discard;vec3 n=normalize(vN),V=normalize(vC-vP),L=normalize(vL),c;float dist=length(uCam-vW);' +
       'if(vR.y>.5){' +
       // ouro: escovado, reflete o céu e o próprio brilho
       'float f=texture2D(uRuido,vec2(vU.x*2.,vU.y*.35)).g-.5;n=normalize(n+vec3(f*.10,f*.05,-f*.10));vec3 R=reflect(-V,n);float d=max(dot(n,L),0.);' +
       'float sp=pow(max(dot(R,L),0.),22.);vec3 o=vec3(1.,.66,.22);float hz=exp(-abs(R.y-.08)*5.);' +
-      'c=o*(.05+d*.75*uLuz)+o*hz*.20+vec3(1.,.84,.5)*sp*2.2*uLuz+o*uBrilho*(.35+.65*vU.y);c*=.82+.3*f;' +
+      'c=o*(.05+d*.75*uLuz)+o*hz*.20+vec3(1.,.84,.5)*sp*2.2*uLuz*(1.-uV*.92)+o*uBrilho*(.35+.65*vU.y)*(1.-uV*.5)+vec3(1.,.46,.06)*uV*(.42+.5*max(dot(n,L),0.));c*=.82+.3*f;' +
       '}else{' +
       'vec3 T=abs(n.y)>.5?vec3(1.,0.,0.):vec3(n.z,0.,-n.x),B=abs(n.y)>.5?vec3(0.,0.,1.):vec3(0.,1.,0.);vec2 q=vec2(dot(vP,T),dot(vP,B))+vR.x*vec2(311.,173.);' +
       'vec4 g=texture2D(uRuido,q*.0045),m=texture2D(uRuido,q*.017),f=texture2D(uRuido,q*.061);' +
@@ -112,29 +121,29 @@
       'vec3 ed=abs(vP.x)>abs(vP.z)?vec3(sign(vP.x),0.,0.):vec3(0.,0.,sign(vP.z));float lado=smoothstep(-.10,.16,dot(normalize(ed*260.+vec3(0.,190.,0.)),L));' +
       'float d=max(dot(nn,L),0.)*lado;float oc=abs(n.y)>.5?mix(.30,1.,smoothstep(.45,.95,vU.y)):mix(.50,1.,smoothstep(0.,.42,vU.y));' +
       'vec3 al=mix(vec3(.105,.094,.084),vec3(.235,.198,.158),g.r*.55+m.b*.45);al*=.66+vR.x*.52;al*=.72+f.g*.5;al*=mix(1.,.62,smoothstep(.62,.86,g.b));' +
-      'c=al*(vec3(1.,.68,.38)*3.4*d*uLuz+vec3(.10,.115,.155)*(.55+.45*nn.y)*.62);' +
+      'c=al*(vec3(1.,.68,.38)*(3.4+uV*2.2)*d*uLuz+vec3(.10,.115,.155)*(.55+.45*nn.y)*.62);' +
       // contraluz: a borda da silhueta pega um fio de luz
       'float rim=pow(1.-max(dot(n,V),0.),4.);c+=vec3(1.,.6,.26)*rim*al*max(dot(-V,normalize(vec3(L.x,.1,L.z))),0.)*1.5;' +
       // o topo aceso derrama luz nas fiadas de cima
       'float dt=length(vP-vec3(0.,236.,0.));c+=al*vec3(1.,.62,.24)*uBrilho*2.6*exp(-dt*.022)*(.35+.65*max(dot(nn,normalize(vec3(0.,262.,0.)-vP+ed*46.)),0.));' +
-      'c*=mix(.10,1.,vao)*oc;c*=mix(.35,1.,smoothstep(0.,34.,vP.y));}' +
-      'float nv=1.-exp(-dist*dist*.00000042);nv=max(nv,(1.-smoothstep(0.,60.,vP.y))*.30);c=mix(c,ceu(-V)*.85,nv*(vR.y>.5?.35:1.));gl_FragColor=vec4(saida(c),1.);}';
+      'c*=mix(.10,1.,vao)*oc;c*=mix(.35,1.,smoothstep(0.,34.,vW.y));}' +
+      'float nv=1.-exp(-dist*dist*.00000042);nv=max(nv,(1.-smoothstep(0.,60.,vW.y))*.30);c=mix(c,ceu(normalize(vW-uCam))*.85,nv*(vR.y>.5?.35:1.));gl_FragColor=vec4(saida(c),1.);}';
 
     // céu e chão numa só passada de tela cheia
     var VS_C = 'attribute vec2 aP;uniform mat3 uR;uniform vec2 uF;varying vec3 vD;void main(){vD=uR*vec3(aP*uF,1.);gl_Position=vec4(aP,.9999,1.);}';
-    var FS_C = COMUM + 'varying vec3 vD;' +
+    var FS_C = COMUM + 'uniform float uV;varying vec3 vD;' +
       'float sombra(vec3 p){vec3 L=uSol;float t0=0.,t1=5000.;vec3 h=vec3(260.,190.,49400.);' +
       'for(int i=0;i<4;i++){vec3 k=i==0?vec3(1.,0.,0.):i==1?vec3(-1.,0.,0.):i==2?vec3(0.,0.,1.):vec3(0.,0.,-1.);vec3 n=k*h.x+vec3(0.,h.y,0.);float a=dot(n,L),b=h.z-dot(n,p);if(a>0.)t1=min(t1,b/a);else t0=max(t0,b/a);}return smoothstep(-6.,46.,t1-t0);}' +
       'void main(){vec3 r=normalize(vD);vec3 c=ceu(r);if(r.y<-.0005){float t=-uCam.y/r.y;vec3 p=uCam+r*t;if(t<6000.){vec2 q=p.xz;' +
       'vec4 a=texture2D(uRuido,q*.0012),b=texture2D(uRuido,q*vec2(.0065,.0034)+a.rg*.22),f=texture2D(uRuido,q*.045);float e=.006;float bx=texture2D(uRuido,q*vec2(.0065,.0034)+a.rg*.22+vec2(e,0.)).g-b.g;' +
-      'float pt=1.-smoothstep(200.,1100.,t);vec3 n=normalize(vec3(-bx*.7*pt-(f.r-.5)*.12*pt,1.,(f.g-.5)*.12*pt));float s=1.-sombra(p);float d=max(dot(n,uSol),0.)*s;' +
-      'vec3 al=mix(vec3(.12,.098,.076),vec3(.22,.178,.130),a.r*.6+b.b*.4)*(.8+f.b*.35);vec2 bd=max(abs(q)-190.,0.);float oc=mix(.18,1.,smoothstep(0.,70.,length(bd)));' +
+      'float pt=1.-smoothstep(200.,1100.,t);vec3 n=normalize(vec3(-bx*.7*pt-(f.r-.5)*.12*pt,1.,(f.g-.5)*.12*pt));float s=1.-sombra(p)*(1.-uV*.8);float d=max(dot(n,uSol),0.)*s;' +
+      'vec3 al=mix(vec3(.12,.098,.076),vec3(.22,.178,.130),a.r*.6+b.b*.4)*(.8+f.b*.35);vec2 bd=max(abs(q)-mix(190.,120.,uV),0.);float oc=mix(.18,1.,smoothstep(0.,70.,length(bd)));' +
       'vec3 g=al*(vec3(1.,.66,.36)*2.0*d*uLuz+vec3(.10,.115,.155)*.42)*oc;float nv=1.-exp(-t*t*.0000009);c=mix(g,c,nv);}}gl_FragColor=vec4(saida(c),1.);}';
 
     var VS_G = 'attribute vec4 aP;uniform mat4 uM;uniform float uT,uPx;varying float vA;void main(){vec3 p=aP.xyz;p.x+=sin(uT*.05+aP.w*40.)*26.;p.z+=cos(uT*.04+aP.w*70.)*26.;p.y=mod(p.y+uT*(1.+aP.w*2.5),330.);' +
       'gl_Position=uM*vec4(p,1.);gl_PointSize=clamp(uPx*(.7+aP.w)*2.1/gl_Position.w,1.,uPx*.014);vA=(.25+.75*fract(aP.w*7.3))*smoothstep(0.,40.,p.y)*(1.-smoothstep(250.,330.,p.y))*smoothstep(30.,140.,gl_Position.w);}';
     var FS_G = 'precision mediump float;uniform float uF;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.72,.38)*(1.-smoothstep(.1,1.,d))*vA*uF,1.);}';
-    var VS_H = 'attribute vec2 aP;uniform mat4 uM;uniform vec2 uE;varying vec2 vU;void main(){vU=aP;vec4 p=uM*vec4(0.,256.,0.,1.);gl_Position=vec4(p.xy+aP*uE*p.w,p.zw);}';
+    var VS_H = 'attribute vec2 aP;uniform mat4 uM;uniform vec2 uE;uniform float uV;varying vec2 vU;void main(){vU=aP;vec4 p=uM*vec4(0.,mix(256.,138.,smoothstep(.16,.46,uV)),0.,1.);gl_Position=vec4(p.xy+aP*uE*p.w,p.zw);}';
     var FS_H = 'precision mediump float;uniform float uF;varying vec2 vU;void main(){float d=length(vU);float k=max(1.-d,0.);gl_FragColor=vec4(vec3(1.,.66,.26)*(k*k*k*.55+exp(-d*d*60.)*.5)*uF,1.);}';
 
     var pr = {}, bufs = {}, total = 0, POEIRA = celular ? 70 : 190, pronto = false;
@@ -169,22 +178,26 @@
       var an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
       gl.enable(gl.DEPTH_TEST);
       resize(); pronto = true;
-      if (semPlaca() && 0) leve = true;
+      if (semPlaca() && window.createImageBitmap) leve = true;
     }
 
     // ---- roteiro: câmera, sol e sombreamento conforme a rolagem ----
     // t = giro, e = altura, r = distância, y = para onde olha, s = sol em relação à câmera, a = altura do sol
     // l = força da luz, b = brilho do topo, d = claridade geral, x = sombra no lado do texto, m = sombra no miolo
+    // v = virada (0 em pé, 1 de ponta-cabeça)
     var cenas = [
-      { p: 0,   t: 22,  e: 32,  r: 640, y: 126, s: 137, a: 13, l: 1.1, b: .20, d: 1,   x: .82, m: 0 },
-      { p: .15, t: 60,  e: 72,  r: 540, y: 116, s: 104, a: 19, l: 1,   b: .14, d: .54, x: .40, m: .35 },
-      { p: .33, t: 104, e: 58,  r: 420, y: 112, s: 86,  a: 21, l: 1,   b: .12, d: .46, x: .30, m: .40 },
-      { p: .50, t: 148, e: 104, r: 320, y: 132, s: 80,  a: 24, l: 1,   b: .18, d: .44, x: .25, m: .40 },
-      { p: .67, t: 192, e: 150, r: 310, y: 152, s: 78,  a: 24, l: 1,   b: .30, d: .46, x: .25, m: .40 },
-      { p: .84, t: 230, e: 108, r: 430, y: 146, s: 78,  a: 18, l: 1,   b: .55, d: .52, x: .20, m: .45 },
-      { p: 1,   t: 264, e: 26,  r: 360, y: 132, s: 84,  a: 14, l: .9,  b: 1,   d: .82, x: 0,   m: .90 }
+      { p: 0,   t: 22,  e: 32,  r: 640, y: 126, s: 137, a: 13, l: 1.1, b: .20, d: 1,   x: .82, m: 0,   v: 0 },
+      { p: .09, t: 60,  e: 72,  r: 540, y: 116, s: 104, a: 19, l: 1,   b: .14, d: .54, x: .40, m: .35, v: 0 },
+      { p: .19, t: 104, e: 58,  r: 420, y: 112, s: 86,  a: 21, l: 1,   b: .12, d: .46, x: .30, m: .40, v: 0 },
+      { p: .29, t: 148, e: 104, r: 320, y: 132, s: 80,  a: 24, l: 1,   b: .18, d: .44, x: .25, m: .40, v: 0 },
+      { p: .40, t: 206, e: 120, r: 400, y: 140, s: 78,  a: 22, l: 1,   b: .30, d: .46, x: .25, m: .40, v: 0 },
+      { p: .48, t: 246, e: 60,  r: 640, y: 96,  s: 72,  a: 20, l: 1.1, b: .60, d: .90, x: 0,   m: 0,   v: 0 },
+      { p: .55, t: 262, e: 70,  r: 720, y: 100, s: 66,  a: 24, l: 1.2, b: .60, d: 1,   x: 0,   m: 0,   v: 0 },
+      { p: .85, t: 270, e: 120, r: 820, y: 126, s: 52,  a: 26, l: 1.3, b: .55, d: 1.1, x: 0,   m: 0,   v: 1 },
+      { p: .90, t: 270, e: 120, r: 800, y: 130, s: 48,  a: 26, l: 1.3, b: .60, d: 1.1, x: 0,   m: 0,   v: 1 },
+      { p: 1,   t: 272, e: 100, r: 780, y: 150, s: 58,  a: 20, l: 1,   b: .50, d: .40, x: 0,   m: .70, v: 1 }
     ];
-    var campos = ['t', 'e', 'r', 'y', 's', 'a', 'l', 'b', 'd', 'x', 'm'], cena = {};
+    var campos = ['t', 'e', 'r', 'y', 's', 'a', 'l', 'b', 'd', 'x', 'm', 'v'], cena = {};
     function lerCena(p) {
       var i = 0; while (i < cenas.length - 2 && p > cenas[i + 1].p) i++;
       var a = cenas[i], b = cenas[i + 1], k = Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p))); k = k * k * (3 - 2 * k);
@@ -199,7 +212,7 @@
       gl.useProgram(o.p);
       gl.uniform3f(o.u.uCam, cam[0], cam[1], cam[2]); gl.uniform3f(o.u.uSol, sol[0], sol[1], sol[2]);
       gl.uniform4f(o.u.uSomb, cena.d, celular ? 0 : cena.x, celular ? Math.max(cena.m, .62) : cena.m, 0); gl.uniform2f(o.u.uTela, canvas.width, canvas.height);
-      gl.uniform1f(o.u.uLuz, cena.l); if (o.u.uBrilho) gl.uniform1f(o.u.uBrilho, brilho); gl.uniform1i(o.u.uRuido, 0);
+      gl.uniform1f(o.u.uLuz, cena.l); if (o.u.uV) gl.uniform1f(o.u.uV, cena.v); if (o.u.uBrilho) gl.uniform1f(o.u.uBrilho, brilho); gl.uniform1i(o.u.uRuido, 0);
     }
     function liga(o, nome, tam, passo, ini) { var l = o.a[nome]; if (l == null) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, tam, gl.FLOAT, false, passo * 4, ini * 4); }
     function solta(o) { Object.keys(o.a).forEach(function(k) { gl.disableVertexAttribArray(o.a[k]); }); }
@@ -208,7 +221,7 @@
 
     // ---- modo leve: sem placa de vídeo, toca o mesmo percurso em quadros já prontos ----
     // (assets/piramide-1.js traz 1 a cada 8; piramide-2.js, o restante)
-    var FILME = 160, FW = 1120, FH = 630, leve = false, tela = null, tx = null, guarda = {}, pedindo = 0, vistaA = -1, vistaK = -1, passo = 0, estilo = '';
+    var FILME = 208, FW = 1120, FH = 630, leve = false, tela = null, tx = null, guarda = {}, pedindo = 0, vistaA = -1, vistaK = -1, passo = 0, estilo = '';
     function semPlaca() {
       var i = gl.getExtension('WEBGL_debug_renderer_info'), n = '';
       try { n = String(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) {}
@@ -218,7 +231,7 @@
       leve = true;
       // primeira imagem na hora, desenhada aqui mesmo; o filme entra por cima quando chegar
       escala = Math.min(1, .8 / dpr); resize(); if (W && A) quadro(Math.max(0, pS), 0);
-      function baixar(n, depois) { var sc = document.createElement('script'); sc.src = './assets/piramide-' + n + '.js?v=1'; sc.onload = depois; document.head.appendChild(sc); }
+      function baixar(n, depois) { var sc = document.createElement('script'); sc.src = './assets/piramide-' + n + '.js?v=2'; sc.onload = depois; document.head.appendChild(sc); }
       baixar(1, function() {
         tela = document.createElement('canvas'); tela.width = FW; tela.height = FH;
         tela.style.cssText = 'position:absolute;inset:0;object-fit:cover;will-change:transform;transform:scale(1.05)';
@@ -228,7 +241,7 @@
     }
     // quadros abertos ficam só na vizinhança da rolagem, para não encher a memória
     function abrir(n, centro) {
-      var f = window.apexxPiramide; if (guarda[n] || !f || !f[n] || pedindo > 3) return;
+      var f = window.vpxPiramide; if (guarda[n] || !f || !f[n] || pedindo > 3) return;
       guarda[n] = 1; pedindo++;
       var b = atob(f[n]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
       createImageBitmap(new Blob([u], { type: 'image/webp' })).then(function(im) { pedindo--; guarda[n] = im; vistaA = -1; }, function() { pedindo--; delete guarda[n]; });
@@ -239,10 +252,11 @@
     }
     function filme(p) {
       if (!tela) return;
+      var agora = performance.now();
       var alvo = Math.max(0, Math.min(1, p)) * (FILME - 1), x = pS * (FILME - 1), dif = alvo - x, i;
       // anda macio atrás da rolagem e para sempre num quadro inteiro
       if (Math.abs(dif) < .6) { alvo = Math.round(alvo); dif = alvo - x; }
-      x = Math.abs(dif) < .02 ? alvo : x + dif * .16; pS = x / (FILME - 1);
+      x = Math.abs(dif) < .02 ? alvo : x + dif * (1 - Math.exp(-Math.min(80, agora - ant) * .0095)); ant = agora; pS = x / (FILME - 1);
       var a = Math.floor(x), k = x - a, sentido = dif < 0 ? -1 : 1;
       for (i = 0; i < 9; i++) { abrir(Math.max(0, Math.min(FILME - 1, a + i * sentido))); if (i < 4) abrir(Math.max(0, Math.min(FILME - 1, a - i * sentido))); }
       for (i = Math.round(x / 8) - 2; i <= Math.round(x / 8) + 2; i++) if (i >= 0 && i * 8 < FILME) abrir(i * 8);
@@ -269,7 +283,25 @@
       if (e !== estilo) { estilo = e; tela.style.transform = e; }
     }
 
+    // a seção da história ocupa de .50 a .90 do roteiro, seja qual for o tamanho da página
+    var hist = document.getElementById('historia'), falas = document.querySelectorAll('.hist-fala'), hA = 0, hB = 0, fala = 0;
+    function medir() {
+      var a = document.getElementById('pxTop'), b = document.getElementById('pxBottom'); if (!hist || !a || !b) return;
+      var y = a.getBoundingClientRect().top, vh = window.innerHeight, tot = b.getBoundingClientRect().top - y - vh, q = hist.getBoundingClientRect();
+      if (tot > 0) { hA = (q.top - y) / tot; hB = (q.bottom - vh - y) / tot; }
+    }
+    if (hist) { medir(); window.addEventListener('resize', medir); window.addEventListener('load', medir); if (window.ResizeObserver) new ResizeObserver(medir).observe(document.getElementById('top')); }
+    function roteiro(p) {
+      if (hB <= hA) return p;
+      return p < hA ? p / hA * .50 : p < hB ? .50 + (p - hA) / (hB - hA) * .40 : .90 + (p - hB) / Math.max(.0001, 1 - hB) * .10;
+    }
+    function falar(p) {
+      var n = p < .56 ? 0 : p < .64 ? 1 : p < .80 ? 2 : 3;
+      if (n !== fala && falas.length) { falas[fala].classList.remove('on'); falas[n].classList.add('on'); fala = n; }
+    }
+
     function render(p) {
+      p = roteiro(p); falar(p);
       if (!pronto) return;
       if (leve) { if (pS < 0) { pS = p; ligarLeve(); } filme(p); return; }
       if (canvas.clientWidth !== W || canvas.clientHeight !== A) resize();
@@ -319,7 +351,7 @@
       gl.useProgram(pr.g.p); gl.uniformMatrix4fv(pr.g.u.uM, false, M); gl.uniform1f(pr.g.u.uT, t); gl.uniform1f(pr.g.u.uPx, canvas.height); gl.uniform1f(pr.g.u.uF, .30 * cena.d);
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.g); liga(pr.g, 'aP', 4, 4, 0); gl.drawArrays(gl.POINTS, 0, 0); solta(pr.g);
       gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(pr.h.p); gl.uniformMatrix4fv(pr.h.u.uM, false, M); var h = .30 + brilho * .22; gl.uniform2f(pr.h.u.uE, h / asp, h); gl.uniform1f(pr.h.u.uF, (.10 + brilho * .75) * cena.d);
+      gl.useProgram(pr.h.p); gl.uniformMatrix4fv(pr.h.u.uM, false, M); gl.uniform1f(pr.h.u.uV, cena.v); var h = .30 + brilho * .22; gl.uniform2f(pr.h.u.uE, h / asp, h); gl.uniform1f(pr.h.u.uF, (.10 + brilho * .75) * cena.d);
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs.c); liga(pr.h, 'aP', 2, 2, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); solta(pr.h);
       gl.enable(gl.DEPTH_TEST);
     }
@@ -329,4 +361,10 @@
     if (window.apexxOnScrollFrame) window.apexxOnScrollFrame(render);
   })();
 
+
+(async()=>{const q=new URLSearchParams(location.search),l=q.get('l')?q.get('l').split(',').map(Number):[],a=+q.get('a'),z=+q.get('n');
+if(!l.length)for(let i=a;i<208;i+=z)l.push(i);
+for(const i of l){const k=cap(i/207,1120,630);const o=document.createElement('canvas');o.width=1120;o.height=630;o.getContext('2d').drawImage(k,0,0);
+const b=await new Promise(r=>o.toBlob(r,'image/webp',.62));await fetch('/q/'+String(i).padStart(3,'0'),{method:'POST',body:b})}
+await fetch('/fim'+a,{method:'POST',body:'x'});document.title='fim'})();
 </script>

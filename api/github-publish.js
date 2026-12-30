@@ -42,7 +42,7 @@ module.exports = async function (req, res) {
     var putRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/index.html', {
       method: 'PUT',
       headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
-      body: JSON.stringify(Object.assign({ message: 'Publica apresentação via Apexx', content: contentB64 }, sha ? { sha: sha } : {}))
+      body: JSON.stringify(Object.assign({ message: 'Publica apresentação via Vempex', content: contentB64 }, sha ? { sha: sha } : {}))
     });
     var putData = await putRes.json();
     if (!putRes.ok) { res.status(400).json({ ok: false, error: putData.message || 'Falha ao enviar o arquivo.' }); return; }
